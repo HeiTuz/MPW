@@ -47,7 +47,7 @@ export const CODE_REGISTRY = Object.freeze({
   legwear: { code: "coherence/legwear", severity: { native: "warning", assembled: "warning" }, intent: "Flag a stockings or tights line in Legwear next to an Outfit line whose garment covers the whole leg, read from the lexicon row tags." },
   bodyDir: { code: "coherence/body-dir", severity: { native: "warning", assembled: "warning" }, intent: "Flag an Expression row that turns the body away beside a Pose row that faces the camera square on, or the reverse, read from the lexicon row tags." },
   posePlace: { code: "coherence/pose-place", severity: { native: "warning", assembled: "warning" }, intent: "Flag a Pose row that needs a place (car, rail, stair, bed, sofa, water's edge, road, elevator) that nothing outside the Pose layer shows." },
-  engineLayers: { code: "coherence/engine-layers", severity: { native: "warning", assembled: "warning" }, intent: "Flag GPT Image layer headings left in a prompt for another engine." },
+  engineLayers: { code: "coherence/engine-layers", severity: { native: "warning", assembled: "warning" }, intent: "Flag GPT Image layer headings left in a prompt for another engine; Seedream keeps its headings and natural-language sections, so only leftover 토큰 — 문장 work lines are flagged there." },
   engineFlag: { code: "coherence/engine-flag", severity: { native: "warning", assembled: "warning" }, intent: "Flag a Midjourney flag or ratio token in the body of an engine that takes it as a setting." },
   engineBan: { code: "coherence/engine-ban", severity: { native: "warning", assembled: "warning" }, intent: "Flag a spoken ban on illustration or CGI where the engine's cell says to state the medium or use its own exclusion syntax." },
   slotName: { code: "token/slot-name", severity: { native: "warning", assembled: "warning" }, intent: "Flag a layer-line token that names the slot (hair color, passersby, road surface) instead of the thing shown." },
@@ -501,7 +501,7 @@ function inspectCoherence(result, text, instruction) {
   }
   inspectSlotNames(result, sections);
   inspectChoices(result, instruction);
-  inspectEngine(result, instruction);
+  inspectEngine(result, instruction, sections);
 }
 
 // One image is one pose: the author picks the value (image-brief.md slot table). A prompt that hands the choice to the model ("Choose exactly one") or lists poses makes a batch collapse onto one of them.
@@ -609,7 +609,7 @@ function inspectLayerFacts(result, sections) {
   if (!lines.length) {
     // Two layer headings and not one `token — sentence` line (a hyphen or colon in place of the em dash): the line-based checks read nothing. Edits and Keep-only prompts are not layer prompts.
     const layers = sections.filter((section) => section.name && /^[A-Za-z]/u.test(section.name) && !/^(?:Identity Reference|Keep)$/iu.test(section.name));
-    if (layers.length >= 2 && !sections.some((section) => /^Keep$/iu.test(section.name ?? "")) && !/^\s*(?:Edit the attached|Replace only|Use Image \d|Modify only|Change only)\b/iu.test(sections[0].lines.join(" "))) noteUnchecked(result, "layer_line_checks");
+    if (result.engine !== "seedream" && layers.length >= 2 && !sections.some((section) => /^Keep$/iu.test(section.name ?? "")) && !/^\s*(?:Edit the attached|Replace only|Use Image \d|Modify only|Change only)\b/iu.test(sections[0].lines.join(" "))) noteUnchecked(result, "layer_line_checks");
     return facts;
   }
   const sources = mixSources();
@@ -1155,12 +1155,19 @@ function inspectDropped(result, instruction, sourceText) {
 
 // engine-levers.md §5: the cells that say "do not write this" for one engine. Text matching only.
 const LAYER_ENGINES = new Set(["seedream", "nano-banana", "soul", "midjourney"]);
-function inspectEngine(result, instruction) {
+function inspectEngine(result, instruction, sections) {
   const engine = result.engine;
   if (!LAYER_ENGINES.has(engine)) return;
   const hint = "engine-levers.md §4 flattens a GPT Image layer prompt into this engine's form.";
-  const headings = instruction.split(/\r?\n/u).filter((line) => /^##\s+\S/u.test(line));
-  if (headings.length >= 2) emit(result, CODE_REGISTRY.engineLayers, `${headings.length} layer headings (## …) in a ${engine} prompt.`, { hint });
+  const headed = sections.filter((section) => section.name);
+  if (headed.length >= 2) {
+    if (engine === "seedream") {
+      const workLines = headed.flatMap((section) => section.lines).filter((line) => LAYER_LINE.test(line));
+      if (workLines.length >= 2) emit(result, CODE_REGISTRY.engineLayers, `${workLines.length} work lines (token — sentence) in Seedream sections.`, { hint: "Keep the section headings and write the names in the sentences." });
+    } else {
+      emit(result, CODE_REGISTRY.engineLayers, `${headed.length} layer headings (## …) in a ${engine} prompt.`, { hint });
+    }
+  }
   if (engine !== "midjourney") {
     const flags = snippets(/(?<![\p{L}\p{N}_-])--(?:ar|no|oref|ow|sref|style|raw|stylize|q|v)(?![\p{L}\p{N}_-])|\bAR\s+\d{1,2}:\d{1,2}\b/giu, instruction);
     if (flags.length) emit(result, CODE_REGISTRY.engineFlag, `${engine} takes this as a call setting, not body text: ${[...new Set(flags)].slice(0, 3).join(" | ")}`, { hint: "Move it to the call setting and name it outside the prompt block." });
@@ -1225,11 +1232,13 @@ export function checkText(input, options = {}) {
   if (result.engine === "seedream" && words >= 600) {
     emit(result, CODE_REGISTRY.engineWords, `Seedream: ${words} words; the published guidance is under 600 English words (surfaces.md §0-1).`);
   }
-  if (options.sourceText !== undefined) inspectDropped(result, instruction, options.sourceText);
+  // Seedream headings organize the prompt. Original-language names belong in its body.
+  const mixBody = result.engine === "seedream" ? instruction.replace(/^##[^\S\r\n]+[^\r\n]+$/gmu, "") : instruction;
+  if (options.sourceText !== undefined) inspectDropped(result, mixBody, options.sourceText);
   if (result.profile === "native" && result.engine !== "gpt-image") {
     // Other engines run inspectCoherence (which calls inspectEngine for the engine-levers.md §5 "do not write" cells) and inspectEngineMix; the GPT Image layer, copy and syntax checks are skipped, and the engine's own syntax is outside this checker.
     inspectCoherence(result, text, instruction);
-    inspectEngineMix(result, instruction);
+    inspectEngineMix(result, mixBody);
     return result;
   }
   if (result.profile === "assembled" && result.engine === "midjourney") {
