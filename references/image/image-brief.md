@@ -45,7 +45,7 @@
 2. **이름은 빠짐없이 원어로.** 장면의 장소·옷·소품·머리·화장·포즈·표정·빛마다 사전을 찾아 행이 있으면 **줄 머리를 그 토큰으로** 쓴다(`プリーツスカート`, `ビニール傘`, `立ち姿`). 어디에나 있는 옷·물건도 원어 이름으로 부른다. 줄 머리의 언어는 장면의 문화가 정한다(일본 거리면 일본어, 단서가 없으면 한국어 행 먼저, [fixed-lines.md](fixed-lines.md) §문화권 고르기). 문장 안에서는 줄 머리로 부른 것과 다른 문화에 고유한 것을 그 이름으로 부르고(`a 立领 and 盘扣`, 한옥 장면의 `文庫本`), 곁들여 말하는 재료·색·일반 사물(velvet, marble, a water glass)만 영어로 둔다.
 3. **한 물건 한 이름.** 원어로 부른 것은 첫 줄부터 Finish까지 그 이름으로 부르고 영어 일반명사(`the book`)나 다른 원어(`茶碗`)로 바꾸지 않는다. 꾸밈말이 붙은 토큰(`紫砂盖碗`)은 물건 이름(`盖碗`)으로 불러도 되고, 그 토큰 줄의 문장은 모습을 풀어 써도 된다. 이름은 §4 슬롯 표에서 정한다.
 4. **양.** 원어는 세지 않고 길이(§1)만 본다. 넘치면 영어 구절을 1항의 출처와 `references/image/fixed-lines.md#압축 낱말`의 같은 뜻 원어로 바이트가 줄 때만 바꾼다. 문화색이 뚜렷한 원어(이름, 표정 구절, 그 말이어야 그 느낌이 나는 문장 속 낱말 空気感·물광·やわらかい影 류)는 바이트가 늘어도 두고 문화색 없는 자리에서 줄인다. 사진 용어 표와 압축 낱말은 바이트가 가장 적은 칸(같으면 장면 칸, 비면 단서 없음), 질감·빛 표는 장면 칸을 쓴다. 영어 자리와 2항의 재료·색·사물은 영어로 두고 장면 사실은 빼지 않는다. 문장마다 영어 뼈대를 남기고 첫 줄은 층에서 쓴 이름만 쓴다. 띄어 쓴 원어 구절(낱말 셋 이상)은 Expression(표정 구절)과 Style(줄 머리 룩을 푼 구절)에만, 줄마다 하나까지다.
-5. **겹쳐 쓰지 않는다.** 줄 머리가 물건·질감·빛의 원어 이름이면 뒤 문장은 위치나 물리적 모습부터 쓴다. 예: `逆光 — A thin bright rim outlines both shoulders.` 줄 머리를 영어로 다시 이름 붙이지 않는다.
+5. **겹쳐 쓰지 않는다.** 줄 머리가 물건·질감·빛의 원어 이름이면 뒤 문장은 위치나 물리적 모습부터 쓴다. 예: `留白 — A small cup sits at lower left; bare paper fills the upper two thirds.` 영어 별칭은 검색에만 쓴다.
 6. 장면과 다른 문화권의 빛·공기 이름도 뜻이 맞으면 쓴다(홍콩 밤거리의 `雨の夜`). 일부 수정은 원문 언어 그대로(§7), 전체 정제는 §11이다.
 
 ## 3. 층 고르기
@@ -349,7 +349,7 @@ shoes and bag — Black leather loafers with a low heel, and a small black leath
 matte finish — The tights have a soft matte surface, with only a faint highlight line running down the front of each shin.
 
 ## Props and nails
-아아 — An iced americano in a clear plastic cup held in the right hand at hip height: dark coffee, faceted ice and fine beads of condensation wetting her fingertips.
+아아 — Dark coffee and faceted ice show through the clear cup in her right hand at hip height. Fine beads of condensation wet her fingertips.
 시럽 네일 — Short almond nails in a translucent blush jelly that shows the pale nail bed, each topped with a thick 물광 coat that catches one small highlight.
 
 ## Pose
@@ -417,7 +417,7 @@ paper coffee cup — A white paper take-out cup with a plain brown sleeve and fl
 still body — She does not move: the coffee stays at her chest, the left hand stays deep in the coat pocket, and only the steam and the rain around her are in motion.
 
 ## Style
-重庆森林 — Chungking Express city mood: saturated neon color, a lone still figure, and everything around her streaking past.
+重庆森林 — Saturated neon surrounds one still figure while the crowd streaks past her.
 palette — Crimson silk, black wool, wet black asphalt, with red and green neon light and nothing pastel or daylight-white anywhere in the frame.
 
 ## Scene
@@ -728,12 +728,12 @@ If a model reference is provided, the woman in this photo is that model: take on
 両手持ち — Both elbows stay bent close to her ribs and both hands hold the スマホ at waist-to-chest height at frame left, well below the chin and clear of her face.
 
 ## Style
-日常スナップ — An everyday snapshot of an ordinary person caught between errands, in plain clothes and an unposed stance.
+日常スナップ — She pauses between errands in plain clothes, her weight still on the foot that just landed.
 palette — The white of the 白シャツ, the black ベスト and ショルダーバッグ, gray asphalt, yellow and green awnings, an orange, green and red striped sign and a sky washed out to white.
 
 ## Scene
 商店街 — A narrow street of small two- and three-story shops recedes behind her, with a yellow awning at left, green awnings on both sides, shuttered fronts at frame right and a parked bicycle with a basket beside an outdoor air-conditioner unit.
-コンビニ — A convenience store at upper left has a sign of orange, green and red bands carrying a mark too small to read.
+コンビニ — At upper left, orange, green and red bands run above the shopfront; the mark on the sign is too small to read.
 電柱 — Concrete poles line the right side and recede down the street, with 電線 criss-crossing the white sky between them.
 通行人 — About eight small, sharp figures in dark jackets walk the street and the sidewalks, several carrying white plastic bags or backpacks, a person in a dark hoodie rides a ママチャリ left of center, and a silver minivan comes up the far end of the street.
 マンホール — A round iron cover sits in the gray asphalt at lower left beside diagonal white lane lines and a strip of green paint at the far left edge.

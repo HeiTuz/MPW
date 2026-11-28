@@ -14,6 +14,12 @@ const codes = (text) => {
 const has = (text, code) => assert.ok(codes(text).includes(code), `${code} expected:\n${text}`);
 const lacks = (text, code) => assert.ok(!codes(text).includes(code), `${code} not expected: ${codes(text).join(", ")}\n${text}`);
 
+// A dictionary alias introducing the description is a gloss even on the token's own line.
+const cameraLine = sentence => `A portrait in a garden.\n\n## Camera\n留白 — ${sentence}`;
+has(cameraLine("Borrow the negative space of ink painting. Leave the right third clear."), "mix/renamed");
+lacks(cameraLine("The cup sits at lower left; bare paper fills the upper two thirds."), "mix/renamed");
+lacks(cameraLine('The poster reads "negative space" above the cup.'), "mix/renamed");
+has("A portrait.\n\n## Light\n木漏れ日 — Dappled sunlight falls across her sleeve.", "mix/renamed");
 // A layer heading in English is the layer's name, not a second name for the line-head thing (## Veranda over 縁側).
 lacks("A quiet natural-light photograph of a cat napping on the wooden 縁側 of an old country house.\n\n## Veranda\n縁側 — Long wooden boards along the outside of the house, worn smooth.\ngarden edge — Moss and round stones lie below the 縁側.", "mix/renamed");
 // The first line's medium phrase and the Finish closer name the medium, not a thing (compact digital camera beside the コンデジ line).
