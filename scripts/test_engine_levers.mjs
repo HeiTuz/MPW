@@ -116,6 +116,12 @@ assert.ok(codes(layered, { engine: "seedream" }).has("coherence/engine-layers"))
 assert.ok(codes(layered, { engine: "midjourney" }).has("coherence/engine-layers"));
 assert.ok(!codes(layered, { engine: "gpt-image" }).has("coherence/engine-layers"));
 assert.ok(!codes("A photograph of a woman.\n\n## Scene\nwindow — A tall window.", { engine: "soul" }).has("coherence/engine-layers"), "one heading is not a layer prompt");
+assert.ok(codes("## Scene\nwindow — soft light through glass.\n\n## Camera\nportrait lens — gentle compression.", { engine: "seedream" }).has("coherence/engine-layers"));
+const emDashSections = "## Scene\nPhotograph her in a 한옥 courtyard — timber posts and stone steps.\n\n## Camera\nShot at eye level — keep her face in focus.";
+assert.ok(!codes(emDashSections, { engine: "seedream" }).has("coherence/engine-layers"));
+for (const people of ["two women", "two men", "a person", "two people", "Korean girls", "two Korean models", "two students"]) {
+  assert.ok(codes(`Photograph ${people} in a Seoul alley.`, { engine: "seedream" }).has("mix/thin"), people);
+}
 const naturalSections = "A chest-up documentary photograph.\n\n## Identity Reference\nTake only the woman's facial structure from Image 1.\n\n## Scene\nBehind her is a 한옥 courtyard with timber posts.";
 assert.ok(!codes(naturalSections, { engine: "seedream" }).has("coherence/engine-layers"), "seedream allows natural-language sections");
 assert.ok(!checkText(naturalSections, { engine: "seedream" }).scope.unchecked.includes("layer_line_checks"));

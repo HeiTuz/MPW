@@ -50,7 +50,7 @@ def _portable_reference(value: Any, field: str) -> str:
         if (parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password
                 or any(char.isspace() for char in reference)):
             raise CompileError(f"{field} must be a relative path or public HTTPS URL")
-        return reference
+        return "https:" + reference.split(":", 1)[1]
     if "\\" in reference or reference.startswith(("/", "~")):
         raise CompileError(f"{field} must be a portable relative path")
     path = PurePosixPath(reference)

@@ -295,7 +295,7 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 故宫 | 자금성; 고궁; 紫禁城; 太和殿; 태화전; Forbidden City; Palace Museum | CN | 궁궐; 붉은 벽; 웅장함; 베이징; 겨울; 国潮; 궈차오; 국조 | Vermilion walls, yellow glazed roof tiles and wide stone courtyards, shot in cold winter light with snow lying on the tiles. | place |
 | 敦煌 | 莫高窟; 돈황; Dunhuang caves; Mogao; 막고굴 | CN | 사막; 석양; 벽화; 모래 | Pale golden desert dunes and ochre cliff faces under low warm light, with long soft shadows across the sand. | place |
 | 斗拱飞檐 | 두공; 공포; 비첨; bracket sets; upturned eaves | CN | 전각; 처마; 목구조; 고풍; 新中式; 신중식 | Layered timber brackets and upturned eaves high under a dark roof. | item |
-| 新天地 | 신천지; Xintiandi; 石库门改造 | CN | 상하이; 재생; 유리; 벽돌; 밤 | Weathered grey brick shikumen facades with black stone-framed doors stand beside clean modern glass, so old and new materials meet in one frame. | place |
+| 新天地 | 상하이 신천지; 신천지; Xintiandi; 石库门改造 | CN | 상하이; 재생; 유리; 벽돌; 밤 | Weathered grey brick shikumen facades with black stone-framed doors stand beside clean modern glass, so old and new materials meet in one frame. | place |
 | 旧启德机场 | 구 카이탁 공항; 카이탁; Kai Tak airport | CN | 홍콩; 옥상; 복고; 비행기; 향수; 낮 | A dense old residential rooftop skyline with a low airliner passing close overhead in warm hazy light. | place |
 | 旺角 | 몽콕; Mong Kok; 旺角西洋菜街 | CN | 홍콩; 네온; 간판; 밤; 혼잡 | Layers of overhanging neon signs fill a narrow street and cast mixed red, green and white light over the crowd below. | place |
 | 星光大道 | 스타의 거리; Avenue of Stars | CN | 홍콩; 야경; 항구; 스카이라인 | A waterfront promenade at night faces the harbour skyline, with building lights shining on dark water. | place |
@@ -720,7 +720,7 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Roy's Motel | 로이스 모텔; 로이즈 모텔 | US | 모텔; 네온; 복고; 사막 | A boomerang-shaped neon roadside sign glowing red and yellow above a low motel row against a dusk sky. | place |
 | The Carlyle | 더 칼라일; 칼라일 호텔 | US | 호텔; 클래식; 뉴욕; 럭셔리 | A formal Upper East Side hotel suite with patterned wallpaper, antique furniture and soft lamps. | brand |
 | The Plaza | 더 플라자; 플라자 호텔; 팜 코트; Plaza Hotel; Palm Court | US | 호텔; 티룸; 샹들리에; 뉴욕 | A tea room with a stained-glass dome, palm fronds, white tablecloths and crystal chandeliers. | brand |
-| New York Yellow Cab | yellow taxi; NYC cab; 옐로 캡; 뉴욕 택시; 노란 택시 | US | 뉴욕; 도시; 상징; 거리 | A bright yellow sedan with a roof light and checkered stripe, idling at a crosswalk. | item |
+| New York Yellow Cab | yellow taxi; NYC cab; 옐로 캡; 뉴욕 택시; 노란 택시 | US | 스트리트; 뉴욕; 도시; 상징; 거리 | A bright yellow sedan with a roof light and checkered stripe, idling at a crosswalk. | item |
 | Siesta Key | 시에스타 키; 시에스타 키 해변; 시에스타 키 모래; Siesta Key Beach; Siesta Sugar Sand | US | 해변; 흰 모래; 플로리다; 여름 | A beach of fine pure-white quartz sand on flat turquoise Gulf water, bright and glare-heavy in low sun. | place |
 | American Diner | 아메리칸 다이너; 미국 다이너; 다이너; 다이너 부스; 레트로 식당; roadside diner; retro diner; 50s diner; Americana Diner; Vinyl Booth; 빨간 가죽 부스 | US | 50년대; 레트로; 식당; 붉은색; Kodak Gold 200; 코닥 골드 200; 柯达Gold 200 | A chrome-trimmed diner with red vinyl booths, formica tables, a checkerboard floor and glossy counters. | place |
 | Antelope Canyon | 앤텔롭 캐년; 앤틸롭 캐니언; 영양 협곡 | US | 협곡; 빛줄기; 사막 | A narrow wavy sandstone slot with a single bright beam of sun cutting through suspended dust. | place |
@@ -736,7 +736,7 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Big Sur | Big Sur cliffs; 빅서; 빅서 절벽; 빅서 해안; 캘리포니아 해안 | US | 절벽; 안개; 해안; 전망대; Venice Beach Polaroid; 베니스 비치 폴라로이드; road trip light leak; 로드트립 빛샘 | Steep green cliffs plunging into a misty blue Pacific, with a narrow road curving along their edge. | place |
 | redwood forest | 레드우드; 레드우드 숲; 삼나무 숲; 红杉林; Big Sur Redwoods; 빅서 레드우드 | US | 숲; 캘리포니아; 이끼; 빛줄기; Gorpcore; 고프코어; 山系; Kodak Gold 200; 코닥 골드 200; 柯达Gold 200 | Towering red trunks, ferns and mossy trails. | place |
 | Bixby Bridge | 빅스비 브리지; 빅서 빅스비 다리 | US | 해안도로; 절벽; 낮; 캘리포니아 | A tall concrete arch bridge across a deep coastal gorge with huge Pacific cliffs under pale haze. | place |
-| Bodega | 보데가; 뉴욕 보데가; bodega corner store | US | 뉴욕; 야간; 일상; 도시; 가게; 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰 | A cramped New York corner store with stacked drink coolers, and hand-lettered signs. | place |
+| Bodega | 보데가; 뉴욕 보데가; bodega corner store | US | 스트리트; 뉴욕; 야간; 일상; 도시; 가게; 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰 | A cramped New York corner store with stacked drink coolers, and hand-lettered signs. | place |
 | Boston | 보스턴; 보스턴 찰스강; 찰스강; Charles River | US | 겨울; 벽돌; 강; 서점; 뉴잉글랜드 | Red brick streets and a wide river with bare trees and grey winter light. | place |
 | Brentwood Country Mart | 브렌트우드 컨트리 마트; 브렌트우드 마켓 | US | 마켓; 주말; LA; 전원 | An open-air courtyard market with wooden counters, bunting-free awnings and flowers crates under clear morning sky. | place |
 | Brooklyn Bridge | 브루클린 브릿지; 브루클린 브리지; Brooklyn Bridge night; 布鲁克林大桥 | US | 뉴욕; 밤; 다리; 도시; 야경; 안개; 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰 | The steel cable bridge with cables strung over the river below. | place |
@@ -838,7 +838,7 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Seattle | 시애틀; 시애틀 비; 시애틀 날씨; seattle rain | US | 비; 흐림; 커피; 아웃도어; 가을 | Grey wet streets with soft overcast light and green hills in the distance. | place |
 | Sedona | 세도나; 세도나 레드락; 세도나 붉은 바위; Sedona red rocks; Sedona Red Rock | US | 사막; 영적; 일출; 붉은 암석 | Rust-red rock towers with scattered juniper and a warm glowing sky. | place |
 | Soda Fountain | retro soda counter; soda bar; 소다 파운틴; 레트로 소다 바; 옛날 음료대 | US | 50년대; 분홍; 카운터; 레트로 | A chrome-trimmed counter with swivel stools, pink tile and glass dispensers in warm light. | place |
-| SoHo | 소호; 뉴욕 소호; 소호 거리; 소호 철제 건물; SoHo NYC; SoHo New York; 纽约SoHo; SoHo cast iron; SoHo Cast-Iron; SoHo cobblestone street | US | 뉴욕; 주철 건물; 돌길; 부티크; 도시; 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰 | A downtown Manhattan district of cast-iron buildings, cobbled streets and loft windows. | place |
+| SoHo | 소호; 뉴욕 소호; 소호 거리; 소호 철제 건물; SoHo NYC; SoHo New York; 纽约SoHo; SoHo cast iron; SoHo Cast-Iron; SoHo cobblestone street | US | 스트리트; 뉴욕; 주철 건물; 돌길; 부티크; 도시; 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰 | A downtown Manhattan district of cast-iron buildings, cobbled streets and loft windows. | place |
 | South Pointe Park | 사우스 포인트 파크; 사우스포인트 공원 | US | 부두; 일몰; 마이애미 | A long concrete pier at sunset with huge cruise ships gliding by. | place |
 | Sunset Boulevard | 선셋 대로; 선셋 블러바드; 일몰 대로; 日落大道 | US | LA; 밤; 네온; 도로 | A wide palm-lined boulevard with neon signs and car lights reflected on the dark asphalt. | place |
 | Sunset Strip | 선셋 스트립; 선셋 스트립 나이트 | US | 밤; 네온; LA; 클럽 | A neon-signed stretch of boulevard lined with billboards, music clubs and cars on dark asphalt at night. | place |

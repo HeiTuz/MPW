@@ -1069,9 +1069,9 @@ function inspectMix(result, instruction) {
 // engine-levers.md §3 keeps original-language names inside the English sentences of these engines' paragraphs (Nano Banana's cell limits them, so it is not read).
 // A one-paragraph prompt has no line heads to count, so only the original-language words in the text are: a person in a KR, CN or JP scene with fewer than three is the flattening this rule exists to stop.
 const MIX_ENGINES = new Set(["seedream", "midjourney", "soul"]);
-const PERSON_WORD = /\b(?:woman|man|girl|boy|she|he|her|his)\b/iu;
+const PERSON_WORD = /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|lad(?:y|ies)|she|he|her|his)\b/iu;
 // Only a person's culture ("Korean woman") or a KR, CN, JP place counts; a bare adjective ("Japanese selvedge denim" in Paris) does not.
-const ASIAN_SCENE = new RegExp(`\\b(?:(?:korean|chinese|japanese)\\s+(?:\\w+\\s+){0,2}?(?:woman|women|man|men|girl|boy|lady|model|student|person)|${ASIAN_PLACE_WORDS}|wong kar-wai)\\b`, "iu");
+const ASIAN_SCENE = new RegExp(`\\b(?:(?:korean|chinese|japanese)\\s+(?:\\w+\\s+){0,2}?(?:wom[ae]n|m[ae]n|girls?|boys?|lad(?:y|ies)|models?|students?|persons?|people)|${ASIAN_PLACE_WORDS}|wong kar-wai)\\b`, "iu");
 function inspectEngineMix(result, instruction) {
   if (!MIX_ENGINES.has(result.engine) || !PERSON_WORD.test(instruction) || !ASIAN_SCENE.test(instruction)) return;
   const chunks = chunksOf(unquote(instruction));
@@ -1162,7 +1162,14 @@ function inspectEngine(result, instruction, sections) {
   const headed = sections.filter((section) => section.name);
   if (headed.length >= 2) {
     if (engine === "seedream") {
-      const workLines = headed.flatMap((section) => section.lines).filter((line) => LAYER_LINE.test(line));
+      const workLines = headed.flatMap((section) => section.lines).filter(line => {
+        const match = LAYER_LINE.exec(line);
+        if (!match || match[2].includes(" — ")) return false;
+        // A compact label or a dictionary name is evidence of an unflattened work line.
+        // A whole clause before an em dash is also ordinary photographic prose.
+        return mixSources()?.rowsByName.has(mixKey(match[1])) ||
+          /^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*){0,2}$/u.test(match[1]);
+      });
       if (workLines.length >= 2) emit(result, CODE_REGISTRY.engineLayers, `${workLines.length} work lines (token — sentence) in Seedream sections.`, { hint: "Keep the section headings and write the names in the sentences." });
     } else {
       emit(result, CODE_REGISTRY.engineLayers, `${headed.length} layer headings (## …) in a ${engine} prompt.`, { hint });

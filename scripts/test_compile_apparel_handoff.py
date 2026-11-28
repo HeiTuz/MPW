@@ -125,6 +125,26 @@ class ApparelHandoffCompilerTests(unittest.TestCase):
         result = compiler.compile_request(self.request)
         self.assertEqual([], contracts.validate_document(result, schema_version="apparel-handoff/v1"))
 
+    def test_compiled_handoff_file_passes_shared_validator(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "request.json"
+            output = Path(directory) / "handoff.json"
+            source.write_text(json.dumps(self.request), encoding="utf-8")
+            self.assertEqual(compiler.main([str(source), "--output", str(output)]), 0)
+            compiled = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual([], contracts.validate_document(compiled, schema_version="apparel-handoff/v1"))
+
+    def test_folder_id_mirrors_schema_allowed_characters(self) -> None:
+        for folder_id in ("sample\\navy", "sample/navy"):
+            request = copy.deepcopy(self.request)
+            request["folder_id"] = folder_id
+            with self.subTest(folder_id=folder_id), self.assertRaisesRegex(compiler.CompileError, "folder_id"):
+                compiler.compile_request(request)
+        document = compiler.compile_request(copy.deepcopy(self.request))
+        document["folder_id"] = "sample\\navy"
+        errors = contracts.validate_document(document, schema_version="apparel-handoff/v1")
+        self.assertTrue(any("pattern_mismatch" in error for error in errors), errors)
+
     def test_generated_prompt_body_has_no_language_errors(self) -> None:
         result = compiler.compile_request(self.request)
         checker = ROOT / "scripts" / "check_prompt.mjs"

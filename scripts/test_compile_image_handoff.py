@@ -13,6 +13,10 @@ SPEC = importlib.util.spec_from_file_location("compile_image_handoff", ROOT / "s
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
+CONTRACT_SPEC = importlib.util.spec_from_file_location("contract_validator", ROOT / "contracts" / "validate.py")
+assert CONTRACT_SPEC and CONTRACT_SPEC.loader
+contracts = importlib.util.module_from_spec(CONTRACT_SPEC)
+CONTRACT_SPEC.loader.exec_module(contracts)
 
 
 def request(**overrides):
@@ -113,6 +117,22 @@ class CompileImageHandoffTests(unittest.TestCase):
             "path": "https://example.com/assets/cup.png", "role": "reference"
         }]))
         self.assertEqual(result["input_images"][0]["path"], "https://example.com/assets/cup.png")
+
+    def test_normalizes_only_the_https_scheme(self):
+        compiled = MODULE.compile_request(request(input_images=[{
+            "path": "HTTPS://example.com/Cup.png?size=L", "role": "reference"
+        }]))
+        self.assertEqual(compiled["input_images"][0]["path"], "https://example.com/Cup.png?size=L")
+        self.assertEqual(contracts.validate_document(compiled), [])
+
+    def test_compiled_handoff_file_passes_shared_validator(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "request.json"
+            output = Path(directory) / "handoff.json"
+            source.write_text(json.dumps(request()), encoding="utf-8")
+            self.assertEqual(MODULE.main([str(source), "--output", str(output)]), 0)
+            compiled = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(contracts.validate_document(compiled, schema_version="image-production-handoff/v2"), [])
 
     def test_rejects_prompt_overflow(self):
         with self.assertRaisesRegex(MODULE.CompileError, "prompt exceeds"):

@@ -110,6 +110,21 @@ class SchemaFixtureTests(unittest.TestCase):
         for name in ("garden-recipe.image.valid.json", "garden-recipe.design.valid.json"):
             self.assertEqual(validate_document(fixture(name)), [], name)
 
+    def test_const_and_enum_compare_json_types_not_python_equality(self) -> None:
+        recipe = fixture("garden-recipe.image.valid.json")
+        recipe["recipe_version"] = True
+        self.assertTrue(
+            any("expected_const:1" in error for error in validate_document(recipe)),
+            "Python == conflates True with 1; JSON types must stay distinct",
+        )
+        for value, schema in ((True, {"enum": [1]}), (1, {"const": True})):
+            with self.subTest(value=value, schema=schema):
+                errors = _schema_errors_top(value, schema)
+                self.assertTrue(any("expected_" in error for error in errors), errors)
+        for value, schema in ((1, {"enum": [1]}), (1.0, {"enum": [1]}), (True, {"const": True})):
+            with self.subTest(value=value, schema=schema):
+                self.assertEqual(_schema_errors_top(value, schema), [])
+
     def test_existing_design_reference_ids_remain_compatible(self) -> None:
         recipe = fixture("garden-recipe.design.valid.json")
         recipe["source"]["reference_id"] = "design_ref_20260711_120000_ab12cd34"
@@ -300,6 +315,21 @@ class PromptBundleTests(unittest.TestCase):
         self.assertTrue(any("forbidden_path_or_embedded_original" in error for error in errors), errors)
         self.assertTrue(any("external_file_dependency" in error for error in errors), errors)
 
+    def test_aperture_with_space_is_not_a_file_path(self) -> None:
+        block = self.bundle["handoff"]["prompt_blocks"][0]
+        block["text"] = "Shoot at f /2.8 with a 50mm lens."
+        block["unicode_char_count"] = len(block["text"])
+        self.assertFalse(any("forbidden_path" in error for error in validate_document(self.bundle)))
+
+    def test_local_absolute_path_breaks_self_containment_without_dependency_words(self) -> None:
+        block = self.bundle["handoff"]["prompt_blocks"][0]
+        for reference in ("/opt/local/refs/hero.png", "/카탈로그/상품.png", "/hero.png", "C:/hero.png"):
+            with self.subTest(reference=reference):
+                block["text"] = f"Render the supplied subject as staged in {reference}."
+                block["unicode_char_count"] = len(block["text"])
+                errors = validate_document(self.bundle, self.recipe)
+                self.assertTrue(any("forbidden_path_or_embedded_original" in error for error in errors), errors)
+
 
 class PortableHandoffContractTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -377,6 +407,18 @@ class PortableHandoffContractTests(unittest.TestCase):
         self.assertEqual(validate_document(self.apparel), [])
         self.assertEqual(validate_document(self.apparel, schema_version="apparel-handoff/v1"), [])
         self.assertEqual(validate_document(self.image), [])
+
+    def test_trailing_newline_cannot_hide_behind_end_anchored_patterns(self) -> None:
+        document = copy.deepcopy(self.image)
+        document["job_id"] = "abc\n"
+        errors = validate_document(document)
+        self.assertTrue(any("pattern_trailing_newline" in error for error in errors), errors)
+
+    def test_production_record_output_path_rejects_trailing_newline(self) -> None:
+        document = fixture("imggen2-production-record.valid.json")
+        document["output_path"] = "jobs/final.png\n"
+        errors = validate_document(document)
+        self.assertTrue(any("pattern_trailing_newline" in error for error in errors), errors)
 
     def test_apparel_color_front_requires_color_identity(self) -> None:
         document = copy.deepcopy(self.apparel)

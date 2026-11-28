@@ -194,7 +194,9 @@ MPW는 특정 작성 모델의 취향에 기대지 않고 요청의 모델·자�
 
 모델에는 사례의 `request`와 `context`만 전달하고, 판정 기준과 정답은 평가자에게 분리합니다. 원 응답을 `[{"id":"case-id","response":"원 응답"}]` 형태의 JSON 배열로 보관합니다. 의미 검토 결과는 별도 JSON 배열의 `id`, `verdict`(`pass` 또는 `fail`), `reason`에 근거와 함께 기록합니다. 같은 모델의 자기 채점을 독립 검증으로 보지 않습니다.
 
-`node scripts/run_live_eval.mjs --models model-a,model-b`는 사례마다 새 격리된 `codex exec`를 실행하고 원 응답·로그·채점 JSON·요약을 결과 디렉터리에 보관합니다. `--ids id-a,id-b`는 일부 사례만, `--out 경로`는 빈 결과 디렉터리, `--concurrency N`과 `--timeout 초`는 실행 한도, `--dry-run`은 명령 확인에 사용합니다. 기본 결과 디렉터리는 임시 디렉터리입니다. `--runner-command`는 테스트용 명령 템플릿이며 `{model}`·`{prompt_file}`·`{out_file}`·`{cwd}`를 치환합니다. 의미 검토 파일은 한 모델의 응답에 대한 판정이므로 모델 하나를 실행할 때만 `--reviews 경로`로 전달하고, `--ids`로 고른 사례의 판정만 채점에 씁니다. 실행 실패·빈 응답은 `not_run`으로 기록하고, 의미 검토가 없으면 채점 결과는 `needs_review`로 남습니다. 모델은 결과 디렉터리 밖의 임시 작업 디렉터리에서 실행되지만 읽기 범위 자체를 막지는 않으므로, 로그에 채점 기준 파일 접근 흔적이 있으면 `criteria_access_suspected`로 표시합니다. 버전끼리 비교할 때는 평소 설정·인증·다른 스킬을 연결한 평가 전용 `CODEX_HOME`을 버전마다 만들고, 그 안의 MPW 사본에서 `scripts/fixtures/behavioral`과 `scripts/fixtures/skill_behavior_cases.json`을 빼 둡니다. 도구를 쓰는 모델이 설치본의 사례 파일에서 채점 기준을 찾아 읽은 경우가 실제로 관측됐습니다. 실행기는 `CODEX_HOME`을 이어받고 평가한 사본의 경로와 버전을 요약에 기록합니다.
+`node scripts/run_live_eval.mjs --models model-a,model-b`는 요청마다 새 대화를 열고, 현재 체크아웃의 SKILL.md와 작성 자료로 평가합니다. 기존 `codex exec -m` 방식에서 이전할 때는 `--models`에 아래 엔드포인트에서 사용하는 모델 ID를 넣습니다. Chat Completions 호환 모델 엔드포인트를 `MPW_EVAL_BASE_URL`로 지정합니다(기본값 `http://127.0.0.1:10100/v1/`). 인증이 필요하면 `MPW_EVAL_API_KEY`를 씁니다. 기본 작성기는 Node의 파일 읽기 권한을 지원하는 버전이 필요합니다. 작성 모델은 해당 사례의 요청·맥락과 MPW 작성 지침을 받고, 참조 문서와 작성용 스크립트 다섯 개만 복사한 디렉터리에서 도구를 사용합니다. 호스트 셸·MCP·검색·임의 파일 읽기 권한은 제공하지 않습니다. 채점표와 원 응답·리뷰는 바깥에서 보관·채점합니다. 요약 JSON은 기존 `revision.installed_skill` 대신 `revision.writer_skill_sha256`에 평가에 사용한 스냅샷의 해시를 기록합니다.
+
+`--ids`는 일부 사례 선택, `--concurrency`·`--timeout`은 실행 한도, `--out`은 빈 결과 디렉터리, `--dry-run`은 실행 계획 확인에 사용합니다. 모델 한 종의 의미 판정은 `--reviews`로 전달합니다. `--runner-command`는 테스트나 사용자 정의 수집기용이며 기본 작성기의 격리 증명을 적용할 수 없습니다. 요약에는 `custom-unverified`로 기록합니다. 원 응답이 없으면 `not_run`, 의미 검토가 남으면 `needs_review`입니다.
 
 ```sh
 python3 scripts/check_behavioral_responses.py \
