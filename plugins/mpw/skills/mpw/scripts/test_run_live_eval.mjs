@@ -136,6 +136,7 @@ try {
   const probed = spawnSync(process.execPath, [script, "--models", "test-model", "--cases", probeCases, "--out", probeOut, "--runner-command", `${process.execPath} ${probe} {prompt_file} {out_file}`], { encoding: "utf8" });
   assert.equal(probed.status, 3, probed.stderr + probed.stdout);
   const probeResponses = JSON.parse(fs.readFileSync(path.join(probeOut, "responses-test-model.json"), "utf8"));
+  assert.deepEqual(probeResponses.map(item => item.id), ["where"], "a contaminated custom response cannot be scored");
   for (const item of probeResponses) {
     assert.equal(item.response.startsWith(fs.realpathSync(probeOut)), false, item.response);
     assert.match(item.response, /mpw-live-eval-work-/);

@@ -53,7 +53,7 @@ export const CODE_REGISTRY = Object.freeze({
   slotName: { code: "token/slot-name", severity: { native: "warning", assembled: "warning" }, intent: "Flag a layer-line token that names the slot (hair color, passersby, road surface) instead of the thing shown." },
   mixLine: { code: "mix/line", severity: { native: "warning", assembled: null }, intent: "Flag a layer line with no English frame, or a spaced original-language phrase outside Expression and Style or twice in one line (image-brief.md §2)." },
   mixUnlisted: { code: "mix/unlisted", severity: { native: "warning", assembled: null }, intent: "Flag original-language words that no lexicon row, look card or fixed-lines.md carries." },
-  mixRenamed: { code: "mix/renamed", severity: { native: "warning", assembled: null }, intent: "Flag one thing called by two names: another alias of a line-head token written outside its line." },
+  mixRenamed: { code: "mix/renamed", severity: { native: "warning", assembled: null }, intent: "Flag one thing called by two names: another alias on a different line, or an English gloss introducing the token’s own description." },
   mixCulture: { code: "mix/culture", severity: { native: "warning", assembled: null }, intent: "Flag a photo term from the other culture's column of fixed-lines.md (白飛び in a KR or CN scene) unless it is shorter than the scene column's word in the same row (高光 in a JP scene), the culture read from the Finish tokens, or from the language of the line heads and sentence words when there are none. Also flag a person photo whose Finish heads are only the US·FR row in a KR, CN or JP scene (references/image/production.md)." },
   mixDropped: { code: "mix/dropped", severity: { native: "warning", assembled: "warning" }, intent: "With --source: flag original-language names of the layer prompt that are missing from its flattened form for another engine, or replaced by another alias of the same dictionary row." },
   mixThin: { code: "mix/thin", severity: { native: "warning", assembled: null }, intent: "Flag a KR, CN or JP photo prompt that barely mixes: no Finish layer in a person photo prompt, an owner (한복, 고궁) called without any of its part names in the original language, few original-language line heads, no photo term (either column) in Optics or Camera, or no expression word in Expression. For --engine seedream, midjourney and soul (one paragraph, no line heads): a person photo in a KR, CN or JP scene with fewer than three original-language words (engine-levers.md §3)." },
@@ -989,11 +989,14 @@ function inspectMix(result, instruction) {
       const key = mixKey(alias);
       const latin = !NATIVE_CHAR.test(alias);
       if (key.length < 2 || (latin && alias.split(/\s+/u).length < 2 && alias.length < 7) || own.includes(key) || key.includes(own)) continue;
-      if (aliasPattern(alias, true).test(outside)) renamed.push(`${item.head} / ${alias}`);
+      const gloss = latin && NATIVE_CHAR.test(item.head) && item.section !== "Finish" &&
+        /^[a-z][a-z -]*$/iu.test(alias) &&
+        new RegExp(`^(?:(?:use|apply|borrow|add|create)\\s+)?(?:(?:the|a|an)\\s+)?(?:use of (?:the )?)?${escapeRegExp(alias)}(?![\\p{L}\\p{N}])`, "iu").test(item.sentence.trim());
+      if (gloss || aliasPattern(alias, true).test(outside)) renamed.push(`${item.head} / ${alias}`);
     }
   }
   if (renamed.length) {
-    emit(result, CODE_REGISTRY.mixRenamed, `One thing is called by two names: ${[...new Set(renamed)].slice(0, 3).join(" | ")}`, { hint: "Call a thing the same way from the first line to Finish: use the line-head token again, or the English name only if the thing has no row (image-brief.md §2 rule 3)." });
+    emit(result, CODE_REGISTRY.mixRenamed, `One thing is called by two names: ${[...new Set(renamed)].slice(0, 3).join(" | ")}`, { hint: "Keep the original-language name. Replace its English gloss with what is visible: position, extent, surface or light (image-brief.md §2.1)." });
   }
   inspectParts(result, sections, lines, first, instruction, sources);
   // One photo-term column a prompt: the Finish tokens name the culture row (KR, CN or 단서 없음 the KR·CN column, JP the JP column); US·FR tokens, nothing is read.
@@ -1069,9 +1072,9 @@ function inspectMix(result, instruction) {
 // engine-levers.md §3 keeps original-language names inside the English sentences of these engines' paragraphs (Nano Banana's cell limits them, so it is not read).
 // A one-paragraph prompt has no line heads to count, so only the original-language words in the text are: a person in a KR, CN or JP scene with fewer than three is the flattening this rule exists to stop.
 const MIX_ENGINES = new Set(["seedream", "midjourney", "soul"]);
-const PERSON_WORD = /\b(?:woman|man|girl|boy|she|he|her|his)\b/iu;
+const PERSON_WORD = /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|lad(?:y|ies)|she|he|her|his)\b/iu;
 // Only a person's culture ("Korean woman") or a KR, CN, JP place counts; a bare adjective ("Japanese selvedge denim" in Paris) does not.
-const ASIAN_SCENE = new RegExp(`\\b(?:(?:korean|chinese|japanese)\\s+(?:\\w+\\s+){0,2}?(?:woman|women|man|men|girl|boy|lady|model|student|person)|${ASIAN_PLACE_WORDS}|wong kar-wai)\\b`, "iu");
+const ASIAN_SCENE = new RegExp(`\\b(?:(?:korean|chinese|japanese)\\s+(?:\\w+\\s+){0,2}?(?:wom[ae]n|m[ae]n|girls?|boys?|lad(?:y|ies)|models?|students?|persons?|people)|${ASIAN_PLACE_WORDS}|wong kar-wai)\\b`, "iu");
 function inspectEngineMix(result, instruction) {
   if (!MIX_ENGINES.has(result.engine) || !PERSON_WORD.test(instruction) || !ASIAN_SCENE.test(instruction)) return;
   const chunks = chunksOf(unquote(instruction));
@@ -1162,7 +1165,14 @@ function inspectEngine(result, instruction, sections) {
   const headed = sections.filter((section) => section.name);
   if (headed.length >= 2) {
     if (engine === "seedream") {
-      const workLines = headed.flatMap((section) => section.lines).filter((line) => LAYER_LINE.test(line));
+      const workLines = headed.flatMap((section) => section.lines).filter(line => {
+        const match = LAYER_LINE.exec(line);
+        if (!match || match[2].includes(" — ")) return false;
+        // A compact label or a dictionary name is evidence of an unflattened work line.
+        // A whole clause before an em dash is also ordinary photographic prose.
+        return mixSources()?.rowsByName.has(mixKey(match[1])) ||
+          /^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*){0,2}$/u.test(match[1]);
+      });
       if (workLines.length >= 2) emit(result, CODE_REGISTRY.engineLayers, `${workLines.length} work lines (token — sentence) in Seedream sections.`, { hint: "Keep the section headings and write the names in the sentences." });
     } else {
       emit(result, CODE_REGISTRY.engineLayers, `${headed.length} layer headings (## …) in a ${engine} prompt.`, { hint });

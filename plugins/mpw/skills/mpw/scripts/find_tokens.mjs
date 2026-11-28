@@ -352,7 +352,7 @@ const partBlock = (parts, more = 0) => (parts.length
   : '');
 
 // Rows are candidates for one image: the author picks the one that fits (image-brief.md slot table), so the prompt never carries the other rows or a choose-one line.
-export const ROWS_ARE_CANDIDATES = '(layer rows are candidates: for one image pick the row that fits and write it; leave the other candidates and any "choose one" wording out of the prompt.)';
+export const ROWS_ARE_CANDIDATES = '(layer rows are candidates: for one image pick the row that fits and write it; leave the other candidates and any "choose one" wording out of the prompt. Keep the chosen name; describe its visible effect without repeating its translated alias.)';
 
 export function formatText(results, cards = [], candidates = [], { aliases = false } = {}, parts = [], more = 0) {
   const head = cardBlock(cards) + candidateBlock(candidates, cards.length > 0);

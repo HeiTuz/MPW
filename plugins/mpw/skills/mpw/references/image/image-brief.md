@@ -4,10 +4,10 @@
 
 대상을 따로 정하지 않았으면 ChatGPT 웹의 GPT Image에 붙여 넣을 프롬프트를 쓴다(대상 판정은 [surfaces.md](surfaces.md) §0, 직접 API 설정은 [surface-contracts.md](surface-contracts.md) 2.5 §4.3, 2.6 §4.5). 다른 엔진을 지정했으면 이 모양으로 먼저 쓰고 [engine-levers.md](engine-levers.md)로 그 엔진에 편다(표에 없는 엔진은 그 엔진 문서의 형식). 사용자가 형식·제목·순서를 정했으면 그대로 쓴다.
 
-- 이미지 하나에 코드블록 하나. 따로 쓸 프롬프트를 여럿 달라고 하면 블록마다 모든 층을 다시 다 쓴다.
+- 이미지 하나에 코드블록 하나. 블록마다 모든 층을 쓴다. 상품 색상별 컷은 참조색을 컷마다 하나씩 배정한다.
 - 블록 밖에는 꼭 필요한 안내만 한 줄씩 쓴다(첨부할 이미지, 후속 수정에서 고친 문장, 뜻을 몰라 풀어 쓴 토큰). 안내 문서 이름, 절 번호, '예시'라는 말은 쓰지 않는다.
 
-모든 프롬프트는 이 모양이다. 단순한 요청도 같다.
+단순한 요청도 다음 모양을 따른다.
 
 ```
 <첫 줄: 이 사진의 이름이 되는 한 문장>
@@ -45,7 +45,7 @@
 2. **이름은 빠짐없이 원어로.** 장면의 장소·옷·소품·머리·화장·포즈·표정·빛마다 사전을 찾아 행이 있으면 **줄 머리를 그 토큰으로** 쓴다(`プリーツスカート`, `ビニール傘`, `立ち姿`). 어디에나 있는 옷·물건도 원어 이름으로 부른다. 줄 머리의 언어는 장면의 문화가 정한다(일본 거리면 일본어, 단서가 없으면 한국어 행 먼저, [fixed-lines.md](fixed-lines.md) §문화권 고르기). 문장 안에서는 줄 머리로 부른 것과 다른 문화에 고유한 것을 그 이름으로 부르고(`a 立领 and 盘扣`, 한옥 장면의 `文庫本`), 곁들여 말하는 재료·색·일반 사물(velvet, marble, a water glass)만 영어로 둔다.
 3. **한 물건 한 이름.** 원어로 부른 것은 첫 줄부터 Finish까지 그 이름으로 부르고 영어 일반명사(`the book`)나 다른 원어(`茶碗`)로 바꾸지 않는다. 꾸밈말이 붙은 토큰(`紫砂盖碗`)은 물건 이름(`盖碗`)으로 불러도 되고, 그 토큰 줄의 문장은 모습을 풀어 써도 된다. 이름은 §4 슬롯 표에서 정한다.
 4. **양.** 원어는 세지 않고 길이(§1)만 본다. 넘치면 영어 구절을 1항의 출처와 `references/image/fixed-lines.md#압축 낱말`의 같은 뜻 원어로 바이트가 줄 때만 바꾼다. 문화색이 뚜렷한 원어(이름, 표정 구절, 그 말이어야 그 느낌이 나는 문장 속 낱말 空気感·물광·やわらかい影 류)는 바이트가 늘어도 두고 문화색 없는 자리에서 줄인다. 사진 용어 표와 압축 낱말은 바이트가 가장 적은 칸(같으면 장면 칸, 비면 단서 없음), 질감·빛 표는 장면 칸을 쓴다. 영어 자리와 2항의 재료·색·사물은 영어로 두고 장면 사실은 빼지 않는다. 문장마다 영어 뼈대를 남기고 첫 줄은 층에서 쓴 이름만 쓴다. 띄어 쓴 원어 구절(낱말 셋 이상)은 Expression(표정 구절)과 Style(줄 머리 룩을 푼 구절)에만, 줄마다 하나까지다.
-5. **겹쳐 쓰지 않는다.** 같은 뜻을 두 언어로 병기하지 않고, 줄 머리가 부른 것을 같은 줄 문장에서 다른 원어로 다시 부르지 않는다(`하이라이트 롤오프 — … 高光 …`). 토큰 뒤 문장은 번역이 아니라 그 토큰이 화면에 만드는 결과다. 카드·사전 문장을 옮길 때는 이 절의 이름·낱말만 원어로 바꾼다.
+5. **겹쳐 쓰지 않는다.** 줄 머리가 물건·질감·빛의 원어 이름이면 뒤 문장은 위치나 물리적 모습부터 쓴다. 예: `留白 — A small cup sits at lower left; bare paper fills the upper two thirds.` 영어 별칭은 검색에만 쓴다.
 6. 장면과 다른 문화권의 빛·공기 이름도 뜻이 맞으면 쓴다(홍콩 밤거리의 `雨の夜`). 일부 수정은 원문 언어 그대로(§7), 전체 정제는 §11이다.
 
 ## 3. 층 고르기
@@ -127,7 +127,7 @@
 
 ### 사용자가 준 것
 
-- 사용자가 준 룩 이름·정밀 토큰은 토큰 자리에 그대로(음차는 사전의 원어 표기로: 신중식 → 新中式, 코모레비 → 木漏れ日) 두고, 문장으로 화면 결과를 풀어 보강한다. 사전에 없고 뜻도 모르면 영어로 풀고 블록 밖에 한 줄로 알린다. 그냥 설명하는 말(그림자 부드럽게, 물결 그림자)은 영어 토큰으로 옮겨 문장으로 푼다.
+- 사용자가 준 룩 이름·정밀 토큰은 토큰 자리에 그대로(음차는 사전의 원어 표기로: 신중식 → 新中式, 코모레비 → 木漏れ日) 두고, 문장으로 화면 결과를 풀어 보강한다. 명시한 원어 이름도 문안에 남긴다. 사전에 없고 뜻도 모르면 영어로 풀고 블록 밖에 한 줄로 알린다. 그냥 설명하는 말(그림자 부드럽게, 물결 그림자)은 영어 토큰으로 옮겨 문장으로 푼다.
 - 사용자가 준 문구, 수량, 비율, 지킬 것, 뺄 것은 빠짐없이 맞는 층에 넣는다.
 
 ### 토큰 찾기
@@ -155,7 +155,7 @@
 
 ### 비워 둔 층
 
-- 비워 둔 층은 이미지의 목적과 이미 정해진 층에 맞게 구체적으로 지어 채운다. 화면에 보이는 층은 비워 두지 않는다.
+- 비워 둔 층은 이미지의 목적과 이미 정해진 층에 맞게 구체적으로 지어 채운다. 비교 컷은 지정 축만 채운다.
 - 한 슬롯에 값이 둘 이상이면 이 순서에서 앞선 것을 쓴다: 사용자가 말한 값 → (사진 추출이면) 사진에 보이는 값 → 고른 장면 세트의 값 → 고른 갈래의 카드 줄 → 카드의 고정 사실 → [fixed-lines.md](fixed-lines.md)의 고정 몫(카드 `끄는 고정 몫`이 끈 슬롯에는 붙이지 않는다) → 토큰 찾기로 찾은 검색 행 → 지어 채운 값. 카드나 세트가 없으면 그 단계는 건너뛴다.
 - 층끼리 맞춘다. 밤이면 Light와 Optics가 같은 밤이고, 비가 오면 Outfit의 원단이 젖고, Style의 팔레트가 Outfit과 Scene의 색과 같다.
 
@@ -228,12 +228,13 @@
 If a model reference is provided, the woman in this photo is that model: take only the <얼굴형> and <이목구비> from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, <인물 설정>. <비율 문장>
 ```
 
-- `<얼굴형>`·`<이목구비>`와 `<비율 문장>`(`In either case…`)의 행은 [fixed-lines.md](fixed-lines.md) §문화권 고르기가 정한다. 비율 문장은 성인 인물에만 쓴다(아이·학생이면 뺀다).
+- `<얼굴형>`·`<이목구비>`와 `<비율 문장>`(`In either case…`)의 행은 [fixed-lines.md](fixed-lines.md) §문화권 고르기가 정한다. 성인 기본 비율은 표에서 그대로 채운다. 예컨대 남성의 영어 문장은 `In either case he has natural 7.5-head proportions and level shoulders.`다. 아이·학생이면 뺀다.
 - `<인물 설정>`이 인물을 정하는 자리다. 사용자가 인물을 지정했으면 그 설정을, 지정하지 않았으면 아래 기본 인물(문화권 공식)을 쓴다. 문단의 "woman"·"her"·"she"는 남성이거나 성별을 정하지 않았으면 첫 줄의 지칭에 맞춰 "man"·"his"·"he"나 "person"·"their"·"they"로 바꿔 쓴다. 남성이면 마지막 비율 문장은 남성용 문장으로 바꿔 쓴다([fixed-lines.md](fixed-lines.md) 남성 인물). `create a new person suited to the scene` 원문은 사용자가 인물을 정하지 않은 범용 템플릿을 달라고 했을 때만 쓴다.
 - 호출자·사용자가 그대로 붙여 넣으라고 완성 문단(저장된 아이덴티티 문단 등)을 주면 그 문단을 글자 그대로 이 구획에 넣는다. 그 문단에 나이가 없어도 나이를 덧붙이거나 고치지 않는다(§9-2의 나이 확인은 내가 지은 인물에만 해당한다). 외모·분위기 값만 준 경우는 이 예외가 아니라 아래 기본 인물 규칙을 따른다. 아이·학생에 관한 §6의 지킴은 이 예외와 무관하게 그대로다.
 - 얼굴형·이목구비·타고난 피부색(fair, pale, tan, 冷白皮처럼 사람의 속성)·나이는 조건절 안에만 쓴다. 체형 비율은 같은 문단의 `In either case` 문장 한 곳에만 쓴다. 타고난 생김새(애교살의 볼록함 자체, 입술 두께, 눈매)도 쓰지 않는다. 화장이 만든 피부 마감(porcelain finish, glass skin, matte base)은 Hair and makeup에, 빛이 피부에 만든 결과(sun-warmed glow on the skin, neon tint on the cheek)는 Light·Style에 쓸 수 있다. 화장과 스타일링으로 만든 것(블러셔, 립 색과 마감, 아이라인, 눈썹을 채운 모양, 헤어 커트와 색)은 쓴다.
 - 참조의 고개 각도와 시선을 그대로 따르지 않도록 Expression이나 Pose에 장면에 맞는 각도와 시선을 쓴다.
-- 사용자가 모델 사진을 첨부한다고 했는데 이 대화에 이미지가 없으면 블록 밖에 한 줄로 인물 사진을 함께 첨부하라고 알린다.
+- 사용할 모델 사진이 아직 없으면 블록 밖에 한 줄로 첨부를 안내한다.
+- 참조 사진을 못 봤으면 맡긴 축만 고정한다(`Keep the hairstyle from Image 1.`). 색·기장·가르마를 추측하지 않는다.
 - 따로 `## Person` 층은 두지 않는다.
 
 ### 새 커플 사진
@@ -254,7 +255,7 @@ If a model reference is provided, the woman in this photo is that model: take on
 
 ## 6. 화면 글자와 지어내지 않는 것
 
-- 정확한 문구: 사용자가 준 문구를 따옴표 안에 한 글자도 바꾸지 않고 한 번만 쓴다. 그 줄에 위치, 크기, 서체, 또렷하게 읽힐 것, 한 번만 나온다는 것을 함께 쓰고, 다른 글자가 없다는 문장을 같은 층에 한 줄 둔다. 글자는 `Text`나 `Label` 같은 층에 모은다.
+- 정확한 문구는 `Text`나 `Label` 층에 따옴표로 한 번만 쓴다. 위치·크기·서체·가독성과 화면에 한 번만 표시할 것을 지정한다. 다른 글자는 배제하고 줄 머리와 Keep에 카피를 되풀이하지 않는다.
 - 사용자가 문구를 주지 않았으면 글자를 지어내지 않는다. 간판·포장·화면은 `no readable lettering`처럼 보이는 상태로 쓴다.
 - 브랜드·제품명(카메라, 필름, 패션, 소품 등)은 룩을 가리키는 말로 쓸 수 있다. 로고와 상표 글자는 새로 그리지 않는다(사용자가 지키라고 한 제품·의상 참조의 실제 로고·라벨은 그대로 둔다. 사진 속 로고는 §12.4). 실존 인물의 이름은 스타일을 가리킬 때만 쓰고(예: Godard, Jane Birkin), 그 사람의 얼굴이나 몸을 닮게 하는 용도로는 쓰지 않는다.
 - 첨부하지 않은 참조를 말하지 않는다(reference, same face). `## Identity Reference` 구획만 예외다.
@@ -274,7 +275,7 @@ If a model reference is provided, the woman in this photo is that model: take on
 
 모양은 §1과 같다. 첫 줄은 `Edit the attached photo of <무엇>.`이고, 바꿀 곳마다 층 하나, 마지막에 `## Keep` 층을 둔다.
 
-- 바꿀 층에는 바꿀 대상과 위치, 바뀐 뒤의 모습(빛을 받는 모습까지)을 쓴다.
+- 바꿀 대상·위치·결과를 쓴다. 지정 색명이면 그 말만 쓴다(HEX 추가 금지).
 - `## Keep`에는 사용자가 지키라고 한 것 전부와 바뀌면 티 나는 것 한두 개(얼굴, 제품 형태, 원본 크롭, 빛 방향)를 쓴다. 금지 문장은 Keep에만 둔다. 바꾸라고 한 것은 Keep에 넣지 않는다.
 - 편집에서는 비운 층을 지어 채우지 않는다. 요청하지 않은 조명·피부 결·입자·소품을 더하지 않고, 사진에 이미 보이는 외형을 다시 묘사하지 않는다.
 - 로컬 파일 경로를 첨부 대신 쓰지 않는다. 픽셀 단위로 같게 남는다고 약속하지 않는다.
@@ -348,7 +349,7 @@ shoes and bag — Black leather loafers with a low heel, and a small black leath
 matte finish — The tights have a soft matte surface, with only a faint highlight line running down the front of each shin.
 
 ## Props and nails
-아아 — An iced americano in a clear plastic cup held in the right hand at hip height: dark coffee, faceted ice and fine beads of condensation wetting her fingertips.
+아아 — Dark coffee and faceted ice show through the clear cup in her right hand at hip height. Fine beads of condensation wet her fingertips.
 시럽 네일 — Short almond nails in a translucent blush jelly that shows the pale nail bed, each topped with a thick 물광 coat that catches one small highlight.
 
 ## Pose
@@ -416,7 +417,7 @@ paper coffee cup — A white paper take-out cup with a plain brown sleeve and fl
 still body — She does not move: the coffee stays at her chest, the left hand stays deep in the coat pocket, and only the steam and the rain around her are in motion.
 
 ## Style
-重庆森林 — Chungking Express city mood: saturated neon color, a lone still figure, and everything around her streaking past.
+重庆森林 — Saturated neon surrounds one still figure while the crowd streaks past her.
 palette — Crimson silk, black wool, wet black asphalt, with red and green neon light and nothing pastel or daylight-white anywhere in the frame.
 
 ## Scene
@@ -727,12 +728,12 @@ If a model reference is provided, the woman in this photo is that model: take on
 両手持ち — Both elbows stay bent close to her ribs and both hands hold the スマホ at waist-to-chest height at frame left, well below the chin and clear of her face.
 
 ## Style
-日常スナップ — An everyday snapshot of an ordinary person caught between errands, in plain clothes and an unposed stance.
+日常スナップ — She pauses between errands in plain clothes, her weight still on the foot that just landed.
 palette — The white of the 白シャツ, the black ベスト and ショルダーバッグ, gray asphalt, yellow and green awnings, an orange, green and red striped sign and a sky washed out to white.
 
 ## Scene
 商店街 — A narrow street of small two- and three-story shops recedes behind her, with a yellow awning at left, green awnings on both sides, shuttered fronts at frame right and a parked bicycle with a basket beside an outdoor air-conditioner unit.
-コンビニ — A convenience store at upper left has a sign of orange, green and red bands carrying a mark too small to read.
+コンビニ — At upper left, orange, green and red bands run above the shopfront; the mark on the sign is too small to read.
 電柱 — Concrete poles line the right side and recede down the street, with 電線 criss-crossing the white sky between them.
 通行人 — About eight small, sharp figures in dark jackets walk the street and the sidewalks, several carrying white plastic bags or backpacks, a person in a dark hoodie rides a ママチャリ left of center, and a silver minivan comes up the far end of the street.
 マンホール — A round iron cover sits in the gray asphalt at lower left beside diagonal white lane lines and a strip of green paint at the far left edge.

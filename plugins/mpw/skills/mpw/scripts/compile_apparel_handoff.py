@@ -28,7 +28,7 @@ def normalize_color_identity(value: Any) -> str:
 
 
 def _basename(value: Any, field: str) -> str:
-    if not isinstance(value, str) or not value or Path(value).name != value or value in {".", ".."}:
+    if not isinstance(value, str) or not value or "/" in value or "\\" in value or value in {".", ".."}:
         raise CompileError(f"{field} must be one non-empty basename")
     return value
 

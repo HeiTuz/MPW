@@ -45,7 +45,7 @@ FORBIDDEN_KEYS = {
     "user_id",
 }
 PATH_VALUE_RE = re.compile(
-    r"(?<![\w/])(?:~/(?:[^\s]+)|/+(?:Users|home|tmp|var|private|Volumes)/[^\s]+|[A-Za-z]:\\[^\s]+|file://[^\s]+|data:image/[^\s]+)",
+    r"(?<![\w/])(?:~/(?:[^\s]+)|/+(?:Users|home|tmp|var|private|Volumes)/[^\s]+|/(?:[\w.~-]+/)+[\w.~-]+|/[\w~-][\w.~-]*\.[^\W\d_][\w]*|[A-Za-z]:[/\\][^\s]+|file://[^\s]+|data:image/[^\s]+)",
     re.IGNORECASE,
 )
 FILE_DEPENDENCY_RE = re.compile(
@@ -77,6 +77,17 @@ def _type_matches(value: Any, expected: str) -> bool:
     return False
 
 
+def _json_equal(left: Any, right: Any) -> bool:
+    """Deep JSON equality for const/enum; Python == conflates True with 1."""
+    if isinstance(left, bool) != isinstance(right, bool):
+        return False
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(_json_equal(left[key], right[key]) for key in left)
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(_json_equal(one, other) for one, other in zip(left, right))
+    return left == right
+
+
 def _resolve_ref(root_schema: dict[str, Any], ref: str) -> dict[str, Any]:
     if not ref.startswith("#/"):
         raise ValueError(f"external_ref_not_supported:{ref}")
@@ -93,10 +104,10 @@ def _schema_errors(value: Any, schema: dict[str, Any], root_schema: dict[str, An
     if "$ref" in schema:
         errors.extend(_schema_errors(value, _resolve_ref(root_schema, schema["$ref"]), root_schema, path))
 
-    if "const" in schema and value != schema["const"]:
+    if "const" in schema and not _json_equal(value, schema["const"]):
         errors.append(f"{path}: expected_const:{schema['const']!r}")
         return errors
-    if "enum" in schema and value not in schema["enum"]:
+    if "enum" in schema and not any(_json_equal(value, option) for option in schema["enum"]):
         errors.append(f"{path}: expected_one_of:{schema['enum']!r}")
         return errors
 
@@ -167,6 +178,12 @@ def _schema_errors(value: Any, schema: dict[str, Any], root_schema: dict[str, An
         pattern = schema.get("pattern")
         if pattern and not re.search(pattern, value):
             errors.append(f"{path}: pattern_mismatch:{pattern}")
+        elif pattern and value.endswith("\n") and pattern.endswith("$"):
+            # Python's $ also matches right before one final newline; the
+            # ECMA-262 regex JSON Schema references does not. An end-anchored
+            # pattern must reach the true end of the value.
+            if not any(match.end() == len(value) for match in re.finditer(pattern, value)):
+                errors.append(f"{path}: pattern_trailing_newline:{pattern}")
 
     if isinstance(value, float) and not math.isfinite(value):
         errors.append(f"{path}: non_finite_number")

@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { codexPluginRoot } from "./check_install_parity.mjs";
+import { stageWriterSkill } from "./live_eval_writer.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const defaultCases = path.join(root, "scripts/fixtures/behavioral/cases.json");
@@ -68,21 +68,6 @@ function slug(value) {
   return value.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[.-]+|[.-]+$/g, "") || "model";
 }
 
-function installedSkill() {
-  const codexHome = process.env.CODEX_HOME || path.join(os.homedir(), ".codex");
-  const pluginRoot = codexPluginRoot(codexHome);
-  const location = pluginRoot ? path.join(pluginRoot, "skills", "mpw") : path.join(codexHome, "plugins", "cache", "heituz", "mpw");
-  try {
-    const actual = fs.realpathSync(location);
-    const skill = fs.readFileSync(path.join(actual, "SKILL.md"), "utf8");
-    const frontmatter = skill.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    const version = frontmatter?.[1].match(/^\s*version:\s*["']?([^\s"']+)/m)?.[1] ?? "unknown";
-    return { path: actual, version };
-  } catch (error) {
-    return { path: location, version: "unavailable", error: error.message };
-  }
-}
-
 // Reuse the checker's schema before any runner can spend time or money.
 // Validate the full review file before --ids filtering, including duplicate ids.
 function preflightInputs(options) {
@@ -130,9 +115,9 @@ function promptFor(item) {
   return item.context ? `${item.request}\n\n${item.context}` : item.request;
 }
 
-function runnerSpec(options, values, prompt) {
+function runnerSpec(options, values) {
   if (options.runnerCommand === null) {
-    return ["codex", "exec", "-m", values.model, "--ephemeral", "--skip-git-repo-check", "-s", "read-only", "-C", values.cwd, "-o", values.out_file, prompt];
+    return [process.execPath, path.join(root, "scripts/live_eval_writer.mjs"), values.model, values.skill, values.prompt_file, values.out_file];
   }
   return commandWords(options.runnerCommand).map((word) => word.replace(/\{(model|prompt_file|out_file|cwd)\}/g, (_, key) => values[key]));
 }
@@ -188,16 +173,23 @@ async function main() {
   if (options.dryRun) {
     for (const job of jobs) {
       const folder = path.join(out, job.modelSlug, `${job.caseIndex + 1}-${slug(job.item.id)}`);
-      const values = { model: job.model, cwd: path.join(folder, "cwd"), prompt_file: path.join(folder, "prompt.txt"), out_file: path.join(folder, "response.txt") };
-      console.log(displayCommand(runnerSpec(options, values, promptFor(job.item))));
+      const values = { model: job.model, skill: path.join(folder, "skill"), cwd: path.join(folder, "cwd"), prompt_file: path.join(folder, "prompt.txt"), out_file: path.join(folder, "response.txt") };
+      console.log(displayCommand(runnerSpec(options, values)));
     }
     return 0;
   }
   if (fs.existsSync(out) && fs.readdirSync(out).length) throw new Error(`result directory is not empty: ${out}`);
   fs.mkdirSync(out, { recursive: true });
-  // Criteria and reviews stay in the result directory; model working directories live elsewhere
-  // so a tool-using model cannot reach them through a relative path from its cwd.
+  // Only the restricted writer snapshot is visible to default model tools.
   const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "mpw-live-eval-work-"));
+  try {
+    return await collect(options, cases, reviews, slugs, out, jobs, workRoot);
+  } finally {
+    fs.rmSync(workRoot, { recursive: true, force: true });
+  }
+}
+
+async function collect(options, cases, reviews, slugs, out, jobs, workRoot) {
   const evaluatedCases = path.join(out, "cases.json");
   fs.writeFileSync(evaluatedCases, `${JSON.stringify({ cases }, null, 2)}\n`);
   let reviewFile = null;
@@ -207,8 +199,9 @@ async function main() {
   }
   const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" });
   if (head.status !== 0) throw new Error(`git rev-parse HEAD failed: ${head.stderr.trim()}`);
-  const installed = installedSkill();
-  const revision = `source=${head.stdout.trim()}; installed=${installed.path}@${installed.version}`;
+  const skill = path.join(workRoot, "writer-skill");
+  const skillDigest = options.runnerCommand ? null : stageWriterSkill(root, skill);
+  const revision = `source=${head.stdout.trim()}; writer_skill_sha256=${skillDigest ?? "custom-runner"}`;
   const records = [];
   await pool(jobs, options.concurrency, async (job) => {
     const folder = path.join(out, job.modelSlug, `${job.caseIndex + 1}-${slug(job.item.id)}`);
@@ -217,10 +210,10 @@ async function main() {
     fs.mkdirSync(cwd, { recursive: true });
     fs.mkdirSync(folder, { recursive: true });
     const prompt = promptFor(job.item);
-    const values = { model: job.model, cwd, prompt_file: path.join(work, "prompt.txt"), out_file: path.join(work, "response.txt") };
+    const values = { model: job.model, skill, cwd, prompt_file: path.join(work, "prompt.txt"), out_file: path.join(work, "response.txt") };
     fs.writeFileSync(values.prompt_file, prompt);
     fs.writeFileSync(path.join(folder, "prompt.txt"), prompt);
-    const command = runnerSpec(options, values, prompt);
+    const command = runnerSpec(options, values);
     const result = await runCommand(command, cwd, options.timeout, path.join(folder, "stdout.log"), path.join(folder, "stderr.log"));
     let response = "";
     if (!result.error && !result.timedOut && result.code === 0) {
@@ -234,9 +227,9 @@ async function main() {
     else if (result.error) reason = result.error;
     else if (result.code !== 0) reason = `runner exited ${result.code}${result.signal ? ` (${result.signal})` : ""}`;
     else if (!response.trim()) reason = "empty response";
+    else if (options.runnerCommand && criteriaAccess) reason = "custom runner log contains grading material";
     records.push({ model: job.model, id: job.item.id, command, folder, status: reason ? "not_run" : "collected", reason, launchError: Boolean(result.error), criteriaAccess, response: reason ? null : response });
   });
-  fs.rmSync(workRoot, { recursive: true, force: true });
   const summaries = [];
   const launchErrors = records.filter((record) => record.launchError).map(({ model, id, reason }) => ({ model, id, reason }));
   for (const [index, model] of options.models.entries()) {
@@ -252,7 +245,7 @@ async function main() {
     try { counts = JSON.parse(checked.stdout).counts; } catch { /* checker error appears in summary */ }
     summaries.push({ model, responses: responseFile, checker_exit: checked.status ?? 2, counts, failures: modelRecords.filter((record) => record.reason).map(({ id, reason }) => ({ id, reason })), criteria_access_suspected: modelRecords.filter((record) => record.criteriaAccess).map(({ id }) => id), checker_error: checked.error?.message ?? (checked.stderr.trim() || null) });
   }
-  const summary = { cases: options.cases, evaluated_cases: evaluatedCases, selected_ids: cases.map((item) => item.id), revision: { source_head: head.stdout.trim(), installed_skill: installed }, runner: options.runnerCommand ?? "codex exec", launch_errors: launchErrors, results: summaries };
+  const summary = { cases: options.cases, evaluated_cases: evaluatedCases, selected_ids: cases.map((item) => item.id), revision: { source_head: head.stdout.trim(), writer_skill_sha256: skillDigest }, writer_isolation: options.runnerCommand ? "custom-unverified" : "request-only-restricted-tools", runner: options.runnerCommand ?? "chat/completions", launch_errors: launchErrors, results: summaries };
   fs.writeFileSync(path.join(out, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
   console.log(`results: ${out}`);
   for (const item of summaries) console.log(`${item.model}: checker=${item.checker_exit} ${JSON.stringify(item.counts)}${item.failures.length ? ` not_run=${JSON.stringify(item.failures)}` : ""}${item.criteria_access_suspected.length ? ` criteria_access_suspected=${JSON.stringify(item.criteria_access_suspected)}` : ""}`);
