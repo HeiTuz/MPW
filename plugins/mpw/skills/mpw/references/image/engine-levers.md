@@ -19,7 +19,7 @@
 |---|---|
 | `[실측]` | 이 레포가 생성해서 잰 결과다. Soul 2는 [soul-v2-director.md](soul-v2-director.md)의 유료 스모크 라운드를 쓴다(2026-07 실측) |
 | `[공식]` | 엔진 공식 문서가 권하는 방식이다. 근거와 확인일은 [surface-evidence.md](surface-evidence.md) §7에 있다(Seedream 5 Pro 2026-08-02 확인, Nano Banana 2026-10-02 확인) |
-| `[Iris]` | Iris 저자가 프리셋과 README에서 쓰고 효과가 있다고 주장한 문구다. 생성으로 확인된 적 없다 |
+| `[Iris]` | Iris 프리셋·문서·컴파일러에서 가져온 방식이다. MPW의 생성 대조는 없다 |
 | `[문서]` | 그 엔진의 MPW 문서가 정한 문법이다. 값과 근거는 그 문서에 있다 |
 | `[미검증]` | 칸을 채우려고 정한 문구다. 근거가 없다 |
 
@@ -29,7 +29,7 @@
 
 층 문안의 문장을 이 표의 순서로 이어 붙여 그 엔진의 형식을 만든다. 이어 붙일 때 원어는 이 규칙을 따른다(이 문단은 엔진 형식으로 펼 때 원어를 남기는 규칙의 정본이다. 원어의 자리·양·이름은 image-brief.md §2.1이 정본이고, 다른 문서는 이 둘을 가리킨다).
 
-- **펴는 것은 모양이지 원어가 아니다.** 층 헤더(`## 층`)와 `토큰 — ` 줄 머리를 없애고 문장으로 잇는 것이 '펴기'다. 원어를 영어로 번역하는 일이 아니다. 행의 형식 칸이 정한 문장 뼈대(대개 영어)는 그대로 두고, image-brief.md §2.1이 정한 원어(문화에 속한 것의 이름, 사전 토큰, 표정의 기색 낱말, 사진 용어, 질감·빛 낱말)를 그 문장 안에 그대로 둔다. §5 장치 칸의 문구는 칸에 적힌 그대로 쓴다.
+- **펴는 것은 모양이지 원어가 아니다.** 작업용 층 헤더와 `토큰 — ` 머리를 떼고 대상 형식에 맞게 문장을 잇는다. 원어를 영어로 번역하는 일이 아니다. 행의 형식 칸이 정한 문장 뼈대(대개 영어)는 그대로 두고, image-brief.md §2.1이 정한 원어(문화에 속한 것의 이름, 사전 토큰, 표정의 기색 낱말, 사진 용어, 질감·빛 낱말)를 그 문장 안에 그대로 둔다. §5 장치 칸의 문구는 칸에 적힌 그대로 쓴다.
 - **머리를 떼면 토큰은 문장 안의 이름이 된다.** `正红唇 — A matte…` 줄은 `…a matte 正红唇…`처럼 그 문장의 명사구 안에서 원어로 부르고, 영어 이름으로 바꾸지 않는다. 한 물건은 한 이름이다(§2.1 3항).
 - **형식과 길이가 먼저이고 내용은 줄이지 않는다.** 한 문단, 순서, 길이 상한, 부정 표현 자리는 엔진 행이 이긴다. 원어 낱말도 단어로 센다. 길이가 넘으면 원어가 아니라 일반 묘사의 둘째 문장부터 줄이고(줄이는 순서는 행의 마지막 칸), 미화·메이크업·실사·금지 문장은 빼지 않는다.
 - **예외는 근거가 적힌 엔진뿐이다.** 그 엔진이 원어를 못 읽는다는 근거가 문서에 있을 때만 행의 '원어' 칸이 따로 정하고, 칸에 그 근거를 적는다. 근거 없이 `[문서]`·`[미검증]`이라는 이유로 원어를 영어로 풀지 않는다. 풀어야 하는 엔진에서는 사전 행의 모습 칸·영어 별칭, fixed-lines.md §문장 속 낱말의 '뜻' 칸, §4의 Identity 낱말 꼴에서 가져오고 새로 번역하지 않는다.
@@ -40,13 +40,13 @@
 |---|---|---|---|---|---|
 | GPT Image 웹 | 첫 줄 + `## 층` | 그대로 | 없음(비율은 Camera 줄) | 그대로 | 10,000바이트. image-brief §1 순서 |
 | GPT Image API | 같음 | 그대로 | `size`, `quality` | 그대로 | 32,000자 |
-| Seedream ModelArk(영어) | 한 문단 | 매체 문장, 참조 역할, 몸 비율 문장, 장소와 자세, 소품과 시선, 헤어·메이크업, 의상·레그웨어, 배경과 글자 상태, 빛, Optics, 입자, Camera, 실사 문장, 끝 문장(매체와 금지) | `size`, 출력 형식 | 위 규칙대로 영어 문장 안에 남긴다. 영어 600단어 상한은 길이 권장이고(§5 '언어') 원어를 막는 근거가 아니다. 영어 토큰과 `Black Pro-Mist` 같은 필터·렌즈 상표도 그대로 둔다 | 영어 600단어 미만. 줄이는 순서: 고정 메이크업 줄의 수식어, 배경 인물·소품의 둘째 묘사, 층별 둘째 문장. 룩을 정하는 Optics·Light의 사실과 사용자가 말한 소품은 끝까지 남긴다 |
-| Seedream 豆包·即梦 | 중문 한 문단 | 위와 같음 | UI의 비율 | 중문 토큰과 CN 칸 낱말은 문장의 말이고, KR·JP 원어도 위 규칙대로 그 글자로 남긴다(§5.1 '언어'). 장치 문구는 §5.1 | 표면 상한은 미확인 |
+| Seedream ModelArk(영어) | 한 문단 또는 자연어 섹션 | 매체 문장, 참조 역할, 몸 비율 문장, 장소와 자세, 소품과 시선, 헤어·메이크업, 의상·레그웨어, 배경과 글자 상태, 빛, Optics, 입자, Camera, 실사 문장, 끝 문장(매체와 금지) | `size`, 출력 형식 | 위 규칙대로 영어 문장 안에 남긴다. 600단어는 길이 권장이고(§5 '언어') 원어를 막는 근거가 아니다. 필터·렌즈 상표(`Black Pro-Mist`)도 그대로 둔다 | 줄이는 순서: 고정 메이크업 줄의 수식어, 배경 인물·소품의 둘째 묘사, 층별 둘째 문장. 룩을 정하는 Optics·Light의 사실과 사용자가 말한 소품은 끝까지 남긴다 |
+| Seedream 豆包·即梦 | 중문 한 문단 또는 자연어 섹션 | 위와 같음 | UI의 비율 | 중문 토큰과 CN 칸 낱말은 문장의 말이고, KR·JP 원어도 위 규칙대로 그 글자로 남긴다(§5.1 '언어'). 장치 문구는 §5.1 | 표면 상한은 미확인 |
 | Nano Banana | 서술 문장 몇 개 | 동사 작업 문장(매체), 참조 역할, 용도 한 줄, 배경(Scene), 중간(Light), 전경 인물(Pose, Outfit, Hair and makeup, Expression, Props), 촬영 용어(Camera, Optics, 필름), 실사 | 비율, 해상도 | 짧은 원어 낱말과 한국어 표정 구절은 남길 수 있다. 근거가 있는 예외다: 권장 언어 목록 밖 언어는 결과가 떨어질 수 있다([nano-banana.md](nano-banana.md) 한계) | 용도와 배경 문장부터 줄인다 |
 | Midjourney | 짧은 서술 + 파라미터 | 매체, 피사체와 행동, 의상, 장소와 빛, 색·필름, 파라미터(`--ar` `--oref` `--no` `--raw`) | 파라미터 | 위 규칙대로 짧은 원어 이름을 구절 안에 남긴다(구절은 영어 뼈대). 한 구절이 짧아도 층마다 원어 이름을 하나 이상 남긴다. 필름 이름(`Kodak Vision3 500T`)도 남긴다 | 층마다 한 구절, 룩을 정하는 층(Optics·Light)만 두 구절. 단어 수 경계는 없고 바이트 작성 상한은 surfaces.md §0-1이 정한다 |
 | Soul 2 | 용어 스택 | 구도 관용어, 피사체, 의상, 장소, 빛 관용어, 발색 | `soul_id`, 비율 | 위 규칙대로 짧은 원어 이름을 용어 안에 남긴다(용어 스택은 영어 뼈대). 층마다 원어 이름을 하나 이상 남긴다. 필름 이름은 Soul만 뺀다(발색으로 푼다) | 금지 문장 없음. 바이트 작성 상한은 surfaces.md §0-1이 정한다 |
 
-- 요청이 "Seedream"이라고만 하면 `Seedream ModelArk(영어)` 행이 기본이다(영어 한 문단, 비율은 `size`). 가정한 표면은 블록 밖에 한 줄로 밝힌다. Seedream 5.5를 지정했을 때도 이 행을 쓴다([seedream-5-5.md](seedream-5-5.md)도 층 문안을 이 표로 펴라고 한다). 이 행이 이 레포의 Seedream 문서가 다루는 표면이다(BytePlus ModelArk direct, 영어 문안). Higgsfield `seedream_v5_pro`는 별도 표면이라 문장 형식만 이 행을 쓰고 모델 id·파라미터는 런타임 정의로 확인한다([seedream-5-pro.md](seedream-5-pro.md) 적용 경계). `Seedream 豆包·即梦` 행은 이 레포에 표면 문서가 없는 중국 표면이라 중문 한 문단 형식이 `[Iris]` 수준이고 영어 600단어 기준을 적용하지 않는다. 그 행의 장치 문구는 §5의 영어 칸이 아니라 §5.1의 중문 칸을 쓴다. 5.5에서 그 칸의 효과는 확인되지 않았다.
+- 요청이 "Seedream"이라고만 하면 `Seedream ModelArk(영어)` 행이 기본이다(영어 문안, 비율은 `size`). 가정한 표면은 블록 밖에 한 줄로 밝힌다. Seedream 5.5를 지정했을 때도 이 행을 쓴다([seedream-5-5.md](seedream-5-5.md)도 층 문안을 이 표로 펴라고 한다). 섹션형은 같은 문장을 용도별 `## 제목` 아래에 둔다. 두 형식 모두 원어를 본문에 남긴다. Higgsfield `seedream_v5_pro`는 별도 표면이라 문장 형식만 이 행을 쓰고 모델 id·파라미터는 런타임 정의로 확인한다([seedream-5-pro.md](seedream-5-pro.md) 적용 경계). 豆包·即梦의 중문 한 문단은 `[Iris]`에서 왔다. 영어 길이 권장은 적용하지 않는다. 그 행의 장치 문구는 §5.1의 중문 칸이고, 5.5에서 그 효과는 확인되지 않았다.
 - Soul 2는 Higgsfield의 `soul_2`다. 모델 id가 요청에 이미 있으면 그 id가 라우팅이고, 이 표는 문장 쪽만 맡는다([model-routing.md](model-routing.md) §4).
 - 이 표에 없는 엔진(Flux·Grok Imagine·Higgsfield의 다른 모델 등)은 그 엔진 문서의 형식이 먼저이고, §5의 칸을 가까운 열에서 빌려 쓰지 않는다. 층 문안의 Finish 세 줄과 Identity 조건문(문화권 공식 포함)은 빼지 않고 그 엔진 문서의 형식 안에서 자연어 문장으로 남긴다.
 - 엔진 문서가 정한 문법(Midjourney 파라미터 표기, Soul의 구도 자리, Nano Banana의 참조 슬롯)은 이 표보다 그 문서가 먼저다.
@@ -67,7 +67,7 @@
 
 - 매체 고정·애니·CG 방지: 매체 판별이 사진이면 붙인다. 매체 이름은 image-brief §12.0의 것이다.
 - 필름·입자, 렌즈 왜곡, 화면비: 사진에서 잰 값대로 쓴다. 입자는 보이는 양만 쓰고 안 보이면 칸을 비운다. 광각·셀카 사진이면 렌즈 왜곡 칸을 쓰지 않는다. 화면비는 사진의 비율을 대상 엔진의 설정으로 넘긴다(ModelArk `size`, Midjourney `--ar 4:3`).
-- 얼굴 고정: 사용자가 참조 얼굴을 붙여 같은 연출을 재현할 때만 그 엔진의 '얼굴 고정' 칸을 쓴다(Seedream `Use Image 1 only for the woman's identity…` 문장, Midjourney `--oref`, Soul `soul_id`). 참조가 없으면 그 칸을 쓰지 않고, 문화권 공식을 인물 문장으로 쓰며(나이·성별·체형 인상은 사진대로, `in her early twenties`처럼 넓게: image-brief §12.3) 사진 속 얼굴은 옮기지 않는다.
+- 얼굴 고정: 사용자가 참조 얼굴을 붙여 같은 연출을 재현할 때만 그 엔진의 '얼굴 고정' 칸을 쓴다(Seedream은 §5 칸의 인물별 배정 문장, Midjourney `--oref`, Soul `soul_id`). 참조가 없으면 그 칸을 쓰지 않고, 문화권 공식을 인물 문장으로 쓰며(나이·성별·체형 인상은 사진대로, `in her early twenties`처럼 넓게: image-brief §12.3) 사진 속 얼굴은 옮기지 않는다.
 - Soul은 카메라·필름 상표명 대신 발색으로 쓰고(`crisp digital color, clipped white sky`) anti-cg 줄은 뺀다. Nano Banana는 매체를 동사 문장에 넣는다(`Create a compact digital camera snapshot of …`).
 - 몸 비율·손가락 칸은 사진에 그 대상이 보일 때만 붙인다.
 
@@ -77,9 +77,9 @@
 
 | 효과 | GPT Image | Seedream | Nano Banana | Midjourney | Soul 2 |
 |---|---|---|---|---|---|
-| 매체 고정 | 첫 줄 맨 앞에 매체 이름, 끝 Finish `closer` 줄이 같은 이름을 한 번 더 부른다 · 처음과 끝 · `[문서]`, 효과는 `[Iris]` | 첫 문장이 매체, 끝 문장이 `…as a still from <매체>` · 처음과 끝 · 중요한 것을 앞에 두는 것은 `[공식]`, 끝 반복은 `[Iris]` | 첫 문장을 동사로 `Create a <매체> of …`, 필름·카메라 이름도 쓸 수 있다 · 처음 · `[공식]` | 첫 구절 `<매체>,`. `--raw`는 매체 이름만으로 스타일이 흐를 때만 · 처음과 파라미터 · 구절은 `[미검증]`, `--raw`는 `[문서]` | 용어 스택의 첫 항은 §3의 구도 관용어(`A medium shot of a woman …`)이고 매체는 발색 항 끝에 `a real photograph`로 한 번 쓴다. 필름 상표명은 쓰지 않고 발색으로 쓴다 · 구도 항과 끝 · 상표명이 필름 테두리를 그렸다 `[실측]` |
-| 얼굴 고정 | `## Identity Reference` 조건 문단, `keep her own skin tone` 포함 · 첫 층 · `[문서]` image-brief §5 | `Use Image 1 only for the woman's identity: keep her face shape, facial features and natural skin tone, and do not take her clothes, hair, background or pose from Image 1.` · 매체 문장 바로 뒤 · 이미지마다 역할 하나는 `[공식]`, 옷·배경·자세를 가져오지 않는다는 단서는 `[Iris]` | `Use the attached photo for her face; everything else comes from this description.` · 첫 문장 뒤 · 참조 역할은 `[공식]` | `--oref <url>`(V7, `--ow`는 필요할 때만), V8은 Edit Model(웹은 Attach to prompt, Discord는 파라미터 구간의 `--edit URL1 URL2`) · 파라미터 · `[문서]` midjourney-identity §2 | `soul_id` · 파라미터 · `[문서]` |
-| 몸 비율 | Identity 문단의 마지막 문장(fixed-lines.md 문화권 행의 `<비율 문장>`, 남성이면 남성용 문장) · 첫 층 · `[Iris]` | 얼굴 문장 바로 뒤에 같은 문장 · 둘째 문장 · `[Iris]` | 인물 문장 안에 같은 구절 · 인물 문장 · `[미검증]` | `tall slender figure, small head` · 피사체 구절 · `[미검증]` | 구도 관용어(전신이면 `A full-body shot`, 허리 위면 `A medium shot`)와 `statuesque proportions` · 구도 항 · 수치보다 관용 명칭이 통했다 `[실측]`, 이 구절 자체는 `[미검증]` |
+| 매체 고정 | 첫 줄 맨 앞에 매체 이름, 끝 Finish `closer` 줄이 같은 이름을 한 번 더 부른다 · 처음과 끝 · `[문서]`, 효과는 `[Iris]` | 첫 문장이 매체, 끝 문장이 `…as a still from <매체>` · 처음과 끝 · 중요한 것을 앞에 두는 것은 `[공식]`, 끝 반복은 `[문서]` | 첫 문장을 동사로 `Create a <매체> of …`, 필름·카메라 이름도 쓸 수 있다 · 처음 · `[공식]` | 첫 구절 `<매체>,`. `--raw`는 매체 이름만으로 스타일이 흐를 때만 · 처음과 파라미터 · 구절은 `[미검증]`, `--raw`는 `[문서]` | 용어 스택의 첫 항은 §3의 구도 관용어(`A medium shot of a woman …`)이고 매체는 발색 항 끝에 `a real photograph`로 한 번 쓴다. 필름 상표명은 쓰지 않고 발색으로 쓴다 · 구도 항과 끝 · 상표명이 필름 테두리를 그렸다 `[실측]` |
+| 얼굴 고정 | `## Identity Reference` 조건 문단, `keep her own skin tone` 포함 · 첫 층 · `[문서]` image-brief §5 | `Use Image <번호> for <인물>’s facial structure, feature proportions and natural skin tone.` · 매체 문장 뒤 · 골격·이목구비 비율·본래 피부톤 보존과 의상·배경 분리는 `[Iris]`. 실제 인물·번호·보존 요소는 [seedream-5-pro.md](seedream-5-pro.md) §인물 참조 배정대로 쓴다 | `Use the attached photo for her face; everything else comes from this description.` · 첫 문장 뒤 · 참조 역할은 `[공식]` | `--oref <url>`(V7, `--ow`는 필요할 때만), V8은 Edit Model(웹은 Attach to prompt, Discord는 파라미터 구간의 `--edit URL1 URL2`) · 파라미터 · `[문서]` midjourney-identity §2 | `soul_id` · 파라미터 · `[문서]` |
+| 몸 비율 | Identity 문단의 마지막 문장(fixed-lines.md 문화권 행의 `<비율 문장>`, 남성이면 남성용 문장) · 첫 층 · `[Iris]` | 인물과 참조 역할을 설명한 뒤 같은 문장 · 인물 설명 뒤 · `[Iris]` | 인물 문장 안에 같은 구절 · 인물 문장 · `[미검증]` | `tall slender figure, small head` · 피사체 구절 · `[미검증]` | 구도 관용어(전신이면 `A full-body shot`, 허리 위면 `A medium shot`)와 `statuesque proportions` · 구도 항 · 수치보다 관용 명칭이 통했다 `[실측]`, 이 구절 자체는 `[미검증]` |
 | 미화 메이크업 | Hair and makeup 슬롯 줄(fixed-lines.md) · 헤어 층 · `[Iris]` | 한 문장으로 압축한 메이크업(`Matte base, …, a muted rosy-brown matte lip.`) · 헤어 문장 뒤 · `[Iris]` | 같은 내용의 서술 문장 · 인물 문장 뒤 · `[미검증]` | 낱말 3~4개 · 피사체 구절 · `[미검증]` | 메이크업 용어와 결 토큰. `flawless`·`porcelain`·`glass skin` 같은 미화어는 쓰지 않는다 · 용어 스택 · realism.md §1 `[문서]` |
 | 피부 실사감 | Finish realism 줄 `<realism 토큰> — Ultra-realistic 8K photographic detail: real pores on the skin, …` · 끝 · 꼬리는 `[Iris]`, `8K`는 `[미검증]` | 끝 앞 문장 `Ultra-realistic photographic detail with real skin pores, <옷감> weave and <표면> …` · 끝 앞 · `[Iris]` | `Photorealistic, with natural skin texture and visible pores.` · 끝 · `[미검증]` | 품질은 `--q` 설정이고 `--raw`는 매체 고정 칸의 조건일 때만 · 파라미터 · `[문서]` | 결 토큰 `natural skin texture, visible pores` · 용어 스택 · `[미검증]` |
 | 필름·입자 | Optics `<필름 입자 토큰> — Fine, even film grain … across the whole frame` 한 번(카드·사용자 줄이 굵기를 말했으면 그 줄. 디지털 매체는 fixed-lines.md의 디지털 노이즈 토큰) · Optics · `[Iris]`. GPT의 화면 노이즈 위험은 커뮤니티 보고(surface-contracts.md §3.2.4) | 원문의 입자 줄이 말한 굵기와 규격(`coarse 16mm grain`, 중간 입자 등)을 그대로 옮긴 `<굵기·규격> film grain across the whole frame.` 한 번 · Camera 앞 · `[Iris]` | 스톡 이름과 원문의 굵기를 그대로 옮긴 `with <굵기> film grain` · Optics 문장 · 필름 질감은 `[공식]` | 스톡 이름과 원문의 굵기를 그대로 옮긴 `<굵기> grain` · 색·필름 구절 · `[미검증]` | 상표 없이 원문의 굵기를 그대로 옮긴 `<굵기> grain`. 검정은 층 문안의 palette 사실을 따라 눌린 검정이면 `deep pressed blacks`, 사실이 없을 때만 `softly lifted blacks` · 용어 스택 끝 · `[실측]` |
@@ -90,33 +90,33 @@
 | 글자·로고·워터마크 | 간판은 Scene에 `blurred past reading` 상태로 · Scene · `[문서]` | 끝 문장 `…with no on-screen text, watermark or collage border` · 끝 · `[Iris]` | `the signs glow as unreadable color` · Scene 문장 · 원하는 상태로 쓰는 것은 `[공식]` | `--no text, watermark` · 파라미터 · `[공식]` 문법 | `every surface plain and unlettered` · 용어 스택 · `[실측]` |
 | 손·손가락 | 손이 물건을 쥐면 Props·Pose에 접촉 상태 한 구절(`her fingers wrap around the sleeve`) · 해당 층 · `[미검증]` | 끝 문장에 `…or extra fingers` · 끝 · `[Iris]` | `five fingers wrapped around the cup` · 인물 문장 · `[미검증]` | 없음 | 없음 |
 | 의상 정확도 | Outfit의 원단과 빛 반응 · Outfit · `[문서]` | 원단 이름과 `real fabric drape and weave` · 의상 문장 · `[Iris]` | 원단 이름과 빛 반응 · 의상 문장 · `[미검증]` | 원단 이름 낱말 · 의상 구절 · `[미검증]` | 의상 정확도가 우선한다 · soul-v2-director 지시 우선순위 `[문서]` |
-| 언어 | 영어 뼈대와 원어 이름·낱말(image-brief §2) · `[문서]` | ModelArk는 영어 뼈대에 원어 이름·낱말(§3 규칙), 영어 600단어 미만(원어도 단어로 센다). 600단어 권장은 `[공식]`(2026-08-02 확인)이고 원어를 남기는 쪽은 `[문서]`다. 豆包·即梦·火山의 중국 표면은 중문 `[Iris]`, 그 표면의 권장은 `[미검증]` | 영어 또는 한국어 · `[공식]` 권장 언어 목록 | 영어 뼈대에 짧은 원어 이름(§3 규칙) · `[문서]` | 영어 뼈대에 짧은 원어 이름(§3 규칙) · `[문서]` |
+| 언어 | 영어 뼈대와 원어 이름·낱말(image-brief §2) · `[문서]` | ModelArk는 영어 뼈대에 원어 이름·낱말(§3 규칙), 영어 600단어 미만(원어도 단어로 센다). 권장은 `[공식]`(2026-08-02 확인)이고 원어를 남기는 쪽은 `[문서]`다. 중국 표면은 중문 `[Iris]`, 그 권장은 `[미검증]` | 영어 또는 한국어 · `[공식]` 권장 언어 목록 | 영어 뼈대에 짧은 원어 이름(§3 규칙) · `[문서]` | 영어 뼈대에 짧은 원어 이름(§3 규칙) · `[문서]` |
 
 표 밖 규칙 여섯.
 
-- **고정 장치와 선택 장치.** 칸이 장면의 조건(사람이 있다, 사진 매체다)만 보고 붙이라고 정한 고정 장치(Seedream의 끝 문장 전체: 매체 고정, 실사 문장, 애니·CG 방지, 글자·워터마크, 손가락 꼬리)는 원문에 단서가 없어도 붙인다. 원문에 그 효과의 단서가 있어야 붙는 것은 선택 장치(몸 비율, 필름 입자, 얼굴 고정)다. "원문에 없던 효과는 새로 넣지 않는다"(prompt-conversion.md §3)는 장면의 내용과 선택 장치에 해당한다.
-- **모든 장치는 장면 사실 뒤다.** 장치가 장면 사실(소품, 자세, 의상, 시선)과 부딪히면 장면 사실이 이긴다. 머리카락이 얼굴을 가리는 룩이면 '가림 금지'를 넣지 않고, 광각 룩이면 렌즈 왜곡 칸을 쓰지 않는다.
-- **금지 문장은 칸이 정한 것만 쓴다.** 위 표의 금지 한 문장(애니·CG, 글자·워터마크, 손가락)은 묶음으로 늘려 쓰지 않는다. 사용자가 직접 빼 달라고 한 것은 장치가 아니라 내용이라 그 엔진의 배제 형식으로 쓴다([surface-contracts.md](surface-contracts.md) §4).
+- **고정 장치와 선택 장치.** 칸이 장면의 조건(사람이 있다, 사진 매체다)만 보고 붙이라고 정한 고정 장치(Seedream 끝 문장 전체: 매체 고정, 실사, 애니·CG, 글자·워터마크, 손가락)는 원문에 단서가 없어도 붙인다. 원문에 그 효과의 단서가 있어야 붙는 것은 선택 장치(몸 비율, 필름 입자, 얼굴 고정)다. "원문에 없던 효과는 새로 넣지 않는다"(prompt-conversion.md §3)는 장면의 내용과 선택 장치에 해당한다.
+- **모든 장치는 장면 사실 뒤다.** 장치가 장면 사실(소품, 자세, 의상, 시선)과 부딪히면 장면 사실이 이긴다. 머리카락이 얼굴을 가리는 룩이면 '가림 금지'를 넣지 않고, 광각 룩이면 렌즈 왜곡 칸을 쓰지 않는다. 사용자 명시와 참조 보존(체형·메이크업)도 고정 문구보다 이긴다.
+- **금지 문장은 칸이 정한 것만 쓴다.** 위 표의 금지 한 문장(애니·CG, 글자·워터마크, 손가락)은 묶음으로 늘려 쓰지 않는다. 사용자가 직접 빼 달라고 한 것은 장치가 아니라 내용이라 그 엔진의 배제 형식으로 쓴다([surface-contracts.md](surface-contracts.md) §4). 화면 글자를 요구하면 그 금지 부분을 빼고 내용으로 쓴다.
 - **같은 효과를 두 칸이 내지 않게 한다.** 층 문안이 이미 낸 효과(Finish 줄, 문화권 공식의 비율 문장)를 장치 칸으로 바꿨으면 원래 줄은 뺀다.
 - **입자는 원문의 것을 옮긴다.** 필름 입자의 굵기·규격은 층 문안의 입자 줄이 말한 것을 그대로 옮기고(줄이 없으면 `fine`), 디지털 매체의 노이즈(디지털 노이즈 줄)는 필름·입자 칸을 쓰지 않고 `very fine digital noise only in the darkest parts of the frame` 한 구절로 옮긴다.
 - **저해상 매체는 모공 칸을 쓰지 않는다.** 층 문안의 realism 줄이 `native resolution` 줄이면(fixed-lines.md Finish) '피부 실사감' 칸의 모공 문구(`real skin pores`, `visible pores`)를 붙이지 않고, 그 줄의 매체 해상도를 대상 엔진의 말로 옮긴다(Seedream은 끝 앞 문장 `Soft edges and smeared fine texture, the resolution of a 480-line camcorder.`, Nano Banana와 Soul은 같은 뜻의 서술 한 구절, Midjourney는 `soft low-resolution camcorder frame` 같은 구절).
 
 ### 5.1 Seedream 豆包·即梦 중문 칸
 
-§3의 `Seedream 豆包·即梦` 행에 쓰는 중문 칸이다. 자리와 고정·선택 장치의 구분은 §5의 Seedream 열과 같고 문구만 중문이다. 칸은 `쓰는 문구 · 자리 · 근거 등급` 순서이고 등급은 §5 Seedream 칸을 따른다. 한글·가나가 섞인 중문 문단이 豆包·即梦 표면에서 어떻게 나오는지와 그 표면의 길이·언어 권장은 확인하지 않았다.
+§3의 `Seedream 豆包·即梦` 행에 쓰는 중문 칸이다. 자리와 고정·선택 장치의 구분은 §5의 Seedream 열과 같고 문구만 중문이다. 한글·가나가 섞인 중문 문단이 豆包·即梦 표면에서 어떻게 나오는지와 그 표면의 길이·언어 권장은 확인하지 않았다. 사용자 명시·참조 보존의 우선도 같다.
 
 | 효과 | 쓰는 문구 · 자리 · 근거 등급 |
 |---|---|
-| 매체 고정 | 첫 문장이 매체(`一张1990年代香港电影剧照，用钨丝灯电影负片拍摄。`), 끝 문장이 `像一部…里的一帧`으로 같은 매체를 한 번 더 부른다 · 처음과 끝 · `[Iris]` |
-| 얼굴 고정 | `只用图1确定人物身份：保留她的脸型、五官和自然肤色，不要取用图1的服装、发型、背景或姿势。` 참조를 실제로 붙일 때만 · 매체 문장 바로 뒤 · `[Iris]` |
+| 매체 고정 | 첫 문장이 매체(`一张1990年代香港电影剧照，用钨丝灯电影负片拍摄。`), 끝 문장이 `像一部…里的一帧`으로 같은 매체를 한 번 더 부른다 · 처음과 끝 · `[문서]` |
+| 얼굴 고정 | `保留图<编号>中<人物>的面部骨相、五官比例和自然肤色。` 번호와 인물은 §5 얼굴 고정 칸을 따른다 · 매체 문장 뒤 · `[Iris]` |
 | 몸 비율 | fixed-lines.md 문화권 행의 `<비율 문장>`을 중문으로(CN 행은 `她有7.5头身的比例，小头配直角肩和天鹅颈。`). KR·JP 행은 그 행의 `7.5등신`·`7.5頭身`을 문장 안에 그대로 둔다 · 얼굴 문장 바로 뒤 · `[Iris]` |
 | 미화 메이크업 | 한 문장으로 압축한 메이크업(`无粉感底妆，哑光不泛油光，自然的野生眉，柔和的豆沙唇。`) · 헤어 문장 뒤 · `[Iris]` |
 | 피부 실사감 | `真实的摄影细节：真实的皮肤毛孔、羊毛的织纹和湿漉漉的瓷砖。`처럼 옷감·표면을 장면의 것으로 바꾼다(저해상 매체는 §5 표 밖 마지막 규칙대로 모공 구절을 빼고 그 해상도를 쓴다) · 끝 앞 문장 · `[Iris]` |
 | 필름·입자 | 원문 입자 줄의 굵기·규격을 옮긴 `整个画面是细腻均匀的35mm胶片颗粒。` 한 번 · Camera 앞 · `[Iris]` |
 | 렌즈 왜곡 | `用标准至中长焦镜头拍摄，让她的脸保持自然透视，没有广角拉伸。`(원문 렌즈 줄이 값을 정했으면 그 값, 카드가 광각·셀카면 쓰지 않는다) · Camera 문장 · `[Iris]` |
-| 애니·CG·글자·손가락 | 끝 문장 `…不是插画、动漫、3D渲染或塑料感CGI，画面中没有文字、水印、拼贴边框，也没有多余的手指。` 고정 장치라 단서 없이 붙는다 · 끝 · `[Iris]` |
+| 애니·CG·글자·손가락 | 끝 문장 `…不是插画、动漫、3D渲染或塑料感CGI，画面中没有文字、水印、拼贴边框，也没有多余的手指。` 화면에 글자가 필요하면 글자 금지는 뺀다 · 끝 · `[Iris]` |
 | 화면비 | UI의 비율. 설정이 없는 채팅 표면만 끝에 `3:4竖版`을 한 번 · 설정 또는 끝 · `[Iris]` |
-| 언어 | 중문 한 문단이 뼈대다. 중문 토큰과 CN 칸 낱말은 문장의 말이다. KR·JP 원어(사전 토큰, 표정·질감 낱말)는 번역하지 않고 그 글자로 중문 문장 안에 둔다(`坐在한옥 카페的窗边`, `手里的文庫本`). 영어로 남는 것은 상표·필름·렌즈 이름(`Kodak Vision3 500T`)이다. 원어를 `中文（原語）`로 병기하지 않는다(image-brief.md §2.1 5항) · 문안 전체 · 중문 뼈대는 `[Iris]`, 원어를 남기는 쪽은 `[문서]` |
+| 언어 | 중문 문장이 뼈대다. 중문 토큰과 CN 칸 낱말은 문장의 말이다. KR·JP 원어(사전 토큰, 표정·질감 낱말)는 번역하지 않고 그 글자로 중문 문장 안에 둔다(`坐在한옥 카페的窗边`, `手里的文庫本`). 영어로 남는 것은 상표·필름·렌즈 이름(`Kodak Vision3 500T`)이다. 원어를 `中文（原語）`로 병기하지 않는다(image-brief.md §2.1 5항) · 문안 전체 · 중문 뼈대는 `[Iris]`, 원어를 남기는 쪽은 `[문서]` |
 
 ## 6. 원문에서 효과 장치 찾기 (변환할 때)
 
@@ -124,7 +124,7 @@
 
 | 효과 | 원문의 단서 |
 |---|---|
-| 얼굴 고정 | 참조 이미지 언급, `reference`, `参考图`, `--oref`, `soul_id`, `Image 1` |
+| 얼굴 고정 | 특정 인물을 재현할 얼굴 참조, `--oref`, `soul_id`. 번호만 있는 참조는 용도를 먼저 확인한다 |
 | 몸 비율 | `头身`, `등신`, `proportion`, `long legs`, `头肩比` |
 | 필름·입자 | 필름 스톡 이름, `grain`, `颗粒`, `film` |
 | 디지털 노이즈 | `噪点`·`数码噪点`·`digital noise`(디카·폰 매체의 줄. 필름 입자와 한 묶음으로 보지 않는다) |
@@ -146,14 +146,14 @@ image-brief.md §10의 홍콩 층 문안(인물, 참조 없이 필름 룩과 중
 
 ### 8.1 Seedream ModelArk(영어), 인물 참조를 붙이는 경우
 
-장치는 얼굴 고정, 몸 비율, 실사 문장, 끝 문장이다. 얼굴 고정, 렌즈, 매체 고정 끝 문장은 §5 칸의 영어 문구이고, 렌즈·입자 줄의 값과 이름(`标准至中长焦`·`自然透视`·`胶片颗粒`)은 칸의 문구 안에 원문 그대로 넣었다. 층 문안의 원어 이름은 하나도 빼지 않았다. 층 문안의 `vertical frame` 줄은 `size`로 빠졌고, 간판 글자는 끝 문장 한 곳에서만 막아 Scene의 `blurred past reading`은 뺐다. 입자는 칸의 문구 한 줄이라 층 문안의 `조금 더 짙게`는 옮기지 않았다.
+장치는 얼굴 고정, 몸 비율, 실사 문장, 끝 문장이다. 얼굴 고정은 §5 칸의 인물별 배정 문구이고(인물이 한 명, 참조가 한 장이라 문장 하나다), 렌즈와 매체 고정 끝 문장도 §5 칸의 영어 문구다. 렌즈·입자 줄의 값과 이름(`标准至中长焦`·`自然透视`·`胶片颗粒`)은 칸의 문구 안에 원문 그대로 넣었다. 층 문안의 원어 이름은 하나도 빼지 않았다. 층 문안의 `vertical frame` 줄은 `size`로 빠졌고, 간판 글자는 끝 문장 한 곳에서만 막아 Scene의 `blurred past reading`은 뺐다. 입자는 칸의 문구 한 줄이라 층 문안의 `조금 더 짙게`는 옮기지 않았다.
 
-(2781바이트 실측)
+(2708바이트 실측)
 ```text
-A 1990s Hong Kong film still shot on tungsten cinema negative. Use Image 1 only for the woman's identity: keep her face shape, facial features and natural skin tone, and do not take her clothes, hair, background or pose from Image 1. She has 7.5-head proportions, 小头 over 直角肩 and 天鹅颈. She shelters under a 骑楼 on an old Kowloon street at night in the rain, in a 靠墙斜倚 lean with her left shoulder resting against a tiled pillar, a closed rolling shutter behind her, weight in her left hip, left hand deep in her coat pocket. She holds a white paper take-out coffee cup with a brown sleeve at chest height in her right hand, steam rising and catching red light, and looks far down the street to the right with a 惆怅, waiting look, not at the camera. Her hair is a loose 1990s 王家卫 perm grazing the collarbones, tucked behind the right ear, a few damp strands loose on the far side. A 无粉感底妆 shine-free 哑光 base, full natural 野生眉, a soft pearly 卧蚕 band under the lower lashes, a hair-thin upper liner, a muted rosy-brown 豆沙唇 and glossy 红指甲. She wears a deep crimson silk 吊带裙 under a man's oversized black wool coat hanging open from her shoulders, the wool beaded with rain and the satin throwing a long liquid highlight where neon reaches it. Rain sheets off the arcade edge in a bright curtain; across the street the 九龙霓虹 of dense red and green 霓虹灯牌 stack up an old tenement over black mirror-wet asphalt. The mood is 重庆森林: saturated neon, one still figure, everything else streaking past. The 霓虹双色侧光 is a red 霓虹灯牌 at the left that lights the left side of her face and the silk, with green tube light edging her right cheek and the two colors meeting along her nose; 彩色霓虹眼神光 shows as thin red and green streaks mirrored in her irises, and in the 雨夜 every light wears a cold halo of mist while the falling rain catches the neon in short bright streaks. Kodak Vision3 500T color: red-orange 高光, teal-green 暗部, deep pressed blacks, 红色光晕 around the brightest tubes, and 抽帧 ghost trails on the rain, passing umbrellas and a cyclist while she stays sharp. Fine even 35mm 胶片颗粒 across the whole frame. Shot from across the 骑楼 with a 标准至中长焦 lens that keeps her face in 自然透视 with no 广角 stretch, waist-up, her in the left third, a 前景遮挡 of a blurred umbrella edge in the lower right foreground. Ultra-realistic photographic detail with real skin pores, wool weave and wet tile. This is a real person photographed on location as a still from a 1990s Hong Kong feature film, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.
+A 1990s Hong Kong film still shot on tungsten cinema negative. Take only the woman’s facial structure, feature proportions and natural skin tone from Image 1. She has 7.5-head proportions, 小头 over 直角肩 and 天鹅颈. She shelters under a 骑楼 on an old Kowloon street at night in the rain, in a 靠墙斜倚 lean with her left shoulder resting against a tiled pillar, a closed rolling shutter behind her, weight in her left hip, left hand deep in her coat pocket. She holds a white paper take-out coffee cup with a brown sleeve at chest height in her right hand, steam rising and catching red light, and looks far down the street to the right with a 惆怅, waiting look, not at the camera. Her hair is a loose 1990s 王家卫 perm grazing the collarbones, tucked behind the right ear, a few damp strands loose on the far side. A 无粉感底妆 shine-free 哑光 base, full natural 野生眉, a soft pearly 卧蚕 band under the lower lashes, a hair-thin upper liner, a muted rosy-brown 豆沙唇 and glossy 红指甲. She wears a deep crimson silk 吊带裙 under a man's oversized black wool coat hanging open from her shoulders, the wool beaded with rain and the satin throwing a long liquid highlight where neon reaches it. Rain sheets off the arcade edge in a bright curtain; across the street the 九龙霓虹 of dense red and green 霓虹灯牌 stack up an old tenement over black mirror-wet asphalt. The mood is 重庆森林: saturated neon, one still figure, everything else streaking past. The 霓虹双色侧光 is a red 霓虹灯牌 at the left that lights the left side of her face and the silk, with green tube light edging her right cheek and the two colors meeting along her nose; 彩色霓虹眼神光 shows as thin red and green streaks mirrored in her irises, and in the 雨夜 every light wears a cold halo of mist while the falling rain catches the neon in short bright streaks. Kodak Vision3 500T color: red-orange 高光, teal-green 暗部, deep pressed blacks, 红色光晕 around the brightest tubes, and 抽帧 ghost trails on the rain, passing umbrellas and a cyclist while she stays sharp. Fine even 35mm 胶片颗粒 across the whole frame. Shot from across the 骑楼 with a 标准至中长焦 lens that keeps her face in 自然透视 with no 广角 stretch, waist-up, her in the left third, a 前景遮挡 of a blurred umbrella edge in the lower right foreground. Ultra-realistic photographic detail with real skin pores, wool weave and wet tile. This is a real person photographed on location as a still from a 1990s Hong Kong feature film, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.
 ```
 
-참조가 없으면 §4의 '참조가 없을 때'대로 둘째 문장을 `She is a 22-year-old Chinese woman with 清冷 bone structure: a 巴掌脸, a straight 鼻梁, a clean 下颌线 and 冷白皮.`으로 바꾼다(`清冷`·`巴掌脸`·`冷白皮`는 §3 규칙대로 영어 문장 안에 남긴다). 설정이 없는 채팅 표면이면 끝에 `3:4 vertical`을 한 번 쓴다.
+참조가 없으면 §4의 '참조가 없을 때'대로 둘째 문장을 `She is a 22-year-old Chinese woman with 清冷 bone structure: a 巴掌脸, a straight 鼻梁, a clean 下颌线 and 冷白皮.`으로 바꾼다(`清冷`·`巴掌脸`·`冷白皮`는 §3 규칙대로 영어 문장 안에 남긴다). 설정이 없는 채팅 표면이면 끝에 `3:4 vertical`을 한 번 쓴다. 본보기는 인물이 한 명이라 배정 문장이 하나다. 여러 인물이면 인물마다 배정 문장을 쓰고, 참조에 얼굴이 없거나 혼합 참조·공동 사진·여러 각도일 때의 배정은 [seedream-5-pro.md](seedream-5-pro.md) §인물 참조 배정을 따른다.
 
 ### 8.2 Nano Banana, 인물 참조를 붙이는 경우
 
@@ -188,11 +188,11 @@ A medium shot of a 22-year-old Chinese woman with statuesque proportions shelter
 
 ### 8.5 Seedream 豆包·即梦, 인물 참조를 붙이는 경우
 
-8.1의 장면 사실을 §5.1의 칸으로 옮긴 중문 한 문단이다. 이 장면의 원어(`骑楼`·`王家卫`·`卧蚕`·`霓虹灯牌`·`高光`·`暗部`·`抽帧`)는 중문의 말이라 문장 안에서 그 이름으로 부르고(`靠墙斜倚`·`九龙霓虹`·`雨夜`처럼 줄 머리 이름도 그대로), 영어로 남은 것은 `Kodak Vision3 500T`뿐이다. 한글·가나 원어 이름이 있는 장면은 §5.1 '언어' 칸대로 그 글자 그대로 둔다. 비율 3:4는 UI 설정이라 본문에 없고, 간판 글자는 8.1처럼 끝 문장 한 곳에서만 막는다.
+8.1의 장면 사실을 §5.1의 칸으로 옮긴 중문 한 문단이다. 참조 배정은 8.1과 같은 인물별·실제 첨부 기준이다. 이 장면의 원어(`骑楼`·`王家卫`·`卧蚕`·`霓虹灯牌`·`高光`·`暗部`·`抽帧`)는 중문의 말이라 문장 안에서 그 이름으로 부르고(`靠墙斜倚`·`九龙霓虹`·`雨夜`처럼 줄 머리 이름도 그대로), 영어로 남은 것은 `Kodak Vision3 500T`뿐이다. 한글·가나 원어 이름이 있는 장면은 §5.1 '언어' 칸대로 그 글자 그대로 둔다. 비율 3:4는 UI 설정이라 본문에 없고, 간판 글자는 8.1처럼 끝 문장 한 곳에서만 막는다.
 
-(2495바이트 실측)
+(2431바이트 실측)
 ```text
-一张1990年代香港电影剧照，用钨丝灯电影负片拍摄。只用图1确定人物身份：保留她的脸型、五官和自然肤色，不要取用图1的服装、发型、背景或姿势。她有7.5头身的比例，小头配直角肩和天鹅颈。雨夜里，她在九龙一条老街的骑楼下避雨，靠墙斜倚，左肩抵着贴满小瓷砖的柱子，身后是拉下的卷闸门，重心落在左胯，左手深插在大衣口袋里。右手在胸口高度握着一杯带棕色杯套的白色纸质外带咖啡，热气升起，沾着红光；她望向街的远处右侧，神情惆怅，像在等人，没有看镜头。头发是松散的1990年代王家卫式卷发，垂到锁骨，别在右耳后，远侧有几缕潮湿的碎发。无粉感底妆，哑光不泛油光，自然的野生眉，下睫毛下一道柔和的珍珠色卧蚕，极细的上眼线，柔和的豆沙唇和亮泽的红指甲。她穿一条深红色真丝吊带裙，外面披着男式的黑色宽大羊毛大衣，大衣从肩上敞开垂下，羊毛上挂着雨珠，霓虹照到的地方，缎面拉出一道长长的流动高光。雨水从骑楼边缘垂成一道明亮的雨帘；街对面是九龙霓虹：密密匝匝的红绿霓虹灯牌堆满一栋老楼，映在镜面般湿亮的黑色柏油路上。整个画面像《重庆森林》：饱和的霓虹，一个静止的人，其余一切都在飞掠而过。霓虹双色侧光：左侧一块红色霓虹灯牌照亮她脸的左侧和丝绸，绿色灯管勾出右脸颊的边缘，两种颜色在鼻梁处相遇，彩色霓虹眼神光是映在虹膜里的红绿细光，每盏灯都罩着一圈冷冷的雾晕，落下的雨在霓虹里划出短而亮的光痕。Kodak Vision3 500T色彩：红橙色的高光，青绿色的暗部，浓重压实的黑色，最亮的灯管周围一圈红色光晕，雨丝、路过的雨伞和一位骑车人拖着抽帧的重影，而她始终清晰。整个画面是细腻均匀的35mm胶片颗粒。从骑楼对面用标准至中长焦镜头拍摄，让她的脸保持自然透视，没有广角拉伸，取景到腰部，她在画面左三分之一处，右下角是前景遮挡的一角虚化雨伞边缘。真实的摄影细节：真实的皮肤毛孔、羊毛的织纹和湿漉漉的瓷砖。这是在现场拍下的真人，像一部1990年代香港电影里的一帧，不是插画、动漫、3D渲染或塑料感CGI，画面中没有文字、水印、拼贴边框，也没有多余的手指。
+一张1990年代香港电影剧照，用钨丝灯电影负片拍摄。只从图1取人物的面部骨相、五官比例和自然肤色。她有7.5头身的比例，小头配直角肩和天鹅颈。雨夜里，她在九龙一条老街的骑楼下避雨，靠墙斜倚，左肩抵着贴满小瓷砖的柱子，身后是拉下的卷闸门，重心落在左胯，左手深插在大衣口袋里。右手在胸口高度握着一杯带棕色杯套的白色纸质外带咖啡，热气升起，沾着红光；她望向街的远处右侧，神情惆怅，像在等人，没有看镜头。头发是松散的1990年代王家卫式卷发，垂到锁骨，别在右耳后，远侧有几缕潮湿的碎发。无粉感底妆，哑光不泛油光，自然的野生眉，下睫毛下一道柔和的珍珠色卧蚕，极细的上眼线，柔和的豆沙唇和亮泽的红指甲。她穿一条深红色真丝吊带裙，外面披着男式的黑色宽大羊毛大衣，大衣从肩上敞开垂下，羊毛上挂着雨珠，霓虹照到的地方，缎面拉出一道长长的流动高光。雨水从骑楼边缘垂成一道明亮的雨帘；街对面是九龙霓虹：密密匝匝的红绿霓虹灯牌堆满一栋老楼，映在镜面般湿亮的黑色柏油路上。整个画面像《重庆森林》：饱和的霓虹，一个静止的人，其余一切都在飞掠而过。霓虹双色侧光：左侧一块红色霓虹灯牌照亮她脸的左侧和丝绸，绿色灯管勾出右脸颊的边缘，两种颜色在鼻梁处相遇，彩色霓虹眼神光是映在虹膜里的红绿细光，每盏灯都罩着一圈冷冷的雾晕，落下的雨在霓虹里划出短而亮的光痕。Kodak Vision3 500T色彩：红橙色的高光，青绿色的暗部，浓重压实的黑色，最亮的灯管周围一圈红色光晕，雨丝、路过的雨伞和一位骑车人拖着抽帧的重影，而她始终清晰。整个画面是细腻均匀的35mm胶片颗粒。从骑楼对面用标准至中长焦镜头拍摄，让她的脸保持自然透视，没有广角拉伸，取景到腰部，她在画面左三分之一处，右下角是前景遮挡的一角虚化雨伞边缘。真实的摄影细节：真实的皮肤毛孔、羊毛的织纹和湿漉漉的瓷砖。这是在现场拍下的真人，像一部1990年代香港电影里的一帧，不是插画、动漫、3D渲染或塑料感CGI，画面中没有文字、水印、拼贴边框，也没有多余的手指。
 ```
 
 같은 층 문안을 이 다섯 형식으로 옮겼을 때 효과가 같은지는 확인되지 않았다(§7). `node scripts/check_prompt.mjs --engine <엔진>`은 형식이 칸을 지켰는지(층 제목 잔류, 본문의 플래그, 엔진이 쓰지 않는 금지 꼬리, Soul의 필름 상표명)만 본다.

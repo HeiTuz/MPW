@@ -116,6 +116,15 @@ assert.ok(codes(layered, { engine: "seedream" }).has("coherence/engine-layers"))
 assert.ok(codes(layered, { engine: "midjourney" }).has("coherence/engine-layers"));
 assert.ok(!codes(layered, { engine: "gpt-image" }).has("coherence/engine-layers"));
 assert.ok(!codes("A photograph of a woman.\n\n## Scene\nwindow — A tall window.", { engine: "soul" }).has("coherence/engine-layers"), "one heading is not a layer prompt");
+const naturalSections = "A chest-up documentary photograph.\n\n## Identity Reference\nTake only the woman's facial structure from Image 1.\n\n## Scene\nBehind her is a 한옥 courtyard with timber posts.";
+assert.ok(!codes(naturalSections, { engine: "seedream" }).has("coherence/engine-layers"), "seedream allows natural-language sections");
+assert.ok(!checkText(naturalSections, { engine: "seedream" }).scope.unchecked.includes("layer_line_checks"));
+const prose = "The lights are low — dusk has fallen.\nHer pose is relaxed — she is seated.";
+assert.ok(!codes(prose, { engine: "seedream" }).has("coherence/engine-layers"));
+const sourceText = "A courtyard.\n\n## Scene\n한옥 — A tiled 한옥 courtyard.";
+assert.ok(!codes(naturalSections, { engine: "seedream", sourceText }).has("mix/dropped"));
+assert.ok(codes(naturalSections.replace("## Scene", "## 한옥").replace("a 한옥 courtyard", "a courtyard"), { engine: "seedream", sourceText }).has("mix/dropped"));
+assert.ok(codes(naturalSections, { engine: "nano-banana" }).has("coherence/engine-layers"), "other engines still flag layer headings");
 assert.ok(codes("A photo of a cat. --ar 3:4", { engine: "soul" }).has("coherence/engine-flag"));
 assert.ok(codes("A photo of a cat. AR 3:4", { engine: "nano-banana" }).has("coherence/engine-flag"));
 assert.ok(!codes("A photo of a cat. --ar 3:4", { engine: "midjourney" }).has("coherence/engine-flag"));
