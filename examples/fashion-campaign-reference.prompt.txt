@@ -8,28 +8,28 @@ image 1 — Image 1 is the model photo and gives only the 얼굴형 and 이목�
 image 2 — Image 2 is the 트렌치 코트 product photo and gives the coat's color, cut and details.
 
 ## Hair and makeup
-로우 번 — Her dark hair is pulled back loosely into a low twist, with a few soft strands falling at the temples and one longer strand moving in the wind.
-꾸안꾸 메이크업 — A sheer, soft matte base with a faint satin glow only on the cheekbones, and a muted rose lip color with a soft powdery edge.
+로우 번 — Her dark hair is pulled back loosely into a low twist with soft 윤기, a few fine strands falling at the temples and moving in the wind.
+꾸안꾸 메이크업 — A sheer 哑光 base with 은은한 광택 only on the cheekbones, and a muted rose lip color with a soft powdery edge.
 毛流眉 — The brows are brushed up and filled in a soft brown-gray; a thin brown liner and a single coat of mascara define the lashes without making the eyes heavy.
-애교살 — A soft pearly band under the lower lashes with a faint shadow line beneath it.
+애교살 — A soft pearly band under the lower lashes with a やわらかい影 line beneath it.
 로즈 블러셔 — A diffuse dusty-rose blush sits high on the cheeks and fades out with no visible edge.
 
 ## Expression
-무표정 — A calm expression with relaxed eyelids and a closed mouth, her gaze just past the lens to the left.
-시선 회피 — The head turns slightly toward her shoulder with the chin level while she looks past the lens.
+무표정 — 표정이 담담하다 with relaxed eyelids and a closed mouth, her gaze just past the lens to the left.
+시선 회피 — The head turns slightly toward her shoulder with 미간이 편안하다 while she looks past the lens.
 
 ## Outfit
-트렌치 코트 — The coat from image 2, belted and open at the collar, in cotton gabardine with a fine diagonal twill and a soft matte surface.
+트렌치 코트 — The coat from image 2, belted and open at the collar, in cotton gabardine with a fine diagonal twill and a soft 哑光 surface.
 이너 니트 — A cream fine-gauge knit under the coat with a plain neckline, and dark straight wool trousers that fall to the ankle.
 코트 디테일 — The coat keeps its color, double-breasted button layout, epaulettes, storm flap, belt buckle and cuff straps exactly as in image 2.
 가죽 로퍼 — Black leather loafers with a low heel, paired with a small structured black leather bag carried in the left hand.
 
 ## Legwear
-발목 양말 — Thin black cotton socks show for a few centimeters between the trouser hem and the loafers, with a soft matte weave and no pattern.
+발목 양말 — Thin black cotton socks show for a few centimeters between the trouser hem and the loafers, with a soft 哑光 weave and no pattern.
 
 ## Props and nails
-가죽 크로스백 — The structured black bag has a smooth leather surface with a single soft highlight along its top edge; its handle sits in the left hand.
-시럽 네일 — Short rounded nails in a soft sheer beige gloss that catches one small highlight each.
+가죽 크로스백 — The structured black bag has a smooth leather surface with 은은한 광택 along its top edge; its handle sits in the left hand.
+시럽 네일 — Short rounded nails in a soft sheer beige 물광 gloss that catches one small highlight each.
 
 ## Pose
 워킹샷 — She walks across the plaza mid-stride, with the back hem and belt ends swinging with the step so the coat's length and flare read clearly.
@@ -57,8 +57,8 @@ white balance — A slightly warm daylight white balance keeps the cream knit ne
 
 ## Camera
 전신 샷 — A vertical 3:4 frame shot from hip height, with the whole coat visible from the shoulders to the hem and her shoes inside the frame.
-자연스러운 원근감 — A moderate telephoto view about five meters away keeps the proportions natural and the plaza lines straight.
-focus — She is sharp from hair to loafers, and the building far behind softens gradually.
+자연스러운 원근감 — A 标准至中长焦 view about five meters away keeps the proportions natural and the plaza lines straight.
+focus — She is sharp from hair to loafers, and the building far behind softens into gradual 虚化.
 
 ## Keep
 coat — The coat from image 2 stays unchanged in color, button layout and topstitching, and no logos or text appear that are not on the coat in image 2.

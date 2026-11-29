@@ -4,21 +4,21 @@ A color studio headshot of a woman in a muted gray-blue knit top for a company t
 If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
-neat hair — Dark hair falls straight to the shoulders with a soft side part, and the ends sit smoothly against the shoulders without stray strands.
-tucked side — The hair on the left side is tucked behind the ear, so the earlobe, a small pearl stud and the line of the jaw are clear.
-촉촉피부 — A thin dewy base leaves a soft sheen on the cheekbones and the bridge of the nose while fine skin texture still shows, lightly retouched so nothing looks plastic.
-애교살 — A soft pearly band under the lower lashes with a faint shadow line beneath it.
+neat hair — Dark hair falls straight to the shoulders with a soft side part and healthy 윤기, sitting smoothly without stray strands.
+tucked side — The hair on the left side is tucked behind the ear, so the earlobe, a small pearl stud and the clean 턱선 are clear.
+촉촉피부 — A thin base leaves 은은한 광택 on the cheekbones and nose bridge while keeping the skin 맑고 촉촉하다, lightly retouched so nothing looks plastic.
+애교살 — A soft pearly band under the lower lashes with a やわらかい影 line beneath it.
 점막 아이라인 — A hair-thin dark line along the upper lash roots defines the eye with no visible wing.
 natural color — A sheer rose lip tint with a soft edge and a soft peach blush that fades into the cheeks with no visible border; the brows are groomed along their natural line.
 
 ## Expression
-옅은 미소 — A small closed-mouth smile: 입꼬리가 살짝 올라가고, the lids stay relaxed and the brows level, so the face reads friendly and calm.
+옅은 미소 — A small closed-mouth smile: 입꼬리가 살짝 올라가고, 미간이 편안하다 and the brows stay level, so the face reads friendly and calm.
 정면 응시 — Her eyes meet the lens directly, and the lids sit just below the top of the irises.
 
 ## Outfit
 니트 탑 — A plain muted gray-blue fine-gauge knit with a clean round neckline that sits flat against the collarbones; it has a soft 哑光 surface and shows only small, even ripples at the shoulders.
 무지 디자인 — No logos or patterns, so the face leads and the color stays quiet against the warm backdrop.
-진주 귀걸이 — Small pearl studs are the only accessory, each with one soft highlight on its curve.
+진주 귀걸이 — Small pearl studs are the only accessory, each catching a tiny 高光 on its curve.
 
 ## Pose
 반측면 — The shoulders turn a quarter away from the camera and the face returns toward the lens, with the shoulders relaxed and level.

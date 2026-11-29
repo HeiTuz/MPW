@@ -41,7 +41,7 @@
 | 표정의 기색, 사진 용어(Optics·Camera), 질감·마감·빛의 느낌, Identity 문단 | 한·중·일 가운데 가장 정확한 원어([fixed-lines.md](fixed-lines.md) §문장 속 낱말). 시선이 닿는 곳은 영어 |
 
 1. **가져다 쓴다.** 문장 안의 원어는 사전 토큰, 쓰기로 한 룩 카드의 줄, fixed-lines.md의 고정 문장과 낱말 표, 사용자 말에서만 가져오고, 그 밖은 즉석에서 번역하지 않고 영어로 쓴다. 줄 머리는 사전에 행이 없어도 그 뜻으로 널리 쓰이는 한·중·일 이름이면 원어로 쓴다(`マウンテンパーカー`, `ネオン街`). 뜻이나 쓰임을 모르면 지어내지 않고 영어다. 프랑스어 등 그 밖의 언어는 사전 토큰만.
-2. **이름은 문화권 없이 가장 정확한 한·중·일 원어로.** 장면의 지역·문화권(KR/CN/JP/US/FR)에 얽매이지 않고, 장소·옷·소품·머리·화장·포즈·표정·빛·광학·카메라의 **섹션 핵심 키워드(줄 머리)와 문장 속 낱말**을 한·중·일 가운데 이미지 모델이 그 뉘앙스를 가장 정확하게 알아보는 원어로 자유롭게 혼용한다. 영어는 문장 뼈대와 곁들이는 재료·색·일반 사물(velvet, marble, a water glass)에만 두고, 새 인물 사진은 원어 줄 머리 **50% 이상**과 **한·중·일 스크립트 중 최소 2종 이상(한글·한자·가나)** 혼용을 기본으로 한다.
+2. **이름은 문화권 없이 가장 정확한 한·중·일 원어로.** 장면의 지역·문화권(KR/CN/JP/US/FR)에 얽매이지 않고, 장소·옷·소품·머리·화장·포즈·표정·빛·광학·카메라의 **섹션 핵심 키워드(줄 머리)와 문장 속 낱말**을 한·중·일 가운데 이미지 모델이 그 뉘앙스를 가장 정확하게 알아보는 원어로 자유롭게 혼용한다. 영어는 문장 뼈대와 곁들이는 재료·색·일반 사물(velvet, marble, a water glass)에만 두고, 새 인물 사진은 원어 줄 머리 **50% 이상**, **`—` 뒤 문장 본문도 1/3 이상**에 한·중·일 원어(질감·빛·표정·사진 용어·대상 이름)를 섞으며, **한·중·일 스크립트 중 최소 2종 이상(한글·한자·가나)** 혼용을 기본으로 한다.
 3. **한 물건 한 이름.** 원어로 부른 것은 첫 줄부터 Finish까지 그 이름으로 부르고 영어 일반명사(`the book`)나 다른 원어(`茶碗`)로 바꾸지 않는다. 꾸밈말이 붙은 토큰(`紫砂盖碗`)은 물건 이름(`盖碗`)으로 불러도 되고, 그 토큰 줄의 문장은 모습을 풀어 써도 된다. 이름은 §4 슬롯 표에서 정한다.
 4. **양.** 원어는 세지 않고 길이(§1)만 본다. 넘치면 영어 구절을 1항의 출처와 `references/image/fixed-lines.md#압축 낱말`의 같은 뜻 원어로 바이트가 줄 때만 바꾼다. 문화색이 뚜렷한 원어(이름, 표정 구절, 空気感·물광·やわらかい影 류)는 바이트가 늘어도 두고 문화색 없는 자리에서 줄인다. 영어 자리와 2항의 재료·색·사물은 영어로 두고 장면 사실은 빼지 않는다. 문장마다 영어 뼈대를 남기고 첫 줄은 층에서 쓴 이름만 쓴다. 띄어 쓴 원어 구절(낱말 셋 이상)은 Expression(표정 구절)과 Style(줄 머리 룩을 푼 구절)에만, 줄마다 하나까지다.
 5. **겹쳐 쓰지 않는다.** 줄 머리가 물건·질감·빛의 원어 이름이면 뒤 문장은 위치나 물리적 모습부터 쓴다. 예: `留白 — A small cup sits at lower left; bare paper fills the upper two thirds.` 영어 별칭은 검색에만 쓴다.
@@ -328,14 +328,14 @@ If an attached image is provided, the woman in this photo is that person: take o
 
 ## Hair and makeup
 시스루뱅 — A thin fringe of separated strands falls just above the brows, and the forehead shows between the strands.
-long hair — Dark brown hair falls straight past the shoulders, tucked behind the left ear so the earlobe and jawline show, with a few fine strands lifting in the breeze.
-촉촉피부 — A thin dewy base leaves a soft sheen on the cheekbones and the bridge of the nose, and fine pores still show through it.
-애교살 — A soft pearly band under the lower lashes with a faint shadow line beneath it.
+long hair — Dark brown hair with healthy 윤기 falls straight past the shoulders, tucked behind the left ear so the jawline shows, with a few fine strands lifting in the breeze.
+촉촉피부 — A thin base leaves 은은한 광택 on the cheekbones and bridge of the nose, keeping the skin 맑고 촉촉하다 with fine pores visible.
+애교살 — A soft pearly band under the lower lashes with a やわらかい影 line beneath it.
 점막 아이라인 — A hair-thin dark line along the upper lash roots defines the eye with no visible wing.
 lips and cheeks — A sheer coral-pink lip tint with a little gloss at the center of the lower lip, and a diffuse rose blush that fades into the cheeks with no visible edge.
 
 ## Expression
-시선 회피 — Her eyes rest on a point just past the lens to the lower right, the lids relaxed.
+시선 회피 — Her eyes rest on a point just past the lens to the lower right, 미간이 편안하다 and lids relaxed.
 옅은 미소 — 입꼬리가 살짝 올라간다 on one side while the rest of the face stays calm, as if someone just called her name.
 
 ## Outfit
