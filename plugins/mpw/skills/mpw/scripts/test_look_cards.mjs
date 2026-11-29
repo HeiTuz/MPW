@@ -30,9 +30,9 @@ const tableRows = (body) => body.split('\n').filter((l) => /^\| /.test(l) && !/^
 function sections(text) {
   const out = []; let cur = null;
   for (const line of text.split('\n')) {
-    if (/^## /.test(line)) { cur = { title: line.slice(3).trim(), body: '' }; out.push(cur); } else if (cur) cur.body += line + '\n';
+    if (line.startsWith('## ')) { cur = { title: line.slice(3).trim(), lines: [] }; out.push(cur); } else if (cur) cur.lines.push(line);
   }
-  return out;
+  return out.map((s) => ({ title: s.title, body: s.lines.join('\n') }));
 }
 const lineOf = (cell) => {
   const m = cell.match(/^(.+?) — (.+)$/);
@@ -71,7 +71,21 @@ for (const [slug, lines] of Object.entries(pending.rows)) {
     layerRows[slug].push({ token: cells[0], aliases: list(cells[1]) });
   }
 }
-const inLayer = (slug, token) => layerRows[slug].some((r) => norm(r.token) === norm(token) || r.aliases.some((a) => norm(a) === norm(token)));
+const layerTokenSets = Object.fromEntries(
+  Object.entries(layerRows).map(([slug, rows]) => {
+    const set = new Set();
+    for (const r of rows) {
+      set.add(r._nToken ? r._nToken.trim() : norm(r.token));
+      if (r._nAliases) {
+        for (const a of r._nAliases) set.add(a.trim());
+      } else {
+        for (const a of r.aliases) set.add(norm(a));
+      }
+    }
+    return [slug, set];
+  }),
+);
+const inLayer = (slug, token) => layerTokenSets[slug].has(norm(token));
 
 // fixed-lines slot names: every backticked word of a bullet's head.
 const fixed = fs.readFileSync(path.join(root, 'references/image/fixed-lines.md'), 'utf8');
