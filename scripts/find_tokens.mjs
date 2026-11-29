@@ -5,10 +5,12 @@
 // A query that only touches a card's "do not call" words (필카 감성, 폴라로이드), or shares two or more cues (비 오는 밤, 네온) with a card's summary, names and facts, prints a "## Look card candidates" block with one-line summaries instead.
 // Rows print without their aliases (the search still matches them); --aliases adds them.
 // Rows tagged 부분 (마당, 창살, 立领: part names of a culture's things) are called inside the English sentence, so they print once in a "## 문장 속 낱말" block after the layer rows instead of competing for the per-layer limit.
-import { randomInt } from 'node:crypto';
+import { createHash, randomInt } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import v8 from 'node:v8';
 import { drawPortraitOptions } from './draw_portrait_options.mjs';
 
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
@@ -17,6 +19,9 @@ export const LOOKS_DIR = path.resolve(scriptsDir, '..', 'references', 'image', '
 export const SLUGS = ['optics', 'light', 'pose', 'outfit', 'legwear', 'style', 'hair-makeup', 'expression', 'props-nails', 'scene', 'camera'];
 export const CULTURES = ['KR', 'CN', 'JP', 'US', 'FR'];
 const COLS = 6;
+const CACHE_VERSION = 1;
+const CACHE_DIR = path.join(os.tmpdir(), 'mpw-cache-v1');
+const cacheDisabled = () => process.env.MPW_NO_CACHE === '1';
 
 const norm = (s) => s.normalize('NFKC').toLowerCase();
 // Spacing variants match too: "시스루뱅" finds "시스루 뱅" (spaces, hyphens and middle dots are dropped on both sides).
@@ -25,9 +30,97 @@ const squash = (s) => norm(s).replace(/[\s\-\u2010-\u2015\u00b7\u30fb]+/g, '');
 const splitRow = (line) => line.replace(/^\| | \|$/g, '').split(/(?<!\\) \| /).map((c) => c.replace(/\\\|/g, '|'));
 const list = (cell) => cell.split(';').map((s) => s.trim()).filter(Boolean);
 
-// Parse one layer file into rows. Throws on a malformed row so a broken table is never searched silently.
-export function loadLayer(slug, dir = LEXICON_DIR) {
-  const text = fs.readFileSync(path.join(dir, `${slug}.md`), 'utf8');
+function resolveDirKey(dir) {
+  const abs = path.resolve(dir);
+  try {
+    return fs.realpathSync(abs);
+  } catch {
+    return abs;
+  }
+}
+
+const statSig = (st) => `${st.mtimeMs}:${st.size}:${st.ctimeMs}:${st.ino}`;
+
+function cacheFilePath(kind, keyMaterial) {
+  const hash = createHash('sha256').update(keyMaterial).digest('hex').slice(0, 24);
+  return path.join(CACHE_DIR, `${kind}-${hash}.v8`);
+}
+
+function readDiskCache(filePath, expectedSig, expectedDir) {
+  if (cacheDisabled()) return null;
+  try {
+    const buf = fs.readFileSync(filePath);
+    const entry = v8.deserialize(buf);
+    if (!entry || entry.version !== CACHE_VERSION || entry.sig !== expectedSig || entry.dir !== expectedDir) return null;
+    return entry.payload;
+  } catch {
+    return null;
+  }
+}
+
+function writeDiskCache(filePath, expectedSig, expectedDir, payload) {
+  if (cacheDisabled()) return;
+  const tmpPath = `${filePath}.${process.pid}.${Math.random().toString(36).slice(2, 10)}.tmp`;
+  try {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    const buf = v8.serialize({ version: CACHE_VERSION, dir: expectedDir, sig: expectedSig, payload });
+    fs.writeFileSync(tmpPath, buf);
+    fs.renameSync(tmpPath, filePath);
+  } catch {
+    try { fs.rmSync(tmpPath, { force: true }); } catch {}
+  }
+}
+
+function addStringMask(s, acc) {
+  let x1 = acc[0], x2 = acc[1], x3 = acc[2];
+  for (let j = 0; j < s.length; j++) {
+    const c = s.charCodeAt(j);
+    const h = (c * 2654435761) >>> 0;
+    x1 |= 1 << (c & 31);
+    x2 |= 1 << (h >>> 27);
+    x3 |= 1 << ((h >>> 22) & 31);
+  }
+  acc[0] = x1; acc[1] = x2; acc[2] = x3;
+}
+
+function maskOf(s) {
+  let x1 = 0, x2 = 0, x3 = 0;
+  for (let j = 0; j < s.length; j++) {
+    const c = s.charCodeAt(j);
+    const h = (c * 2654435761) >>> 0;
+    x1 |= 1 << (c & 31);
+    x2 |= 1 << (h >>> 27);
+    x3 |= 1 << ((h >>> 22) & 31);
+  }
+  return [x1, x2, x3];
+}
+
+function buildLayerMasks(rows) {
+  const n = rows.length;
+  const m1 = new Int32Array(n);
+  const m2 = new Int32Array(n);
+  const m3 = new Int32Array(n);
+  const acc = [0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    const r = rows[i];
+    acc[0] = 0; acc[1] = 0; acc[2] = 0;
+    addStringMask(r._nToken, acc);
+    addStringMask(r._sToken, acc);
+    for (let k = 0; k < r._nAliases.length; k++) addStringMask(r._nAliases[k], acc);
+    for (let k = 0; k < r._sAliases.length; k++) addStringMask(r._sAliases[k], acc);
+    for (let k = 0; k < r._nTags.length; k++) addStringMask(r._nTags[k], acc);
+    for (let k = 0; k < r._sTags.length; k++) addStringMask(r._sTags[k], acc);
+    for (let k = 0; k < r._lCulture.length; k++) addStringMask(r._lCulture[k], acc);
+    addStringMask(r._nLooks, acc);
+    m1[i] = acc[0];
+    m2[i] = acc[1];
+    m3[i] = acc[2];
+  }
+  return { m1, m2, m3 };
+}
+
+function parseLayerFile(slug, filePath) {
+  const text = fs.readFileSync(filePath, 'utf8');
   const title = (text.match(/^# (.+?)(?: 토큰)?$/m) ?? [])[1] ?? slug;
   const rows = [];
   let section = null;
@@ -58,55 +151,151 @@ export function loadLayer(slug, dir = LEXICON_DIR) {
       _lCulture: cultureList.map((c) => c.toLowerCase()),
     });
   }
-  return { slug, title, rows };
+  const { m1, m2, m3 } = buildLayerMasks(rows);
+  return { layer: { slug, title, rows }, m1, m2, m3 };
+}
+
+const layerMemCache = new Map();
+
+function getLayerBundle(slug, dir = LEXICON_DIR) {
+  const absDir = path.resolve(dir);
+  const memKey = `${absDir}\0${slug}`;
+  const mem = layerMemCache.get(memKey);
+  if (mem) {
+    try {
+      const st = fs.statSync(mem.filePath);
+      if (st.mtimeMs === mem.mtimeMs && st.size === mem.size && st.ctimeMs === mem.ctimeMs && st.ino === mem.ino) {
+        return mem;
+      }
+    } catch {
+      layerMemCache.delete(memKey);
+    }
+  }
+
+  const resolvedDir = resolveDirKey(absDir);
+  const filePath = path.join(resolvedDir, `${slug}.md`);
+  const st = fs.statSync(filePath);
+  const sig = `${slug}.md:${statSig(st)}`;
+
+  const diskPath = cacheFilePath(`layer-${slug}`, `${CACHE_VERSION}\0${resolvedDir}`);
+  const cached = readDiskCache(diskPath, sig, resolvedDir);
+  if (cached && cached.layer && cached.m1 && cached.m2 && cached.m3) {
+    const bundle = {
+      filePath,
+      mtimeMs: st.mtimeMs,
+      size: st.size,
+      ctimeMs: st.ctimeMs,
+      ino: st.ino,
+      sig,
+      layer: cached.layer,
+      m1: cached.m1,
+      m2: cached.m2,
+      m3: cached.m3,
+      byCulture: null,
+    };
+    layerMemCache.set(memKey, bundle);
+    return bundle;
+  }
+
+  const parsed = parseLayerFile(slug, filePath);
+  const bundle = {
+    filePath,
+    mtimeMs: st.mtimeMs,
+    size: st.size,
+    ctimeMs: st.ctimeMs,
+    ino: st.ino,
+    sig,
+    layer: parsed.layer,
+    m1: parsed.m1,
+    m2: parsed.m2,
+    m3: parsed.m3,
+    byCulture: null,
+  };
+  writeDiskCache(diskPath, sig, resolvedDir, { layer: parsed.layer, m1: parsed.m1, m2: parsed.m2, m3: parsed.m3 });
+  layerMemCache.set(memKey, bundle);
+  return bundle;
+}
+
+// Parse one layer file into rows. Throws on a malformed row so a broken table is never searched silently.
+export function loadLayer(slug, dir = LEXICON_DIR) {
+  const { layer } = getLayerBundle(slug, dir);
+  return {
+    slug: layer.slug,
+    title: layer.title,
+    rows: layer.rows.map((r) => ({ ...r })),
+  };
 }
 
 export const loadAll = (dir = LEXICON_DIR) => SLUGS.map((slug) => loadLayer(slug, dir));
 
 const escapeRe = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const wordReCache = new Map();
-const hasWord = (text, w) => {
+const getWordRe = (w) => {
   let re = wordReCache.get(w);
   if (!re) {
     re = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(w)}(?![\\p{L}\\p{N}])`, 'u');
     wordReCache.set(w, re);
   }
-  return re.test(text);
+  return re;
 };
+const hasWord = (text, w) => getWordRe(w).test(text);
+
+function compileTerm(item) {
+  const q = typeof item === 'string' ? item : item.q;
+  const exact = typeof item !== 'string' && item.exact === true;
+  const word = typeof item !== 'string' && item.word === true;
+  const sq = squash(q);
+  const hasSq = sq.length > 0;
+  const sqDiff = hasSq && sq !== q;
+  const [q1, q2, q3] = maskOf(q);
+  const [sq1, sq2, sq3] = sqDiff ? maskOf(sq) : [q1, q2, q3];
+  const wordRe = word ? getWordRe(q) : null;
+  return { q, sq, hasSq, sqDiff, exact, word, wordRe, q1, q2, q3, sq1, sq2, sq3, checkLooks: !exact && q.length >= 2 };
+}
+
 // Per query term: token/alias exact 100/90, partial 60/50, tag 30, culture code 20, looks 10. A row scores the sum over terms.
 // A tag that is a look card's calling name (폴라로이드 빛샘, Kodak FunSaver) matches only a term equal to it, so "폴라로이드" does not pull every row linked to a Polaroid card.
 // A term given as {q, exact:true} (a one-character word from a split phrase) scores only on an exact token, alias or tag match.
 // A term given as {q, word:true} (a Latin word from a split phrase) matches inside a token, alias, tag or description only as a whole word ("vague" does not hit "Vaguelettes").
-let lookNameTags = null;
-const isLookNameTag = (tag) => {
-  lookNameTags ??= new Set(loadLooks().flatMap((l) => l.names.map(squash)));
-  return lookNameTags.has(squash(tag));
-};
-function scoreRow(row, terms) {
-  let total = 0;
-  const token = row._nToken ?? norm(row.token), sToken = row._sToken ?? squash(row.token);
-  const aliases = row._nAliases ?? row.aliases.map(norm), sAliases = row._sAliases ?? row.aliases.map(squash);
-  const tags = row._nTags ?? row.tags.map(norm), sTags = row._sTags ?? row.tags.map(squash);
-  const looks = row._nLooks ?? norm(row.looks);
-  const cultures = row._lCulture ?? row.culture.map((c) => c.toLowerCase());
-  for (const item of terms) {
-    const q = item.q ?? item, exact = item.exact === true, word = item.word === true;
-    const sq = squash(q);
-    const same = (plain, squashed) => plain === q || (sq && squashed === sq);
-    // Plain terms match a substring (or the squashed start); word terms match a whole word only.
-    const part = word ? (plain) => hasWord(plain, q) : (plain, squashed) => plain.includes(q) || (sq && squashed.startsWith(sq));
-    let best = 0;
-    if (same(token, sToken)) best = 100;
-    else if (aliases.some((a, i) => same(a, sAliases[i]))) best = 90;
-    else if (exact) best = tags.some((t, i) => same(t, sTags[i])) ? 30 : 0;
-    else if (part(token, sToken)) best = 60;
-    else if (aliases.some((a, i) => part(a, sAliases[i]))) best = 50;
-    else if (tags.some((t, i) => (isLookNameTag(t) ? same(t, sTags[i]) : part(t, sTags[i])))) best = 30;
-    else if (cultures.includes(q)) best = 20;
-    else if (q.length >= 2 && (word ? hasWord(looks, q) : looks.includes(q))) best = 10;
-    total += best;
+function scoreRowCompiled(row, ct, lookNameTags) {
+  const { q, sq, hasSq, exact, word, wordRe, checkLooks } = ct;
+  const token = row._nToken, sToken = row._sToken;
+  if (token === q || (hasSq && sToken === sq)) return 100;
+
+  const aliases = row._nAliases, sAliases = row._sAliases;
+  for (let i = 0; i < aliases.length; i++) {
+    if (aliases[i] === q || (hasSq && sAliases[i] === sq)) return 90;
   }
-  return total;
+
+  const tags = row._nTags, sTags = row._sTags;
+  if (exact) {
+    for (let i = 0; i < tags.length; i++) {
+      if (tags[i] === q || (hasSq && sTags[i] === sq)) return 30;
+    }
+    return 0;
+  }
+
+  if (word ? wordRe.test(token) : (token.includes(q) || (hasSq && sToken.startsWith(sq)))) return 60;
+
+  for (let i = 0; i < aliases.length; i++) {
+    const a = aliases[i];
+    if (word ? wordRe.test(a) : (a.includes(q) || (hasSq && sAliases[i].startsWith(sq)))) return 50;
+  }
+
+  for (let i = 0; i < tags.length; i++) {
+    const t = tags[i], st = sTags[i];
+    if (lookNameTags.has(st)) {
+      if (t === q || (hasSq && st === sq)) return 30;
+    } else if (word ? wordRe.test(t) : (t.includes(q) || (hasSq && st.startsWith(sq)))) {
+      return 30;
+    }
+  }
+
+  if (row._lCulture.includes(q)) return 20;
+
+  if (checkLooks && (word ? wordRe.test(row._nLooks) : row._nLooks.includes(q))) return 10;
+
+  return 0;
 }
 
 // Decided per layer: a phrase (spaces, brackets or slashes inside) that matches nothing in that layer's rows is retried word by word there ("90년대 홍콩" -> 홍콩, "홍콩영화(왕가위 감성)" -> 홍콩영화, 왕가위).
@@ -116,13 +305,31 @@ function scoreRow(row, terms) {
 const PHRASE_BREAK = /[\s()（）[\]【】「」『』/／]+/;
 const FILLER_WORDS = new Set(['감성', '느낌', '스타일', '룩', 'vibe']);
 const ERA_WORD = /^(\d{2,4}년대|\d{2,4}s|\d{2,4}代|\d{2,4}年代)$/;
-function expandTerms(terms, rows, cardWords = new Set(), cardCalled = false) {
-  return terms.flatMap((t) => {
-    if (!PHRASE_BREAK.test(t) || rows.some((r) => scoreRow(r, [t]) > 0)) return [t];
-    return t.split(PHRASE_BREAK)
-      .filter((w) => w && !/^\d+$/.test(w) && !FILLER_WORDS.has(w) && !(w.length === 1 && /[a-z0-9]/.test(w)) && !(cardCalled && ERA_WORD.test(w)))
-      .map((w) => (w.length === 1 || cardWords.has(w) ? { q: w, exact: true } : /^[a-z0-9'.-]+$/.test(w) ? { q: w, word: true } : w));
-  });
+
+function poolMatchesCompiled(bundle, poolIndices, ct, lookNameTags) {
+  const { rows } = bundle.layer;
+  const { m1, m2, m3 } = bundle;
+  const { q1, q2, q3, sq1, sq2, sq3, sqDiff } = ct;
+  if (poolIndices) {
+    for (let p = 0; p < poolIndices.length; p++) {
+      const i = poolIndices[p];
+      const a = m1[i], b = m2[i], c = m3[i];
+      if (((a & q1) === q1 && (b & q2) === q2 && (c & q3) === q3) ||
+          (sqDiff && (a & sq1) === sq1 && (b & sq2) === sq2 && (c & sq3) === sq3)) {
+        if (scoreRowCompiled(rows[i], ct, lookNameTags) > 0) return true;
+      }
+    }
+    return false;
+  }
+  const n = rows.length;
+  for (let i = 0; i < n; i++) {
+    const a = m1[i], b = m2[i], c = m3[i];
+    if (((a & q1) === q1 && (b & q2) === q2 && (c & q3) === q3) ||
+        (sqDiff && (a & sq1) === sq1 && (b & sq2) === sq2 && (c & sq3) === sq3)) {
+      if (scoreRowCompiled(rows[i], ct, lookNameTags) > 0) return true;
+    }
+  }
+  return false;
 }
 
 // Look cards: references/image/looks/index.md lists one row per card ([slug](slug.md) | name | culture | branches | axis | summary). The names that call a card and the
@@ -140,56 +347,111 @@ const SEP_CHARS = '\\s\\-\\u2010-\\u2015\\u00b7\\u30fb,，、;；:：.。!！?�
 const PUNCT = /[,，、;；:：.。!！?？"'“”‘’()（）[\]【】「」『』/／]+/g;
 const strip = (s) => squash(s).replace(PUNCT, '');
 const isLatin = (s) => /^[a-z0-9\s\-·.']+$/.test(norm(s));
+const latinNameReCache = new Map();
+const getLatinNameRe = (body) => {
+  let re = latinNameReCache.get(body);
+  if (!re) {
+    re = new RegExp(`(?<![a-z0-9])${body}(?![a-z0-9])`);
+    latinNameReCache.set(body, re);
+  }
+  return re;
+};
 const hasName = (name, raw, stripped) => {
   if (isLatin(name)) {
     const body = nameWords(name).map(escapeRe).join('[\\s\\-\\u00b7]*');
-    return new RegExp(`(?<![a-z0-9])${body}(?![a-z0-9])`).test(raw);
+    return getLatinNameRe(body).test(raw);
   }
   return stripped.includes(strip(name));
 };
 const spanRegexes = new Map();
 function nameRegex(name) {
-  if (!spanRegexes.has(name)) {
+  let re = spanRegexes.get(name);
+  if (re === undefined) {
     const chars = [...strip(name)];
-    spanRegexes.set(name, isLatin(name)
+    re = isLatin(name)
       ? new RegExp(`(?<![a-z0-9])${nameWords(name).map(escapeRe).join('[\\s\\-\\u00b7]*')}(?![a-z0-9])`, 'g')
-      : chars.length ? new RegExp(chars.map(escapeRe).join(`[${SEP_CHARS}]*`), 'gu') : null);
+      : chars.length ? new RegExp(chars.map(escapeRe).join(`[${SEP_CHARS}]*`), 'gu') : null;
+    spanRegexes.set(name, re);
   }
-  return spanRegexes.get(name);
+  return re;
 }
-const spansOf = (name, text) => {
+function nameGuard(name) {
+  if (isLatin(name)) {
+    const words = nameWords(name);
+    return words.length ? words[0] : '';
+  }
+  const chars = [...strip(name)];
+  return chars.length ? chars[0] : '';
+}
+const spansOf = (name, text, guard = '') => {
+  if (guard && !text.includes(guard)) return [];
   const re = nameRegex(name);
   return re ? [...text.matchAll(re)].map((m) => ({ start: m.index, end: m.index + m[0].length })) : [];
 };
+const firstSpanOf = (re, guard, text) => {
+  if (!re || (guard && !text.includes(guard))) return null;
+  re.lastIndex = 0;
+  const m = re.exec(text);
+  return m ? { start: m.index, end: m.index + m[0].length } : null;
+};
+const hasSpan = (re, guard, text) => {
+  if (!re || (guard && !text.includes(guard))) return false;
+  re.lastIndex = 0;
+  return re.test(text);
+};
 const TOKEN = new RegExp(`[^${SEP_CHARS.replace('\\-\\u2010-\\u2015\\u00b7\\u30fb', '')}]+`, 'gu');
 // The words of a multi-word name found as separate query words, in any order, with at most one other word inside the stretch they cover.
-function scatteredSpan(name, text) {
-  const words = norm(name).split(/\s+/).filter(Boolean);
-  if (words.length < 2) return null;
-  const tokens = [...text.matchAll(TOKEN)].map((m) => ({ s: squash(m[0]), start: m.index, end: m.index + m[0].length }));
-  const slots = words.map((w) => tokens.flatMap((t, i) => ((isLatin(w) ? t.s === squash(w) : t.s.includes(squash(w))) ? [i] : [])));
-  if (slots.some((found) => !found.length)) return null;
+function scatteredSpanFromTokens(scatteredWords, tokens) {
+  if (!scatteredWords || tokens.length < scatteredWords.length) return null;
+  const slots = new Array(scatteredWords.length);
+  for (let k = 0; k < scatteredWords.length; k++) {
+    const { sq, latin } = scatteredWords[k];
+    const found = [];
+    for (let i = 0; i < tokens.length; i++) {
+      const ts = tokens[i].s;
+      if (latin ? ts === sq : ts.includes(sq)) found.push(i);
+    }
+    if (!found.length) return null;
+    slots[k] = found;
+  }
   let best = null;
-  const walk = (k, picked) => {
+  const picked = new Array(slots.length);
+  const used = new Set();
+  const walk = (k) => {
     if (k === slots.length) {
-      const lo = Math.min(...picked), hi = Math.max(...picked);
-      if (hi - lo + 1 <= words.length + 1 && (!best || hi - lo < best.hi - best.lo)) best = { lo, hi };
+      let lo = picked[0], hi = picked[0];
+      for (let m = 1; m < picked.length; m++) {
+        if (picked[m] < lo) lo = picked[m];
+        if (picked[m] > hi) hi = picked[m];
+      }
+      if (hi - lo + 1 <= scatteredWords.length + 1 && (!best || hi - lo < best.hi - best.lo)) best = { lo, hi };
       return;
     }
-    for (const i of slots[k]) if (!picked.includes(i)) walk(k + 1, [...picked, i]);
+    const candidates = slots[k];
+    for (let j = 0; j < candidates.length; j++) {
+      const idx = candidates[j];
+      if (!used.has(idx)) {
+        used.add(idx);
+        picked[k] = idx;
+        walk(k + 1);
+        used.delete(idx);
+      }
+    }
   };
-  walk(0, []);
+  walk(0);
   return best && { start: tokens[best.lo].start, end: tokens[best.hi].end };
 }
 // English negators come before the name, Korean and Japanese ones after it. Blanking a negated name lets the next word of the same phrase ("no Kodak Gold") count as negated too.
 const NEG_BEFORE = /(?:(?<![\p{L}\p{N}])(?:no|not|without|never)|不要|不用|别用)\s*$/u;
 const NEG_AFTER = /^\s*(?:말고|없이|빼고|제외|아닌|아니고|なし|無し|抜き)/u;
-function maskNegated(text, looks) {
-  const words = [...new Set(looks.flatMap((l) => [...l.names, ...l.avoid]))];
+const HAS_NEG_CUE = /(?:(?<![\p{L}\p{N}])(?:no|not|without|never)|不要|不用|别用|말고|없이|빼고|제외|아닌|아니고|なし|無し|抜き)/u;
+function maskNegated(text, negEntries) {
+  if (!HAS_NEG_CUE.test(text)) return text;
   for (let pass = 0; pass < 3; pass++) {
     let changed = false;
-    for (const w of words) {
-      for (const { start, end } of spansOf(w, text)) {
+    for (let i = 0; i < negEntries.length; i++) {
+      const { w, guard } = negEntries[i];
+      for (const { start, end } of spansOf(w, text, guard)) {
         if (!NEG_BEFORE.test(text.slice(0, start)) && !NEG_AFTER.test(text.slice(end))) continue;
         text = text.slice(0, start) + ' '.repeat(end - start) + text.slice(end);
         changed = true;
@@ -209,11 +471,68 @@ const cueText = (card, names, avoid, summary) => {
   return { text, stripped: strip(text) };
 };
 
-export function loadLooks(dir = LOOKS_DIR) {
-  const file = path.join(dir, 'index.md');
-  if (!fs.existsSync(file)) return [];
+const EMPTY_LOOKS_BUNDLE = {
+  looks: [],
+  fileStats: [],
+  sig: '',
+  lookNameTags: new Set(),
+  negEntries: [],
+  lookMeta: [],
+  namesByFirstChar: new Map(),
+  unguardedNames: [],
+};
+
+function buildLooksBundle(looks, fileStats, sig) {
+  const lookNameTags = new Set();
+  const negWordSet = new Set();
+  const lookMeta = new Array(looks.length);
+  const namesByFirstChar = new Map();
+  const unguardedNames = [];
+  for (let i = 0; i < looks.length; i++) {
+    const look = looks[i];
+    const names = new Array(look.names.length);
+    for (let j = 0; j < look.names.length; j++) {
+      const name = look.names[j];
+      lookNameTags.add(squash(name));
+      negWordSet.add(name);
+      const words = norm(name).split(/\s+/).filter(Boolean);
+      const scatteredWords = words.length >= 2 ? words.map((w) => ({ sq: squash(w), latin: isLatin(w) })) : null;
+      const guard = nameGuard(name);
+      const nm = { lookIdx: i, nmIdx: j, name, re: nameRegex(name), guard, scatteredWords };
+      names[j] = nm;
+      if (!guard || (scatteredWords && scatteredWords.some((w) => !w.sq))) {
+        unguardedNames.push(nm);
+      } else {
+        const ch = guard.charCodeAt(0);
+        let arr = namesByFirstChar.get(ch);
+        if (!arr) { arr = []; namesByFirstChar.set(ch, arr); }
+        arr.push(nm);
+      }
+    }
+    const avoid = new Array(look.avoid.length);
+    for (let j = 0; j < look.avoid.length; j++) {
+      const w = look.avoid[j];
+      negWordSet.add(w);
+      avoid[j] = { w, re: nameRegex(w), guard: nameGuard(w) };
+    }
+    lookMeta[i] = {
+      names,
+      avoid,
+      allNegCheck: [...names.map((x) => ({ w: x.name, re: x.re, guard: x.guard })), ...avoid],
+      wordHitText: norm([...look.avoid, ...look.names, look.summary].join(' ')),
+    };
+  }
+  const negEntries = [];
+  for (const w of negWordSet) negEntries.push({ w, guard: nameGuard(w) });
+  return { looks, fileStats, sig, lookNameTags, negEntries, lookMeta, namesByFirstChar, unguardedNames };
+}
+
+function parseLooksDir(resolvedDir) {
+  const indexPath = path.join(resolvedDir, 'index.md');
+  const indexStat = fs.statSync(indexPath);
+  const fileStats = [[indexPath, indexStat.mtimeMs, indexStat.size, indexStat.ctimeMs, indexStat.ino]];
   const looks = [];
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+  for (const line of fs.readFileSync(indexPath, 'utf8').split('\n')) {
     if (!/^\| /.test(line) || /^\| (slug|---)/.test(line)) continue;
     const cells = splitRow(line);
     if (cells.length !== 6) throw new Error(`looks/index.md: bad row: ${line.slice(0, 60)}`);
@@ -221,8 +540,15 @@ export function loadLooks(dir = LOOKS_DIR) {
     const slug = slugCell.replace(/^\[([^\]]+)\]\(\1\.md\)$/, '$1');
     if (!['매체', '장면'].includes(axis)) throw new Error(`looks/index.md: ${slug} axis must be 매체 or 장면: ${axis}`);
     if (!summary.trim()) throw new Error(`looks/index.md: ${slug} has no summary`);
-    if (!fs.existsSync(path.join(dir, `${slug}.md`))) throw new Error(`looks/index.md: ${slug}.md is missing`);
-    const card = fs.readFileSync(path.join(dir, `${slug}.md`), 'utf8');
+    const cardPath = path.join(resolvedDir, `${slug}.md`);
+    let cardStat;
+    try {
+      cardStat = fs.statSync(cardPath);
+    } catch {
+      throw new Error(`looks/index.md: ${slug}.md is missing`);
+    }
+    fileStats.push([cardPath, cardStat.mtimeMs, cardStat.size, cardStat.ctimeMs, cardStat.ino]);
+    const card = fs.readFileSync(cardPath, 'utf8');
     const title = (card.match(/^# (.+?)(?: — .*)?$/m) ?? [])[1] ?? slug;
     if (name !== title) throw new Error(`looks/index.md: ${slug} name ${name} is not the card title ${title}`);
     const meta = Object.fromEntries(card.split(/^## /m)[0].split('\n').filter((l) => /^\| /.test(l)).map(splitRow).filter((c) => c.length === 2));
@@ -230,21 +556,127 @@ export function loadLooks(dir = LOOKS_DIR) {
     if (!names.length) throw new Error(`looks/${slug}.md: head table has no 부르는 이름 row`);
     looks.push({ slug, title, names, avoid, culture, branches, axis, summary, cues: cueText(card, names, avoid, summary), file: `references/image/looks/${slug}.md` });
   }
-  return looks;
+  return { looks, fileStats };
+}
+
+function looksDirSig(resolvedDir) {
+  const files = fs.readdirSync(resolvedDir).filter((f) => f.endsWith('.md')).sort();
+  const parts = new Array(files.length);
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    parts[i] = `${f}:${statSig(fs.statSync(path.join(resolvedDir, f)))}`;
+  }
+  return parts.join('|');
+}
+
+const looksMemCache = new Map();
+
+function getLooksBundle(dir = LOOKS_DIR) {
+  const absDir = path.resolve(dir);
+  const mem = looksMemCache.get(absDir);
+  if (mem) {
+    let valid = true;
+    try {
+      const stats = mem.fileStats;
+      for (let i = 0; i < stats.length; i++) {
+        const entry = stats[i];
+        const st = fs.statSync(entry[0]);
+        if (st.mtimeMs !== entry[1] || st.size !== entry[2] || st.ctimeMs !== entry[3] || st.ino !== entry[4]) {
+          valid = false;
+          break;
+        }
+      }
+    } catch {
+      valid = false;
+    }
+    if (valid) return mem;
+  }
+
+  const resolvedDir = resolveDirKey(absDir);
+  const indexPath = path.join(resolvedDir, 'index.md');
+  if (!fs.existsSync(indexPath)) {
+    looksMemCache.delete(absDir);
+    return EMPTY_LOOKS_BUNDLE;
+  }
+
+  const sig = looksDirSig(resolvedDir);
+  const diskPath = cacheFilePath('looks', `${CACHE_VERSION}\0${resolvedDir}`);
+  const cached = readDiskCache(diskPath, sig, resolvedDir);
+  if (cached && Array.isArray(cached.looks) && Array.isArray(cached.fileStats)) {
+    const bundle = buildLooksBundle(cached.looks, cached.fileStats, sig);
+    looksMemCache.set(absDir, bundle);
+    return bundle;
+  }
+
+  const parsed = parseLooksDir(resolvedDir);
+  const bundle = buildLooksBundle(parsed.looks, parsed.fileStats, sig);
+  writeDiskCache(diskPath, sig, resolvedDir, { looks: parsed.looks, fileStats: parsed.fileStats });
+  looksMemCache.set(absDir, bundle);
+  return bundle;
+}
+
+export function loadLooks(dir = LOOKS_DIR) {
+  const { looks } = getLooksBundle(dir);
+  return looks.map((l) => ({
+    ...l,
+    names: [...l.names],
+    avoid: [...l.avoid],
+    cues: { ...l.cues },
+  }));
 }
 
 export function findLookCards(terms, dir = LOOKS_DIR) {
-  const looks = loadLooks(dir);
-  const raw = maskNegated(norm(terms.join(',')), looks);
-  return looks.flatMap((look) => {
-    const hits = look.names.flatMap((name) => {
-      const span = spansOf(name, raw)[0] ?? scatteredSpan(name, raw);
-      return span ? [{ name, ...span }] : [];
-    });
-    if (!hits.length) return [];
-    const first = hits.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start))[0];
-    return [{ ...look, matched: first.name, at: first.start }];
-  }).sort((a, b) => a.at - b.at);
+  const bundle = getLooksBundle(dir);
+  const { looks, negEntries, namesByFirstChar, unguardedNames } = bundle;
+  if (!looks.length) return [];
+  const joined = terms.length === 1 ? norm(terms[0]) : norm(terms.join(','));
+  const raw = maskNegated(joined, negEntries);
+  let rawTokens = null;
+  let bestByLook = null;
+  const checkCandidate = (nm) => {
+    let span = firstSpanOf(nm.re, nm.guard, raw);
+    if (!span && nm.scatteredWords) {
+      rawTokens ??= [...raw.matchAll(TOKEN)].map((m) => ({ s: squash(m[0]), start: m.index, end: m.index + m[0].length }));
+      span = scatteredSpanFromTokens(nm.scatteredWords, rawTokens);
+    }
+    if (!span) return;
+    bestByLook ??= new Map();
+    const prev = bestByLook.get(nm.lookIdx);
+    const spanLen = span.end - span.start;
+    if (!prev || span.start < prev.start || (span.start === prev.start && (spanLen > prev.len || (spanLen === prev.len && nm.nmIdx < prev.nmIdx)))) {
+      bestByLook.set(nm.lookIdx, { name: nm.name, start: span.start, len: spanLen, nmIdx: nm.nmIdx });
+    }
+  };
+  for (let i = 0; i < unguardedNames.length; i++) checkCandidate(unguardedNames[i]);
+  if (raw.length <= 32) {
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw.charCodeAt(i);
+      let seen = false;
+      for (let k = 0; k < i; k++) {
+        if (raw.charCodeAt(k) === ch) { seen = true; break; }
+      }
+      if (seen) continue;
+      const listForChar = namesByFirstChar.get(ch);
+      if (!listForChar) continue;
+      for (let j = 0; j < listForChar.length; j++) checkCandidate(listForChar[j]);
+    }
+  } else {
+    const seenChars = new Set();
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw.charCodeAt(i);
+      if (seenChars.has(ch)) continue;
+      seenChars.add(ch);
+      const listForChar = namesByFirstChar.get(ch);
+      if (!listForChar) continue;
+      for (let j = 0; j < listForChar.length; j++) checkCandidate(listForChar[j]);
+    }
+  }
+  if (!bestByLook) return [];
+  const matched = [];
+  for (const [lookIdx, hit] of bestByLook) {
+    matched.push({ ...looks[lookIdx], matched: hit.name, at: hit.start });
+  }
+  return matched.length > 1 ? matched.sort((a, b) => a.at - b.at) : matched;
 }
 
 const MAX_CANDIDATES = 6;
@@ -263,9 +695,13 @@ const queryCultures = (raw, stripped) => new Set([
 // Query words (filler, digits, era words and one-character words dropped) that appear in a card's do-not-call words, names or summary.
 const queryWords = (terms) => [...new Set(terms.flatMap((t) => norm(t).split(PHRASE_BREAK)))]
   .filter((w) => w.length >= 2 && !/^\d+$/.test(w) && !FILLER_WORDS.has(w) && !ERA_WORD.test(w));
-const wordHits = (look, words) => {
-  const text = norm([...look.avoid, ...look.names, look.summary].join(' '));
-  return words.filter((w) => (/^[a-z0-9'.-]+$/.test(w) ? hasWord(text, w) : text.includes(w))).length;
+const wordHitsFast = (text, words) => {
+  let count = 0;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (/^[a-z0-9'.-]+$/.test(w) ? hasWord(text, w) : text.includes(w)) count++;
+  }
+  return count;
 };
 // The cues of a query: its comma terms, or its words when it has no comma. Words every card lists (photo, snap, person) cue nothing.
 const GENERIC_CUES = new Set(['사진', '스냅', '인물', '이미지', '장면', 'photo', 'image', 'picture', 'snapshot', 'snap']);
@@ -274,7 +710,24 @@ const queryCues = (text) => {
   return [...new Set(terms.length > 1 ? terms : text.trim().split(/\s+/))]
     .filter((c) => squash(c).length >= 2 && !/^\d+$/.test(c) && !FILLER_WORDS.has(c) && !ERA_WORD.test(c) && !GENERIC_CUES.has(c) && !/^[가-힣]는$/.test(c));
 };
-const cueHits = (look, cues) => cues.filter((c) => hasName(c, look.cues.text, look.cues.stripped));
+const compileCues = (cues) => cues.map((c) => {
+  if (isLatin(c)) {
+    const body = nameWords(c).map(escapeRe).join('[\\s\\-\\u00b7]*');
+    return { c, latin: true, re: getLatinNameRe(body), guard: nameGuard(c) };
+  }
+  return { c, latin: false, stripped: strip(c) };
+});
+const cueHitsFast = (look, compiledCues) => {
+  const out = [];
+  const { text, stripped } = look.cues;
+  for (let i = 0; i < compiledCues.length; i++) {
+    const cc = compiledCues[i];
+    if (cc.latin ? ((!cc.guard || text.includes(cc.guard)) && cc.re.test(text)) : stripped.includes(cc.stripped)) {
+      out.push(cc.c);
+    }
+  }
+  return out;
+};
 // A card is offered when a query word is one of its do-not-call words (one is enough), or when two or more cues of the query are in what the card says about its look
 // (비 오는 밤, 네온: a photo described by what it shows, not by the card's name). Candidates come out closest to the request first: a card of the culture the query points to,
 // then more shared cues, then more query words in its words and summary, then index order. A card the query named and negated (no Kodak Gold) is not offered for shared cues.
@@ -282,41 +735,151 @@ const cueHits = (look, cues) => cues.filter((c) => hasName(c, look.cues.text, lo
 export function findLookCandidates(terms, called = [], dir = LOOKS_DIR) {
   const raw = norm(terms.join(','));
   const stripped = strip(raw);
-  const looks = loadLooks(dir);
-  const masked = maskNegated(raw, looks);
+  const { looks, negEntries, lookMeta } = getLooksBundle(dir);
+  const masked = maskNegated(raw, negEntries);
+  const noNegation = masked === raw;
   const skip = new Set(called.map((c) => c.slug));
   const cultures = queryCultures(raw, stripped);
   const words = queryWords(terms);
-  const cues = queryCues(masked);
-  return looks
-    .filter((look) => !skip.has(look.slug))
-    .flatMap((look) => {
-      const hits = look.avoid.filter((w) => spansOf(w, masked).length > 0);
-      const shared = cueHits(look, cues);
-      const negated = [...look.names, ...look.avoid].some((w) => spansOf(w, raw).length > 0 && spansOf(w, masked).length === 0);
-      if (!hits.length && (negated || shared.length < 2)) return [];
-      const inCulture = [...cultures].some((c) => look.culture.includes(c)) ? 1 : 0;
-      return [{ ...look, matched: hits.length ? hits.sort((a, b) => b.length - a.length)[0] : shared.join(', '), avoidHit: hits.length > 0, cueList: shared, inCulture, shared: shared.length, hits: wordHits(look, words) }];
-    })
-    .map((c, i) => ({ ...c, i }))
-    .sort((a, b) => b.inCulture - a.inCulture || b.shared - a.shared || b.hits - a.hits || a.i - b.i)
-    .filter((c, k, all) => c.avoidHit || !all.slice(0, k).some((up) => up.cueList.join(',') === c.cueList.join(',')))
-    .slice(0, MAX_CANDIDATES);
+  const compiledCues = compileCues(queryCues(masked));
+  const candidates = [];
+  let idx = 0;
+  for (let i = 0; i < looks.length; i++) {
+    const look = looks[i];
+    if (skip.has(look.slug)) continue;
+    const meta = lookMeta[i];
+    const hits = [];
+    for (let j = 0; j < meta.avoid.length; j++) {
+      const av = meta.avoid[j];
+      if (hasSpan(av.re, av.guard, masked)) hits.push(av.w);
+    }
+    const shared = cueHitsFast(look, compiledCues);
+    const negated = !noNegation && meta.allNegCheck.some((entry) => hasSpan(entry.re, entry.guard, raw) && !hasSpan(entry.re, entry.guard, masked));
+    if (!hits.length && (negated || shared.length < 2)) continue;
+    const inCulture = [...cultures].some((c) => look.culture.includes(c)) ? 1 : 0;
+    candidates.push({
+      ...look,
+      matched: hits.length ? hits.sort((a, b) => b.length - a.length)[0] : shared.join(', '),
+      avoidHit: hits.length > 0,
+      cueList: shared,
+      cueKey: shared.join(','),
+      inCulture,
+      shared: shared.length,
+      hits: wordHitsFast(meta.wordHitText, words),
+      i: idx++,
+    });
+  }
+  candidates.sort((a, b) => b.inCulture - a.inCulture || b.shared - a.shared || b.hits - a.hits || a.i - b.i);
+  const out = [];
+  const seenCueKeys = new Set();
+  for (let k = 0; k < candidates.length && out.length < MAX_CANDIDATES; k++) {
+    const c = candidates[k];
+    if (c.avoidHit || !seenCueKeys.has(c.cueKey)) out.push(c);
+    seenCueKeys.add(c.cueKey);
+  }
+  return out;
 }
 
 // Returns [{slug, title, matches:[row+score]}] with every match (sorted); callers cut to a limit or draw at random.
 // `cards` are the look cards the query called (findLookCards); their matched names feed expandTerms.
 export function search({ terms, layers = SLUGS, culture = null, dir = LEXICON_DIR, cards = [] }) {
-  const picked = SLUGS.filter((slug) => layers.includes(slug)).map((slug) => loadLayer(slug, dir));
+  const pickedSlugs = SLUGS.filter((slug) => layers.includes(slug));
+  const bundles = pickedSlugs.map((slug) => getLayerBundle(slug, dir));
+  const { lookNameTags } = getLooksBundle(LOOKS_DIR);
   const base = terms.map(norm).filter(Boolean);
   const cardWords = new Set(cards.flatMap((c) => nameWords(c.matched)));
-  return picked.map(({ slug, title, rows }) => {
-    const pool = rows.filter((r) => !culture || r.culture.includes(culture));
-    const q = expandTerms(base, pool, cardWords, cards.length > 0);
-    const matches = pool
-      .map((r) => ({ ...r, score: scoreRow(r, q) }))
-      .filter((r) => r.score > 0)
-      .sort((a, b) => b.score - a.score);
+  const cardCalled = cards.length > 0;
+  const compiledCache = new Map();
+  const getCompiled = (key, factory) => {
+    let ct = compiledCache.get(key);
+    if (!ct) {
+      ct = factory();
+      compiledCache.set(key, ct);
+    }
+    return ct;
+  };
+  const baseCompiled = base.map((t) => getCompiled(`s:${t}`, () => compileTerm(t)));
+
+  return bundles.map((bundle) => {
+    const { slug, title, rows } = bundle.layer;
+    let poolIndices = null;
+    if (culture) {
+      bundle.byCulture ??= new Map();
+      poolIndices = bundle.byCulture.get(culture);
+      if (!poolIndices) {
+        const listIdx = [];
+        for (let i = 0; i < rows.length; i++) if (rows[i].culture.includes(culture)) listIdx.push(i);
+        poolIndices = Int32Array.from(listIdx);
+        bundle.byCulture.set(culture, poolIndices);
+      }
+    }
+
+    const qList = [];
+    for (let bi = 0; bi < base.length; bi++) {
+      const t = base[bi];
+      const baseCt = baseCompiled[bi];
+      if (!PHRASE_BREAK.test(t) || poolMatchesCompiled(bundle, poolIndices, baseCt, lookNameTags)) {
+        qList.push(baseCt);
+      } else {
+        const parts = t.split(PHRASE_BREAK);
+        for (let pi = 0; pi < parts.length; pi++) {
+          const w = parts[pi];
+          if (!w || /^\d+$/.test(w) || FILLER_WORDS.has(w) || (w.length === 1 && /[a-z0-9]/.test(w)) || (cardCalled && ERA_WORD.test(w))) continue;
+          if (w.length === 1 || cardWords.has(w)) {
+            qList.push(getCompiled(`e:${w}`, () => compileTerm({ q: w, exact: true })));
+          } else if (/^[a-z0-9'.-]+$/.test(w)) {
+            qList.push(getCompiled(`w:${w}`, () => compileTerm({ q: w, word: true })));
+          } else {
+            qList.push(getCompiled(`s:${w}`, () => compileTerm(w)));
+          }
+        }
+      }
+    }
+
+    const matches = [];
+    if (!qList.length) return { slug, title, matches };
+    const { m1, m2, m3 } = bundle;
+
+    if (poolIndices) {
+      const pn = poolIndices.length;
+      const scores = new Int32Array(pn);
+      for (let k = 0; k < qList.length; k++) {
+        const ct = qList[k];
+        const { q1, q2, q3, sq1, sq2, sq3, sqDiff } = ct;
+        for (let p = 0; p < pn; p++) {
+          const i = poolIndices[p];
+          const a = m1[i], b = m2[i], c = m3[i];
+          if (((a & q1) === q1 && (b & q2) === q2 && (c & q3) === q3) ||
+              (sqDiff && (a & sq1) === sq1 && (b & sq2) === sq2 && (c & sq3) === sq3)) {
+            const s = scoreRowCompiled(rows[i], ct, lookNameTags);
+            if (s > 0) scores[p] += s;
+          }
+        }
+      }
+      for (let p = 0; p < pn; p++) {
+        if (scores[p] > 0) matches.push({ ...rows[poolIndices[p]], score: scores[p] });
+      }
+    } else {
+      const n = rows.length;
+      const scores = new Int32Array(n);
+      for (let k = 0; k < qList.length; k++) {
+        const ct = qList[k];
+        const { q1, q2, q3, sq1, sq2, sq3, sqDiff } = ct;
+        for (let i = 0; i < n; i++) {
+          const a = m1[i], b = m2[i], c = m3[i];
+          if (((a & q1) === q1 && (b & q2) === q2 && (c & q3) === q3) ||
+              (sqDiff && (a & sq1) === sq1 && (b & sq2) === sq2 && (c & sq3) === sq3)) {
+            const s = scoreRowCompiled(rows[i], ct, lookNameTags);
+            if (s > 0) scores[i] += s;
+          }
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        if (scores[i] > 0) matches.push({ ...rows[i], score: scores[i] });
+      }
+    }
+
+    matches.sort((a, b) => b.score - a.score);
     return { slug, title, matches };
   });
 }

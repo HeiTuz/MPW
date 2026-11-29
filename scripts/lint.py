@@ -30,7 +30,7 @@ Checks the skill's own hardlines against its files:
 Exit 0 on pass, 1 on any failure. No dependencies beyond PyYAML (optional:
 falls back to a minimal frontmatter parse when PyYAML is missing).
 """
-import calendar, hashlib, json, os, re, sys, unicodedata, pathlib
+import calendar, hashlib, json, operator, os, re, sys, unicodedata, pathlib
 from datetime import date, timedelta
 
 ROOT = pathlib.Path(__file__).absolute().parent.parent
@@ -58,8 +58,96 @@ PRODUCTION = "references/image/production.md"
 # 라벨 3+1포맷: "N바이트 실측"(괄호형 포함) / "실측: N바이트" / bare "(…, N바이트)" — "블록당 N바이트"(규칙 문구)와
 # "1~2000바이트)" 범위 표기는 제외. bare 포맷은 실길이 라벨만 대상(N >= 50).
 LABEL_PATTERNS = [r"(?<!블록당 )(?<!\d)(\d+)바이트 실측", r"실측:\s*(\d+)바이트", r"(?<![~〜-])(?<!\d)(\d+)바이트\)"]
+LABEL_COMPILED = tuple(re.compile(p) for p in LABEL_PATTERNS)
+LABEL_CHECKS = tuple(zip(("바이트 실측", "실측:", "바이트)"), LABEL_COMPILED))
 # 옛 글자 단위 라벨. 단위가 바이트로 바뀌었으니 남아 있으면 오류다("제3자" 같은 비라벨과 범위 표기는 제외).
 LEGACY_LABEL_PATTERNS = [r"(?<!블록당 )(?<!\d)(\d+)자 실측", r"실측:\s*(\d+)자", r"(?<!제)(?<![~〜-])(?<!\d)(\d+)자\)"]
+LEGACY_LABEL_COMPILED = tuple(re.compile(p) for p in LEGACY_LABEL_PATTERNS)
+LEGACY_LABEL_CHECKS = tuple(zip(("자 실측", "실측:", "자)"), LEGACY_LABEL_COMPILED))
+TEXT_BLOCK_RE = re.compile(r"```text\n(.*?)```", re.S)
+APPROX_LABEL_RE = re.compile(r"약 [\d,]+(?:자|바이트)")
+EVIDENCE_PIPE_RE = re.compile(r"(?<!\\)\|")
+MEASUREMENT_NEAR_MISS_RE = re.compile(r"실측[^\n]{0,12}\d{4}-\d{2}|\d{4}-\d{2}[^\n]{0,12}실측")
+UNIVERSAL_2000_COMPILED = tuple(
+    re.compile(p, re.I)
+    for p in (
+        r"(?:모든|전부|각|항상|언제나|무조건|일괄)\s*(?:프롬프트|출력|블록)[^\n.]{0,80}2000\s*자",
+        r"2000\s*자[^\n.]{0,80}(?:모든|전부|각|항상|언제나|무조건|일괄)\s*(?:프롬프트|출력|블록)",
+        r"전역\s*2000\s*자(?![^\n.]{0,24}(?:없|아닌|아님|않))",
+        r"(?:표면|채널|엔진)[^\n.]{0,20}(?:무관|상관없)[^\n.]{0,40}2000\s*자",
+        r"(?:프롬프트|출력|블록)[^\n.]{0,20}(?:항상|언제나|무조건|일괄)[^\n.]{0,60}2000\s*자",
+    )
+)
+S2_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_])S2(?![A-Za-z0-9_])", re.I)
+S2_CONCRETE_VALUE_RE = re.compile(
+    r"(?:"
+    r"`*(?:resolution|해상도)`*(?:은|는|을|를)?[ \t]*(?::|=)?[ \t\r\n]*"
+    r"`*(?:\d+(?:\.\d+)?k|low|medium|high|basic|최상단|중간[ \t]*티어)`*"
+    r"|"
+    r"`*(?:quality|품질)`*(?:은|는|을|를)?[ \t]*(?::|=)?[ \t\r\n]*"
+    r"`*(?:low|medium|high|basic|최상단|중간[ \t]*티어)`*"
+    r")",
+    re.I,
+)
+S2_CLAUSE_BOUNDARY_RE = re.compile(r"[.!?。|;；—·]")
+S2_S13_RE = re.compile(r"(?<![A-Za-z0-9_])S[13](?![A-Za-z0-9_])", re.I)
+S2_S1_RE = re.compile(r"(?<![A-Za-z0-9_])S1(?![A-Za-z0-9_])", re.I)
+S2_REVERSE_BREAK_RE = re.compile(r"[.!?。]|—")
+S2_LABEL_TAIL_RE = re.compile(
+    r"(?:는|면|에서|에서는)?(?:[ \t]*(?:플랫폼|파라미터|platform))?[ \t]*[:：][ \t]*",
+    re.I,
+)
+KEY_FILL_RATIO_RE = re.compile(r"\bkey\s*:\s*fill\s+(\d+)\s*:\s*(\d+)\b", re.I)
+KEY_FILL_FAST_RE = re.compile(r"key\s*:\s*fill", re.I)
+LOOKALIKE_PRE_RE = re.compile(
+    r"[\u0370-\u052f\u1c80-\u1c8f\u1d26-\u1d78\u1f00-\u1fff\ua640-\ua69f\uab65\U0001e030-\U0001e06f]"
+)
+FRONTMATTER_RE = re.compile(r"---\n(.*?)\n---\n", re.S)
+FRONTMATTER_STRIP_RE = re.compile(r"---\n.*?\n---\n", re.S)
+VERSION_DIGITS_RE = re.compile(r"\d\.\d\.\d")
+YYYY_MM_DD_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+ROSTER_SNAPSHOT_RE = re.compile(r"<!--\s*roster-snapshot:\s*(\d{4}-\d{2}-\d{2})\s*-->")
+GATE_CARD_RE = re.compile(r"^## 게이트 카드\s*$\n(.*?)(?=^## |\Z)", re.M | re.S)
+BANNED_MJ_FLAGS_RE = re.compile(r"const BANNED_MJ_FLAGS = \[([^\]]*)\];")
+MJ_DOC_FLAG_RE = re.compile(r"`--([a-z][a-z0-9-]*)\b", re.I)
+MJ_CODE_FLAG_RE = re.compile(r'"([a-z][a-z0-9-]*)"', re.I)
+HOST_SURFACE_LINE_RE = re.compile(r"^  host_surface:\s*[^\n]+", re.M)
+OVERLAY_H1_RE = re.compile(r"^(\n?)# MPW — 디스패치 커널 \([^)\n]+ 표면\)\n\n")
+OVERLAY_BLOCK_RE = re.compile(r"^(\n?# MPW — 디스패치 커널\n\n)> \*\*호스트 통합 —.*?\n\n", re.S)
+OVERLAY_HOST_SURFACE_RE = re.compile(r"^  host_surface:\s*([^\n#]+)", re.M)
+OVERLAY_CANONICAL_SOURCE_RE = re.compile(r"^  canonical_source:\s*[\"']?([^\n\"']+)", re.M)
+VALIDATOR_HEADING_RE = re.compile(r"^## 검증기 코드\s*$", re.M)
+NEXT_H2_RE = re.compile(r"^## ", re.M)
+IMAGE_SUFFIXES = frozenset({".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico"})
+SEED_NO_INHERIT_PATTERN = r"상속(하지|시키지|\s*금지)"
+SEED_ENGINE_CUES = {
+    "references/image/seedream-5-pro.md": (
+        ("direct surface", re.compile(r"ModelArk direct", re.S)),
+        ("wrapper id kept separate", re.compile(r"seedream_v5_pro.{0,40}별도", re.S)),
+    ),
+    "references/image/seedance-2.md": (
+        ("direct surface", re.compile(r"ModelArk direct", re.S)),
+        ("wrapper id kept separate", re.compile(r"seedance_2_0.{0,80}별도", re.S)),
+        ("2.5 is not an alias", re.compile(r"2\.5.{0,20}별칭이 아니", re.S)),
+        ("no inheritance", re.compile(SEED_NO_INHERIT_PATTERN, re.S)),
+        ("real-face reference boundary", re.compile(r"실제 인물 얼굴", re.S)),
+    ),
+    "references/image/seedance-2-5.md": (
+        ("web surface", re.compile(r"Dreamina", re.S)),
+        ("not a ModelArk contract", re.compile(r"ModelArk", re.S)),
+        ("no inheritance", re.compile(SEED_NO_INHERIT_PATTERN, re.S)),
+        ("wrapper boundary", re.compile(r"Higgsfield", re.S)),
+    ),
+    "references/image/lanes.md": (
+        ("Seedance 2.0 pointer", re.compile(r"\(seedance-2\.md\)", re.S)),
+        ("no inheritance", re.compile(SEED_NO_INHERIT_PATTERN, re.S)),
+    ),
+    "references/image/surface-evidence.md": (
+        ("Dreamina 2.5 evidence row", re.compile(r"Dreamina 웹 Seedance 2\.5", re.S)),
+        ("2.5 ModelArk unverified row", re.compile(r"Seedance 2\.5 ModelArk", re.S)),
+        ("no inheritance", re.compile(SEED_NO_INHERIT_PATTERN, re.S)),
+    ),
+}
 STAMP_FUTURE_SKEW_DAYS = 1  # author-local vs CI-UTC date skew
 STAMP_WARN_DAYS = 30  # warn (stderr, exit 0) this many days before a stamp starts failing
 TODAY_ENV = "MPW_LINT_TODAY"  # YYYY-MM-DD; lets tests and CI previews fix the clock
@@ -108,10 +196,13 @@ RETIRED_NAME_HASHES = frozenset({
     "06cd8c0878d46731",
 })
 TOKEN_RE = re.compile(r"[0-9A-Za-z가-힣_-]{2,}")
+TOKEN_LOWER_RE = re.compile(r"[0-9a-z가-힣_-]{2,}")
+TOKEN_ASCII_LOWER_RE = re.compile(r"[0-9a-z_-]{2,}", re.ASCII)
 ENUM_COUNT_RE = re.compile(r"`?(ar|size|quality)`?\s*\d+종")
 CODE_FAMILY_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:C(?:1[0-2]|[1-9])|P(?:1[0-2]|[1-9])|TP(?:1[0-7]|[1-9])|L[1-9])(?![A-Za-z0-9])"
 )
+CODE_FAMILY_SCAN_RE = re.compile(r"(?:C(?:1[0-2]|[1-9])|P(?:1[0-2]|[1-9])|TP(?:1[0-7]|[1-9])|L[1-9])")
 SOUL_LAYER_ALLOW = re.compile(r"(?<![A-Za-z0-9])L[1-4](?![A-Za-z0-9])")
 # Look cards and the layer lexicon name real camera models whose number tail looks like a catalog id (DSC-P10, DMX-C1).
 PRODUCT_MODEL_SCOPES = ("references/image/looks/", "references/image/lexicon/")
@@ -201,6 +292,25 @@ RUNTIME_NAME_PATTERNS = (
     r"\bBoss\b", r"(?:이|해당|우리) 사용자(?:의)?\s+(?:기본|선호|설정|취향)",
     r"\bimage_generate\b",
 )
+RUNTIME_NAME_CHECKS = tuple(
+    (needle, re.compile(pat))
+    for needle, pat in zip(
+        ("Hermes", "Claude", "Codex", "GJC", "Sol", "Terra", "Luna", "Opus", "Sonnet", "Boss", " 사용자", "image_generate"),
+        RUNTIME_NAME_PATTERNS,
+    )
+)
+RUNTIME_NAME_FAST_RE = re.compile(
+    r"Hermes|Claude|Codex|GJC|Sol|Terra|Luna|Opus|Sonnet|Boss| 사용자|image_generate"
+)
+
+
+def read_cached_text(path, rel, text_cache=None):
+    if text_cache is not None and rel in text_cache:
+        return text_cache[rel]
+    text = path.read_text(encoding="utf-8")
+    if text_cache is not None:
+        text_cache[rel] = text
+    return text
 
 
 def core_runtime_name_files(root):
@@ -328,7 +438,7 @@ def parse_frontmatter(fm, use_yaml=True):
 
 def skill_body(text, overlay=False):
     """Body after frontmatter and the H1; the overlay also drops its leading host-integration blockquote."""
-    m = re.match(r"---\n.*?\n---\n", text, re.S)
+    m = FRONTMATTER_STRIP_RE.match(text)
     body = text[m.end():] if m else text
     lines = body.split("\n")
     while lines and not lines[0].startswith("# "):
@@ -343,19 +453,19 @@ def skill_body(text, overlay=False):
 
 def check_version_digits(version, errors):
     # Each of the three version fields is one digit (0-9); a patch of 9 rolls the middle field (4.1.9 -> 4.2.0).
-    if version and not re.fullmatch(r"\d\.\d\.\d", str(version)):
+    if version and not VERSION_DIGITS_RE.fullmatch(str(version)):
         errors.append(f"version {version}: each of the three fields must be one digit 0-9 (AGENTS.md 배포 게이트 3번)")
 
 
-def check_plugin_skill_sync(root, errors):
+def check_plugin_skill_sync(root, errors, *, text_cache=None):
     """The plugin overlay carries the canonical SKILL.md body verbatim; only its host block differs."""
     canonical = root / "SKILL.md"
     overlay = root / "agents" / "plugin" / "SKILL.md"
     if not overlay.is_file():
         errors.append("agents/plugin/SKILL.md: missing plugin overlay")
         return
-    a = skill_body(canonical.read_text(encoding="utf-8"))
-    b = skill_body(overlay.read_text(encoding="utf-8"), overlay=True)
+    a = skill_body(read_cached_text(canonical, "SKILL.md", text_cache))
+    b = skill_body(read_cached_text(overlay, "agents/plugin/SKILL.md", text_cache), overlay=True)
     if a != b:
         a_lines, b_lines = a.split("\n"), b.split("\n")
         first = next((i for i, (x, y) in enumerate(zip(a_lines, b_lines)) if x != y), min(len(a_lines), len(b_lines)))
@@ -373,7 +483,7 @@ def check_review_stamps(metadata, errors, today, warnings=None):
         if not value:
             errors.append(f"frontmatter: {field} missing")
             continue
-        if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        if not isinstance(value, str) or not YYYY_MM_DD_RE.fullmatch(value):
             errors.append(f"frontmatter: {field} must be a YYYY-MM-DD string")
             continue
         try:
@@ -392,20 +502,30 @@ def check_review_stamps(metadata, errors, today, warnings=None):
             warn_expiring(warnings, f"frontmatter: {field}", value, review_stamp_expiry(reviewed_at), today)
 
 
-def check_platform_roster_stamp(root, metadata, errors):
+def check_platform_roster_stamp(root, metadata, errors, *, text_cache=None):
     """Ensure SKILL.md and plugin overlay platform_roster_reviewed_at match model-routing.md roster-snapshot."""
-    routing = root / "references" / "image" / "model-routing.md"
-    if not routing.is_file():
-        return
-    markers = re.findall(r"<!--\s*roster-snapshot:\s*(\d{4}-\d{2}-\d{2})\s*-->", routing.read_text(encoding="utf-8"))
+    routing_rel = "references/image/model-routing.md"
+    if text_cache is not None and routing_rel in text_cache:
+        routing_text = text_cache[routing_rel]
+    else:
+        routing = root / "references" / "image" / "model-routing.md"
+        if not routing.is_file():
+            return
+        routing_text = read_cached_text(routing, routing_rel, text_cache)
+    markers = ROSTER_SNAPSHOT_RE.findall(routing_text)
     if len(set(markers)) != 1:
         errors.append("references/image/model-routing.md: expected one unique roster-snapshot marker")
         return
     snapshot = markers[0]
     targets = [("SKILL.md", metadata)]
-    overlay = root / "agents" / "plugin" / "SKILL.md"
-    if overlay.is_file():
-        om = re.match(r"---\n(.*?)\n---\n", overlay.read_text(encoding="utf-8"), re.S)
+    overlay_rel = "agents/plugin/SKILL.md"
+    overlay_text = text_cache.get(overlay_rel) if text_cache is not None else None
+    if overlay_text is None:
+        overlay = root / "agents" / "plugin" / "SKILL.md"
+        if overlay.is_file():
+            overlay_text = read_cached_text(overlay, overlay_rel, text_cache)
+    if overlay_text is not None:
+        om = FRONTMATTER_RE.match(overlay_text)
         if om:
             _, overlay_meta = parse_frontmatter(om.group(1))
             targets.append(("agents/plugin/SKILL.md", overlay_meta))
@@ -420,6 +540,8 @@ def check_platform_roster_stamp(root, metadata, errors):
 
 
 def check_measurement_stamps(f, s, errors, today, warnings=None):
+    if "실측" not in s:
+        return
     for match in MEASUREMENT_STAMP_PATTERN.finditer(s):
         year, month = map(int, match.groups())
         stamp = match.group(0)
@@ -436,8 +558,12 @@ def check_measurement_stamps(f, s, errors, today, warnings=None):
 
 def check_verification_stamps(f, s, errors, today, warnings=None):
     """I-adjacent: '(YYYY-MM[-DD] …확인|대조|검증…)' ages like measurement stamps."""
-    measurement_spans = [match.span() for match in MEASUREMENT_STAMP_PATTERN.finditer(s)]
+    if "확인" not in s and "대조" not in s and "검증" not in s:
+        return
+    measurement_spans = None
     for match in VERIFICATION_STAMP_PATTERN.finditer(s):
+        if measurement_spans is None:
+            measurement_spans = [m.span() for m in MEASUREMENT_STAMP_PATTERN.finditer(s)] if "실측" in s else []
         if any(start <= match.start() and match.end() <= end for start, end in measurement_spans):
             continue
         dates = []
@@ -463,19 +589,26 @@ def check_verification_stamps(f, s, errors, today, warnings=None):
 
 def check_evidence_row_markers(f, s, errors):
     """surface-evidence.md §7: a row with 확인일 '—' never carries [미확인] (the two are exclusive)."""
+    if "[미확인]" not in s:
+        return
     for number, row in enumerate(s.splitlines(), 1):
+        if "[미확인]" not in row or not row.lstrip().startswith("|"):
+            continue
         # unescaped pipes split cells; trailing empty cells (e.g. "| — | |") are ignored
-        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", row.strip())[1:]]
+        cells = [cell.strip() for cell in EVIDENCE_PIPE_RE.split(row.strip())[1:]]
         while cells and not cells[-1]:
             cells.pop()
-        if row.lstrip().startswith("|") and cells and cells[-1] == "—" and "[미확인]" in row:
+        if cells and cells[-1] == "—":
             errors.append(f"{f}:{number}: row with 확인일 — must not carry [미확인] (surface-evidence.md §7)")
 
 
 def check_measurement_near_misses(f, s, errors):
-    canonical_spans = [match.span() for match in MEASUREMENT_STAMP_PATTERN.finditer(s)]
-    pattern = re.compile(r"실측[^\n]{0,12}\d{4}-\d{2}|\d{4}-\d{2}[^\n]{0,12}실측")
-    for match in pattern.finditer(s):
+    if "실측" not in s:
+        return
+    canonical_spans = None
+    for match in MEASUREMENT_NEAR_MISS_RE.finditer(s):
+        if canonical_spans is None:
+            canonical_spans = [m.span() for m in MEASUREMENT_STAMP_PATTERN.finditer(s)]
         if any(start <= match.start() and match.end() <= end for start, end in canonical_spans):
             continue
         errors.append(
@@ -485,15 +618,10 @@ def check_measurement_near_misses(f, s, errors):
 
 def check_universal_2000_regression(text, errors, filename="references/templates.md"):
     """I0: must not turn a surface-specific limit into a universal constant."""
-    patterns = (
-        r"(?:모든|전부|각|항상|언제나|무조건|일괄)\s*(?:프롬프트|출력|블록)[^\n.]{0,80}2000\s*자",
-        r"2000\s*자[^\n.]{0,80}(?:모든|전부|각|항상|언제나|무조건|일괄)\s*(?:프롬프트|출력|블록)",
-        r"전역\s*2000\s*자(?![^\n.]{0,24}(?:없|아닌|아님|않))",
-        r"(?:표면|채널|엔진)[^\n.]{0,20}(?:무관|상관없)[^\n.]{0,40}2000\s*자",
-        r"(?:프롬프트|출력|블록)[^\n.]{0,20}(?:항상|언제나|무조건|일괄)[^\n.]{0,60}2000\s*자",
-    )
-    for pat in patterns:
-        match = re.search(pat, text, re.I)
+    if "2000" not in text:
+        return
+    for pat in UNIVERSAL_2000_COMPILED:
+        match = pat.search(text)
         if match:
             errors.append(
                 f"{filename}:{line_of(text, match.start())}: [I0] universal 2000-character rule regression"
@@ -502,19 +630,9 @@ def check_universal_2000_regression(text, errors, filename="references/templates
 
 def check_s2_parameter_redefinition(text, errors, filename):
     """I17: S2 runtime values belong to surfaces/model-routing, not prose rules."""
-    s2_tokens = list(re.finditer(r"(?<![A-Za-z0-9_])S2(?![A-Za-z0-9_])", text, re.I))
-    concrete_value = re.compile(
-        r"(?:"
-        r"`*(?:resolution|해상도)`*(?:은|는|을|를)?[ \t]*(?::|=)?[ \t\r\n]*"
-        r"`*(?:\d+(?:\.\d+)?k|low|medium|high|basic|최상단|중간[ \t]*티어)`*"
-        r"|"
-        r"`*(?:quality|품질)`*(?:은|는|을|를)?[ \t]*(?::|=)?[ \t\r\n]*"
-        r"`*(?:low|medium|high|basic|최상단|중간[ \t]*티어)`*"
-        r")",
-        re.I,
-    )
-    clause_boundary = re.compile(r"[.!?。|;；—·]")
-    for token in s2_tokens:
+    if "S2" not in text and "s2" not in text and "\u017f2" not in text:
+        return
+    for token in S2_TOKEN_RE.finditer(text):
         line_start = text.rfind("\n", 0, token.start()) + 1
         found_line_end = text.find("\n", token.end())
         line_end = len(text) if found_line_end == -1 else found_line_end
@@ -528,35 +646,35 @@ def check_s2_parameter_redefinition(text, errors, filename):
                 label_cell = cells[cell_index]
                 # A dedicated S2 row owns the immediately adjacent value cell.
                 # A combined S1·S2·S3 pointer row does not make its S1 values S2 rules.
-                if not re.search(r"(?<![A-Za-z0-9_])S[13](?![A-Za-z0-9_])", label_cell, re.I):
+                if not S2_S13_RE.search(label_cell):
                     adjacent = label_cell
                     if cell_index + 1 < len(cells):
                         adjacent += " " + cells[cell_index + 1]
-                    if concrete_value.search(adjacent):
+                    if S2_CONCRETE_VALUE_RE.search(adjacent):
                         errors.append(
                             f"{filename}:{line_of(text, token.start())}: [I17] S2 runtime parameter values redefined outside surfaces/model-routing"
                         )
                         return
-        left_boundaries = list(clause_boundary.finditer(line, 0, local_start))
+        left_boundaries = list(S2_CLAUSE_BOUNDARY_RE.finditer(line, 0, local_start))
         clause_start = left_boundaries[-1].end() if left_boundaries else 0
-        right_boundary = clause_boundary.search(line, local_end)
+        right_boundary = S2_CLAUSE_BOUNDARY_RE.search(line, local_end)
         clause_end = right_boundary.start() if right_boundary else len(line)
         forward = line[local_end:clause_end]
-        if concrete_value.search(forward):
+        if S2_CONCRETE_VALUE_RE.search(forward):
             errors.append(
                 f"{filename}:{line_of(text, token.start())}: [I17] S2 runtime parameter values redefined outside surfaces/model-routing"
             )
             return
         backward = line[clause_start:local_end]
-        for value in concrete_value.finditer(backward):
+        for value in S2_CONCRETE_VALUE_RE.finditer(backward):
             between = line[clause_start + value.end():local_start]
             # A preceding machine-contract clause may name its canonical value before
             # a later "S1·S2·S3는 surfaces 참조" pointer. That is not an S2 rule.
-            if re.search(r"(?<![A-Za-z0-9_])S1(?![A-Za-z0-9_])", between, re.I):
+            if S2_S1_RE.search(between):
                 continue
             # Reversed declarations stay clause-local: "quality high를 S2에서".
             # A longer gap usually crosses into a new sentence or table clause.
-            if len(between) > 32 or re.search(r"[.!?。]|—", between):
+            if len(between) > 32 or S2_REVERSE_BREAK_RE.search(between):
                 continue
             errors.append(
                 f"{filename}:{line_of(text, token.start())}: [I17] S2 runtime parameter values redefined outside surfaces/model-routing"
@@ -565,13 +683,9 @@ def check_s2_parameter_redefinition(text, errors, filename):
         # A label-only line may put the concrete declaration on the next line.
         # Do not scan arbitrary following prose: that recreates cross-row false positives.
         label_tail = line[local_end:]
-        if re.fullmatch(
-            r"(?:는|면|에서|에서는)?(?:[ \t]*(?:플랫폼|파라미터|platform))?[ \t]*[:：][ \t]*",
-            label_tail,
-            re.I,
-        ):
+        if S2_LABEL_TAIL_RE.fullmatch(label_tail):
             next_lines = text[line_end + 1:].splitlines()[:2]
-            if concrete_value.search("\n".join(next_lines)):
+            if S2_CONCRETE_VALUE_RE.search("\n".join(next_lines)):
                 errors.append(
                     f"{filename}:{line_of(text, token.start())}: [I17] S2 runtime parameter values redefined outside surfaces/model-routing"
                 )
@@ -606,58 +720,32 @@ def check_seed_engine_boundaries(texts, errors):
     each file must still name its surface, keep wrapper ids separate and state
     that rules are not inherited across surfaces or versions.
     """
-    no_inherit = r"상속(하지|시키지|\s*금지)"
-    required = {
-        "references/image/seedream-5-pro.md": (
-            ("direct surface", r"ModelArk direct"),
-            ("wrapper id kept separate", r"seedream_v5_pro.{0,40}별도"),
-        ),
-        "references/image/seedance-2.md": (
-            ("direct surface", r"ModelArk direct"),
-            ("wrapper id kept separate", r"seedance_2_0.{0,80}별도"),
-            ("2.5 is not an alias", r"2\.5.{0,20}별칭이 아니"),
-            ("no inheritance", no_inherit),
-            ("real-face reference boundary", r"실제 인물 얼굴"),
-        ),
-        "references/image/seedance-2-5.md": (
-            ("web surface", r"Dreamina"),
-            ("not a ModelArk contract", r"ModelArk"),
-            ("no inheritance", no_inherit),
-            ("wrapper boundary", r"Higgsfield"),
-        ),
-        "references/image/lanes.md": (
-            ("Seedance 2.0 pointer", r"\(seedance-2\.md\)"),
-            ("no inheritance", no_inherit),
-        ),
-        "references/image/surface-evidence.md": (
-            ("Dreamina 2.5 evidence row", r"Dreamina 웹 Seedance 2\.5"),
-            ("2.5 ModelArk unverified row", r"Seedance 2\.5 ModelArk"),
-            ("no inheritance", no_inherit),
-        ),
-    }
-    for filename, cues in required.items():
+    for filename, cues in SEED_ENGINE_CUES.items():
         text = texts.get(filename, "")
         for label, pattern in cues:
-            if not re.search(pattern, text, re.S):
+            if not pattern.search(text):
                 errors.append(f"{filename}: [I19] seed engine boundary cue missing: {label}")
 
-def check_mj_flag_sync(root, errors):
+
+def check_mj_flag_sync(root, errors, *, text_cache=None):
     """I16: Grok gate-card MJ flags and the validator constant stay byte-identical."""
+    doc_rel = "references/image/grok-imagine.md"
+    val_rel = "scripts/check_prompt.mjs"
     doc_path = root / "references" / "image" / "grok-imagine.md"
     validator_path = root / "scripts" / "check_prompt.mjs"
     try:
-        doc = doc_path.read_text(encoding="utf-8")
-        validator = validator_path.read_text(encoding="utf-8")
+        doc = read_cached_text(doc_path, doc_rel, text_cache)
+        validator = read_cached_text(validator_path, val_rel, text_cache)
     except OSError as exc:
         errors.append(f"[I16] MJ flag sync input missing — {exc}")
         return
-    gate = re.search(r"^## 게이트 카드\s*$\n(.*?)(?=^## |\Z)", doc, re.M | re.S)
-    constant = re.search(r'const BANNED_MJ_FLAGS = \[([^\]]*)\];', validator)
+    gate = GATE_CARD_RE.search(doc)
+    constant = BANNED_MJ_FLAGS_RE.search(validator)
     if not gate or not constant:
         errors.append("[I16] MJ flag sync source is not parseable")
         return
-    documented = list(dict.fromkeys(re.findall(r"`--([a-z][a-z0-9-]*)\b", gate.group(1), re.I)))
-    implemented = re.findall(r'"([a-z][a-z0-9-]*)"', constant.group(1), re.I)
+    documented = list(dict.fromkeys(MJ_DOC_FLAG_RE.findall(gate.group(1))))
+    implemented = MJ_CODE_FLAG_RE.findall(constant.group(1))
     if "\0".join(documented).encode("utf-8") != "\0".join(implemented).encode("utf-8"):
         errors.append(
             "[I16] Grok gate-card Midjourney flags and check_prompt.mjs BANNED_MJ_FLAGS byte mismatch"
@@ -666,21 +754,23 @@ def check_mj_flag_sync(root, errors):
 
 def check_runtime_names(texts, errors):
     """I1: runtime-specific names and operator address do not belong in core."""
-    for f in texts:
-        scan_text = texts[f]
+    for f, scan_text in texts.items():
         # An installed host overlay replaces canonical SKILL.md and intentionally
         # names its runtime. Source checkouts have no host_surface here and still
         # receive the strict canonical scan; overlay bodies are checked by I14.
-        if f == "SKILL.md" and re.search(r"^  host_surface:\s*[^\n]+", scan_text, re.M):
+        if f == "SKILL.md" and HOST_SURFACE_LINE_RE.search(scan_text):
             continue
         if f == "references/model-playbooks.md":
             scan_text = scan_text.split("\n## 호환 노트", 1)[0]
-        for pat in RUNTIME_NAME_PATTERNS:
-            match = re.search(pat, scan_text)
-            if match:
-                errors.append(
-                    f"{f}:{line_of(scan_text, match.start())}: [I1] runtime/operator token belongs in references/adapters.md or dated compatibility notes, not core ({match.group(0)})"
-                )
+        if not RUNTIME_NAME_FAST_RE.search(scan_text):
+            continue
+        for needle, pat in RUNTIME_NAME_CHECKS:
+            if needle in scan_text:
+                match = pat.search(scan_text)
+                if match:
+                    errors.append(
+                        f"{f}:{line_of(scan_text, match.start())}: [I1] runtime/operator token belongs in references/adapters.md or dated compatibility notes, not core ({match.group(0)})"
+                    )
 
 
 def is_owned_relative(relative):
@@ -689,24 +779,38 @@ def is_owned_relative(relative):
 
 def owned_files(root):
     """Repository-owned files; hidden caches, docs-internal, and scratch outputs are excluded."""
-    return sorted(
-        path for path in root.rglob("*")
-        if path.is_file() and is_owned_relative(path.relative_to(root))
-    )
+    root_path = pathlib.Path(root)
+    if not root_path.is_dir():
+        return []
+    found = []
+    stack = [root_path]
+    while stack:
+        current = stack.pop()
+        with os.scandir(current) as it:
+            for entry in it:
+                name = entry.name
+                if name.startswith(".") or name in OWNED_EXCLUDED_DIRS:
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    stack.append(current / name)
+                elif entry.is_file(follow_symlinks=True):
+                    found.append(current / name)
+    found.sort()
+    return found
 
 
 def markdown_files(root):
     """Repository-owned Markdown only; hidden caches and local session traces are not documentation."""
-    return sorted(path for path in owned_files(root) if path.suffix == ".md")
+    return [path for path in owned_files(root) if path.suffix == ".md"]
 
 
 def documentation_scan_files(root):
     """Label, length, lookalike, and I0 surface: SKILL.md plus every references/** page."""
     names = ["SKILL.md"]
     names.extend(
-        path.relative_to(root).as_posix()
+        rel
         for path in markdown_files(root)
-        if path.relative_to(root).as_posix().startswith("references/")
+        if (rel := path.relative_to(root).as_posix()).startswith("references/")
     )
     return list(dict.fromkeys(name for name in names if (root / name).is_file()))
 
@@ -732,49 +836,76 @@ def link_base(root, source):
     relative = source.relative_to(root)
     return root if relative.parts[0] == "agents" else source.parent
 
-def check_plaintext_paths(root, errors):
+
+def _mask_markdown_link(match):
+    s = match.group(0)
+    if "\n" not in s:
+        return " " * len(s)
+    return "".join("\n" if ch == "\n" else " " for ch in s)
+
+
+def check_plaintext_paths(root, errors, *, md_files=None, md_entries=None, repo_files=None, text_cache=None):
     """I2: path-like prose/code pointers resolve; routers use graph-visible links."""
-    files = markdown_files(root)
-    repository_files = owned_files(root)
+    if md_entries is None:
+        files = markdown_files(root) if md_files is None else md_files
+        md_entries = [(path, path.relative_to(root).as_posix()) for path in files]
+    repository_files = owned_files(root) if repo_files is None else repo_files
+    basename_map = {}
+    for path in repository_files:
+        basename_map.setdefault(path.name, []).append(path)
+    rel_is_file_cache = {}
+    root_is_file_cache = {}
     unresolved = set()
-    for source in files:
-        source_name = source.relative_to(root).as_posix()
-        text = source.read_text(encoding="utf-8")
+    for source, source_name in md_entries:
+        text = read_cached_text(source, source_name, text_cache)
+        if ".md" not in text and ".py" not in text:
+            continue
         # Markdown links are validated and added to the reachability graph below.
-        scan_text = LINK_PATTERN.sub(lambda match: " " * len(match.group(0)), text)
+        scan_text = LINK_PATTERN.sub(_mask_markdown_link, text) if "](" in text else text
+        base = root if source_name.startswith("agents/") else source.parent
+        is_router = source.name.endswith("-router.md")
         seen = set()
-        for match in PLAIN_PATH_PATTERN.finditer(scan_text):
-            target = match.group(1)
-            key = (source_name, target)
-            if key in seen:
+        for lineno, line in enumerate(scan_text.split("\n"), 1):
+            if ".md" not in line and ".py" not in line:
                 continue
-            seen.add(key)
-            relative = (link_base(root, source) / target).resolve()
-            root_relative = (root / target).resolve()
-            if relative.is_file() or root_relative.is_file():
-                if source.name.endswith("-router.md") and target.endswith(".md"):
+            for match in PLAIN_PATH_PATTERN.finditer(line):
+                target = match.group(1)
+                key = (source_name, target)
+                if key in seen:
+                    continue
+                seen.add(key)
+                rel_key = (base, target)
+                is_rel = rel_is_file_cache.get(rel_key)
+                if is_rel is None:
+                    is_rel = (base / target).resolve().is_file()
+                    rel_is_file_cache[rel_key] = is_rel
+                if not is_rel:
+                    is_root = root_is_file_cache.get(target)
+                    if is_root is None:
+                        is_root = (root / target).resolve().is_file()
+                        root_is_file_cache[target] = is_root
+                else:
+                    is_root = False
+                if is_rel or is_root:
+                    if is_router and target.endswith(".md"):
+                        errors.append(
+                            f"{source_name}:{lineno}: [I2] router path pointer must be a Markdown link ({target})"
+                        )
+                    continue
+                bare_hits = basename_map.get(target, ()) if "/" not in target else ()
+                if len(bare_hits) > 1:
+                    names = ", ".join(path.relative_to(root).as_posix() for path in bare_hits)
                     errors.append(
-                        f"{source_name}:{line_of(text, match.start())}: [I2] router path pointer must be a Markdown link ({target})"
+                        f"{source_name}:{lineno}: [I2] ambiguous bare path pointer ({target}: {names})"
                     )
-                continue
-            bare_hits = (
-                [path for path in repository_files if path.name == target]
-                if "/" not in target
-                else []
-            )
-            if len(bare_hits) > 1:
-                names = ", ".join(path.relative_to(root).as_posix() for path in bare_hits)
-                errors.append(
-                    f"{source_name}:{line_of(text, match.start())}: [I2] ambiguous bare path pointer ({target}: {names})"
-                )
-                continue
-            if len(bare_hits) != 1:
-                unresolved.add(key)
-                continue
-            if source.name.endswith("-router.md") and target.endswith(".md"):
-                errors.append(
-                    f"{source_name}:{line_of(text, match.start())}: [I2] router path pointer must be a Markdown link ({target})"
-                )
+                    continue
+                if len(bare_hits) != 1:
+                    unresolved.add(key)
+                    continue
+                if is_router and target.endswith(".md"):
+                    errors.append(
+                        f"{source_name}:{lineno}: [I2] router path pointer must be a Markdown link ({target})"
+                    )
 
     # Installed payloads deliberately omit agents/. Only whitelist entries whose
     # source document exists in the current tree can become stale here.
@@ -791,27 +922,40 @@ def check_plaintext_paths(root, errors):
         errors.append(f"{source_name}: [I2] broken plaintext path pointer ({target})")
 
 
-
-def check_links_and_orphans(root, errors):
+def check_links_and_orphans(root, errors, *, md_files=None, md_entries=None, text_cache=None):
     """I2: validate local Markdown links and require canonical reachability for references."""
-    files = markdown_files(root)
-    doc_names = {path.relative_to(root).as_posix() for path in files}
+    if md_entries is None:
+        files = markdown_files(root) if md_files is None else md_files
+        md_entries = [(path, path.relative_to(root).as_posix()) for path in files]
+    root_resolved = root.resolve()
+    doc_names = {rel for _, rel in md_entries}
     graph = {name: set() for name in doc_names}
-    for source in files:
-        source_name = source.relative_to(root).as_posix()
-        text = source.read_text(encoding="utf-8")
+    resolve_cache = {}
+    for source, source_name in md_entries:
+        text = read_cached_text(source, source_name, text_cache)
+        if "](" not in text:
+            continue
+        base = root if source_name.startswith("agents/") else source.parent
         for match in LINK_PATTERN.finditer(text):
             target = markdown_link_target(match.group(1))
             if target is None:
                 continue
-            resolved = (link_base(root, source) / target).resolve()
-            try:
-                relative = resolved.relative_to(root.resolve())
-            except ValueError:
+            ckey = (base, target)
+            cached = resolve_cache.get(ckey)
+            if cached is None:
+                resolved = (base / target).resolve()
+                try:
+                    relative = resolved.relative_to(root_resolved)
+                except ValueError:
+                    cached = (False, None, False)
+                else:
+                    cached = (True, relative.as_posix(), resolved.is_file())
+                resolve_cache[ckey] = cached
+            in_repo, target_name, exists = cached
+            if not in_repo:
                 errors.append(f"{source_name}:{line_of(text, match.start())}: [I2] relative link escapes repository ({target})")
                 continue
-            target_name = relative.as_posix()
-            if not resolved.is_file():
+            if not exists:
                 errors.append(f"{source_name}:{line_of(text, match.start())}: [I2] broken relative link ({target})")
             elif target_name in graph:
                 graph[source_name].add(target_name)
@@ -838,13 +982,13 @@ def check_links_and_orphans(root, errors):
 ARTIFACT_SUFFIXES = re.compile(r"(?:\.bak(?:[-.][^/]*)?|\.orig|\.rej|\.save|~)$")
 
 
-def published_directories(root):
+def published_directories(root, *, text_cache=None):
     """Directories the npm `files` manifest ships wholesale (`dir/**` entries)."""
     manifest = root / "package.json"
     if not manifest.is_file():
         return []
     try:
-        entries = json.loads(manifest.read_text(encoding="utf-8")).get("files", [])
+        entries = json.loads(read_cached_text(manifest, "package.json", text_cache)).get("files", [])
     except (ValueError, OSError):
         return []
     directories = []
@@ -857,66 +1001,84 @@ def published_directories(root):
     return directories
 
 
-def check_distribution_artifacts(root, errors):
+def check_distribution_artifacts(root, errors, *, text_cache=None):
     """I20: an editor backup inside a published directory is a second, stale copy that ships."""
     excluded = {"node_modules", "__pycache__"}
-    for base in published_directories(root):
-        for path in sorted(base.rglob("*")):
-            if not path.is_file():
-                continue
+    for base in published_directories(root, text_cache=text_cache):
+        found = []
+        stack = [base]
+        while stack:
+            current = stack.pop()
+            with os.scandir(current) as it:
+                for entry in it:
+                    name = entry.name
+                    if name.startswith(".") or name in excluded:
+                        continue
+                    if entry.is_dir(follow_symlinks=False):
+                        stack.append(current / name)
+                    elif entry.is_file(follow_symlinks=True) and ARTIFACT_SUFFIXES.search(name):
+                        found.append(current / name)
+        for path in sorted(found):
             relative = path.relative_to(root)
-            if any(part.startswith(".") or part in excluded for part in relative.parts):
-                continue
-            if ARTIFACT_SUFFIXES.search(path.name):
-                errors.append(
-                    f"{relative.as_posix()}: [I20] backup/duplicate artifact in a published directory "
-                    "(delete it or keep it outside the repository)"
-                )
+            errors.append(
+                f"{relative.as_posix()}: [I20] backup/duplicate artifact in a published directory "
+                "(delete it or keep it outside the repository)"
+            )
 
 
-def check_key_fill_ratios(root, errors):
+def check_key_fill_ratios(root, errors, *, md_files=None, md_entries=None, text_cache=None):
     """I6: key:fill uses key-side:shadow-side notation; 1:n reverses its meaning."""
-    pattern = re.compile(r"\bkey\s*:\s*fill\s+(\d+)\s*:\s*(\d+)\b", re.I)
-    for path in markdown_files(root):
-        text = path.read_text(encoding="utf-8")
-        for match in pattern.finditer(text):
+    if md_entries is None:
+        files = markdown_files(root) if md_files is None else md_files
+        md_entries = [(path, path.relative_to(root).as_posix()) for path in files]
+    for path, name in md_entries:
+        text = read_cached_text(path, name, text_cache)
+        if ":" not in text or not KEY_FILL_FAST_RE.search(text):
+            continue
+        for match in KEY_FILL_RATIO_RE.finditer(text):
             key_val, fill_val = int(match.group(1)), int(match.group(2))
             if key_val == 1 and fill_val >= 2:  # 1:n where n >= 2 (all reversed ratios)
-                name = path.relative_to(root).as_posix()
                 errors.append(f"{name}:{line_of(text, match.start())}: [I6] key:fill ratio must be key-side:shadow-side, not 1:{fill_val}")
 
 
 def skill_body_without_host_surface(text, is_overlay=False):
     """Normalize the only allowed overlay differences before comparing rule bodies."""
-    frontmatter = re.match(r"---\n.*?\n---\n", text, re.S)
+    frontmatter = FRONTMATTER_STRIP_RE.match(text)
     if not frontmatter:
         return None
     body = text[frontmatter.end():]
     if not is_overlay:
         return body
-    body = re.sub(r"^(\n?)# MPW — 디스패치 커널 \([^)\n]+ 표면\)\n\n", r"\1# MPW — 디스패치 커널\n\n", body)
-    body = re.sub(r"^(\n?# MPW — 디스패치 커널\n\n)> \*\*호스트 통합 —.*?\n\n", r"\1", body, count=1, flags=re.S)
+    body = OVERLAY_H1_RE.sub(r"\1# MPW — 디스패치 커널\n\n", body)
+    body = OVERLAY_BLOCK_RE.sub(r"\1", body, count=1)
     return body
 
 
-def check_agent_skill_sync(root, canonical_text, errors):
+def check_agent_skill_sync(root, canonical_text, errors, *, md_entries=None, text_cache=None):
     """I14: each host overlay must preserve the canonical rule body exactly."""
     canonical_body = skill_body_without_host_surface(canonical_text)
     if canonical_body is None:
         return
-    canonical_version, _ = parse_frontmatter(re.match(r"---\n(.*?)\n---\n", canonical_text, re.S).group(1))
-    for path in sorted((root / "agents").glob("*/SKILL.md")):
+    canonical_version, _ = parse_frontmatter(FRONTMATTER_RE.match(canonical_text).group(1))
+    if md_entries is None:
+        overlays = [(path, path.relative_to(root).as_posix()) for path in sorted((root / "agents").glob("*/SKILL.md"))]
+    else:
+        overlays = [
+            (path, rel)
+            for path, rel in md_entries
+            if rel.startswith("agents/") and rel.count("/") == 2 and rel.endswith("/SKILL.md")
+        ]
+    for path, name in overlays:
         host = path.parent.name
-        name = path.relative_to(root).as_posix()
-        text = path.read_text(encoding="utf-8")
-        match = re.match(r"---\n(.*?)\n---\n", text, re.S)
+        text = read_cached_text(path, name, text_cache)
+        match = FRONTMATTER_RE.match(text)
         overlay_body = skill_body_without_host_surface(text, is_overlay=True)
         if not match or overlay_body is None:
             errors.append(f"{name}: [I14] missing parseable frontmatter or host integration block")
             continue
         _, metadata = parse_frontmatter(match.group(1))
-        host_surface = re.search(r"^  host_surface:\s*([^\n#]+)", match.group(1), re.M)
-        source = re.search(r"^  canonical_source:\s*[\"']?([^\n\"']+)", match.group(1), re.M)
+        host_surface = OVERLAY_HOST_SURFACE_RE.search(match.group(1))
+        source = OVERLAY_CANONICAL_SOURCE_RE.search(match.group(1))
         if not host_surface or host_surface.group(1).strip().strip("\"'") != host:
             errors.append(f"{name}: [I14] host_surface must match overlay directory ({host})")
         expected_source = f"HeiTuz/MPW SKILL.md v{canonical_version}"
@@ -928,7 +1090,7 @@ def check_agent_skill_sync(root, canonical_text, errors):
             errors.append(f"{name}: [I14] rule body drift from SKILL.md")
 
 
-def check_contract_index_table(root, errors):
+def check_contract_index_table(root, errors, *, text_cache=None):
     """I15 — adapters.md 기계 계약 인덱스 표가 manifest의 계약 전부를 담는지.
 
     manifest·validate.py·테스트는 계약 추가 시 함께 움직이지만(test_contracts.py가
@@ -939,7 +1101,7 @@ def check_contract_index_table(root, errors):
     if not manifest_path.is_file() or not adapters_path.is_file():
         return
     try:
-        files = json.loads(manifest_path.read_text(encoding="utf-8"))["files"]
+        files = json.loads(read_cached_text(manifest_path, "contracts/manifest.json", text_cache))["files"]
     except Exception as e:  # noqa: BLE001
         errors.append(f"contracts/manifest.json: [I15] 읽기 실패 — {e}")
         return
@@ -948,7 +1110,7 @@ def check_contract_index_table(root, errors):
         for rel in files
         if rel.startswith("v1/") and rel.endswith(".schema.json")
     )
-    table = adapters_path.read_text(encoding="utf-8")
+    table = read_cached_text(adapters_path, "references/adapters.md", text_cache)
     for name in schemas:
         if name not in table:
             errors.append(
@@ -958,16 +1120,27 @@ def check_contract_index_table(root, errors):
 
 
 def check_labels(f, s, errors):
-    blocks = [(m.start(), m.end(), m.group(1)) for m in re.finditer(r"```text\n(.*?)```", s, re.S)]
-    lengths = {measured_bytes(b) for _, _, b in blocks}
-    for pi, pat in enumerate(LEGACY_LABEL_PATTERNS):
-        for lm in re.finditer(pat, s):
-            if pi == 2 and int(lm.group(1)) < BARE_PATTERN_MIN:
+    has_legacy = "자" in s
+    has_measured = "바이트" in s
+    if not has_legacy and not has_measured:
+        return
+    if has_legacy:
+        for pi, (needle, pat) in enumerate(LEGACY_LABEL_CHECKS):
+            if needle not in s:
                 continue
-            errors.append(f"{f}:{line_of(s, lm.start())}: label {lm.group(0)!r} is in characters — labels count UTF-8 bytes (N바이트 실측)")
+            for lm in pat.finditer(s):
+                if pi == 2 and int(lm.group(1)) < BARE_PATTERN_MIN:
+                    continue
+                errors.append(f"{f}:{line_of(s, lm.start())}: label {lm.group(0)!r} is in characters — labels count UTF-8 bytes (N바이트 실측)")
+    if not has_measured:
+        return
+    blocks = None
+    lengths = None
     seen = set()
-    for pi, pat in enumerate(LABEL_PATTERNS):
-        for lm in re.finditer(pat, s):
+    for pi, (needle, pat) in enumerate(LABEL_CHECKS):
+        if needle not in s:
+            continue
+        for lm in pat.finditer(s):
             span = lm.span(1)
             if span in seen:
                 continue
@@ -975,6 +1148,9 @@ def check_labels(f, s, errors):
             n = int(lm.group(1))
             if pi == 2 and n < BARE_PATTERN_MIN:
                 continue
+            if blocks is None:
+                blocks = [(m.start(), m.end(), m.group(1)) for m in TEXT_BLOCK_RE.finditer(s)]
+                lengths = {measured_bytes(b) for _, _, b in blocks}
             fwd = next(((b[0] - lm.end(), b) for b in blocks if b[0] >= lm.end()), None)
             back = None
             for b in blocks:
@@ -1000,8 +1176,11 @@ EXAMPLE_LIMITS = {
 
 
 def check_example_lengths(filename, text, errors):
+    if "```text\n" not in text:
+        return
     limit = EXAMPLE_LIMITS.get(filename)
-    for i, body in enumerate(re.findall(r"```text\n(.*?)```", text, re.S)):
+    for i, match in enumerate(TEXT_BLOCK_RE.finditer(text)):
+        body = match.group(1)
         if limit is None:
             actual = measured_len(body)
             if actual > 2000:
@@ -1010,38 +1189,46 @@ def check_example_lengths(filename, text, errors):
             errors.append(f"{filename}: text block #{i} is {actual} bytes (> {limit})")
 
 
-def check_examples_dir_lengths(root, errors):
+def check_examples_dir_lengths(root, errors, *, owned_entries=None, text_cache=None):
     """examples/*.prompt.txt are ChatGPT-web paste blocks: same 10000 cap as image-brief.md."""
-    for path in sorted((root / "examples").glob("*.prompt.txt")):
-        actual = len(path.read_text(encoding="utf-8").strip().encode("utf-8"))
+    if owned_entries is None:
+        targets = [(path, f"examples/{path.name}") for path in sorted((root / "examples").glob("*.prompt.txt"))]
+    else:
+        targets = [
+            (path, rel)
+            for path, rel in owned_entries
+            if rel.startswith("examples/") and rel.count("/") == 1 and rel.endswith(".prompt.txt")
+        ]
+    for path, rel in targets:
+        actual = len(read_cached_text(path, rel, text_cache).strip().encode("utf-8"))
         if actual > 10000:
-            errors.append(f"examples/{path.name}: {actual} bytes (> 10000)")
+            errors.append(f"{rel}: {actual} bytes (> 10000)")
 
 
 def extract_validator_codes(text):
     return {code for code in VALIDATOR_CODE_RE.findall(text) if code not in HARNESS_CODES}
 
 
-def check_validator_code_table(root, errors):
+def check_validator_code_table(root, errors, *, text_cache=None):
     """I21: area/name codes in check_prompt.mjs and production.md ## 검증기 코드 match both ways."""
     production_path = root / PRODUCTION
     validator_path = root / "scripts" / "check_prompt.mjs"
     try:
-        production = production_path.read_text(encoding="utf-8")
+        production = read_cached_text(production_path, PRODUCTION, text_cache)
     except OSError as exc:
         errors.append(f"[I21] {PRODUCTION} unreadable — {exc}")
         return
-    heading = re.search(r"^## 검증기 코드\s*$", production, re.M)
+    heading = VALIDATOR_HEADING_RE.search(production)
     if not heading:
         errors.append(f"[I21] {PRODUCTION} is missing its validator code table")
         return
     rest = production[heading.end():]
-    next_heading = re.search(r"^## ", rest, re.M)
+    next_heading = NEXT_H2_RE.search(rest)
     end = heading.end() + next_heading.start() if next_heading else len(production)
     section = production[heading.start():end]
     documented = extract_validator_codes(section)
     try:
-        implemented = extract_validator_codes(validator_path.read_text(encoding="utf-8"))
+        implemented = extract_validator_codes(read_cached_text(validator_path, "scripts/check_prompt.mjs", text_cache))
     except OSError as exc:
         errors.append(f"[I21] scripts/check_prompt.mjs unreadable — {exc}")
         return
@@ -1057,46 +1244,217 @@ def check_validator_code_table(root, errors):
 
 
 def token_fingerprint(text):
-    return hashlib.sha256(unicodedata.normalize("NFKC", text).lower().encode("utf-8")).hexdigest()[:16]
+    norm = text if text.isascii() else unicodedata.normalize("NFKC", text)
+    return hashlib.sha256(norm.lower().encode("utf-8")).hexdigest()[:16]
 
 
-def check_retired_name_hashes(root, errors, hashes=None):
+def check_retired_name_hashes(root, errors, hashes=None, *, owned_entries=None, text_cache=None):
     """I22: published tokens and adjacent pairs must not match retired-name prefixes."""
     digest_set = RETIRED_NAME_HASHES if hashes is None else hashes
     if not digest_set:
         errors.append("[I22] retired-name fingerprint configuration is empty")
         return
-    for path in owned_files(root):
-        rel = path.relative_to(root).as_posix()
-        if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico"}:
-            continue
-        try:
-            text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
-            errors.append(f"{rel}: [I22] cannot inspect distribution text — {exc}")
-            continue
-        tokens = TOKEN_RE.findall(unicodedata.normalize("NFKC", text).lower())
-        for token in tokens:
-            digest = token_fingerprint(token)
-            if digest in digest_set:
-                errors.append(f"{rel}: [I22] retired name token hash {digest}")
-        for left, right in zip(tokens, tokens[1:]):
-            digest = token_fingerprint(f"{left} {right}")
-            if digest in digest_set:
-                errors.append(f"{rel}: [I22] retired name pair hash {digest}")
+    raw_prefixes = {}
+    for h in digest_set:
+        if isinstance(h, str) and len(h) == 16:
+            try:
+                raw_prefixes[bytes.fromhex(h)] = h
+            except ValueError:
+                raw_prefixes = None
+                break
+        else:
+            raw_prefixes = None
+            break
+
+    sha256 = hashlib.sha256
+    normalize = unicodedata.normalize
+    tok_findall = TOKEN_LOWER_RE.findall
+    ascii_tok_findall = TOKEN_ASCII_LOWER_RE.findall
+    encode = str.encode
+    join_space = " ".join
+    if raw_prefixes is not None:
+        raw_set = frozenset(raw_prefixes)
+        isdisjoint = raw_set.isdisjoint
+        digest = type(sha256()).digest
+        slice8 = operator.itemgetter(slice(8))
+
+        def any_match(strs):
+            return not isdisjoint(map(slice8, map(digest, map(sha256, map(encode, strs)))))
+
+        def lookup_hash(s):
+            return raw_prefixes.get(sha256(s.encode("utf-8")).digest()[:8])
+    else:
+        def any_match(strs):
+            return any(sha256(s.encode("utf-8")).hexdigest()[:16] in digest_set for s in strs)
+
+        def lookup_hash(s):
+            h = sha256(s.encode("utf-8")).hexdigest()[:16]
+            return h if h in digest_set else None
+
+    safe_tokens = set()
+    entries = (
+        [(path, path.relative_to(root).as_posix()) for path in owned_files(root)]
+        if owned_entries is None
+        else owned_entries
+    )
+
+    def scan_bucket(bucket, cache):
+        local_safe = set() if cache is None else cache
+        bad_tokens = {}
+        bad_pairs = {}
+        found = []
+        for idx, path, rel in bucket:
+            try:
+                text = read_cached_text(path, rel, text_cache)
+            except (OSError, UnicodeDecodeError) as exc:
+                found.append((idx, f"{rel}: [I22] cannot inspect distribution text — {exc}"))
+                continue
+            if text.isascii():
+                tokens = ascii_tok_findall(text.lower())
+            else:
+                tokens = tok_findall(normalize("NFKC", text).lower())
+            tok_set = set(tokens)
+            unseen_tok = tok_set - local_safe
+            if bad_tokens:
+                unseen_tok -= bad_tokens.keys()
+            if unseen_tok:
+                if any_match(unseen_tok):
+                    for tok in unseen_tok:
+                        d = lookup_hash(tok)
+                        if d is not None:
+                            bad_tokens[tok] = d
+                        else:
+                            local_safe.add(tok)
+                else:
+                    local_safe.update(unseen_tok)
+            if bad_tokens and not tok_set.isdisjoint(bad_tokens):
+                for tok in tokens:
+                    d = bad_tokens.get(tok)
+                    if d is not None:
+                        found.append((idx, f"{rel}: [I22] retired name token hash {d}"))
+            if len(tokens) > 1:
+                pair_set = set(map(join_space, zip(tokens, tokens[1:])))
+                unseen_pairs = pair_set - bad_pairs.keys() if bad_pairs else pair_set
+                if unseen_pairs and any_match(unseen_pairs):
+                    for pair_str in unseen_pairs:
+                        d = lookup_hash(pair_str)
+                        if d is not None:
+                            bad_pairs[pair_str] = d
+                if bad_pairs and not pair_set.isdisjoint(bad_pairs):
+                    for pair_str in map(join_space, zip(tokens, tokens[1:])):
+                        d = bad_pairs.get(pair_str)
+                        if d is not None:
+                            found.append((idx, f"{rel}: [I22] retired name pair hash {d}"))
+        return found
+
+    indexed = [
+        (idx, path, rel)
+        for idx, (path, rel) in enumerate(entries)
+        if path.suffix.lower() not in IMAGE_SUFFIXES
+    ]
+    workers = min(4, max(1, os.cpu_count() or 1))
+    use_fork = (
+        hashes is None
+        and len(indexed) >= 40
+        and workers > 1
+        and hasattr(os, "fork")
+        and sys.platform != "win32"
+        and os.environ.get("MPW_LINT_SERIAL") != "1"
+    )
+    if use_fork:
+        buckets = [[] for _ in range(workers)]
+        loads = [0] * workers
+        sized = []
+        for idx, path, rel in indexed:
+            if text_cache is not None and rel in text_cache:
+                sz = len(text_cache[rel])
+            else:
+                try:
+                    sz = os.path.getsize(path)
+                except OSError:
+                    sz = 0
+            sized.append((sz, idx, path, rel))
+        sized.sort(key=lambda item: (-item[0], item[1]))
+        for sz, idx, path, rel in sized:
+            bi = min(range(workers), key=loads.__getitem__)
+            buckets[bi].append((idx, path, rel))
+            loads[bi] += sz
+        nonempty = [b for b in buckets if b]
+        if len(nonempty) > 1:
+            children = []
+            fork_failed = False
+            try:
+                for bucket in nonempty[1:]:
+                    r_fd, w_fd = os.pipe()
+                    pid = os.fork()
+                    if pid == 0:
+                        os.close(r_fd)
+                        try:
+                            res = scan_bucket(bucket, None)
+                            payload = json.dumps({"ok": True, "errors": res}).encode("utf-8")
+                        except BaseException as exc:  # noqa: BLE001
+                            payload = json.dumps({"ok": False, "error": repr(exc)}).encode("utf-8")
+                        try:
+                            with os.fdopen(w_fd, "wb") as wf:
+                                wf.write(payload)
+                        finally:
+                            os._exit(0)
+                    os.close(w_fd)
+                    children.append((pid, r_fd))
+            except OSError:
+                fork_failed = True
+                for pid, r_fd in children:
+                    try:
+                        os.close(r_fd)
+                    except OSError:
+                        pass
+                    os.waitpid(pid, 0)
+            if not fork_failed:
+                collected = scan_bucket(nonempty[0], safe_tokens)
+                child_error = None
+                for pid, r_fd in children:
+                    try:
+                        with os.fdopen(r_fd, "rb") as rf:
+                            msg = json.loads(rf.read().decode("utf-8"))
+                        if msg.get("ok"):
+                            collected.extend(msg["errors"])
+                        elif child_error is None:
+                            child_error = msg.get("error", "unknown child error")
+                    finally:
+                        os.waitpid(pid, 0)
+                if child_error is not None:
+                    raise RuntimeError(f"I22 worker failed: {child_error}")
+                collected.sort(key=lambda item: item[0])
+                for _, err in collected:
+                    errors.append(err)
+                return
+
+    for _, err in scan_bucket(indexed, safe_tokens):
+        errors.append(err)
 
 
-def check_code_family_shapes(root, errors):
+def check_code_family_shapes(root, errors, *, owned_entries=None, text_cache=None):
     """I22b: retired catalog ids (C/P/TP/L families) stay out of image docs and examples."""
-    scopes = []
-    for folder in (root / "references" / "image", root / "examples"):
-        if folder.is_dir():
-            scopes.extend(path for path in folder.rglob("*") if path.is_file() and is_owned_relative(path.relative_to(root)))
-    for path in scopes:
-        rel = path.relative_to(root).as_posix()
+    if owned_entries is None:
+        scopes = []
+        for folder in (root / "references" / "image", root / "examples"):
+            if folder.is_dir():
+                scopes.extend(
+                    (path, path.relative_to(root).as_posix())
+                    for path in owned_files(folder)
+                )
+    else:
+        scopes = [e for e in owned_entries if e[1].startswith("references/image/")] + [
+            e for e in owned_entries if e[1].startswith("examples/")
+        ]
+    for path, rel in scopes:
+        if path.suffix.lower() in IMAGE_SUFFIXES:
+            continue
         try:
-            text = path.read_text(encoding="utf-8")
+            text = read_cached_text(path, rel, text_cache)
         except (OSError, UnicodeDecodeError):
+            continue
+        if ("C" not in text and "P" not in text and "L" not in text) or not CODE_FAMILY_SCAN_RE.search(text):
             continue
         for match in CODE_FAMILY_RE.finditer(text):
             token = match.group(0)
@@ -1107,13 +1465,16 @@ def check_code_family_shapes(root, errors):
             errors.append(f"{rel}:{line_of(text, match.start())}: [I22b] retired code-family token {token}")
 
 
-def check_named_anchors(root, errors):
+def check_named_anchors(root, errors, *, text_cache=None):
     """I23: frozen heading strings exist when the owning file is present."""
     for rel, headings in NAMED_ANCHORS.items():
-        path = root / rel
-        if not path.is_file():
-            continue
-        text = path.read_text(encoding="utf-8")
+        if text_cache is not None and rel in text_cache:
+            text = text_cache[rel]
+        else:
+            path = root / rel
+            if not path.is_file():
+                continue
+            text = read_cached_text(path, rel, text_cache)
         for heading in headings:
             if heading not in text:
                 errors.append(f"{rel}: [I23] missing named anchor {heading}")
@@ -1122,12 +1483,25 @@ def check_named_anchors(root, errors):
 def check_schema_enum_counts(texts, errors):
     """Optional surface-routing-11: documents must not restated schema enum cardinalities."""
     for name, text in texts.items():
-        if not name.startswith("references/") or name == "AGENTS.md":
+        if (
+            not name.startswith("references/")
+            or name == "AGENTS.md"
+            or "종" not in text
+            or ("ar" not in text and "size" not in text and "quality" not in text)
+        ):
             continue
-        for match in ENUM_COUNT_RE.finditer(text):
-            errors.append(
-                f"{name}:{line_of(text, match.start())}: [I11] schema enum cardinality restated ({match.group(0)})"
-            )
+        prev_pos = -1
+        pos = text.find("종")
+        while pos != -1:
+            start = max(prev_pos + 1, pos - 64)
+            window = text[start:pos + 1]
+            match = ENUM_COUNT_RE.search(window)
+            if match:
+                errors.append(
+                    f"{name}:{line_of(text, start + match.start())}: [I11] schema enum cardinality restated ({match.group(0)})"
+                )
+            prev_pos = pos
+            pos = text.find("종", pos + 1)
 
 
 def main():
@@ -1137,23 +1511,39 @@ def main():
     missing = [f for f in FILES if not (ROOT / f).exists()]
     if missing:
         fail([f"missing file: {m}" for m in missing])
-    scan_files = documentation_scan_files(ROOT)
-    texts = {f: (ROOT / f).read_text(encoding="utf-8") for f in scan_files}
-    stamp_files = [
-        path.relative_to(ROOT).as_posix()
-        for path in markdown_files(ROOT)
+
+    owned = owned_files(ROOT)
+    owned_entries = [(path, path.relative_to(ROOT).as_posix()) for path in owned]
+    md_entries = [(path, rel) for path, rel in owned_entries if rel.endswith(".md")]
+
+    text_cache = {}
+    stamp_texts = {}
+    for path, rel in md_entries:
+        txt = path.read_text(encoding="utf-8")
+        text_cache[rel] = txt
+        stamp_texts[rel] = txt
+
+    scan_files = list(
+        dict.fromkeys(
+            name
+            for name in ["SKILL.md", *(rel for _, rel in md_entries if rel.startswith("references/"))]
+            if name in stamp_texts
+        )
+    )
+    texts = {f: stamp_texts[f] for f in scan_files}
+
+    top_refs = [
+        rel for _, rel in md_entries
+        if rel.startswith("references/") and rel.count("/") == 1 and rel != "references/adapters.md"
     ]
-    stamp_texts = {f: (ROOT / f).read_text(encoding="utf-8") for f in stamp_files}
-    runtime_names = core_runtime_name_files(ROOT)
-    runtime_texts = {
-        f: (ROOT / f).read_text(encoding="utf-8")
-        for f in runtime_names
-        if (ROOT / f).is_file()
-    }
+    tpl_refs = [rel for _, rel in md_entries if rel.startswith("references/templates/")]
+    img_refs = [rel for _, rel in md_entries if rel.startswith("references/image/")]
+    runtime_names = tuple(dict.fromkeys(["SKILL.md", *top_refs, *tpl_refs, *img_refs]))
+    runtime_texts = {f: stamp_texts[f] for f in runtime_names if f in stamp_texts}
 
     # frontmatter
     skill = texts["SKILL.md"]
-    m = re.match(r"---\n(.*?)\n---\n", skill, re.S)
+    m = FRONTMATTER_RE.match(skill)
     if not m:
         errors.append("SKILL.md: no frontmatter")
     else:
@@ -1163,12 +1553,14 @@ def main():
             errors.append("frontmatter: version missing")
         check_version_digits(skill_version, errors)
         check_review_stamps(metadata, errors, today, warnings)
-        check_platform_roster_stamp(ROOT, metadata, errors)
+        check_platform_roster_stamp(ROOT, metadata, errors, text_cache=text_cache)
 
-        check_plugin_skill_sync(ROOT, errors)
+        check_plugin_skill_sync(ROOT, errors, text_cache=text_cache)
 
         try:
-            pkg_version = json.loads((ROOT / "package.json").read_text(encoding="utf-8")).get("version")
+            pkg_version = json.loads(
+                read_cached_text(ROOT / "package.json", "package.json", text_cache)
+            ).get("version")
             if skill_version and pkg_version != skill_version:
                 errors.append(f"version mismatch: package.json {pkg_version} != SKILL.md {skill_version}")
         except Exception as e:
@@ -1199,8 +1591,8 @@ def main():
     check_prompt_graph_canon(stamp_texts, errors)
     check_seed_engine_boundaries(stamp_texts, errors)
 
-    check_contract_index_table(ROOT, errors)
-    check_mj_flag_sync(ROOT, errors)
+    check_contract_index_table(ROOT, errors, text_cache=text_cache)
+    check_mj_flag_sync(ROOT, errors, text_cache=text_cache)
 
     # label == adjacent block length (전 FILES)
     for f, s in texts.items():
@@ -1214,19 +1606,31 @@ def main():
     # example blocks at or under 2000 characters, except files listed in EXAMPLE_LIMITS
     for f, s in texts.items():
         check_example_lengths(f, s, errors)
-    check_examples_dir_lengths(ROOT, errors)
+    check_examples_dir_lengths(ROOT, errors, owned_entries=owned_entries, text_cache=text_cache)
 
     # no approximate labels
     for f, s in texts.items():
-        if re.search(r"약 [\d,]+(?:자|바이트)", s):
+        if "약 " in s and APPROX_LABEL_RE.search(s):
             errors.append(f"{f}: approximate length label found")
 
     # lookalike scan
+    checked_chars = set()
+    bad_chars = set()
     for f, s in texts.items():
-        bad = sorted({c for c in s if unicodedata.category(c).startswith("L")
-                      and ("CYRILLIC" in unicodedata.name(c, "") or "GREEK" in unicodedata.name(c, ""))})
-        if bad:
-            errors.append(f"{f}: lookalike letters {bad}")
+        if s.isascii() or not LOOKALIKE_PRE_RE.search(s):
+            continue
+        chars = set(s)
+        unseen = chars - checked_chars
+        if unseen:
+            checked_chars.update(unseen)
+            for c in unseen:
+                if unicodedata.category(c).startswith("L"):
+                    cname = unicodedata.name(c, "")
+                    if "CYRILLIC" in cname or "GREEK" in cname:
+                        bad_chars.add(c)
+        found_bad = chars & bad_chars
+        if found_bad:
+            errors.append(f"{f}: lookalike letters {sorted(found_bad)}")
 
     # canonical single definitions
     delegation = texts.get("references/templates/delegation.md", "")
@@ -1242,18 +1646,18 @@ def main():
     check_runtime_names(runtime_texts, errors)
 
     # I2 / I6 / I14 scan the full repository-owned documentation surface.
-    check_links_and_orphans(ROOT, errors)
-    check_plaintext_paths(ROOT, errors)
-    check_key_fill_ratios(ROOT, errors)
-    check_agent_skill_sync(ROOT, skill, errors)
+    check_links_and_orphans(ROOT, errors, md_entries=md_entries, text_cache=text_cache)
+    check_plaintext_paths(ROOT, errors, md_entries=md_entries, repo_files=owned, text_cache=text_cache)
+    check_key_fill_ratios(ROOT, errors, md_entries=md_entries, text_cache=text_cache)
+    check_agent_skill_sync(ROOT, skill, errors, md_entries=md_entries, text_cache=text_cache)
 
     # I20 — published directories carry canon only, never backup/duplicate artifacts.
-    check_distribution_artifacts(ROOT, errors)
+    check_distribution_artifacts(ROOT, errors, text_cache=text_cache)
 
-    check_validator_code_table(ROOT, errors)
-    check_retired_name_hashes(ROOT, errors)
-    check_code_family_shapes(ROOT, errors)
-    check_named_anchors(ROOT, errors)
+    check_validator_code_table(ROOT, errors, text_cache=text_cache)
+    check_retired_name_hashes(ROOT, errors, owned_entries=owned_entries, text_cache=text_cache)
+    check_code_family_shapes(ROOT, errors, owned_entries=owned_entries, text_cache=text_cache)
+    check_named_anchors(ROOT, errors, text_cache=text_cache)
     check_schema_enum_counts(texts, errors)
     check_evidence_row_markers(
         "references/image/surface-evidence.md", stamp_texts.get("references/image/surface-evidence.md", ""), errors
@@ -1261,7 +1665,7 @@ def main():
 
     for w in warnings: print("WARN", w, file=sys.stderr)
     if errors: fail(errors)
-    total_labels = sum(len(re.findall(p, s)) for p in LABEL_PATTERNS[:2] for s in texts.values())
+    total_labels = sum(len(pat.findall(s)) for needle, pat in LABEL_CHECKS[:2] for s in texts.values() if needle in s)
     print(f"OK — {len(texts)} files, {total_labels} measured labels, all checks passed")
 
 

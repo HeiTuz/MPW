@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkManifest, checkText, parseFlags } from "./check_prompt.mjs";
@@ -11,7 +11,28 @@ const validator = resolve(scripts, "check_prompt.mjs");
 const fixture = (name) => resolve(scripts, "fixtures/prompt-checks", name);
 const temp = await mkdtemp(resolve(tmpdir(), "mpw-prompt-surface-"));
 const manifestPath = resolve(temp, "rows.jsonl");
+let manifestSeq = 0;
 let scenarios = 0;
+const tasks = [];
+const enqueue = (fn) => { tasks.push(fn); };
+
+async function runPool(items, concurrency = Math.max(8, Math.min(12, availableParallelism()))) {
+  const errors = new Array(items.length);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (true) {
+      const idx = cursor;
+      cursor += 1;
+      if (idx >= items.length) return;
+      try {
+        await items[idx]();
+      } catch (err) {
+        errors[idx] = err;
+      }
+    }
+  }));
+  for (const err of errors) if (err) throw err;
+}
 
 function invoke(args, input = "") {
   return new Promise((accept, reject) => {
@@ -64,48 +85,65 @@ function unit(name, input, options = {}, errors = [], warnings = [], absent = []
 }
 
 async function manifest(name, rows, args = [], errors = []) {
+  const file = resolve(temp, `rows-${manifestSeq++}.jsonl`);
   const input = Array.isArray(rows) ? rows.map((row) => JSON.stringify(row)).join("\n") : rows;
-  await writeFile(manifestPath, input);
-  return cli(name, "", [...args, "--manifest", manifestPath], errors);
+  await writeFile(file, input);
+  return cli(name, "", [...args, "--manifest", file], errors);
 }
 
 try {
   const long = "나".repeat(2100);
-  const assumed = await cli("default channel", "나".repeat(10100), [], ["length/channel"]);
-  assert.equal(assumed.length.binding, "channel");
-  assert.deepEqual(assumed.length.layers[0], { kind: "channel", limit: 10000, unit: "bytes", assumed: true });
-  const contract = await cli("machine handoff", long, ["--surface", "s1"], ["length/contract"]);
-  assert.equal(contract.length.binding, "contract");
-  assert.ok(!contract.length.layers.some((layer) => layer.kind === "channel"));
-  await cli("direct API", long, ["--surface", "s2"]);
-  await cli("bounded API delivery", long, ["--surface", "s2", "--channel", "bounded"], ["length/channel"]);
-  const unknown = await cli("platform ceiling unknown", long, ["--profile", "assembled", "--surface", "s2", "--engine", "higgsfield"], [], ["length/ungated"]);
-  assert.deepEqual(unknown.length.layers, []);
-  assert.equal(unknown.length.binding, null);
-  await cli("native other engine keeps length only", long, ["--surface", "s2", "--engine", "higgsfield"], [], ["length/ungated"]);
-  await cli("engine over boundary", "界".repeat(32001), ["--surface", "s3", "--channel", "unbounded"], ["length/engine"]);
-  const cabin = await readFile(fixture("fail/input-cabin-engine.txt"), "utf8");
-  await cli("external syntax short circuit", cabin, ["--profile", "assembled", "--engine", "midjourney"], ["input/engine-scope"]);
-  await cli("long engine scope native", "ridge ".repeat(1700), ["--profile", "native", "--engine", "midjourney"], ["length/engine"]);
-  await cli("long engine scope assembled", "ridge ".repeat(1700), ["--profile", "assembled", "--engine", "midjourney"], ["length/engine", "input/engine-scope"]);
-  await cli("long engine scope under a narrower channel", "ridge ".repeat(1700), ["--engine", "midjourney", "--channel-limit", "1000"], ["length/channel"]);
-  await cli("explicit narrow external engine", "Mountain ridges beside a lake.", ["--profile", "assembled", "--engine", "midjourney", "--channel-limit", "10"], ["length/channel", "input/engine-scope"]);
-  const dual = await cli("both machine and channel failures", "山".repeat(3000), ["--surface", "s1", "--channel-limit", "1999"], ["length/channel", "length/contract"]);
-  assert.equal(dual.length.binding, "channel");
-  assert.deepEqual(dual.length.layers.map((layer) => layer.limit), [2000, 1999, 32000]);
+  const [cabin, mug] = await Promise.all([
+    readFile(fixture("fail/input-cabin-engine.txt"), "utf8"),
+    readFile(fixture("pass/input-mug-edit.txt"), "utf8"),
+  ]);
+  const saved = resolve(temp, "prompt.txt");
+  await writeFile(saved, "A stone bowl.");
+
+  enqueue(async () => {
+    const assumed = await cli("default channel", "나".repeat(10100), [], ["length/channel"]);
+    assert.equal(assumed.length.binding, "channel");
+    assert.deepEqual(assumed.length.layers[0], { kind: "channel", limit: 10000, unit: "bytes", assumed: true });
+  });
+  enqueue(async () => {
+    const contract = await cli("machine handoff", long, ["--surface", "s1"], ["length/contract"]);
+    assert.equal(contract.length.binding, "contract");
+    assert.ok(!contract.length.layers.some((layer) => layer.kind === "channel"));
+  });
+  enqueue(() => cli("direct API", long, ["--surface", "s2"]));
+  enqueue(() => cli("bounded API delivery", long, ["--surface", "s2", "--channel", "bounded"], ["length/channel"]));
+  enqueue(async () => {
+    const unknown = await cli("platform ceiling unknown", long, ["--profile", "assembled", "--surface", "s2", "--engine", "higgsfield"], [], ["length/ungated"]);
+    assert.deepEqual(unknown.length.layers, []);
+    assert.equal(unknown.length.binding, null);
+  });
+  enqueue(() => cli("native other engine keeps length only", long, ["--surface", "s2", "--engine", "higgsfield"], [], ["length/ungated"]));
+  enqueue(() => cli("engine over boundary", "界".repeat(32001), ["--surface", "s3", "--channel", "unbounded"], ["length/engine"]));
+  enqueue(() => cli("external syntax short circuit", cabin, ["--profile", "assembled", "--engine", "midjourney"], ["input/engine-scope"]));
+  enqueue(() => cli("long engine scope native", "ridge ".repeat(1700), ["--profile", "native", "--engine", "midjourney"], ["length/engine"]));
+  enqueue(() => cli("long engine scope assembled", "ridge ".repeat(1700), ["--profile", "assembled", "--engine", "midjourney"], ["length/engine", "input/engine-scope"]));
+  enqueue(() => cli("long engine scope under a narrower channel", "ridge ".repeat(1700), ["--engine", "midjourney", "--channel-limit", "1000"], ["length/channel"]));
+  enqueue(() => cli("explicit narrow external engine", "Mountain ridges beside a lake.", ["--profile", "assembled", "--engine", "midjourney", "--channel-limit", "10"], ["length/channel", "input/engine-scope"]));
+  enqueue(async () => {
+    const dual = await cli("both machine and channel failures", "山".repeat(3000), ["--surface", "s1", "--channel-limit", "1999"], ["length/channel", "length/contract"]);
+    assert.equal(dual.length.binding, "channel");
+    assert.deepEqual(dual.length.layers.map((layer) => layer.limit), [2000, 1999, 32000]);
+  });
   const tie = unit("equal numbers: the byte limit is the narrower one", long, { surface: "s1", channelLimit: 2000 }, ["length/contract", "length/channel"]);
   assert.equal(tie.length.binding, "channel");
   const alone = unit("s1 without a channel binds on the contract", "a".repeat(2001), { surface: "s1" }, ["length/contract"]);
   assert.equal(alone.length.binding, "contract");
   const engineTie = unit("channel wins engine tie", "山".repeat(32001), { surface: "s2", channelLimit: 32000 }, ["length/channel"]);
   assert.equal(engineTie.length.binding, "channel");
-  await cli("assembled API engine default", long, ["--profile", "assembled", "--surface", "s2"], [], ["length/ungated"]);
-  await cli("bounded explicit limit at boundary", "a".repeat(500), ["--channel", "bounded", "--channel-limit", "500"]);
-  await cli("bounded explicit limit one over", "a".repeat(501), ["--channel", "bounded", "--channel-limit", "500"], ["length/channel"]);
-  const bounded = await cli("bounded counts bytes", "字".repeat(667), ["--channel", "bounded"], ["length/channel"]);
-  assert.deepEqual(bounded.length.layers.at(-1), { kind: "engine", limit: 32000, unit: "codepoints", assumed: false });
-  assert.deepEqual(bounded.length.layers[0], { kind: "channel", limit: 2000, unit: "bytes", assumed: false });
-  await cli("bounded byte boundary", "字".repeat(666), ["--channel", "bounded"]);
+  enqueue(() => cli("assembled API engine default", long, ["--profile", "assembled", "--surface", "s2"], [], ["length/ungated"]));
+  enqueue(() => cli("bounded explicit limit at boundary", "a".repeat(500), ["--channel", "bounded", "--channel-limit", "500"]));
+  enqueue(() => cli("bounded explicit limit one over", "a".repeat(501), ["--channel", "bounded", "--channel-limit", "500"], ["length/channel"]));
+  enqueue(async () => {
+    const bounded = await cli("bounded counts bytes", "字".repeat(667), ["--channel", "bounded"], ["length/channel"]);
+    assert.deepEqual(bounded.length.layers.at(-1), { kind: "engine", limit: 32000, unit: "codepoints", assumed: false });
+    assert.deepEqual(bounded.length.layers[0], { kind: "channel", limit: 2000, unit: "bytes", assumed: false });
+  });
+  enqueue(() => cli("bounded byte boundary", "字".repeat(666), ["--channel", "bounded"]));
 
   const invalidArguments = [
     ["--surafce", "s1"], ["--profile", "compiled"], ["--profile", "invented"],
@@ -122,93 +160,102 @@ try {
   ];
   for (const args of invalidArguments) {
     assert.ok(parseFlags(args).errors.length > 0);
-    await cli(`reject arguments ${args.join(" ")}`, "A paper kite.", args, ["input/flag"]);
+    enqueue(() => cli(`reject arguments ${args.join(" ")}`, "A paper kite.", args, ["input/flag"]));
   }
-  await cli("leading zero positive limit", "abc", ["--channel-limit", "0003"]);
-  await cli("large decimal limit", "abc", ["--channel-limit", "999999999999999999999999999999999999"]);
+  enqueue(() => cli("leading zero positive limit", "abc", ["--channel-limit", "0003"]));
+  enqueue(() => cli("large decimal limit", "abc", ["--channel-limit", "999999999999999999999999999999999999"]));
   assert.deepEqual(parseFlags(["--profile", "assembled", "--surface", "s2"]).errors, []);
 
-  const mug = await readFile(fixture("pass/input-mug-edit.txt"), "utf8");
-  const native = await cli("natural product edit", mug, [], [], [], ["phrasing/negation", "phrasing/ko-negation", "phrasing/exclusion-list"]);
-  assert.equal(native.profile, "native");
-  assert.deepEqual(new Set(Object.keys(native)), new Set(["ok", "mode", "profile", "surface", "engine", "scope", "length", "errors", "warnings"]));
-  await cli("assembled product edit", mug, ["--profile", "assembled"], [], ["phrasing/negation"], ["syntax/ratio-token"]);
-  await cli("native machine contract allowed", "竹".repeat(2001), ["--profile", "native", "--surface", "s1"], ["length/contract"]);
+  enqueue(async () => {
+    const native = await cli("natural product edit", mug, [], [], [], ["phrasing/negation", "phrasing/ko-negation", "phrasing/exclusion-list"]);
+    assert.equal(native.profile, "native");
+    assert.deepEqual(new Set(Object.keys(native)), new Set(["ok", "mode", "profile", "surface", "engine", "scope", "length", "errors", "warnings"]));
+  });
+  enqueue(() => cli("assembled product edit", mug, ["--profile", "assembled"], [], ["phrasing/negation"], ["syntax/ratio-token"]));
+  enqueue(() => cli("native machine contract allowed", "竹".repeat(2001), ["--profile", "native", "--surface", "s1"], ["length/contract"]));
   for (const engine of ["higgsfield", "midjourney", "unknown", "seedream", "nano-banana", "soul"]) {
-    await cli(`native engine ${engine}`, "A painted wooden door.", ["--engine", engine], [], [], ["phrasing/noise-trigger"]);
+    enqueue(() => cli(`native engine ${engine}`, "A painted wooden door.", ["--engine", engine], [], [], ["phrasing/noise-trigger"]));
   }
   for (const blank of ["", "\uFEFF \t\n", "AR 3:2", "aspect ratio: 5:4 #aabbcc", "16:9", "#123 #12345678", "---"]) {
-    await cli("empty content", blank, [], ["input/empty"]);
+    enqueue(() => cli("empty content", blank, [], ["input/empty"]));
   }
-  await cli("quoted symbols render content", '"#123" exactly once.');
-  await cli("pictograph is content", "🌿");
-  const measured = await cli("unicode and whitespace retained", "\uFEFF 🪴\n", ["--channel-limit", "6"]);
-  assert.equal(measured.length.codepoints, 3);
-  assert.equal(measured.length.bytes, 6);
-  await cli("a byte limit under the measured bytes", "\uFEFF 🪴\n", ["--channel-limit", "5"], ["length/channel"]);
+  enqueue(() => cli("quoted symbols render content", '"#123" exactly once.'));
+  enqueue(() => cli("pictograph is content", "🌿"));
+  enqueue(async () => {
+    const measured = await cli("unicode and whitespace retained", "\uFEFF 🪴\n", ["--channel-limit", "6"]);
+    assert.equal(measured.length.codepoints, 3);
+    assert.equal(measured.length.bytes, 6);
+  });
+  enqueue(() => cli("a byte limit under the measured bytes", "\uFEFF 🪴\n", ["--channel-limit", "5"], ["length/channel"]));
   assert.equal(unit("remove one BOM only", "\uFEFF\uFEFF木").length.codepoints, 2);
-  await cli("length precedes empty", " ".repeat(10001), [], ["length/channel", "input/empty"]);
+  enqueue(() => cli("length precedes empty", " ".repeat(10001), [], ["length/channel", "input/empty"]));
 
   const structured = ['{"prompt":"a roof"}', '{"prompt":', '{"a":1}\n{"b":2}', '[{"prompt":"a roof"}]', '["unfinished"', "[1,2]", "[true,false]", "[[3]]", "[]", "[null]"];
   for (const input of structured) {
-    await cli("structured body", input, [], ["input/structured-body"]);
+    enqueue(() => cli("structured body", input, [], ["input/structured-body"]));
     for (const [open, close] of [["```", "```"], ["```text", "````"], ["~~~", "~~~~"]]) {
       unit("structured fenced body", `${open}\n${input}\n${close}`, {}, ["input/structured-body"]);
     }
     unit("structured unclosed fence", `\`\`\`text\n${input}`, {}, ["input/structured-body"]);
   }
   for (const label of ["json", "JSONL", "ndjson", "yaml", "YML"]) {
-    await cli("structured information string", `~~~${label}\nA cedar chest.\n~~~~`, [], ["input/structured-body"]);
+    enqueue(() => cli("structured information string", `~~~${label}\nA cedar chest.\n~~~~`, [], ["input/structured-body"]));
   }
-  await cli("plain fenced edit", "```text\nReplace the wall paint with pale blue.\n```");
-  await cli("unclosed plain fenced edit", "~~~text\nKeep the original mug handle.");
-  await cli("reference label", "[Input image 3] Replace the sofa fabric with teal wool.");
-  await cli("bracket numeral copy", 'Poster headline: “{41} [2027]” appears once and is readable.');
-  await cli("engine exact boundary", "a".repeat(32000), ["--surface", "s2"]);
-  await cli("engine one over", "a".repeat(32001), ["--surface", "s2"], ["length/engine"]);
-  await cli("default boundary", "a".repeat(10000), []);
-  await cli("default one over", "a".repeat(10001), [], ["length/channel"]);
-  await cli("default byte boundary", "가".repeat(3333), []);
-  await cli("default byte one over", "가".repeat(3334), [], ["length/channel"]);
-  await cli("explicit channel limit counts bytes", "가".repeat(3), ["--channel-limit", "10"]);
-  await cli("explicit channel limit does not count codepoints", "가".repeat(4), ["--channel-limit", "10"], ["length/channel"]);
-  await cli("channel exact boundary", "a".repeat(10), ["--channel-limit", "10"]);
-  await cli("channel one over", "a".repeat(11), ["--channel-limit", "10"], ["length/channel"]);
-  await cli("unbounded still engine gated", "a".repeat(32001), ["--channel", "unbounded"], ["length/engine"]);
-  const korean = await cli("4000 Hangul characters pass the old character count and fail the byte count", "가".repeat(4000), [], ["length/channel"]);
-  assert.equal(korean.length.codepoints, 4000);
-  assert.equal(korean.length.bytes, 12000);
-  assert.equal(korean.length.binding, "channel");
+  enqueue(() => cli("plain fenced edit", "```text\nReplace the wall paint with pale blue.\n```"));
+  enqueue(() => cli("unclosed plain fenced edit", "~~~text\nKeep the original mug handle."));
+  enqueue(() => cli("reference label", "[Input image 3] Replace the sofa fabric with teal wool."));
+  enqueue(() => cli("bracket numeral copy", 'Poster headline: “{41} [2027]” appears once and is readable.'));
+  enqueue(() => cli("engine exact boundary", "a".repeat(32000), ["--surface", "s2"]));
+  enqueue(() => cli("engine one over", "a".repeat(32001), ["--surface", "s2"], ["length/engine"]));
+  enqueue(() => cli("default boundary", "a".repeat(10000), []));
+  enqueue(() => cli("default one over", "a".repeat(10001), [], ["length/channel"]));
+  enqueue(() => cli("default byte boundary", "가".repeat(3333), []));
+  enqueue(() => cli("default byte one over", "가".repeat(3334), [], ["length/channel"]));
+  enqueue(() => cli("explicit channel limit counts bytes", "가".repeat(3), ["--channel-limit", "10"]));
+  enqueue(() => cli("explicit channel limit does not count codepoints", "가".repeat(4), ["--channel-limit", "10"], ["length/channel"]));
+  enqueue(() => cli("channel exact boundary", "a".repeat(10), ["--channel-limit", "10"]));
+  enqueue(() => cli("channel one over", "a".repeat(11), ["--channel-limit", "10"], ["length/channel"]));
+  enqueue(() => cli("unbounded still engine gated", "a".repeat(32001), ["--channel", "unbounded"], ["length/engine"]));
+  enqueue(async () => {
+    const korean = await cli("4000 Hangul characters pass the old character count and fail the byte count", "가".repeat(4000), [], ["length/channel"]);
+    assert.equal(korean.length.codepoints, 4000);
+    assert.equal(korean.length.bytes, 12000);
+    assert.equal(korean.length.binding, "channel");
+  });
   for (const [engine, cap] of [["midjourney", 1500], ["soul", 2000]]) {
-    const at = await cli(`${engine} cap boundary`, "a".repeat(cap), ["--engine", engine]);
-    assert.deepEqual(at.length.layers.at(-1), { kind: "engine", limit: cap, unit: "bytes", assumed: true });
-    assert.equal(at.length.binding, "engine");
-    const over = await cli(`${engine} cap one over`, "a".repeat(cap + 1), ["--engine", engine], ["length/engine"]);
-    assert.match(over.errors[0].message, /사용자 지정 작성 상한/u);
-    await cli(`${engine} cap counts bytes`, "가".repeat(Math.floor(cap / 3) + 1), ["--engine", engine], ["length/engine"]);
-    await cli(`${engine} cap under unbounded channel`, "a".repeat(cap + 1), ["--engine", engine, "--channel", "unbounded"], ["length/engine"]);
-    await cli(`${engine} cap is the same error severity as the assumed channel`, "a".repeat(cap + 1), ["--engine", engine, "--profile", "assembled", "--surface", "s2"], ["length/engine", ...(engine === "midjourney" ? ["input/engine-scope"] : [])]);
+    enqueue(async () => {
+      const at = await cli(`${engine} cap boundary`, "a".repeat(cap), ["--engine", engine]);
+      assert.deepEqual(at.length.layers.at(-1), { kind: "engine", limit: cap, unit: "bytes", assumed: true });
+      assert.equal(at.length.binding, "engine");
+    });
+    enqueue(async () => {
+      const over = await cli(`${engine} cap one over`, "a".repeat(cap + 1), ["--engine", engine], ["length/engine"]);
+      assert.match(over.errors[0].message, /사용자 지정 작성 상한/u);
+    });
+    enqueue(() => cli(`${engine} cap counts bytes`, "가".repeat(Math.floor(cap / 3) + 1), ["--engine", engine], ["length/engine"]));
+    enqueue(() => cli(`${engine} cap under unbounded channel`, "a".repeat(cap + 1), ["--engine", engine, "--channel", "unbounded"], ["length/engine"]));
+    enqueue(() => cli(`${engine} cap is the same error severity as the assumed channel`, "a".repeat(cap + 1), ["--engine", engine, "--profile", "assembled", "--surface", "s2"], ["length/engine", ...(engine === "midjourney" ? ["input/engine-scope"] : [])]));
   }
   // Parameters and reference URLs travel with the prompt, so the Midjourney cap counts the whole string.
-  await cli("midjourney body alone fits", "a".repeat(1490), ["--engine", "midjourney"]);
-  await cli("midjourney parameters count toward the cap", `${"a".repeat(1490)} --ar 3:4 --raw --v 7`, ["--engine", "midjourney"], ["length/engine"]);
-  await cli("other engines have no writing cap", "a".repeat(5000), ["--engine", "seedream"]);
-  await manifest("manifest engine writing cap", [{ id: "one", prompt: "x".repeat(1501) }], ["--engine", "midjourney"], ["length/engine"]);
+  enqueue(() => cli("midjourney body alone fits", "a".repeat(1490), ["--engine", "midjourney"]));
+  enqueue(() => cli("midjourney parameters count toward the cap", `${"a".repeat(1490)} --ar 3:4 --raw --v 7`, ["--engine", "midjourney"], ["length/engine"]));
+  enqueue(() => cli("other engines have no writing cap", "a".repeat(5000), ["--engine", "seedream"]));
+  enqueue(() => manifest("manifest engine writing cap", [{ id: "one", prompt: "x".repeat(1501) }], ["--engine", "midjourney"], ["length/engine"]));
   // A byte channel limit above the character-counted engine ceiling still reports: 15,000 Hangul pass 32,000 characters but are 45,000 bytes.
-  await cli("byte channel above the codepoint engine ceiling still reports", "가".repeat(15000), ["--channel-limit", "40000"], ["length/channel"]);
-  await cli("Korean native constraint", "원본 로고를 유지한다. 그림자 추가 금지.", [], [], [], ["phrasing/ko-negation"]);
+  enqueue(() => cli("byte channel above the codepoint engine ceiling still reports", "가".repeat(15000), ["--channel-limit", "40000"], ["length/channel"]));
+  enqueue(() => cli("Korean native constraint", "원본 로고를 유지한다. 그림자 추가 금지.", [], [], [], ["phrasing/ko-negation"]));
 
   for (const punctuation of ["", "(", ",", ";", "："]) {
-    await cli("punctuation before flag", `${punctuation}--reference photo`, [], ["syntax/foreign-flag"]);
+    enqueue(() => cli("punctuation before flag", `${punctuation}--reference photo`, [], ["syntax/foreign-flag"]));
   }
   for (const [open, close] of [['"', '"'], ["“", "”"]]) {
-    await cli("flag copy is data", `Headline: ${open}--reference${close} is legible and appears once.`);
+    enqueue(() => cli("flag copy is data", `Headline: ${open}--reference${close} is legible and appears once.`));
     unit("all instruction tokens shielded", `Headline: ${open}4K --ar NO FEAR [WORDS] § (silk:1.2)${close} appears once.`, { profile: "assembled" });
   }
-  await cli("word internal double hyphen", "A well--worn wooden bench.");
+  enqueue(() => cli("word internal double hyphen", "A well--worn wooden bench."));
   const chain = "A tiled counter; no jars, no tools and no people.";
-  await cli("native exclusion warning", chain, [], [], ["phrasing/exclusion-list"]);
-  await cli("assembled exclusion error", chain, ["--profile", "assembled"], ["phrasing/exclusion-list"], [], ["phrasing/negation"]);
+  enqueue(() => cli("native exclusion warning", chain, [], [], ["phrasing/exclusion-list"]));
+  enqueue(() => cli("assembled exclusion error", chain, ["--profile", "assembled"], ["phrasing/exclusion-list"], [], ["phrasing/negation"]));
   for (const connector of [", ", "; ", " and ", " or ", ", and "]) {
     unit("joined exclusion items", `A plate; no crumbs${connector}without spoons.`, { profile: "assembled" }, ["phrasing/exclusion-list"], [], ["phrasing/negation"]);
   }
@@ -218,11 +265,13 @@ try {
   }
   unit("negative space and absence states", "Negative space surrounds a plate. 텍스트 없음. 무지 배경.", { profile: "assembled" }, [], [], ["phrasing/negation", "phrasing/ko-negation", "phrasing/exclusion-list"]);
   unit("quoted exclusion label", 'Headline: "Negative: no rain, no wind" appears once.', { profile: "assembled" }, [], [], ["phrasing/negation", "phrasing/exclusion-list"]);
-  const preservation = await cli("preservation negation guidance", "Preserve the original product and logo. No watermark.", ["--profile", "assembled"], [], ["phrasing/negation"]);
-  assert.equal(typeof preservation.warnings.find((entry) => entry.code === "phrasing/negation").hint, "string");
+  enqueue(async () => {
+    const preservation = await cli("preservation negation guidance", "Preserve the original product and logo. No watermark.", ["--profile", "assembled"], [], ["phrasing/negation"]);
+    assert.equal(typeof preservation.warnings.find((entry) => entry.code === "phrasing/negation").hint, "string");
+  });
 
-  await cli("curved cafe copy", '카피: “차 한 잔”을 또렷하게 한 번만 메뉴판에 넣는다.');
-  await cli("curved cafe repeated", '상단 “차 한 잔”, 하단 “차 한 잔”을 또렷하게 배치한다.', [], ["copy/repeated"]);
+  enqueue(() => cli("curved cafe copy", '카피: “차 한 잔”을 또렷하게 한 번만 메뉴판에 넣는다.'));
+  enqueue(() => cli("curved cafe repeated", '상단 “차 한 잔”, 하단 “차 한 잔”을 또렷하게 배치한다.', [], ["copy/repeated"]));
   for (const label of ["카피", "문구", "헤드라인", "표기 문구", "이미지 속 글자", "캡션 문구", "Copy", "Headline", "Tagline", "On-image text", "Lettering", "Caption text"]) {
     unit("copy label with no quotes", `A flyer. ${label}：opening soon; readable.`, {}, ["copy/unquoted"]);
   }
@@ -243,7 +292,7 @@ try {
   const museumEdit = "Edit the museum display photograph by changing the plinth fabric to burgundy.";
   const museumLabel = 'The engraved label reads "Tide Compass" and is legible.';
   const museumLock = '"Tide Compass" must stay exactly as it is.';
-  await cli("museum label stays as it is", `${museumEdit} ${museumLabel} ${museumLock}`, [], [], ["copy/repeated-lock"]);
+  enqueue(() => cli("museum label stays as it is", `${museumEdit} ${museumLabel} ${museumLock}`, [], [], ["copy/repeated-lock"]));
   for (const verb of ["stay", "remain", "stays", "remains"]) {
     for (const state of ["as it is", "exactly as it is", "as is", "unchanged", "exactly unchanged"]) {
       unit("stay or remain preservation predicate", `${museumEdit} ${museumLabel} "Tide Compass" ${verb} ${state}.`, {}, [], ["copy/repeated-lock"]);
@@ -267,39 +316,49 @@ try {
   for (const tag of qualityTags) unit("quality token", `A lake; ${tag}.`, { profile: "assembled" }, ["phrasing/quality-tag"]);
   unit("quality token boundaries", "High-quality leather, sharp focus, SKU4K, UHDscreen, perfectible.", { profile: "assembled" }, [], [], ["phrasing/vague-adjective"]);
 
-  const recovery = await manifest("nonobject row recovery", [null, [], true, 17, { id: "valid", prompt: "A clay pot." }], [], ["manifest/not-object"]);
-  assert.deepEqual(recovery.summary, { total: 5, passed: 1, failed: 4 });
-  assert.ok(recovery.rows.slice(0, 4).every((row) => row.errors[0].code === "manifest/not-object"));
-  const parseRecovery = await manifest("parse recovery and line numbers", 'broken\n\n{"id":"ok","prompt":"A reed basket."}', [], ["manifest/parse"]);
-  assert.equal(parseRecovery.rows[1].line, 3);
-  assert.equal(parseRecovery.rows[1].ok, true);
-  await manifest("blank identifier", [{ id: " ", prompt: "A pot." }], [], ["manifest/missing-field"]);
-  await manifest("blank prompt", [{ id: "one", prompt: " \t " }], [], ["manifest/missing-field"]);
-  await manifest("prompt precedence", [{ id: "one", prompt: null, full_prompt: "A pot." }], [], ["manifest/missing-field"]);
-  await manifest("alternate text and ignored path", [{ id: "one", full_prompt: "A pot.", output_path: " " }]);
-  const duplicate = await manifest("trimmed duplicate identifier", [{ id: "same", prompt: "A pot." }, { id: " same ", prompt: "A fern." }], [], ["manifest/duplicate-id"]);
-  assert.equal(duplicate.rows[0].ok, true);
-  assert.equal(duplicate.rows[1].ok, false);
-  await manifest("default manifest ceiling", [{ id: "one", prompt: long }], [], ["length/contract"]);
-  const padding = await manifest("manifest whitespace counted", [{ id: "one", prompt: "Pot." + " ".repeat(2100) }], [], ["length/contract"]);
-  assert.equal(padding.rows[0].length.codepoints, 2104);
-  await manifest("row cannot change routing", [{ id: "one", prompt: long, surface: "s2", engine: "unknown", channel: "unbounded" }], [], ["length/contract"]);
-  await manifest("explicit manifest API surface", [{ id: "one", prompt: long }], ["--surface", "s2"]);
-  await manifest("manifest engine ceiling", [{ id: "one", prompt: "x".repeat(32001) }], ["--surface", "s2"], ["length/engine"]);
-  const routed = await manifest("CLI owns profile", [{ id: "one", prompt: "A pot. No dust.", profile: "assembled" }]);
-  assert.equal(routed.profile, "native");
-  assert.ok(!codes(routed, "warnings").has("phrasing/negation"));
+  enqueue(async () => {
+    const recovery = await manifest("nonobject row recovery", [null, [], true, 17, { id: "valid", prompt: "A clay pot." }], [], ["manifest/not-object"]);
+    assert.deepEqual(recovery.summary, { total: 5, passed: 1, failed: 4 });
+    assert.ok(recovery.rows.slice(0, 4).every((row) => row.errors[0].code === "manifest/not-object"));
+  });
+  enqueue(async () => {
+    const parseRecovery = await manifest("parse recovery and line numbers", 'broken\n\n{"id":"ok","prompt":"A reed basket."}', [], ["manifest/parse"]);
+    assert.equal(parseRecovery.rows[1].line, 3);
+    assert.equal(parseRecovery.rows[1].ok, true);
+  });
+  enqueue(() => manifest("blank identifier", [{ id: " ", prompt: "A pot." }], [], ["manifest/missing-field"]));
+  enqueue(() => manifest("blank prompt", [{ id: "one", prompt: " \t " }], [], ["manifest/missing-field"]));
+  enqueue(() => manifest("prompt precedence", [{ id: "one", prompt: null, full_prompt: "A pot." }], [], ["manifest/missing-field"]));
+  enqueue(() => manifest("alternate text and ignored path", [{ id: "one", full_prompt: "A pot.", output_path: " " }]));
+  enqueue(async () => {
+    const duplicate = await manifest("trimmed duplicate identifier", [{ id: "same", prompt: "A pot." }, { id: " same ", prompt: "A fern." }], [], ["manifest/duplicate-id"]);
+    assert.equal(duplicate.rows[0].ok, true);
+    assert.equal(duplicate.rows[1].ok, false);
+  });
+  enqueue(() => manifest("default manifest ceiling", [{ id: "one", prompt: long }], [], ["length/contract"]));
+  enqueue(async () => {
+    const padding = await manifest("manifest whitespace counted", [{ id: "one", prompt: "Pot." + " ".repeat(2100) }], [], ["length/contract"]);
+    assert.equal(padding.rows[0].length.codepoints, 2104);
+  });
+  enqueue(() => manifest("row cannot change routing", [{ id: "one", prompt: long, surface: "s2", engine: "unknown", channel: "unbounded" }], [], ["length/contract"]));
+  enqueue(() => manifest("explicit manifest API surface", [{ id: "one", prompt: long }], ["--surface", "s2"]));
+  enqueue(() => manifest("manifest engine ceiling", [{ id: "one", prompt: "x".repeat(32001) }], ["--surface", "s2"], ["length/engine"]));
+  enqueue(async () => {
+    const routed = await manifest("CLI owns profile", [{ id: "one", prompt: "A pot. No dust.", profile: "assembled" }]);
+    assert.equal(routed.profile, "native");
+    assert.ok(!codes(routed, "warnings").has("phrasing/negation"));
+  });
   verify("manifest assembled unknown ceiling", checkManifest(JSON.stringify({ id: "one", prompt: long }), { profile: "assembled", surface: "s2" }), [], ["length/ungated"]);
-  await manifest("empty manifest", "", [], ["manifest/empty"]);
-  await manifest("blank manifest lines", " \n\t\n", [], ["manifest/empty"]);
+  enqueue(() => manifest("empty manifest", "", [], ["manifest/empty"]));
+  enqueue(() => manifest("blank manifest lines", " \n\t\n", [], ["manifest/empty"]));
   const missing = resolve(temp, "does-not-exist.txt");
-  await cli("unreadable text", "", [missing], ["input/unreadable"]);
-  await cli("directory is not text file", "", [temp], ["input/unreadable"]);
-  await cli("unreadable manifest", "", ["--manifest", missing], ["input/unreadable"]);
-  await cli("directory is not manifest", "", ["--manifest", temp], ["input/unreadable"]);
-  const saved = resolve(temp, "prompt.txt");
-  await writeFile(saved, "A stone bowl.");
-  await cli("positional file entry point", "", [saved]);
+  enqueue(() => cli("unreadable text", "", [missing], ["input/unreadable"]));
+  enqueue(() => cli("directory is not text file", "", [temp], ["input/unreadable"]));
+  enqueue(() => cli("unreadable manifest", "", ["--manifest", missing], ["input/unreadable"]));
+  enqueue(() => cli("directory is not manifest", "", ["--manifest", temp], ["input/unreadable"]));
+  enqueue(() => cli("positional file entry point", "", [saved]));
+
+  await runPool(tasks);
 } finally {
   await rm(temp, { recursive: true, force: true });
 }

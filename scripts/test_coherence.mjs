@@ -198,12 +198,27 @@ has(dir("뒤돌아 꽂히는 시선", "前置自拍").replace("## Pose", "## Pos
 // Every tag these checks read names something the checks know: each tagged row, written alone, fires its code. A name that another row of the same layer also carries
 // as an alias (백심 스타킹) is read as no tag at all (every row of a head must have it), so those rows are skipped here.
 const key = (text) => text.normalize("NFKC").toLowerCase().replace(/[\s\-\u00b7\u30fb]+/gu, "");
+const allLayers = new Map(loadAll().map((layer) => [layer.slug, layer.rows]));
+const keyOwnersBySlug = new Map();
+for (const [slug, rows] of allLayers) {
+  const owners = new Map();
+  for (const row of rows) {
+    for (const name of [row.token, ...row.aliases]) {
+      const k = key(name);
+      let set = owners.get(k);
+      if (!set) { set = new Set(); owners.set(k, set); }
+      set.add(row);
+    }
+  }
+  keyOwnersBySlug.set(slug, owners);
+}
 const taggedRows = (slug, tag) => {
-  const rows = loadAll().find((layer) => layer.slug === slug).rows;
-  return rows.filter((row) => row.tags.includes(tag) && !rows.some((other) => other !== row && [other.token, ...other.aliases].some((name) => key(name) === key(row.token))));
+  const rows = allLayers.get(slug);
+  const owners = keyOwnersBySlug.get(slug);
+  return rows.filter((row) => row.tags.includes(tag) && owners.get(key(row.token)).size === 1);
 };
 const fires = (text, code) => checkText(text, { profile: "native", surface: "s3", engine: "gpt-image" }).warnings.some((item) => item.code === code);
-const kinds = loadAll().find((layer) => layer.slug === "pose").rows.flatMap((row) => row.tags.filter((tag) => tag.startsWith("장소:")));
+const kinds = allLayers.get("pose").flatMap((row) => row.tags.filter((tag) => tag.startsWith("장소:")));
 assert.ok(kinds.length > 40 && new Set(kinds).size === 8, "eight place kinds in use");
 for (const kind of new Set(kinds)) {
   for (const row of taggedRows("pose", kind)) assert.ok(fires(place(row.token, "plain — A plain grey wall."), "coherence/pose-place"), `pose-place: ${row.token} ${kind}`);

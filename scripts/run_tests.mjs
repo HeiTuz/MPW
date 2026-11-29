@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -25,16 +26,84 @@ steps.push({
   args: [path.join("scripts", "check_prompt.mjs"), "--test"],
 });
 
+const cpuCount = typeof os.availableParallelism === "function" ? os.availableParallelism() : os.cpus().length;
+const requestedJobs = Number(process.env.MPW_TEST_JOBS);
+const jobs = Math.max(
+  1,
+  Number.isFinite(requestedJobs) && requestedJobs > 0 ? Math.floor(requestedJobs) : Math.min(cpuCount, 10),
+);
+const childEnv = { PYTHONDONTWRITEBYTECODE: "1", ...process.env };
+
+function runStep(step) {
+  return new Promise((resolve) => {
+    const chunks = [];
+    let settled = false;
+    let child;
+    const finish = (failed) => {
+      if (settled) return;
+      settled = true;
+      resolve({ failed, chunks });
+    };
+    try {
+      child = spawn(step.command, step.args, {
+        cwd: root,
+        env: childEnv,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    } catch (error) {
+      chunks.push({ stream: "stderr", data: `${error.message}\n` });
+      finish(true);
+      return;
+    }
+    child.stdout.on("data", (data) => chunks.push({ stream: "stdout", data }));
+    child.stderr.on("data", (data) => chunks.push({ stream: "stderr", data }));
+    child.on("error", (error) => {
+      chunks.push({ stream: "stderr", data: `${error.message}\n` });
+      child.stdout.destroy();
+      child.stderr.destroy();
+      finish(true);
+    });
+    child.on("close", (code) => {
+      finish((code ?? 1) !== 0);
+    });
+  });
+}
+
 // This suite covers the supported MPW tree. Historical external diagnostics
 // live in tools/legacy and are intentionally outside scripts/ discovery.
 console.log("Supported MPW suite (legacy external integrations excluded)");
 const failed = [];
-for (const step of steps) {
-  console.log(`--- ${step.name}`);
-  const result = spawnSync(step.command, step.args, { cwd: root, stdio: "inherit", env: process.env });
-  if ((result.status ?? 1) !== 0) failed.push(step.name);
+const results = new Array(steps.length);
+let nextDispatch = 0;
+let nextFlush = 0;
+
+function flushReady() {
+  while (nextFlush < steps.length && results[nextFlush] !== undefined) {
+    const step = steps[nextFlush];
+    const result = results[nextFlush];
+    results[nextFlush] = null;
+    process.stdout.write(`--- ${step.name}\n`);
+    for (const { stream, data } of result.chunks) {
+      process[stream].write(data);
+    }
+    if (result.failed) failed.push(step.name);
+    nextFlush += 1;
+  }
 }
+
+async function worker() {
+  while (true) {
+    const index = nextDispatch;
+    nextDispatch += 1;
+    if (index >= steps.length) return;
+    results[index] = await runStep(steps[index]);
+    flushReady();
+  }
+}
+
+const workerCount = Math.min(jobs, steps.length);
+await Promise.all(Array.from({ length: workerCount }, () => worker()));
 
 console.log(failed.length ? "FAIL" : "PASS");
 console.log(`summary failed=${failed.length}${failed.length ? ` (${failed.join(", ")})` : ""}`);
-process.exit(failed.length ? 1 : 0);
+process.exitCode = failed.length ? 1 : 0;

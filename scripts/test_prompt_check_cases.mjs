@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE_REGISTRY, checkText, runHarness } from "./check_prompt.mjs";
@@ -43,6 +43,24 @@ function run(casesPath) {
   });
 }
 
+async function runPool(items, concurrency = Math.max(8, Math.min(12, availableParallelism()))) {
+  const errors = new Array(items.length);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (true) {
+      const idx = cursor;
+      cursor += 1;
+      if (idx >= items.length) return;
+      try {
+        await items[idx]();
+      } catch (err) {
+        errors[idx] = err;
+      }
+    }
+  }));
+  for (const err of errors) if (err) throw err;
+}
+
 // Native web prompts keep requested ratios unless a setting actually carries
 // them. Legacy AR suffixes and other profiles retain their existing warning.
 const ratioWarning = (text, options = {}) => checkText(text, options).warnings.some(w => w.code === "syntax/ratio-token");
@@ -63,82 +81,114 @@ assert.equal(readTargets([shrinkTarget]).error, undefined, shrinkTarget);
 let scenarios = 0;
 const temp = await mkdtemp(resolve(tmpdir(), "mpw-prompt-cases-"));
 try {
-  const normal = await run();
-  assert.equal(normal.status, 0, normal.stdout + normal.stderr);
-  scenarios += 1;
-  const direct = await runHarness(resolve(fixtureRoot, "cases.json"), () => {});
-  assert.equal(direct.ok, true);
-  assert.deepEqual(new Set(direct.uncovered), new Set(Object.keys(coverageExceptions)));
-  scenarios += 1;
-
   const failing = cases.find((item) => item.input.startsWith("fail/") && item.expect.errors?.length === 1 && item.expect.errors[0] === "syntax/placeholder");
   assert.ok(failing);
   const absoluteInput = resolve(fixtureRoot, failing.input);
   const actual = checkText(await readFile(absoluteInput, "utf8"));
   assert.equal(actual.ok, false);
   assert.deepEqual([...new Set(actual.errors.map((item) => item.code))], failing.expect.errors);
-  const temporaryCases = resolve(temp, "cases.json");
-  async function inject(records, requiredTokens) {
-    await writeFile(temporaryCases, JSON.stringify(records));
-    const outcome = await run(temporaryCases);
-    assert.equal(outcome.status, 1, outcome.stdout + outcome.stderr);
-    for (const token of requiredTokens) assert.ok(outcome.stdout.includes(token), `Missing diagnostic token ${token}`);
-    scenarios += 1;
+  const passingInput = resolve(fixtureRoot, "pass/input-rain-shelter.txt");
+
+  let caseSeq = 0;
+  const tasks = [];
+  const enqueue = (fn) => { tasks.push(fn); };
+
+  function inject(records, requiredTokens) {
+    const dir = resolve(temp, `case-${caseSeq++}`);
+    enqueue(async () => {
+      await mkdir(dir, { recursive: true });
+      const file = resolve(dir, "cases.json");
+      await writeFile(file, JSON.stringify(records));
+      const outcome = await run(file);
+      assert.equal(outcome.status, 1, outcome.stdout + outcome.stderr);
+      for (const token of requiredTokens) assert.ok(outcome.stdout.includes(token), `Missing diagnostic token ${token}`);
+      scenarios += 1;
+    });
   }
+
+  enqueue(async () => {
+    const normal = await run();
+    assert.equal(normal.status, 0, normal.stdout + normal.stderr);
+    scenarios += 1;
+  });
+  enqueue(async () => {
+    const direct = await runHarness(resolve(fixtureRoot, "cases.json"), () => {});
+    assert.equal(direct.ok, true);
+    assert.deepEqual(new Set(direct.uncovered), new Set(Object.keys(coverageExceptions)));
+    scenarios += 1;
+  });
+
   // A declared but absent error must fail independently of the ok boolean.
-  await inject([{
+  inject([{
     ...failing, input: absoluteInput,
     expect: { ok: false, errors: [...failing.expect.errors, "input/empty"] },
   }], ["input/empty"]);
   // Removing the real error from the expectation must expose the undeclared code.
-  await inject([{
+  inject([{
     ...failing, input: absoluteInput, expect: { ok: false, errors: [] },
   }], failing.expect.errors);
-  await inject([], ["harness/empty-cases"]);
-  await inject({}, ["harness/empty-cases"]);
-  await inject([
+  inject([], ["harness/empty-cases"]);
+  inject({}, ["harness/empty-cases"]);
+  inject([
     { ...failing, input: absoluteInput },
     { ...failing, input: absoluteInput },
   ], ["harness/self-check"]);
 
-  const passingInput = resolve(fixtureRoot, "pass/input-rain-shelter.txt");
-  await inject([{
+  inject([{
     case: "required warning absent", input: passingInput, args: [],
     expect: { ok: true, warnings_include: ["syntax/ratio-token"] },
   }], ["syntax/ratio-token"]);
-  await inject([{
+  inject([{
     case: "forbidden warning present", input: resolve(fixtureRoot, "pass/syntax-dock-ratio.txt"), args: [],
     expect: { ok: true, warnings_exclude: ["syntax/ratio-token"] },
   }], ["syntax/ratio-token"]);
 
-  await writeFile(temporaryCases, JSON.stringify([{
-    case: "absent optional fixture directories", input: "pass/absent.txt", args: [],
-    expect: { ok: false, errors: ["input/unreadable"] },
-  }]));
-  const noDirectories = await run(temporaryCases);
-  assert.equal(noDirectories.status, 0, noDirectories.stdout);
-  scenarios += 1;
+  enqueue(async () => {
+    const dir = resolve(temp, `case-${caseSeq++}`);
+    await mkdir(dir, { recursive: true });
+    const file = resolve(dir, "cases.json");
+    await writeFile(file, JSON.stringify([{
+      case: "absent optional fixture directories", input: "pass/absent.txt", args: [],
+      expect: { ok: false, errors: ["input/unreadable"] },
+    }]));
+    const noDirectories = await run(file);
+    assert.equal(noDirectories.status, 0, noDirectories.stdout);
+    scenarios += 1;
+  });
 
-  const pass = resolve(temp, "pass");
-  await mkdir(pass);
-  await writeFile(resolve(pass, "listed.txt"), "A stone bridge crosses a narrow stream.");
-  await writeFile(resolve(pass, "unlisted.txt"), "A wicker basket rests on a stool.");
-  await writeFile(resolve(pass, ".ignored.txt"), "A hidden fixture is not registered.");
-  await inject([{
-    case: "registered input", input: "pass/listed.txt", args: [], expect: { ok: true },
-  }], ["harness/unregistered-fixture", "unlisted.txt"]);
-  await rm(resolve(pass, "unlisted.txt"));
-  const hiddenIgnored = await run(temporaryCases);
-  assert.equal(hiddenIgnored.status, 0, hiddenIgnored.stdout);
-  scenarios += 1;
+  enqueue(async () => {
+    const dir = resolve(temp, `case-${caseSeq++}`);
+    const pass = resolve(dir, "pass");
+    await mkdir(pass, { recursive: true });
+    const file = resolve(dir, "cases.json");
+    await writeFile(file, JSON.stringify([{
+      case: "registered input", input: "pass/listed.txt", args: [], expect: { ok: true },
+    }]));
+    await Promise.all([
+      writeFile(resolve(pass, "listed.txt"), "A stone bridge crosses a narrow stream."),
+      writeFile(resolve(pass, "unlisted.txt"), "A wicker basket rests on a stool."),
+      writeFile(resolve(pass, ".ignored.txt"), "A hidden fixture is not registered."),
+    ]);
+    const unregistered = await run(file);
+    assert.equal(unregistered.status, 1, unregistered.stdout + unregistered.stderr);
+    for (const token of ["harness/unregistered-fixture", "unlisted.txt"]) assert.ok(unregistered.stdout.includes(token), `Missing diagnostic token ${token}`);
+    scenarios += 1;
 
-  await mkdir(resolve(pass, "nested"));
-  await writeFile(resolve(pass, "nested/other.txt"), "A folded newspaper on a bench.");
-  const nested = await run(temporaryCases);
-  assert.equal(nested.status, 1);
-  assert.ok(nested.stdout.includes("harness/unregistered-fixture"));
-  assert.ok(nested.stdout.includes("other.txt"));
-  scenarios += 1;
+    await rm(resolve(pass, "unlisted.txt"));
+    const hiddenIgnored = await run(file);
+    assert.equal(hiddenIgnored.status, 0, hiddenIgnored.stdout);
+    scenarios += 1;
+
+    await mkdir(resolve(pass, "nested"));
+    await writeFile(resolve(pass, "nested/other.txt"), "A folded newspaper on a bench.");
+    const nested = await run(file);
+    assert.equal(nested.status, 1);
+    assert.ok(nested.stdout.includes("harness/unregistered-fixture"));
+    assert.ok(nested.stdout.includes("other.txt"));
+    scenarios += 1;
+  });
+
+  await runPool(tasks);
 } finally {
   await rm(temp, { recursive: true, force: true });
 }
