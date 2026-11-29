@@ -38,18 +38,18 @@ A waist-up studio profile portrait of a woman standing at a workbench in front o
 If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
-단발머리 — Dark brown hair cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
-촉촉피부 — A thin dewy base leaves a soft sheen on the cheekbones and the nose bridge, and fine pores still show through it.
-애교살 — A soft pearly band under the lower lashes with a faint shadow line beneath it.
+단발머리 — Dark brown hair with healthy 윤기 cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
+촉촉피부 — A thin base leaves 은은한 광택 on the cheekbones and nose bridge, keeping the skin 맑고 촉촉하다 with fine pores visible.
+애교살 — A soft pearly band under the lower lashes with a やわらかい影 line beneath it.
 점막 아이라인 — A hair-thin dark line along the upper lash roots defines the eye with no visible wing.
 lips and cheeks — A sheer coral-pink lip tint with a soft edge and a diffuse rose blush that fades into the cheeks with no visible edge.
 
 ## Expression
-시선 회피 — Her eyes rest just past the lens, the lids relaxed and the brows level.
+시선 회피 — Her eyes rest just past the lens with 미간이 편안하다 and relaxed lids.
 옅은 미소 — 입꼬리가 살짝 올라간다 while the rest of the face stays calm.
 
 ## Outfit
-캔버스 재킷 — Navy matte cotton worn open, with straight, heavy folds at the elbows.
+캔버스 재킷 — Navy 哑光 cotton worn open, with straight, heavy folds at the elbows.
 흰 티셔츠 — Plain cotton sits flat against the collarbones under the jacket with a soft round neckline.
 
 ## Props and nails
@@ -94,18 +94,18 @@ A waist-up studio profile portrait of a woman standing at a workbench in front o
 If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
-단발머리 — Dark brown hair cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
-촉촉피부 — A thin dewy base leaves a soft sheen on the cheekbones and the nose bridge, and fine pores still show through it.
-애교살 — A soft pearly band under the lower lashes with a faint shadow line beneath it.
+단발머리 — Dark brown hair with healthy 윤기 cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
+촉촉피부 — A thin base leaves 은은한 광택 on the cheekbones and nose bridge, keeping the skin 맑고 촉촉하다 with fine pores visible.
+애교살 — A soft pearly band under the lower lashes with a やわらかい影 line beneath it.
 점막 아이라인 — A hair-thin dark line along the upper lash roots defines the eye with no visible wing.
 lips and cheeks — A sheer coral-pink lip tint with a soft edge and a diffuse rose blush that fades into the cheeks with no visible edge.
 
 ## Expression
-시선 회피 — Her eyes rest just past the lens, the lids relaxed and the brows level.
+시선 회피 — Her eyes rest just past the lens with 미간이 편안하다 and relaxed lids.
 옅은 미소 — 입꼬리가 살짝 올라간다 while the rest of the face stays calm.
 
 ## Outfit
-캔버스 재킷 — Navy matte cotton worn open, with straight, heavy folds at the elbows.
+캔버스 재킷 — Navy 哑光 cotton worn open, with straight, heavy folds at the elbows.
 흰 티셔츠 — Plain cotton sits flat against the collarbones under the jacket with a soft round neckline.
 
 ## Props and nails
