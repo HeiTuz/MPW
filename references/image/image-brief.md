@@ -239,8 +239,8 @@ If an attached image is provided, the woman in this photo is that person: take o
 
 ### 새 커플 사진
 
-- 한 문단에서 두 사람을 각각 연결한다. 커플 참조는 원본 좌·우나 이름, 개별 참조는 사진 번호나 라벨로 지정한다. 완성 구도가 바뀌어도 짝은 유지한다. 모호하면 확인하고 한 얼굴을 둘에 쓰거나 섞지 않는다.
-- 참조의 얼굴·피부톤만 위처럼 쓰고, 표정·각도·빛은 새 장면에 맞춘다. `If <person> has no matching reference, <인물 설정>.`으로 사람별 빈칸만 채운다. 사용자 설정이 먼저고 비운 칸은 아래 기본 인물이다. 사진 추출은 §12.1 그대로다.
+- 한 문단에서 두 사람을 각각 연결한다. 커플 사진 1장·참조 미확정은 `the attached image`로 뭉개고(좌·우나 이름으로 구분), 2장 이상 개별 참조만 사진 번호·라벨을 쓴다. 완성 구도가 바뀌어도 짝은 유지한다. 모호하면 확인하고 한 얼굴을 둘에 쓰거나 섞지 않는다.
+- 참조의 얼굴·피부톤만 위처럼 쓰고, 표정·각도·빛은 새 장면에 맞춘다. `If <person> has no matching attached image, <인물 설정>.`으로 빈칸을 채운다(둘 다 없으면 각자 아래 기본 인물). 사진 추출은 §12.1 그대로다.
 - 비율 문장은 `In either case` 한 문장에 사람마다 주어를 붙여 잇고(`she has 7.5등신, …, and he has natural 7.5頭身 and level shoulders`), 피부색은 `each keeps their own skin tone`으로 쓴다.
 
 ### 기본 인물

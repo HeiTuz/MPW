@@ -47,7 +47,7 @@ Photograph her in a 한옥 courtyard with timber posts and a curved tiled roof.
 
 - 얼굴 참조가 있는 사람은 그 사람의 얼굴형·이목구비의 상대적 비율·본래 피부톤을 가져온다. 얼굴 보존이 핵심이면 눈·코·입의 모양도 원본에 맞춘다고 쓴다. 새 얼굴 특징을 지어내지 않는다. 표정과 빛은 새 장면에서 정한다. 같은 사람의 여러 각도는 한 인물에 묶는다. 한 사진에 여러 명이면 원본에서의 위치와 결과에서의 위치를 각각 적는다.
 - 의상·포즈·스타일용 사진에서는 지정한 요소만 가져온다. 체형이나 헤어까지 보존해 달라는 요청은 그 대상에 연결한다. 보존할 얼굴·체형을 바꾸는 기본 미화·등신 문구는 뺀다.
-- 일부 인물만 참조가 있으면 나머지 인물에만 [image-brief.md](image-brief.md) §5의 사용자 설정·기본 인물을 적용한다. 얼굴 사진을 나중에 붙인다고 했으면 필요한 첨부와 순서를 블록 밖에 적는다. 없는 사진을 이미 받은 것으로 쓰지 않는다.
+- 커플·다인 사진에서 일부만 참조가 있거나 참조가 없으면, 없는 인물마다 `If <person> has no matching attached image, <인물 설정>.` 조건문으로 [image-brief.md](image-brief.md) §5의 사용자 설정·통일된 기본 인물을 적용하고 `In either case` 비율 문장을 잇는다. 얼굴 사진을 나중에 붙인다고 했으면 필요한 첨부와 순서를 블록 밖에 적는다. 없는 사진을 이미 받은 것으로 쓰지 않는다.
 - 원본 편집에서는 바꿀 대상·요소부터 쓰고 같은 원본에서 지킬 요소를 지정한다. 재사용할 템플릿이나 사용자가 원문 고정을 요청한 문단은 해당 요청을 따른다.
 
 의상이 1번, 모델이 2번인 새 사진:
@@ -56,10 +56,10 @@ Photograph her in a 한옥 courtyard with timber posts and a curved tiled roof.
 Photograph the person from Image 2 wearing the jacket from Image 1. Preserve their face shape, the proportions of their eyes, nose and mouth, and their natural skin tone. Turn their gaze toward the window.
 ```
 
-한 단체 사진의 두 사람이 결과에서 자리를 바꾸는 경우:
+한 단체 사진(1장)의 두 사람이 결과에서 자리를 바꾸는 경우:
 
 ```text
-Seat the person on the left of Image 1 by the window on the right of the new frame. Seat their companion from the right of Image 1 on the left of the new frame. Keep each person's own face and natural skin tone.
+Seat the person on the left of the attached photo by the window on the right of the new frame. Seat their companion from the right of the attached photo on the left of the new frame. Keep each person's own face and natural skin tone.
 ```
 
 납품 전에는 얼굴을 받는 사람마다 번호와 원본의 인물을 역으로 찾아본다. 결과 이미지가 있으면 각 얼굴을 해당 입력과 대조하고 참조 의상·배경이 의도치 않게 따라왔는지도 확인한다.
