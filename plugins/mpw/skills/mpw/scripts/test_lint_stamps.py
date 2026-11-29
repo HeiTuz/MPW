@@ -244,5 +244,35 @@ class EvidenceRowMarkerTests(unittest.TestCase):
         self.assertEqual(self.check(path.read_text(encoding="utf-8")), [])
 
 
+class PlatformRosterStampTests(unittest.TestCase):
+    def test_matches_and_detects_drift_with_model_routing_snapshot(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "references" / "image").mkdir(parents=True)
+            (root / "agents" / "plugin").mkdir(parents=True)
+            (root / "references" / "image" / "model-routing.md").write_text(
+                "<!-- roster-snapshot: 2026-11-25 -->\n", encoding="utf-8"
+            )
+            (root / "agents" / "plugin" / "SKILL.md").write_text(
+                "---\nmetadata:\n  platform_roster_reviewed_at: \"2026-11-25\"\n---\n",
+                encoding="utf-8",
+            )
+            errors = []
+            lint.check_platform_roster_stamp(root, {"platform_roster_reviewed_at": "2026-11-25"}, errors)
+            self.assertEqual(errors, [])
+
+            drift_errors = []
+            lint.check_platform_roster_stamp(root, {"platform_roster_reviewed_at": "2026-10-10"}, drift_errors)
+            self.assertEqual(len(drift_errors), 1)
+            self.assertIn("2026-10-10 != model-routing.md roster-snapshot 2026-11-25", drift_errors[0])
+
+            missing_errors = []
+            lint.check_platform_roster_stamp(root, {}, missing_errors)
+            self.assertEqual(len(missing_errors), 1)
+            self.assertIn("platform_roster_reviewed_at missing", missing_errors[0])
+
+
 if __name__ == "__main__":
     unittest.main()

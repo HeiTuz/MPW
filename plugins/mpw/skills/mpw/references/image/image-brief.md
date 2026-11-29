@@ -221,11 +221,11 @@
 
 ## 5. 인물
 
-사람이 나오는 프롬프트에는 `## Identity Reference` 층을 첫 층으로 항상 둔다. 본문은 조건문 문단 하나다. 모델 참조가 있으면 얼굴만 그 모델에서 가져오고, 없으면 마지막 문장의 인물을 쓴다. 그래서 프롬프트 하나가 참조가 있든 없든 그대로 쓰인다.
+사람이 나오는 프롬프트에는 `## Identity Reference` 층을 첫 층으로 항상 둔다. 본문은 조건문 문단 하나다. 단일 참조·참조 미확정은 `Image 1` 대신 `the attached image`로 뭉개고(2장 이상 구분할 때만 번호), 첨부가 없으면 마지막 문장의 인물을 쓴다.
 
 ```
 ## Identity Reference
-If a model reference is provided, the woman in this photo is that model: take only the <얼굴형> and <이목구비> from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, <인물 설정>. <비율 문장>
+If an attached image is provided, the woman in this photo is that person: take only the <얼굴형> and <이목구비> from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, <인물 설정>. <비율 문장>
 ```
 
 - `<얼굴형>`·`<이목구비>`와 `<비율 문장>`(`In either case…`)의 행은 [fixed-lines.md](fixed-lines.md) §문화권 고르기가 정한다. 성인 기본 비율은 표에서 그대로 채운다. 예컨대 남성의 영어 문장은 `In either case he has natural 7.5-head proportions and level shoulders.`다. 아이·학생이면 뺀다.
@@ -234,13 +234,13 @@ If a model reference is provided, the woman in this photo is that model: take on
 - 얼굴형·이목구비·타고난 피부색(fair, pale, tan, 冷白皮처럼 사람의 속성)·나이는 조건절 안에만 쓴다. 체형 비율은 같은 문단의 `In either case` 문장 한 곳에만 쓴다. 타고난 생김새(애교살의 볼록함 자체, 입술 두께, 눈매)도 쓰지 않는다. 화장이 만든 피부 마감(porcelain finish, glass skin, matte base)은 Hair and makeup에, 빛이 피부에 만든 결과(sun-warmed glow on the skin, neon tint on the cheek)는 Light·Style에 쓸 수 있다. 화장과 스타일링으로 만든 것(블러셔, 립 색과 마감, 아이라인, 눈썹을 채운 모양, 헤어 커트와 색)은 쓴다.
 - 참조의 고개 각도와 시선을 그대로 따르지 않도록 Expression이나 Pose에 장면에 맞는 각도와 시선을 쓴다.
 - 사용할 모델 사진이 아직 없으면 블록 밖에 한 줄로 첨부를 안내한다.
-- 참조 사진을 못 봤으면 맡긴 축만 고정한다(`Keep the hairstyle from Image 1.`). 색·기장·가르마를 추측하지 않는다.
+- 참조 사진을 못 봤으면 맡긴 축만 고정한다(`Keep the hairstyle from the attached image.`). 색·기장·가르마를 추측하지 않는다.
 - 따로 `## Person` 층은 두지 않는다.
 
 ### 새 커플 사진
 
-- 한 문단에서 두 사람을 각각 연결한다. 커플 참조는 원본 좌·우나 이름, 개별 참조는 사진 번호나 라벨로 지정한다. 완성 구도가 바뀌어도 짝은 유지한다. 모호하면 확인하고 한 얼굴을 둘에 쓰거나 섞지 않는다.
-- 참조의 얼굴·피부톤만 위처럼 쓰고, 표정·각도·빛은 새 장면에 맞춘다. `If <person> has no matching reference, <인물 설정>.`으로 사람별 빈칸만 채운다. 사용자 설정이 먼저고 비운 칸은 아래 기본 인물이다. 사진 추출은 §12.1 그대로다.
+- 한 문단에서 두 사람을 각각 연결한다. 커플 사진 1장·참조 미확정은 `the attached image`로 뭉개고(좌·우나 이름으로 구분), 2장 이상 개별 참조만 사진 번호·라벨을 쓴다. 완성 구도가 바뀌어도 짝은 유지한다. 모호하면 확인하고 한 얼굴을 둘에 쓰거나 섞지 않는다.
+- 참조의 얼굴·피부톤만 위처럼 쓰고, 표정·각도·빛은 새 장면에 맞춘다. `If <person> has no matching attached image, <인물 설정>.`으로 빈칸을 채운다(둘 다 없으면 각자 아래 기본 인물). 사진 추출은 §12.1 그대로다.
 - 비율 문장은 `In either case` 한 문장에 사람마다 주어를 붙여 잇고(`she has 7.5등신, …, and he has natural 7.5頭身 and level shoulders`), 피부색은 `each keeps their own skin tone`으로 쓴다.
 
 ### 기본 인물
@@ -325,7 +325,7 @@ unchanged — Keep the room, the sofa's shape and position, the window light dir
 A clean digital street-style photograph: a woman pausing outside a converted red-brick café in 성수동 on an autumn afternoon, a stone-beige trench open over a charcoal skirt, shot full-length.
 
 ## Identity Reference
-If a model reference is provided, the woman in this photo is that model: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old Korean woman with a 청순 face: 순한 이목구비, 작은 얼굴, 오똑한 콧대, a clean 턱선 and 맑고 흰 쿨톤 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old Korean woman with a 청순 face: 순한 이목구비, 작은 얼굴, 오똑한 콧대, a clean 턱선 and 맑고 흰 쿨톤 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
 시스루뱅 — A thin fringe of separated strands falls just above the brows, and the forehead shows between the strands.
@@ -390,7 +390,7 @@ focus — She is sharp from hair to loafers; the door and the bench at the frame
 A 1990s Hong Kong film still shot on tungsten cinema negative: a woman sheltering under a neon-lit 骑楼 in the night rain, a paper coffee cup in her hand, looking far down the street while the city smears past her.
 
 ## Identity Reference
-If a model reference is provided, the woman in this photo is that model: take only the 脸型 and 五官 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old Chinese woman with 清冷 bone structure: 巴掌脸, a straight 鼻梁, a clean 下颌线 and 冷白皮. In either case 7.5-head proportions, 小头 over 直角肩 and 天鹅颈.
+If an attached image is provided, the woman in this photo is that person: take only the 脸型 and 五官 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old Chinese woman with 清冷 bone structure: 巴掌脸, a straight 鼻梁, a clean 下颌线 and 冷白皮. In either case 7.5-head proportions, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
 王家卫 — A loose 1990s perm grazing the collarbones, airy and slightly undone, the rain-damp ends clumping into soft ropes.
@@ -703,7 +703,7 @@ After:
 A Japanese everyday compact digital camera snapshot shot on a small-sensor CCD compact: a woman with long wind-tossed dark hair stands stopped on a sunlit 商店街, a silver スマホ held low in both hands, her eyes meeting the lens while the sky behind her clips to white.
 
 ## Identity Reference
-If a model reference is provided, the woman in this photo is that model: take only the 輪郭 and 顔立ち from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a Japanese woman in her early twenties with a soft 透明感 look: 小顔, やさしい顔立ち and 色白の肌. In either case 7.5頭身, a small head over level shoulders and a long neck.
+If an attached image is provided, the woman in this photo is that person: take only the 輪郭 and 顔立ち from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a Japanese woman in her early twenties with a soft 透明感 look: 小顔, やさしい顔立ち and 色白の肌. In either case 7.5頭身, a small head over level shoulders and a long neck.
 
 ## Hair and makeup
 黒髪ロング — Long dark hair, black with a brown cast, falls well past the chest in loose layers with a soft center part, and turns lighter brown wherever the sun passes through its edges.

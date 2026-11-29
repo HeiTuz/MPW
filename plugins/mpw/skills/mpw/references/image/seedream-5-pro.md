@@ -21,7 +21,7 @@
 
 인물이 나오는 새 이미지는 층 문안으로 먼저 쓰고([image-brief.md](image-brief.md), 룩 카드가 있으면 카드와 [fixed-lines.md](fixed-lines.md)), [engine-levers.md](engine-levers.md) §3의 Seedream 행에 맞춰 한 문단이나 자연어 섹션으로 펴서 §5의 Seedream 칸 문구를 붙인다. 장면의 문장 순서는 엔진 표가, 입력 사진에서 가져올 요소는 아래 §인물 참조 배정이 정한다.
 
-- 층 문안의 Identity 조건은 아래 §인물 참조 배정에서 사람마다 해소한 뒤 본문에 옮긴다. 섹션형이면 참조 역할은 `## Identity Reference`에, 장면은 `## Scene`에 쓰는 식으로 묶는다. 섹션 수와 이름은 장면에 맞춘다.
+- 층 문안의 Identity 조건은 단일 인물 새 사진일 때 `Image 1` 번호를 박지 않고 **첨부한 이미지(`the attached image`)**로 뭉개며, 사진이 없을 때 [fixed-lines.md](fixed-lines.md)의 통일된 기본 모델로 떨어지는 조건문(`If an attached image is provided, ... If none is provided, <인물 설정>. <비율 문장>`)을 유지한다. 섹션형이면 `## Identity Reference`에, 장면은 `## Scene`에 쓰는 식으로 묶는다. 섹션 수와 이름은 장면에 맞춘다. 2장 이상의 참조를 구분해야 할 때만 아래 §인물 참조 배정대로 `Image 1`, `Image 2`를 쓴다.
 - 몸 비율은 머리·어깨·목의 관계로 쓴다. 등신 숫자만 단독으로 쓰지 않는다.
 - 비율은 `size` 파라미터로 넘긴다. 설정이 없는 채팅 표면에서만 끝에 한 번 쓴다.
 - 영어 600단어 미만으로 줄인다. 줄이는 순서는 engine-levers.md §3이다. 원어 이름·낱말은 같은 곳의 원어 규칙대로 영어 문장 안에 남기고 단어로 센다.
@@ -32,7 +32,7 @@
 
 ```text
 ## Identity Reference
-Take only the woman's facial structure, feature proportions and natural skin tone from Image 1.
+If an attached image is provided, take only the woman's facial structure, feature proportions and natural skin tone from the attached image; hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old Korean woman with a 청순 face: 순한 이목구비, 작은 얼굴, 오똑한 콧대, a clean 턱선 and 맑고 흰 쿨톤 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Outfit and Props
 She wears a deep green 旗袍 with a high collar and holds a small 文庫本 at chest height.
@@ -43,11 +43,11 @@ Photograph her in a 한옥 courtyard with timber posts and a curved tiled roof.
 
 ## 인물 참조 배정
 
-작성자는 출력에 등장할 사람마다 **어느 입력의 누구를 어느 자리에 그릴지** 먼저 정한다. 사용자 지정과 실제 첨부 순서를 따른다. 사진에서 연출을 추출할 때 그 사진을 얼굴 참조로도 쓸지는 사용자의 용도를 따른다. 둘 이상의 대응이 가능하고 결과가 달라지면 사진 번호와 대상만 확인한다. 아래 문장은 작성 예시이며 얼굴 일치율을 측정한 결과는 없다.
+작성자는 출력에 등장할 사람마다 **어느 입력의 누구를 어느 자리에 그릴지** 먼저 정한다. 단일 인물 참조이거나 참조 유무를 열어 두는 새 사진은 `Image 1`처럼 번호를 박지 않고 **첨부한 이미지(`the attached image`)**로 뭉개며, 사진이 없을 때는 [fixed-lines.md](fixed-lines.md)의 통일된 기본 모델로 떨어지는 조건문(`If none is provided, ...`)을 쓴다. **2장 이상의 서로 다른 참조**(의상 1번 + 모델 2번, 커플 개별 참조 등)를 구분해야 할 때만 실제 첨부 순서대로 `Image 1`, `Image 2` 번호를 쓴다. 사진에서 연출을 추출할 때 그 사진을 얼굴 참조로도 쓸지는 사용자의 용도를 따른다. 둘 이상의 대응이 가능하고 결과가 달라지면 사진 번호와 대상만 확인한다. 아래 문장은 작성 예시이며 얼굴 일치율을 측정한 결과는 없다.
 
 - 얼굴 참조가 있는 사람은 그 사람의 얼굴형·이목구비의 상대적 비율·본래 피부톤을 가져온다. 얼굴 보존이 핵심이면 눈·코·입의 모양도 원본에 맞춘다고 쓴다. 새 얼굴 특징을 지어내지 않는다. 표정과 빛은 새 장면에서 정한다. 같은 사람의 여러 각도는 한 인물에 묶는다. 한 사진에 여러 명이면 원본에서의 위치와 결과에서의 위치를 각각 적는다.
 - 의상·포즈·스타일용 사진에서는 지정한 요소만 가져온다. 체형이나 헤어까지 보존해 달라는 요청은 그 대상에 연결한다. 보존할 얼굴·체형을 바꾸는 기본 미화·등신 문구는 뺀다.
-- 일부 인물만 참조가 있으면 나머지 인물에만 [image-brief.md](image-brief.md) §5의 사용자 설정·기본 인물을 적용한다. 얼굴 사진을 나중에 붙인다고 했으면 필요한 첨부와 순서를 블록 밖에 적는다. 없는 사진을 이미 받은 것으로 쓰지 않는다.
+- 커플·다인 사진에서 일부만 참조가 있거나 참조가 없으면, 없는 인물마다 `If <person> has no matching attached image, <인물 설정>.` 조건문으로 [image-brief.md](image-brief.md) §5의 사용자 설정·통일된 기본 인물을 적용하고 `In either case` 비율 문장을 잇는다. 얼굴 사진을 나중에 붙인다고 했으면 필요한 첨부와 순서를 블록 밖에 적는다. 없는 사진을 이미 받은 것으로 쓰지 않는다.
 - 원본 편집에서는 바꿀 대상·요소부터 쓰고 같은 원본에서 지킬 요소를 지정한다. 재사용할 템플릿이나 사용자가 원문 고정을 요청한 문단은 해당 요청을 따른다.
 
 의상이 1번, 모델이 2번인 새 사진:
@@ -56,10 +56,10 @@ Photograph her in a 한옥 courtyard with timber posts and a curved tiled roof.
 Photograph the person from Image 2 wearing the jacket from Image 1. Preserve their face shape, the proportions of their eyes, nose and mouth, and their natural skin tone. Turn their gaze toward the window.
 ```
 
-한 단체 사진의 두 사람이 결과에서 자리를 바꾸는 경우:
+한 단체 사진(1장)의 두 사람이 결과에서 자리를 바꾸는 경우:
 
 ```text
-Seat the person on the left of Image 1 by the window on the right of the new frame. Seat their companion from the right of Image 1 on the left of the new frame. Keep each person's own face and natural skin tone.
+Seat the person on the left of the attached photo by the window on the right of the new frame. Seat their companion from the right of the attached photo on the left of the new frame. Keep each person's own face and natural skin tone.
 ```
 
 납품 전에는 얼굴을 받는 사람마다 번호와 원본의 인물을 역으로 찾아본다. 결과 이미지가 있으면 각 얼굴을 해당 입력과 대조하고 참조 의상·배경이 의도치 않게 따라왔는지도 확인한다.

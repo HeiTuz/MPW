@@ -7,7 +7,7 @@ throwing lines — Fine horizontal throwing lines wrap the body and catch tiny s
 
 ## Table
 limestone — A pale limestone worktable with a honed, slightly dusty surface and a few small pits.
-props — A folded linen cloth and a small wooden trimming tool sit beside the cup, leaving open tabletop around it so its silhouette reads clearly.
+linen cloth and trimming tool — A folded linen cloth and a small wooden trimming tool sit beside the cup, leaving open tabletop around it so its silhouette reads clearly.
 placement — The cup stands off-center, with the cloth to its left and the tool at the lower right.
 
 ## Background

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Checks reference dispatch and authored examples. No model or image calls.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { BUNDLES, readTargets } from './read_refs.mjs';
 
 const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -45,6 +47,18 @@ for (const [cuts, layer] of [[mixed, 'Optics'], [korean, '광학']]) {
   assert.notEqual(cuts[0], cuts[1], 'the two cuts differ in optics');
 }
 assert.ok(korean.every(cut => !/[A-Za-z\p{Script=Han}]/u.test(cut)));
+
+const rootDir = fileURLToPath(new URL('..', import.meta.url));
+const validator = fileURLToPath(new URL('./check_prompt.mjs', import.meta.url));
+for (const [index, cut] of mixed.entries()) {
+  const checked = spawnSync(process.execPath, [
+    validator, '--profile', 'native', '--engine', 'gpt-image', '--surface', 's3',
+  ], { cwd: rootDir, encoding: 'utf8', input: cut });
+  assert.equal(checked.status, 0, `mixed cut ${index + 1} exit status: ${checked.stdout}${checked.stderr}`);
+  const report = JSON.parse(checked.stdout);
+  assert.equal(report.ok, true, `mixed cut ${index + 1} ok`);
+  assert.deepEqual(report.warnings, [], `mixed cut ${index + 1} warnings`);
+}
 
 for (const path of ['SKILL.md', 'agents/plugin/SKILL.md', 'README.md', 'references/image/surface-contracts.md']) {
   assert.doesNotMatch(read(path), /새 이미지·영상 생성 모델 프롬프트는 영어|새 이미지 프롬프트는 영어 기본|이미지·영상 생성 프롬프트는 영어/, path);
