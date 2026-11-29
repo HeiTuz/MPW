@@ -12,7 +12,7 @@
 |---|---|
 | medium | 플래시를 정면으로 한 발 터뜨린 밤 스냅이고 스튜디오 화보가 아니다. 첫 줄은 갈래마다 다르고 매체만 말하는 구절로 시작한다: A는 `A photograph shot on a small-sensor CCD compact with its built-in flash`, B는 `A photograph shot on a mirrorless camera with a hot-shoe flash fired straight on`, C는 `A photograph shot on a 35mm film compact with its built-in flash`. C의 S6(Leica M6)만 예외다: 컴팩트가 아니라 레인지파인더라 첫 줄은 `A photograph shot on a 35mm film rangefinder with an on-camera flash`다. 혼자 쓸 때(이 카드만 불렸을 때의 첫 줄): A는 `A 2000s snapshot shot on a small-sensor CCD compact with its built-in flash`, B는 `A night snapshot shot on a mirrorless camera with a hot-shoe flash fired straight on`, C는 `A paparazzi night snapshot shot on a 35mm film compact with its built-in flash`(C의 S6은 `A paparazzi night snapshot shot on a 35mm film rangefinder with an on-camera flash`). 장르·시간 구절(`snapshot`·`night`·`paparazzi`·`2000s`)과 장소 구절은 혼자 쓸 때의 줄에만 있다. 장소 구절은 갈래 기본이 A `in Seoul`, B `in Shanghai`, C `in Hollywood`이고 `snapshot` 뒤에 붙인다(`A 2000s snapshot in Seoul shot on …`) |
 | closer | `直闪` |
-| culture | 문화권 공식(fixed-lines.md의 Identity Reference·base·under-eye·blush)은 A는 KR, B는 CN, C는 US를 쓴다. 사용자가 인물의 문화권을 말하면 그쪽이 이긴다 |
+| culture | 고정 몫 메이크업·Finish 줄(fixed-lines.md의 base·under-eye·blush·Finish)은 A는 KR, B는 CN, C는 US를 쓴다(Identity Reference는 기본 인물 공식을 유지하고, 사용자가 인물의 국적·문화권을 말하면 그쪽이 이긴다) |
 | time | 밤 또는 해가 안 드는 어두운 실내. 플래시가 주광이고 주변 빛은 배경에만 약하게 남는다 |
 | light-key | 카메라 위에서 정면으로 한 발 터지는 플래시(A·C는 본체 내장, B는 핫슈 외장 또는 내장). C의 S6 Leica M6만 예외다: 내장 플래시가 없는 레인지파인더라 카메라 위 핫슈에 얹은 외장 플래시를 쓴다 |
 | palette | 가까운 면은 차가운 흰색으로 평평하게 밝고 배경은 순흑에 가깝게 떨어진다. 짙은 색은 입술·의상 한 곳에만 둔다. A는 청록 그림자, B는 흑·정홍·냉백, C는 컬러와 흑백 세트. 파스텔·낮빛 없음. 배경에 색이 남는 예외는 A의 편의점 형광, B의 红丝绒包厢(붉은 벽의 반사광)와 四合院의 주홍 대문, C의 Sunset Strip 네온이다 |

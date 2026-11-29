@@ -4,7 +4,7 @@ GPT Image(웹·API)·대상 미정인 새 이미지(인물 사진과 인물 없�
 
 ## 문화권 고르기
 
-Identity의 `<문화권 공식>`·`<비율 문장>`만 사람마다 요청된 국적(없으면 동아시아 ‘한·중·일 단서도 없음’ 행)을 따른다. 나머지 모든 층의 **줄 머리(섹션 핵심 키워드)·문장 속 낱말·메이크업·Finish**는 장면 문화권 하나에 얽매이지 않고 한·중·일(KR·CN·JP) 가운데 가장 정확한 원어를 자유롭게 혼용한다([image-brief.md](image-brief.md) §2.1). US·FR 장면에서도 사용자가 영어 전용을 지정하지 않은 한 한·중·일 원어와 낱말 표를 자유롭게 섞어 쓰며, 새 인물 사진의 Finish도 한·중·일 원어 행(KR·CN·JP 중 선택)을 쓴다.
+`Identity Reference`는 장면 문화권과 무관하게 아래 통일된 동아시아 한·중·일+영어 혼용 기본 인물 공식(여성 22세·남성 24세, `8등신`) 하나만 쓴다. 사용자가 다른 국적·인종·나이·외모를 직접 지정했을 때만 지정한 항목만 바꾼다. 나머지 모든 층의 **줄 머리(섹션 핵심 키워드)·문장 속 낱말·메이크업·Finish**도 장면 문화권 하나에 얽매이지 않고 한·중·일(KR·CN·JP) 가운데 가장 정확한 원어를 자유롭게 혼용한다([image-brief.md](image-brief.md) §2.1). US·FR 장면에서도 사용자가 영어 전용을 지정하지 않은 한 한·중·일 원어와 낱말 표를 자유롭게 섞어 쓰며, 새 인물 사진의 Finish도 한·중·일 원어 행(KR·CN·JP 중 선택)을 쓴다.
 
 ## 문장 속 낱말
 
@@ -68,23 +68,17 @@ Identity의 `<문화권 공식>`·`<비율 문장>`만 사람마다 요청된 �
 
 ## Identity Reference
 
-문단 하나다(슬롯 identity·skin-tone·proportion). 문안은 [image-brief.md](image-brief.md) §5가 정본이고, 참조 문장의 `<얼굴형>`·`<이목구비>`, `If none is provided,` 뒤의 `<문화권 공식>`, 문단 끝의 `<비율 문장>`을 아래 표에서 쓴다. 성별에 맞춰 `woman`·`she`와 `man`·`he`를 바꾼다. 행은 §문화권 고르기로 정한다.
+문단 하나다(슬롯 identity·skin-tone·proportion). 문안은 [image-brief.md](image-brief.md) §5가 정본이고, 참조 문장의 `<얼굴형>`·`<이목구비>`, `If none is provided,` 뒤의 `<기본 인물 공식>`, 문단 끝의 `<비율 문장>`을 아래 표에서 쓴다. 장면 문화권과 무관하게 동아시아 한·중·일+영어 혼용 단일 공식을 쓰며, 성별에 맞춰 `woman`·`she`와 `man`·`he`를 바꾼다.
 
-| 문화권 | `<문화권 공식>` | `<비율 문장>` | `<얼굴형>`·`<이목구비>` |
+| 성별 | `<기본 인물 공식>` | `<비율 문장>` | `<얼굴형>`·`<이목구비>` |
 |---|---|---|---|
-| KR | she is a 22-year-old Korean woman with a 청순 face: 순한 이목구비, 작은 얼굴, 오똑한 콧대, a clean 턱선 and 맑고 흰 쿨톤 피부 | In either case 7.5등신, 小头 over 直角肩 and 天鹅颈. | 얼굴형·이목구비 |
-| CN | she is a 22-year-old Chinese woman with 清冷 bone structure: 巴掌脸, a straight 鼻梁, a clean 下颌线 and 冷白皮 | In either case 7.5-head proportions, 小头 over 直角肩 and 天鹅颈. | 脸型·五官 |
-| JP | she is a 22-year-old Japanese woman with a soft look: 小顔, やさしい顔立ち and 色白の肌 | In either case 7.5頭身, a small head over level shoulders and a long neck. | 輪郭·顔立ち |
-| US | she is a 22-year-old American woman with defined cheekbones, sun-warmed golden skin and a healthy, athletic build | In either case she has 7.5-head proportions, a small head over level shoulders and a long neck. | face shape·facial features |
-| FR | she is a 22-year-old French woman with clean defined bone structure, faint natural freckles across the nose and a slender build | US와 같다 | US와 같다 |
-| 한·중·일 단서도 없음 | she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부 | In either case 7.5등신, 小头 over 直角肩 and 天鹅颈. | 얼굴형·이목구비 |
-| 그 밖 | she is a 22-year-old woman from <지역> with clearly defined bone structure and a slender build | US와 같다 | US와 같다 |
+| 여성 (기본 22세) | she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부 | In either case 8등신, 小头 over 直角肩 and 天鹅颈. | 얼굴형·이목구비 |
+| 남성 (기본 24세) | he is a 24-year-old East Asian man with 小脸, 오똑한 콧대, a defined 턱선, clean 피부 and a lean build | In either case he has natural 8등신, 小头 and broad, level shoulders. | 얼굴형·이목구비 |
 
-- 숫자 나이를 정하지 말라고 했으면 `an adult`, 인종이나 체형을 정하지 말라고 했으면 그 말을 뺀다.
-- 문화권 공식과 문단 끝의 비율 문장(`In either case…`)은 **성인 인물에만** 붙는다. 아이·학생으로 요청됐거나 그렇게 보이면(판정은 image-brief.md §5) 공식 대신 `a child`·`a student` 같은 말만 쓰고(남성이면 같은 자리에 `a boy`·`a schoolboy`처럼 한 구절), 비율 문장과 아래 Hair and makeup의 미화 줄(base·under-eye·liner·blush·lip)을 모두 끈다. 룩 카드의 메이크업 줄(입술·블러셔·아이 메이크업)과 Legwear의 스타킹류 줄도 쓰지 않는다(양말은 쓴다). 그 밖의 층(Pose, Camera, Finish 포함)은 평소대로 쓴다(관능 어휘·노출은 image-brief.md §6).
-- 대학생·대학원생은 성인이다(판정은 image-brief.md §5). 공식을 그대로 쓰고 `woman`·`man` 뒤에 `and university student`만 덧붙인다(`a 22-year-old Korean man and university student with a defined 턱선 and a lean build`). 비율 문장과 메이크업 줄도 성인대로 붙는다.
-- 남성 인물: 공식은 `a 22-year-old <culture> man with a defined <턱선> and a lean build`, 문단 끝은 `In either case he has natural <등신> and level shoulders.`다. `<턱선>`·`<등신>`은 그 행의 말(`턱선`·`下颌线`, `7.5등신`·`7.5頭身`)이고 없으면 `jawline`·`7.5-head proportions`다. 남성에게는 `直角肩`·`天鹅颈`을 쓰지 않는다. 고정 몫의 메이크업 줄과 룩 카드의 메이크업·네일 색·Legwear 줄은 사용자가 원할 때만 붙인다. 남성이 아이·학생이면 위 학생 처리가 먼저다.
-- JP 공식은 base 줄이 기본 `透明感`이 아닐 때만(사용자·카드가 바꿨거나 맨얼굴) `with a soft 透明感 look:`으로 쓴다(피부 마감은 Hair and makeup 한 곳).
+- 사용자가 다른 국적·인종·지역·나이·외모를 직접 요청하면 지정한 항목만 바꾸고 나머지 공식과 비율 문장은 유지한다. 숫자 나이를 정하지 말라고 했으면 `an adult`, 인종이나 체형을 정하지 말라고 했으면 그 말을 뺀다.
+- 기본 인물 공식과 문단 끝의 비율 문장(`In either case…`)은 **성인 인물에만** 붙는다. 아이·학생으로 요청됐거나 그렇게 보이면(판정은 image-brief.md §5) 공식 대신 `a child`·`a student` 같은 말만 쓰고(남성이면 같은 자리에 `a boy`·`a schoolboy`처럼 한 구절), 비율 문장과 아래 Hair and makeup의 미화 줄(base·under-eye·liner·blush·lip)을 모두 끈다. 룩 카드의 메이크업 줄(입술·블러셔·아이 메이크업)과 Legwear의 스타킹류 줄도 쓰지 않는다(양말은 쓴다). 그 밖의 층(Pose, Camera, Finish 포함)은 평소대로 쓴다(관능 어휘·노출은 image-brief.md §6).
+- 대학생·대학원생은 성인이다(판정은 image-brief.md §5). 공식을 그대로 쓰고 `woman`·`man` 뒤에 `and university student`만 덧붙인다(`a 24-year-old East Asian man and university student with 小脸, 오똑한 콧대, a defined 턱선, clean 피부 and a lean build`). 비율 문장과 메이크업 줄도 성인대로 붙는다.
+- 남성 인물: 위 표의 남성 행을 쓴다(`8등신`, `小头`, `broad, level shoulders`). 남성에게는 `直角肩`·`天鹅颈`을 쓰지 않는다. 고정 몫의 메이크업 줄과 룩 카드의 메이크업·네일 색·Legwear 줄은 사용자가 원할 때만 붙인다. 남성이 아이·학생이면 위 학생 처리가 먼저다.
 - `identity`: 카드가 `끄는 고정 몫`의 `identity` 행에 덧붙임 구절을 주면, 참조가 없을 때 쓰는 인물 문장(`If none is provided, …`) 끝에 그 구절을 붙인다. 참조가 있을 때는 붙지 않는다(조건절이 참조의 피부색을 지킨다).
 
 ## Hair and makeup
@@ -169,7 +163,7 @@ Identity의 `<문화권 공식>`·`<비율 문장>`만 사람마다 요청된 �
 
 | 고정 몫 | 새 이미지, 참조 없음 | 새 이미지, 인물 참조 | 사진 추출, 참조 없이 | 사진 추출, 참조 얼굴로 재현 | 원본 편집 | 아이·학생 | 인물 없는 사진 |
 |---|---|---|---|---|---|---|---|
-| 문화권 공식(미화) | 붙임 | 조건절에 있지만 참조가 이김 | 붙임. 문화권은 장면 단서, 나이·성별·체형 인상은 사진대로(image-brief.md §12.3), 사진 속 얼굴은 옮기지 않음 | 조건절에 있지만 참조가 이김 | 없음 | 끔 | 없음 |
+| 기본 인물 공식(미화) | 붙임 | 조건절에 있지만 참조가 이김 | 붙임. 별도 요청이 없으면 통일 동아시아 공식을 쓰고, 나이대·성별·체형 인상만 사진대로(image-brief.md §12.3), 사진 속 얼굴은 옮기지 않음 | 조건절에 있지만 참조가 이김 | 없음 | 끔 | 없음 |
 | skin-tone keep | 문단에 있음 | 작동 | 문단에 있음 | 작동 | 없음 | 문단에 있음 | 없음 |
 | 비율 문장 | 붙임 | 붙임 | 몸이 보이는 성인이면 붙임 | 같음 | 없음 | 끔 | 없음 |
 | face-clear | 붙임 | 붙임 | 사진이 정함 | 같음 | 없음 | 붙임 | 없음 |

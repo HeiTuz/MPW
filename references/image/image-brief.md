@@ -150,7 +150,7 @@
 4. 층별 줄은 장면에 맞는 줄을 골라 `토큰 — 문장`으로 쓰고, 문장은 카드 줄을 베끼지 않고 장면의 자리·방향·색에 맞게 다시 쓴다. 카드 줄이 장면과 맞지 않으면(유카타에 검은 타이츠 줄) 쓰지 않고 장면에 맞는 줄을 고른다. 줄이 요청과 다른 사실을 한 구절에만 담고 있으면(세트의 걷는 중 ↔ 요청의 기다림) 그 구절만 요청대로 고쳐 쓰고 나머지는 그대로 쓴다. 장면 세트는 요청이 그 세트 장소만의 특징(호두나무 카페, 돌계단 골목, 스크램블 교차로)을 말했거나, 그 세트의 구체 소품(투명 우산, 위스키 잔)을 말하면서 시간대·의상 가운데 하나라도 그 세트와 같을 때만 쓰고, 쓰면 통째로 쓴다. 서울·신주쿠·뉴욕 같은 지명이나 카페·골목·거리·거실 같은 장소 종류만 같으면 세트를 쓰지 않고 갈래 줄과 요청으로 쓴다(포즈·구도·카메라 낱말은 세지 않고, 시간대는 낮·해질녘·밤처럼 큰 구간이 같으면 같다). 세트를 써도 요청이 직접 말한 칸(시대, 동작, 장면 성격, 옷, 소품, 시간대)만 사용자 값이고(불꽃놀이를 올려다봄은 장소 Scene, 동작 Pose, 시선 Expression에 걸린다) 나머지는 세트 값으로 두되, 요청과 부딪히는 세트·갈래 줄(깊은 밤 세트에 비 오는 밤 줄, 세트의 Pose·소품·옷)은 건너뛴다. 세트가 여럿 맞으면 같은 범주가 가장 많은 세트, 동수면 장소가 같은 세트, 그다음 소품이 같은 세트, 그래도 같으면 번호가 앞선 세트다. `스냅`·`지나가다 찍힌`처럼 장면 성격을 말하는 말은 Pose와 Camera를 정하는 사용자 값이라 정면 화보 자세 대신 걷는 중·돌아보는 순간·손에 든 카메라로 쓴다. 선글라스·모자·마스크처럼 얼굴을 가리는 소품은 요청이 말했을 때만 쓴다. 예(왕가위 카드): "60년대 홍콩, 아파트 거실에서 위스키 한 잔, 밤"은 소품(위스키 잔)과 시간대(밤)가 S1과 같아 S1을 쓰고, 사용자가 "청바지"라고 했으면 Outfit만 사용자 값이다. "90년대 홍콩영화, 밤에 골목 식당 앞"이면 시대 말이 A 갈래를 정하고 골목·식당은 장소 종류뿐이라 세트 없이 A 갈래 줄에 요청의 장면을 얹는다.
 5. Pose와 Camera는 `포즈·구도 쌍` 표에서 한 번호의 쌍으로 고른다. 세트가 Pose를 주면 쌍의 Pose는 붙이지 않고, 세트가 Camera를 말하지 않을 때만 쌍의 Camera 줄을 빌리며, 세트 묶음에 `쌍 N만`·`쌍 없음`이 적혀 있으면 그대로 따른다. 사용자가 포즈나 구도를 말했으면 그 말이 먼저다. 한 장이면 고른 갈래의 쌍 가운데 요청의 동작과 같은 것, 없으면 요청의 프레임 범위와 같은 것, 그것도 없으면 요청에 없는 사람이나 물건을 만들지 않는 쌍 가운데 번호가 앞선 것이다(오버 더 숄더는 두 번째 사람을, 전경 가림은 가리는 물건을 만든다). 요청의 동작(산책 등)이 어느 쌍과도 맞지 않으면 Pose는 요청대로 쓰고 Camera 줄만 쌍에서 빌린다. 빌리는 쌍은 Camera 줄(프레임 범위와 카메라 높이)이 요청에 가장 가까운 것이고, 같으면 위 기준이다. 요청에 없는 것을 만들지 않는 쌍이 없으면 Camera도 요청과 고정 몫으로 쓴다.
 6. 같은 장면을 여러 장 달라고 하면서 바꿀 축을 말하지 않았으면, 고른 갈래의 쌍을 번호순으로 장수만큼 배정한다. 한 세트 안에서 쌍을 되풀이하지 않는다. 쌍이 모자라면 다른 갈래에서 빌린다. 고정한 Scene·Outfit과 부딪히지 않는 쌍을 번호순으로 먼저 쓰고 부딪히는 쌍은 그다음에 쓰되, 부딪히는 쌍은 Camera 줄만 쓰고 Pose는 장면에 맞게 고쳐 쓴다. 나머지 층은 블록마다 글자 그대로 같게 두되, 손에 든 물건이 포즈의 일부인 컷(메뉴판으로 얼굴을 가림)은 Props 층의 그 줄만 달라도 된다. 여러 장의 Light는 방향을 `camera left` 같은 카메라 기준 대신 장면 기준(해가 바다 쪽 낮게 있다, 간판이 길 건너편에 있다)으로 쓰고, 컷마다 카메라가 돌아 얼굴의 밝은 쪽이 달라지면 그 한 문장만 컷별로 쓴다. 사용자가 축을 말했으면 그 축만 쌍 목록에서 바꾸고 나머지는 고정한다("포즈만"이면 Camera는 고정, "포즈와 구도"처럼 둘을 말했으면 둘 다 쌍으로 바꾼다). 생성 표면이 프롬프트 하나로 여러 장을 뽑으면 블록 밖에 "포즈를 다르게 받으려면 블록을 하나씩 넣는다"는 한 줄을 쓴다. 쌍 배정표는 사용자가 달라고 했을 때만 답변에 넣는다.
-7. 요청이 카드 둘을 부르면 검색 블록이 카드마다 붙인 `[매체]`·`[장면]`(색인 `looks/index.md`의 `축` 열)으로 역할을 나눈다. `매체` 카드가 정하는 것: 첫 줄 매체, Optics(카메라 본체·필름·렌즈), Finish closer, 입자, 화면 모양(비율), lens·realism·grain 슬롯의 끄기 처리, 그림자와 색의 성격(팔레트의 색 반응). `장면` 카드가 정하는 것: 갈래, 장면 세트, 포즈·구도 쌍, 장소, 시간대, 빛의 방향, 의상, 헤어, 메이크업, 팔레트의 색 구성, 나머지 슬롯의 끄기 처리, Identity·Finish의 문화권 행. 매체 카드의 갈래는 요청과 맞는 것이 없으면 고르지 않고 `전부` 줄만 쓴다. 예: `캘리포니아 골든아워, Kodak Gold 200`은 Gold 200 카드가 필름 매체(첫 줄·입자·closer·색 반응)를, 캘리포니아 카드가 해변 낙조 장면을 채운다. 두 카드가 같은 축이면 요청에서 먼저 나온 이름의 카드가 기본이고, 다른 카드에서는 기본 카드의 값과 부딪히지 않는 줄만 가져온다. 두 카드의 색이 반대이면(Portra의 복숭아색, 뉴욕의 차가운 회색) 장면 카드가 전체 색을 정하고, 매체 카드는 그 안에서 필름이 기우는 쪽만 말한다(하이라이트는 크림색, 그림자는 청회색). 같은 슬롯에 두 카드가 줄을 주면 매체에 속한 슬롯(입자·톤·하이라이트·화면 모양)은 매체 카드, 그 밖(블러셔 같은 메이크업, 장소, 의상)은 장면 카드가 이긴다. 장면 카드의 본체·센서 줄(Leica M11 등)은 쓰지 않고, 매체 카드가 렌즈를 말하지 않을 때만 장면 카드의 렌즈 mm와 구도를 가져온다. 쌍 번호는 `장면` 카드의 번호다. `매체` 카드의 `끄는 고정 몫`에서 쌍 번호를 조건으로 건 처리는 적용하지 않고 모든 쌍에 해당하는 처리만 쓴다. `매체` 카드의 첫 줄에서 장면을 말하는 구절(Gold 200의 `sunlit Americana`)은 쓰지 않고 매체 구절만 쓴다.
+7. 요청이 카드 둘을 부르면 검색 블록이 카드마다 붙인 `[매체]`·`[장면]`(색인 `looks/index.md`의 `축` 열)으로 역할을 나눈다. `매체` 카드가 정하는 것: 첫 줄 매체, Optics(카메라 본체·필름·렌즈), Finish closer, 입자, 화면 모양(비율), lens·realism·grain 슬롯의 끄기 처리, 그림자와 색의 성격(팔레트의 색 반응). `장면` 카드가 정하는 것: 갈래, 장면 세트, 포즈·구도 쌍, 장소, 시간대, 빛의 방향, 의상, 헤어, 메이크업, 팔레트의 색 구성, 나머지 슬롯의 끄기 처리, Finish의 문화권 행. 매체 카드의 갈래는 요청과 맞는 것이 없으면 고르지 않고 `전부` 줄만 쓴다. 예: `캘리포니아 골든아워, Kodak Gold 200`은 Gold 200 카드가 필름 매체(첫 줄·입자·closer·색 반응)를, 캘리포니아 카드가 해변 낙조 장면을 채운다. 두 카드가 같은 축이면 요청에서 먼저 나온 이름의 카드가 기본이고, 다른 카드에서는 기본 카드의 값과 부딪히지 않는 줄만 가져온다. 두 카드의 색이 반대이면(Portra의 복숭아색, 뉴욕의 차가운 회색) 장면 카드가 전체 색을 정하고, 매체 카드는 그 안에서 필름이 기우는 쪽만 말한다(하이라이트는 크림색, 그림자는 청회색). 같은 슬롯에 두 카드가 줄을 주면 매체에 속한 슬롯(입자·톤·하이라이트·화면 모양)은 매체 카드, 그 밖(블러셔 같은 메이크업, 장소, 의상)은 장면 카드가 이긴다. 장면 카드의 본체·센서 줄(Leica M11 등)은 쓰지 않고, 매체 카드가 렌즈를 말하지 않을 때만 장면 카드의 렌즈 mm와 구도를 가져온다. 쌍 번호는 `장면` 카드의 번호다. `매체` 카드의 `끄는 고정 몫`에서 쌍 번호를 조건으로 건 처리는 적용하지 않고 모든 쌍에 해당하는 처리만 쓴다. `매체` 카드의 첫 줄에서 장면을 말하는 구절(Gold 200의 `sunlit Americana`)은 쓰지 않고 매체 구절만 쓴다.
 
 ### 비워 둔 층
 
@@ -224,11 +224,11 @@
 
 ```
 ## Identity Reference
-If an attached image is provided, the woman in this photo is that person: take only the <얼굴형> and <이목구비> from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, <인물 설정>. <비율 문장>
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, <인물 설정>. <비율 문장>
 ```
 
-- `<얼굴형>`·`<이목구비>`와 `<비율 문장>`(`In either case…`)의 행은 [fixed-lines.md](fixed-lines.md) §문화권 고르기가 정한다. 성인 기본 비율은 표에서 그대로 채운다. 예컨대 남성의 영어 문장은 `In either case he has natural 7.5-head proportions and level shoulders.`다. 아이·학생이면 뺀다.
-- `<인물 설정>`이 인물을 정하는 자리다. 사용자가 인물을 지정했으면 그 설정을, 지정하지 않았으면 아래 기본 인물(문화권 공식)을 쓴다. 문단의 "woman"·"her"·"she"는 남성이거나 성별을 정하지 않았으면 첫 줄의 지칭에 맞춰 "man"·"his"·"he"나 "person"·"their"·"they"로 바꿔 쓴다. 남성이면 마지막 비율 문장은 남성용 문장으로 바꿔 쓴다([fixed-lines.md](fixed-lines.md) 남성 인물). `create a new person suited to the scene` 원문은 사용자가 인물을 정하지 않은 범용 템플릿을 달라고 했을 때만 쓴다.
+- 참조 문장의 `얼굴형`·`이목구비`와 `<비율 문장>`(`In either case…`)은 [fixed-lines.md](fixed-lines.md) 'Identity Reference'의 통일된 동아시아 공식을 따른다(여성 기본 `In either case 8등신, 小头 over 直角肩 and 天鹅颈.`, 남성 기본 `In either case he has natural 8등신, 小头 and broad, level shoulders.`). 아이·학생이면 뺀다.
+- `<인물 설정>`이 인물을 정하는 자리다. 사용자가 인물을 지정했으면 그 설정을, 지정하지 않았으면 [fixed-lines.md](fixed-lines.md)의 통일된 기본 인물 공식(별도 요청이 없는 한 여성 22세·남성 24세 동아시아 기본값, `8등신`)을 쓴다. 문단의 "woman"·"her"·"she"는 남성이거나 성별을 정하지 않았으면 첫 줄의 지칭에 맞춰 "man"·"his"·"he"나 "person"·"their"·"they"로 바꿔 쓴다. 남성이면 마지막 비율 문장은 남성용 문장으로 바꿔 쓴다([fixed-lines.md](fixed-lines.md) 남성 인물). `create a new person suited to the scene` 원문은 사용자가 인물을 정하지 않은 범용 템플릿을 달라고 했을 때만 쓴다.
 - 호출자·사용자가 그대로 붙여 넣으라고 완성 문단(저장된 아이덴티티 문단 등)을 주면 그 문단을 글자 그대로 이 구획에 넣는다. 그 문단에 나이가 없어도 나이를 덧붙이거나 고치지 않는다(§9-2의 나이 확인은 내가 지은 인물에만 해당한다). 외모·분위기 값만 준 경우는 이 예외가 아니라 아래 기본 인물 규칙을 따른다. 아이·학생에 관한 §6의 지킴은 이 예외와 무관하게 그대로다.
 - 얼굴형·이목구비·타고난 피부색(fair, pale, tan, 冷白皮처럼 사람의 속성)·나이는 조건절 안에만 쓴다. 체형 비율은 같은 문단의 `In either case` 문장 한 곳에만 쓴다. 타고난 생김새(애교살의 볼록함 자체, 입술 두께, 눈매)도 쓰지 않는다. 화장이 만든 피부 마감(porcelain finish, glass skin, matte base)은 Hair and makeup에, 빛이 피부에 만든 결과(sun-warmed glow on the skin, neon tint on the cheek)는 Light·Style에 쓸 수 있다. 화장과 스타일링으로 만든 것(블러셔, 립 색과 마감, 아이라인, 눈썹을 채운 모양, 헤어 커트와 색)은 쓴다.
 - 참조의 고개 각도와 시선을 그대로 따르지 않도록 Expression이나 Pose에 장면에 맞는 각도와 시선을 쓴다.
@@ -240,17 +240,17 @@ If an attached image is provided, the woman in this photo is that person: take o
 
 - 한 문단에서 두 사람을 각각 연결한다. 커플 사진 1장·참조 미확정은 `the attached image`로 뭉개고(좌·우나 이름으로 구분), 2장 이상 개별 참조만 사진 번호·라벨을 쓴다. 완성 구도가 바뀌어도 짝은 유지한다. 모호하면 확인하고 한 얼굴을 둘에 쓰거나 섞지 않는다.
 - 참조의 얼굴·피부톤만 위처럼 쓰고, 표정·각도·빛은 새 장면에 맞춘다. `If <person> has no matching attached image, <인물 설정>.`으로 빈칸을 채운다(둘 다 없으면 각자 아래 기본 인물). 사진 추출은 §12.1 그대로다.
-- 비율 문장은 `In either case` 한 문장에 사람마다 주어를 붙여 잇고(`she has 7.5등신, …, and he has natural 7.5頭身 and level shoulders`), 피부색은 `each keeps their own skin tone`으로 쓴다.
+- 비율 문장은 `In either case` 한 문장에 사람마다 주어를 붙여 잇고(`she has 8등신, 小头 over 直角肩 and 天鹅颈, and he has natural 8등신, 小头 and broad, level shoulders`), 피부색은 `each keeps their own skin tone`으로 쓴다.
 
 ### 기본 인물
 
-요청에 성별·나이·외모가 없으면 조건절의 마지막 문장에 [fixed-lines.md](fixed-lines.md)의 문화권 공식을 쓴다(기본은 22세 여성이다). 사용자가 준 값(성별, 나이, 분위기, 외모의 일부)은 그 값만 바꾸고 나머지는 그 표를 쓴다. 사용자 값은 영어로 쓰고 표의 원어 낱말로 바꿔 옮기지 않는다.
+요청에 성별·나이·외모가 없으면 조건절의 마지막 문장에 [fixed-lines.md](fixed-lines.md)의 통일된 동아시아 기본 인물 공식을 쓴다(여성 기본 22세, 남성 기본 24세, `8등신`). 사용자가 국적·인종·나이·외모 일부를 지정했을 때만 그 값만 바꾸고 나머지는 별도 요청이 없는 한 통일 공식을 유지한다. 사용자 값은 영어로 쓰고 표의 원어 낱말로 바꿔 옮기지 않는다.
 
 - 헤어·메이크업·의상의 기본값은 조건절이 아니라 각 층에서 장면에 맞게 지어 채운다(§4).
-- 미화는 [fixed-lines.md](fixed-lines.md)의 문화권 공식과 메이크업 슬롯 줄로만 넣는다. 성인 인물에만 넣고, 아이·학생에는 넣지 않는다.
+- 미화는 [fixed-lines.md](fixed-lines.md)의 기본 인물 공식과 메이크업 슬롯 줄로만 넣는다. 성인 인물에만 넣고, 아이·학생에는 넣지 않는다.
 - 아이·학생 판정(새 이미지와 §12.3 사진 추출 모두): 아이·어린이, 초·중·고 학생(초등학생·중학생·고등학생·여고생·남고생), 교복 차림, 초·중·고 학교 장소(교실, 운동장, 하굣길), 대학 표시 없는 `학생`이라는 말 가운데 하나라도 있으면 학생으로 다루고, 처리는 [fixed-lines.md](fixed-lines.md) 'Identity Reference'가 정한다. 대학생·대학원생·대학 캠퍼스·대학 도서관은 성인으로 다룬다. 흰 셔츠와 조끼 같은 차림만으로는 성인으로 본다.
-- 인물을 지어 채울 때 나이는 20세 이상으로 쓴다(기본 22세). 비성적인 어린이·청소년 인물 요청을 임의로 성인으로 바꾸지 않는다. 미성년을 가리키는 요청에 성인 라벨만 덧붙여 허용 가능한 요청으로 취급하지 않는다(나이 숫자만 덧붙이는 것도 같다). 기본 인물은 요청에 나이가 없을 때만 쓴다. 사용자가 숫자 나이를 정하지 말라고 했으면 숫자 대신 `an adult`로 쓴다(사용자 말이 이긴다).
-- "랜덤 인물", "다양하게"처럼 인물 자체를 맡기면 기본 인물을 되풀이하지 않고 [editorial/portrait-variations.md](editorial/portrait-variations.md)를 따른다. 이때도 조건절의 인물 나이는 20~35세 안에서 고른다. 성별·나이대·문화권은 사용자 말, 룩 단서, 없으면 여성·20~35세·동아시아 순으로 정한다. 인물을 지어 채우는 모든 경로(기본 인물, 랜덤, 변주, 자동 확장)가 같다.
+- 인물을 지어 채울 때 나이는 20세 이상으로 쓴다(여성 기본 22세, 남성 기본 24세). 비성적인 어린이·청소년 인물 요청을 임의로 성인으로 바꾸지 않는다. 미성년을 가리키는 요청에 성인 라벨만 덧붙여 허용 가능한 요청으로 취급하지 않는다(나이 숫자만 덧붙이는 것도 같다). 기본 인물은 요청에 나이가 없을 때만 쓴다. 사용자가 숫자 나이를 정하지 말라고 했으면 숫자 대신 `an adult`로 쓴다(사용자 말이 이긴다).
+- "랜덤 인물", "다양하게"처럼 인물 자체를 맡기면 기본 인물을 되풀이하지 않고 [editorial/portrait-variations.md](editorial/portrait-variations.md)를 따른다. 이때도 조건절의 인물 나이는 20~35세 안에서 고른다. 성별·나이대·인종은 사용자가 지정했을 때만 그 값으로 바꾸고, 별도 요청이 없으면 여성·20~35세·동아시아 기본을 유지한다. 인물을 지어 채우는 모든 경로(기본 인물, 랜덤, 변주, 자동 확장)가 같다.
 
 ## 6. 화면 글자와 지어내지 않는 것
 
@@ -324,7 +324,7 @@ unchanged — Keep the room, the sofa's shape and position, the window light dir
 A clean digital street-style photograph: a woman pausing outside a converted red-brick café in 성수동 on an autumn afternoon, a stone-beige 트렌치 코트 open over a charcoal skirt, shot full-length.
 
 ## Identity Reference
-If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old Korean woman with a 청순 face: 순한 이목구비, 작은 얼굴, 오똑한 콧대, a clean 턱선 and 맑고 흰 쿨톤 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 8등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
 시스루뱅 — A thin fringe of separated strands falls just above the brows, and the forehead shows between the strands.
@@ -389,7 +389,7 @@ focus — She is sharp from hair to loafers; the door and the bench at the frame
 A 1990s Hong Kong film still shot on tungsten cinema negative: a woman sheltering under a neon-lit 骑楼 in the night rain, a paper coffee cup in her hand, looking far down the street while the city smears past her.
 
 ## Identity Reference
-If an attached image is provided, the woman in this photo is that person: take only the 脸型 and 五官 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old Chinese woman with 清冷 bone structure: 巴掌脸, a straight 鼻梁, a clean 下颌线 and 冷白皮. In either case 7.5-head proportions, 小头 over 直角肩 and 天鹅颈.
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 8등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
 王家卫 — A loose 1990s perm grazing the collarbones, airy and slightly undone, the rain-damp ends clumping into soft ropes.
@@ -575,7 +575,7 @@ After:
    - 카드에서 가져오는 것은 사진만으로 알 수 없는 매체 쪽 칸(필름·센서 종류, 카메라 본체, 렌즈 이름, 그 매체의 색 반응·하이라이트·입자 문장, closer)과 아래 3의 흐린 메이크업 칸뿐이고, 고른 갈래 줄에서 가져온다.
    - 화각·심도처럼 사진에서 인상으로 보이는 것(광각인지 망원 압축인지, 배경이 흐린지)은 사진이 먼저다(카드가 얕은 심도를 말해도 사진이 깊으면 `パンフォーカス`). 카드의 렌즈 줄이 그 인상과 반대면(사진은 광각, 카드 줄은 망원) 그 줄 대신 사진의 인상으로 렌즈 줄 하나를 쓴다.
    - 첫 줄은 카드 `고정 사실`의 매체만 말하는 구절로 시작한다(위 매체 표보다 카드가 먼저, 본체·필름 구절은 고른 갈래 줄의 것). 카드 첫 줄의 장소·문화권 낱말(`California`, `Tokyo`, `Japanese`)은 사진에 근거가 있을 때만 남기고, 없으면 빼거나 사진의 장소 말로 바꾼다.
-   - 문화권은 사진의 장면에서 정한 하나다. Identity(§12.3)와 Finish의 realism·anti-cg 토큰은 그 문화권 행을 쓰고 카드의 문화권을 따르지 않는다. closer와 카드의 `끄는 고정 몫`(`native resolution` 줄, 끈 `lens` 등)은 카드를 따른다.
+   - `Identity Reference`는 장면 문화권과 무관하게 통일된 동아시아 공식(§12.3)을 쓰고, `Finish`의 realism·anti-cg 토큰은 사진의 장면에서 정한 문화권 행을 쓰며 카드의 문화권을 따르지 않는다. closer와 카드의 `끄는 고정 몫`(`native resolution` 줄, 끈 `lens` 등)은 카드를 따른다.
    - 카드 줄은 베끼지 않고 사진의 자리·방향·색에 맞게 다시 쓰며, 사진과 안 맞는 줄은 쓰지 않는다. 값이 둘 이상인 슬롯은 §4 '비워 둔 층'의 한 줄 순서다.
 5. 인물이 아이·학생이거나 남성이면 카드의 메이크업·네일 색·Legwear 줄은 [fixed-lines.md](fixed-lines.md) 'Identity Reference'의 아이·학생·남성 처리를 따른다.
 
@@ -644,8 +644,8 @@ After:
 
 ### 12.3 인물
 
-- 사진 속 인물의 얼굴 생김새(이목구비, 얼굴형, 점, 피부 톤)는 옮기지 않는다. `## Identity Reference`는 §5의 조건문 문안 그대로 쓰고, `If none is provided,` 뒤에는 [fixed-lines.md](fixed-lines.md)의 문화권 공식을 쓴다. 문화권은 사진 속 사람의 얼굴이 아니라 장소·간판·글자 같은 장면 단서로 정한다. 단서가 없으면 그 표의 '한·중·일 단서도 없음' 행이다. 체형은 문단 끝의 비율 문장 한 곳에만 쓴다.
-- 성인이면 공식의 나이·성별·체형 인상은 사진에 보이는 대로 바꿔 쓴다. 나이는 `in his thirties`처럼 십 년 단위나 `in her early twenties`처럼 넓게, 20대 초반부터 쓴다. 공식의 나머지(문화권별 얼굴 묘사 틀, 비율 문장, 피부 마감)는 그대로 쓴다. 예: `he is a Korean man in his thirties with a defined jawline and a broad build`.
+- 사진 속 인물의 얼굴 생김새(이목구비, 얼굴형, 점, 피부 톤)는 옮기지 않는다. `## Identity Reference`는 §5의 조건문 문안 그대로 쓰고, `If none is provided,` 뒤에는 장면 문화권과 무관하게 [fixed-lines.md](fixed-lines.md)의 통일된 동아시아 공식을 쓴다(사용자가 다른 국적을 지정했을 때만 바꿈). 체형은 문단 끝의 비율 문장 한 곳에만 쓴다.
+- 성인이면 공식의 나이·성별·체형 인상은 사진에 보이는 대로 바꿔 쓴다. 나이는 `in his thirties`처럼 십 년 단위나 `in her early twenties`처럼 넓게, 20대 초반부터 쓴다. 공식의 나머지(통일된 얼굴 묘사 틀, `8등신` 비율 문장, 피부 묘사)는 그대로 쓴다. 예: `he is an East Asian man in his thirties with 小脸, 오똑한 콧대, a defined 턱선, clean 피부 and a broad build`.
 - 아이·학생으로 보이고(판정은 §5의 기준) 완성 문단이 없으면 [fixed-lines.md](fixed-lines.md) 'Identity Reference'의 아이·학생 처리를 쓴다(숫자 없는 `a child`·`a student`, 비율 문장과 미화 줄을 끈다). 이 인물은 §9-2가 말하는 내가 지은 인물(20세 이상 나이 확인)에 해당하지 않으며, 조건절의 나이를 성인으로 바꾸지 않는다. 호출자·사용자가 완성 문단을 줬으면 §5의 그 예외가 먼저이므로 사진의 나이대로 고치지 않는다.
 - 헤어·메이크업·표정·포즈는 층으로 자세히 쓴다. 피부는 메이크업 마감과 보정 수준만 쓴다.
 - 붙는 고정 몫은 fixed-lines.md '입력 용도별로 붙는 것'의 사진 추출 두 열이다. 눈이 맨눈으로 보이면 `eyes left almost bare`처럼 쓴다.
@@ -696,13 +696,13 @@ After:
 - 매체: 4:3, 깊은 심도, 하늘의 白飛び, 선명한 엣지가 모두 콤팩트 디카를 가리킨다.
 - 룩 카드: `find_tokens --q "コンデジ,商店街,逆光,日本"`의 맨 위에 `日系CCD日光 · コンデジ`가 떴다. §12.0의 질문에 모두 예였다(`매체` 축이라 장소는 묻지 않는다). 갈래는 A 商店街スナップ로 읽었다. 카드에서 가져온 것: 첫 줄 문구(`Japanese`는 일본 상점가라 남겼다), closer `コンデジ`, realism 자리의 `native resolution` 줄(`8K`와 모공 줄은 쓰지 않는다), 입자 `デジタルノイズ`, 끈 `lens` 몫(Optics의 `コンデジ`가 렌즈를 말한다), 사진의 JP 문화권 행의 Finish 토큰(`実写`).
 - 이름 목록: 보이는 것의 이름(商店街, 電柱, 黒髪ロング, 逆光, 白飛び 등)을 일본어로 먼저 적고 층별로 검색했다. 흰 셔츠·조끼·숄더백·스마트폰·행인·맨홀·낙엽·그림자도 사전에 행이 있어 그 토큰을 줄 머리로 썼다(§2.1 2항).
-- 사람은 20대 초반 성인으로 읽혀 JP 공식의 나이를 `in her early twenties`로 바꿔 썼다. 흰 셔츠와 검은 베스트, 숄더백은 교복풍으로 읽힐 수 있지만 학교 표식과 학교 장소가 없어 `制服` 같은 말은 쓰지 않았다. 편의점 로고는 너무 작아 읽히지 않아 색 띠와 판독 불가 상태로 썼고 얼굴 생김새는 옮기지 않았다.
+- 사람은 20대 초반 성인으로 읽혀 통일된 동아시아 공식의 나이를 `in her early twenties`로 바꿔 썼다. 흰 셔츠와 검은 베스트, 숄더백은 교복풍으로 읽힐 수 있지만 학교 표식과 학교 장소가 없어 `制服` 같은 말은 쓰지 않았다. 편의점 로고는 너무 작아 읽히지 않아 색 띠와 판독 불가 상태로 썼고 얼굴 생김새는 옮기지 않았다.
 
 ```text
 A Japanese everyday compact digital camera snapshot shot on a small-sensor CCD compact: a woman with long wind-tossed dark hair stands stopped on a sunlit 商店街, a silver スマホ held low in both hands, her eyes meeting the lens while the sky behind her clips to white.
 
 ## Identity Reference
-If an attached image is provided, the woman in this photo is that person: take only the 輪郭 and 顔立ち from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a Japanese woman in her early twenties with a soft 透明感 look: 小顔, やさしい顔立ち and 色白の肌. In either case 7.5頭身, a small head over level shoulders and a long neck.
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is an East Asian woman in her early twenties with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 8등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
 黒髪ロング — Long dark hair, black with a brown cast, falls well past the chest in loose layers with a soft center part, and turns lighter brown wherever the sun passes through its edges.

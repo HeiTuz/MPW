@@ -87,7 +87,7 @@ assert.equal(count(qipao.replace("立领", "stand collar"), "mix/thin"), 1, "no 
 
 // Person photos require KR/CN/JP Finish tokens (US/FR English Finish row warns regardless of scene culture), >=50% original-language line heads, and >=2 KR/CN/JP scripts.
 const wrongRow = (text) => checkText(text, { profile: "native", surface: "s3", engine: "gpt-image" }).warnings.filter((item) => item.code === "mix/culture" && /US·FR English row/u.test(item.message)).length;
-const portrait = (first, who, finishHeads = ["photograph", "photorealistic", "real photograph"]) => `${first}\n\n## Identity Reference\nIf none is provided, she is a 22-year-old ${who} woman with a clean jawline. In either case she has 7.5-head proportions.\n\n## Finish\n${finishHeads.map((head) => `${head} — A real photograph.`).join("\n")}`;
+const portrait = (first, who, finishHeads = ["photograph", "photorealistic", "real photograph"]) => `${first}\n\n## Identity Reference\nIf none is provided, she is a 22-year-old ${who} woman with a clean jawline. In either case she has 8-head proportions.\n\n## Finish\n${finishHeads.map((head) => `${head} — A real photograph.`).join("\n")}`;
 assert.equal(wrongRow(portrait("A studio headshot of a woman.", "East Asian")), 1, "East Asian row with the US Finish row");
 assert.equal(wrongRow(portrait("A natural-light photograph of a woman in Seoul.", "Korean")), 1, "a Korean place with the US Finish row");
 assert.equal(wrongRow(portrait("A natural-light photograph of a woman in New York.", "American")), 1, "even a New York person photo expects KR/CN/JP Finish under universal mixing");

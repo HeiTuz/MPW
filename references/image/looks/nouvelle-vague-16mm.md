@@ -34,7 +34,7 @@
 |---|---|---|
 | face-light | 모든 갈래에서 끈다. 얼굴 빛은 Light 줄이 정한다 | Iris 꼬리의 위·옆 입체광이 #014 역광, #012 불빛, #017 추적광과 부딪혔다 |
 | face-clear | 켠다. 켬: A·B·C의 `hair`(`Coiffure effet saut du lit`)와 `bangs`의 `Frange rideau`, 세트 S1·S3·S5. 끔: D의 `Coiffé-décoiffé`, 세트 S4·S6. 다시 붙이지 않음: S2(hair 줄이 머리를 귀 뒤로 넘긴다). 끄는 경우에도 눈썹과 눈은 드러난다(`bangs` 줄이 그렇게 쓴다) | #001 #003의 헝클어진 머리·八字刘海가 귀 뒤로 넘긴 머리 줄과 공존했다 |
-| base, lip | 카드 줄이 이긴다(base 줄은 FR 문화권 공식의 주근깨를 되풀이하지 않는다) | Iris 고정문의 浆果玫瑰唇가 #006 #011 #013의 입술색 위에 둘째 입술색을 얹었다 |
+| base, lip | 카드 줄이 이긴다(base 줄은 기본 인물 공식과 겹치지 않는다) | Iris 고정문의 浆果玫瑰唇가 #006 #011 #013의 입술색 위에 둘째 입술색을 얹었다 |
 | catchlight | 카드 줄이 이긴다 | #012의 불꽃 두 점이 고정 줄의 점 하나와 어긋난다 |
 | grain | 카드 줄이 이긴다(Optics의 `16mm` 줄은 입자를 말하지 않고 갈래별 grain 줄이 입자를 정한다) | 고정 줄의 고운 입자와 Iris의 굵은 16mm 입자(#001 #006 #017)가 어긋난다 |
 | realism | 모든 갈래에서 바꾼다. `8K`·땀구멍 줄 대신 `native resolution` 줄을 쓴다. 매체 구절은 `16mm cinema negative frame`(B 갈래는 `black-and-white reversal 16mm film frame`), 질감은 `visible 16mm grain, softened highlights and skin that shows no individual pores` | 16mm 필름의 입자와 해상도에 8K 모공 묘사를 얹으면 룩의 정체와 반대다 |

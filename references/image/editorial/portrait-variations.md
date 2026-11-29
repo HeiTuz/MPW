@@ -15,7 +15,7 @@
 
 ## 명시적 랜덤 요청
 
-“랜덤 인물 프롬프트 하나”처럼 전반을 맡기면 [image-brief.md](../image-brief.md) §3의 기본 층을 모두 채운다. 인물 자체도 지어 채우는 것이라 `## Identity Reference` 조건절의 인물에 성별·20세 이상의 나이대·문화권을 정해 쓴다([image-brief.md](../image-brief.md) §5). 사용자가 아무것도 정하지 않으면 성별은 여성, 나이는 20~35세 안의 한 값, 문화권은 룩 단서가 가리키는 곳이고 단서가 없으면 동아시아다. “이 조건에서 조명만 랜덤 3개”는 조명만 뽑고 기존 장면·포즈·의상·인물·참조 역할을 각 컷에 유지한다. 한 축을 다시 뽑을 때는 직전 컷의 다른 축을 고정하고 교체할 후보에서 현재 값과 같은 세트의 다른 컷이 이미 쓴 값을 뺀다. 수량이 없으면 하나다. 룩 단서(문화권·장소·시대)가 있는 랜덤은 [image-brief.md](../image-brief.md) §4 '토큰 찾기'의 `--random`으로 층마다 뽑는다. 랜덤을 요청하지 않은 일반 요청과 비교 변주에는 난수 선택을 추가하지 않는다. 랜덤이 아닌 새 이미지 요청에서 맡긴 축은 [image-brief.md](../image-brief.md) §4를 따른다.
+“랜덤 인물 프롬프트 하나”처럼 전반을 맡기면 [image-brief.md](../image-brief.md) §3의 기본 층을 모두 채운다. 인물 자체도 지어 채우는 것이라 `## Identity Reference` 조건절의 인물에 성별·20세 이상의 나이대·인종을 정해 쓴다([image-brief.md](../image-brief.md) §5). 사용자가 아무것도 정하지 않으면 성별은 여성, 나이는 20~35세 안의 한 값, 인종은 동아시아다(별도 국적·인종 요청이 있을 때만 바꿈). “이 조건에서 조명만 랜덤 3개”는 조명만 뽑고 기존 장면·포즈·의상·인물·참조 역할을 각 컷에 유지한다. 한 축을 다시 뽑을 때는 직전 컷의 다른 축을 고정하고 교체할 후보에서 현재 값과 같은 세트의 다른 컷이 이미 쓴 값을 뺀다. 수량이 없으면 하나다. 룩 단서(문화권·장소·시대)가 있는 랜덤은 [image-brief.md](../image-brief.md) §4 '토큰 찾기'의 `--random`으로 층마다 뽑는다. 랜덤을 요청하지 않은 일반 요청과 비교 변주에는 난수 선택을 추가하지 않는다. 랜덤이 아닌 새 이미지 요청에서 맡긴 축은 [image-brief.md](../image-brief.md) §4를 따른다.
 
 각 후보를 요청에 맞게 새로 쓰고, 장면·시간대·광원·포즈의 물리적 적합성과 사용자 제한을 먼저 대조한다. 두 축 이상을 뽑으면 각각을 독립적으로 뽑기보다 함께 쓸 수 있는 조합을 후보로 만든다. 전체를 맡긴 요청도 축을 따로따로 뽑지 않고 먼저 장면 분위기를 하나 정한 뒤 그 안에서 조합 후보를 만든다. 야간 실내라면 작은 램프의 반사광·천장에 튕긴 플래시처럼 가능한 조명을 검토한다. 한낮 햇빛이나 없는 창의 빛을 끼워 넣어 장면을 바꾸지 않는다. 인물과 의상 참조는 위의 보존 규칙을 따른다. 렌더 카피와 언어는 원래 계약을 유지한다. 지어 채우는 후보 인물은 조건절에 20세 이상의 나이를 쓴다. 로고·상표 글자는 그리지 않는다(브랜드명은 룩을 가리키는 토큰으로 쓸 수 있다). 비교 변주에서는 고정한 인물 층을 컷마다 같은 말로 유지하고, 인물 외모 축은 요청이 없으면 바꾸지 않는다.
 
@@ -35,7 +35,7 @@
 A waist-up studio profile portrait of a woman standing at a workbench in front of a plain gray wall, in a navy canvas jacket and holding a closed notebook.
 
 ## Identity Reference
-If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 8등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
 단발머리 — Dark brown hair with healthy 윤기 cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
@@ -91,7 +91,7 @@ focus — The face and the notebook are sharp, and the bench edge in the foregro
 A waist-up studio profile portrait of a woman standing at a workbench in front of a plain gray wall, in a navy canvas jacket and holding a closed notebook.
 
 ## Identity Reference
-If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 8등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
 단발머리 — Dark brown hair with healthy 윤기 cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
@@ -149,7 +149,7 @@ focus — The face and the notebook are sharp, and the bench edge in the foregro
 단색 회색 벽 앞 작업대에서 남색 캔버스 재킷을 입고 닫힌 노트를 든 성인 여성의 허리 위 인물 사진. 스튜디오 프로필 페이지용이다.
 
 ## 인물 참조
-첨부한 이미지가 있으면 사진의 여성은 첨부한 이미지의 인물이고, 얼굴형과 이목구비만 가져와 장면의 표정·각도·빛에 맞추며 피부색은 그 모델 그대로 둔다. 헤어·메이크업 등은 프롬프트를 따른다. 없으면 얼굴이 작고 콧대가 또렷하며 턱선이 깨끗하고 피부가 맑고 흰 22세 동아시아 여성이다. 어느 쪽이든 머리가 작고 어깨선이 수평이며 목이 긴 7.5등신 비율이다.
+첨부한 이미지가 있으면 사진의 여성은 첨부한 이미지의 인물이고, 얼굴형과 이목구비만 가져와 장면의 표정·각도·빛에 맞추며 피부색은 그 모델 그대로 둔다. 헤어·메이크업 등은 프롬프트를 따른다. 없으면 얼굴이 작고 콧대가 또렷하며 턱선이 깨끗하고 피부가 맑고 흰 22세 동아시아 여성이다. 어느 쪽이든 머리가 작고 어깨선이 수평이며 목이 긴 8등신 비율이다.
 
 ## 헤어와 메이크업
 단발 — 짙은 갈색 머리를 턱선 길이로 자르고 옆가르마를 탔으며, 한쪽은 귀 뒤로 넘겨 턱선이 드러난다.
@@ -205,7 +205,7 @@ focus — The face and the notebook are sharp, and the bench edge in the foregro
 단색 회색 벽 앞 작업대에서 남색 캔버스 재킷을 입고 닫힌 노트를 든 성인 여성의 허리 위 인물 사진. 스튜디오 프로필 페이지용이다.
 
 ## 인물 참조
-첨부한 이미지가 있으면 사진의 여성은 첨부한 이미지의 인물이고, 얼굴형과 이목구비만 가져와 장면의 표정·각도·빛에 맞추며 피부색은 그 모델 그대로 둔다. 헤어·메이크업 등은 프롬프트를 따른다. 없으면 얼굴이 작고 콧대가 또렷하며 턱선이 깨끗하고 피부가 맑고 흰 22세 동아시아 여성이다. 어느 쪽이든 머리가 작고 어깨선이 수평이며 목이 긴 7.5등신 비율이다.
+첨부한 이미지가 있으면 사진의 여성은 첨부한 이미지의 인물이고, 얼굴형과 이목구비만 가져와 장면의 표정·각도·빛에 맞추며 피부색은 그 모델 그대로 둔다. 헤어·메이크업 등은 프롬프트를 따른다. 없으면 얼굴이 작고 콧대가 또렷하며 턱선이 깨끗하고 피부가 맑고 흰 22세 동아시아 여성이다. 어느 쪽이든 머리가 작고 어깨선이 수평이며 목이 긴 8등신 비율이다.
 
 ## 헤어와 메이크업
 단발 — 짙은 갈색 머리를 턱선 길이로 자르고 옆가르마를 탔으며, 한쪽은 귀 뒤로 넘겨 턱선이 드러난다.

@@ -32,7 +32,7 @@
 |---|---|---|
 | face-light | 모든 갈래에서 끈다. 얼굴 빛은 Light 줄이 정한다 | 고정 줄의 위·옆 입체광(코 옆 그림자)이 #022 #037 #039의 "그림자 없는 균일광"과 부딪혔다 |
 | face-clear | 켠다. 켬: `hair`(`Coiffure effet saut du lit`, 한쪽을 귀 뒤로 넘긴 `Coiffé-décoiffé`)와 `bangs`의 `Frange rideau`. 다시 붙이지 않음: `Chignon bas`. 끔: `hair-detail`의 `Effet mouillé`(C와 세트 S4)·`mèche derrière l'oreille`(D와 세트 S3)를 쓸 때, 쌍 7을 쓸 때. 끄는 경우에도 눈썹과 눈은 드러난다(`bangs` 줄이 그렇게 쓴다) | #021 #024 #032 #039의 八字刘海와 바람 머리가 귀 뒤로 넘긴 머리 줄과 공존했다 |
-| base, lip | 카드 줄이 이긴다(base 줄은 FR 문화권 공식의 주근깨를 되풀이하지 않는다) | Iris 고정문의 浆果玫瑰唇이 #023 #025 #030 #031의 입술색(豆沙·红棕·枯玫瑰) 위에 둘째 입술색을 얹었다 |
+| base, lip | 카드 줄이 이긴다(base 줄은 기본 인물 공식과 겹치지 않는다) | Iris 고정문의 浆果玫瑰唇이 #023 #025 #030 #031의 입술색(豆沙·红棕·枯玫瑰) 위에 둘째 입술색을 얹었다 |
 | catchlight | A·B·C는 카드 줄이 이긴다. D는 고정 줄을 켠다 | A·B·C는 하늘 초승달 한 점이 이 룩의 눈빛이다. D의 아케이드·안뜰은 하늘이 가려져 창·램프 모양이 맞다 |
 | grain | 카드 줄이 이긴다 | 고정 줄은 "고르게"만 말하지만 C·D의 어두운 골목·아케이드(#025 #029)는 암부에서 입자가 더 보인다 |
 | lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 렌즈 줄 — 세트(S1~S6 모두 렌즈를 말한다, 세트가 속한 갈래의 Optics `lens` 줄 자리): S1·S2·S5 `Summicron 35mm f/2` 줄, S3 `Zeiss Planar 45mm f/2` 줄, S4 `Canon FD 50mm f/1.4` 줄 그대로. S6은 세트의 `Zeiss Planar 50mm f/1.4`가 D의 `Summicron 35mm f/2` 줄 문장을 대신한다. 세트+쌍 2: 렌즈 줄은 위 세트 줄이고, 쌍 2 Camera `telephoto compression`은 `A longer lens` 같은 렌즈 구절을 빼고 줄기들이 한 장의 띠로 겹친다는 구도만. 세트 없음+쌍 2: Camera `telephoto compression`. 세트 없음+그 밖 쌍(1·3~11): 갈래의 Optics `lens` 줄(A·D Summicron 35mm, B Zeiss Planar 45mm, C Canon FD 50mm) | Iris는 #030 #034의 필드를 Biogon 28mm f/2.8로 적었지만 본문과 고정 꼬리는 50mm 인물 렌즈를 말해 어긋났다. 이 카드는 Planar 45mm로 쓴다 |
