@@ -31,6 +31,8 @@
 원어는 선택한 요소에 붙인다. 한옥에서 旗袍를 입고 文庫本을 든 장면이면 세 이름을 각 대상에 한 번씩 연결한다. 어느 인물인지, 어디에 있는지, 무엇을 가져올지는 대상 표면의 문장 언어로 쓴다. 카드의 지역이 인물 참조의 얼굴이나 피부톤을 정하지 않는다. 원어 누락 검사는 충돌을 해소한 층 문안을 `--source`로 받는다. 같은 장면을 얼굴 참조와 함께 섹션형으로 쓰면 다음과 같다.
 
 ```text
+A chest-up documentary photograph.
+
 ## Identity Reference
 Primary rule (when an image is attached): the woman in this photo is strictly the person in the attached image — lock her exact 얼굴형, 이목구비 (eyes, nose and lips), and natural skin tone from the attached image, and completely ignore the fallback description below. Adapt only her expression, head angle, and light to this scene; hair, makeup, outfit, and background follow this prompt.
 Fallback (only if no image is attached): she is a 22-year-old Korean woman with a 청순 face: 순한 이목구비, 작은 얼굴, 오똑한 콧대, a clean 턱선 and 맑고 흰 쿨톤 피부.
