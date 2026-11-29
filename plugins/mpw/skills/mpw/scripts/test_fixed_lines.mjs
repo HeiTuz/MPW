@@ -17,9 +17,23 @@ for (const slot of ["`face-clear`", "`base`", "`under-eye`", "`liner`", "`blush`
 }
 assert.ok(slots.some((slot) => slot.startsWith("`grain`(필름")) && slots.some((slot) => slot.startsWith("`grain`(디지털")), "grain has a film and a digital slot");
 
-// Culture lines: the identity table and every culture-specific slot cover KR CN JP US FR.
+// Identity Reference: single unified East Asian formula (22-year-old woman, 24-year-old man, 8등신), no culture branching.
 const cultures = ["KR", "CN", "JP", "US", "FR"];
-for (const culture of cultures) assert.match(text, new RegExp(`^\\| ${culture} \\| she is a 22-year-old`, "mu"), `identity formula ${culture}`);
+const identitySection = text.split(/^## Identity Reference$/mu)[1]?.split(/^## /mu)[0] ?? "";
+assert.match(
+  identitySection,
+  /^\| 여성 \(기본 22세\) \| she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부 \| In either case 8등신, 小头 over 直角肩 and 天鹅颈\. \| 얼굴형·이목구비 \|$/mu,
+  "unified woman identity row",
+);
+assert.match(
+  identitySection,
+  /^\| 남성 \(기본 24세\) \| he is a 24-year-old East Asian man with 小脸, 오똑한 콧대, a defined 턱선, clean 피부 and a lean build \| In either case he has natural 8등신, 小头 and broad, level shoulders\. \| 얼굴형·이목구비 \|$/mu,
+  "unified man identity row",
+);
+for (const culture of cultures) assert.doesNotMatch(identitySection, new RegExp(`^\\| ${culture} \\|`, "mu"), `no culture row ${culture} in Identity Reference`);
+assert.doesNotMatch(identitySection, /7\.5등신|7\.5-head|7\.5頭身|7\.5头身/u, "no 7.5 proportions in Identity Reference");
+
+// Culture lines: every culture-specific makeup slot covers KR CN JP US FR.
 for (const slot of ["base", "blush", "lip"]) {
   const part = text.split(new RegExp(`^- \`${slot}\`:`, "mu"))[1]?.split(/^- `/mu)[0] ?? "";
   for (const culture of cultures) assert.match(part, new RegExp(`^  - ${culture} \``, "mu"), `${slot} line for ${culture}`);
@@ -59,4 +73,4 @@ for (const token of ["数码噪点", "디지털 노이즈", "デジタルノイ�
 const filmGrain = text.match(/^- `grain`\(필름[^\n]*/mu)?.[0] ?? "";
 for (const token of ["胶片颗粒", "필름 그레인", "粒状感", "film grain"]) assert.ok(filmGrain.includes(token), `film grain token ${token}`);
 assert.match(brief, /fixed-lines\.md/);
-console.log(`Fixed lines: ${slots.length} slots, ${lines.length} lines, five cultures covered; image output NOT RUN.`);
+console.log(`Fixed lines: ${slots.length} slots, ${lines.length} lines, unified East Asian Identity Reference, five makeup/Finish cultures; image output NOT RUN.`);

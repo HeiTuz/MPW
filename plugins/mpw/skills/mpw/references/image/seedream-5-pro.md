@@ -21,7 +21,7 @@
 
 인물이 나오는 새 이미지는 층 문안으로 먼저 쓰고([image-brief.md](image-brief.md), 룩 카드가 있으면 카드와 [fixed-lines.md](fixed-lines.md)), [engine-levers.md](engine-levers.md) §3의 Seedream 행에 맞춰 한 문단이나 자연어 섹션으로 펴서 §5의 Seedream 칸 문구를 붙인다. 장면의 문장 순서는 엔진 표가, 입력 사진에서 가져올 요소는 아래 §인물 참조 배정이 정한다.
 
-- 층 문안의 Identity 조건은 단일 인물 새 사진일 때 `Image 1` 대신 `the attached image`로 뭉개고, Seedream이 참조 얼굴과 기본 인물 묘사를 섞지 않도록 **`Primary rule (when an image is attached):`**(문화권 원어 `<얼굴형>`, `<이목구비>` 잠금 + `completely ignore the fallback description below`)와 **`Fallback (only if no image is attached):`** 줄로 나눠 쓴다. 섹션형이면 `## Identity Reference`에, 장면은 `## Scene`에 묶는다. 섹션 수와 이름은 장면에 맞춘다. 2장 이상의 참조를 구분해야 할 때만 아래 §인물 참조 배정대로 `Image 1`, `Image 2`를 쓴다.
+- 층 문안의 Identity 조건은 단일 인물 새 사진일 때 `Image 1` 대신 `the attached image`로 뭉개고, Seedream이 참조 얼굴과 기본 인물 묘사를 섞지 않도록 **`Primary rule (when an image is attached):`**(원어 `얼굴형`, `이목구비` 잠금 + `completely ignore the fallback description below`)와 **`Fallback (only if no image is attached):`** 줄로 나눠 쓴다. 섹션형이면 `## Identity Reference`에, 장면은 `## Scene`에 묶는다. 섹션 수와 이름은 장면에 맞춘다. 2장 이상의 참조를 구분해야 할 때만 아래 §인물 참조 배정대로 `Image 1`, `Image 2`를 쓴다.
 - 몸 비율은 머리·어깨·목의 관계로 쓴다. 등신 숫자만 단독으로 쓰지 않는다.
 - 비율은 `size` 파라미터로 넘긴다. 설정이 없는 채팅 표면에서만 끝에 한 번 쓴다.
 - 영어 600단어 미만으로 줄인다. 줄이는 순서는 engine-levers.md §3이다. 원어 이름·낱말은 같은 곳의 원어 규칙대로 영어 문장 안에 남기고 단어로 센다.
@@ -35,8 +35,8 @@ A chest-up documentary photograph.
 
 ## Identity Reference
 Primary rule (when an image is attached): the woman in this photo is strictly the person in the attached image — lock her exact 얼굴형, 이목구비 (eyes, nose and lips), and natural skin tone from the attached image, and completely ignore the fallback description below. Adapt only her expression, head angle, and light to this scene; hair, makeup, outfit, and background follow this prompt.
-Fallback (only if no image is attached): she is a 22-year-old Korean woman with a 청순 face: 순한 이목구비, 작은 얼굴, 오똑한 콧대, a clean 턱선 and 맑고 흰 쿨톤 피부.
-In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
+Fallback (only if no image is attached): she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부.
+In either case 8등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Outfit and Props
 She wears a deep green 旗袍 with a high collar and holds a small 文庫本 at chest height.
@@ -47,7 +47,7 @@ Photograph her in a 한옥 courtyard with timber posts and a curved tiled roof.
 
 ## 인물 참조 배정
 
-작성자는 출력에 등장할 사람마다 **어느 입력의 누구를 어느 자리에 그릴지** 먼저 정한다. 단일 인물 참조이거나 참조 유무를 열어 두는 새 사진은 `Image 1` 대신 **첨부한 이미지(`the attached image`)**로 뭉개며, `Primary rule (when an image is attached)`(문화권 원어 `<얼굴형>`, `<이목구비>` 잠금 + `completely ignore the fallback description below`)와 `Fallback (only if no image is attached)` 줄을 분리해 [fixed-lines.md](fixed-lines.md)의 통일된 기본 모델 조건 분기를 유지한다. **2장 이상의 서로 다른 참조**(의상 1번 + 모델 2번, 커플 개별 참조 등)를 구분해야 할 때만 실제 첨부 순서대로 `Image 1`, `Image 2` 번호를 쓴다. 사진에서 연출을 추출할 때 그 사진을 얼굴 참조로도 쓸지는 사용자의 용도를 따른다. 둘 이상의 대응이 가능하고 결과가 달라지면 사진 번호와 대상만 확인한다. 아래 문장은 작성 예시이며 얼굴 일치율을 측정한 결과는 없다.
+작성자는 출력에 등장할 사람마다 **어느 입력의 누구를 어느 자리에 그릴지** 먼저 정한다. 단일 인물 참조이거나 참조 유무를 열어 두는 새 사진은 `Image 1` 대신 **첨부한 이미지(`the attached image`)**로 뭉개며, `Primary rule (when an image is attached)`(원어 `얼굴형`, `이목구비` 잠금 + `completely ignore the fallback description below`)와 `Fallback (only if no image is attached)` 줄을 분리해 [fixed-lines.md](fixed-lines.md)의 통일된 기본 모델 조건 분기를 유지한다. **2장 이상의 서로 다른 참조**(의상 1번 + 모델 2번, 커플 개별 참조 등)를 구분해야 할 때만 실제 첨부 순서대로 `Image 1`, `Image 2` 번호를 쓴다. 사진에서 연출을 추출할 때 그 사진을 얼굴 참조로도 쓸지는 사용자의 용도를 따른다. 둘 이상의 대응이 가능하고 결과가 달라지면 사진 번호와 대상만 확인한다. 아래 문장은 작성 예시이며 얼굴 일치율을 측정한 결과는 없다.
 
 - 얼굴 참조가 있는 사람은 그 사람의 얼굴형·이목구비의 상대적 비율·본래 피부톤을 가져온다. 얼굴 보존이 핵심이면 눈·코·입의 모양도 원본에 맞춘다고 쓴다. 새 얼굴 특징을 지어내지 않는다. 표정과 빛은 새 장면에서 정한다. 같은 사람의 여러 각도는 한 인물에 묶는다. 한 사진에 여러 명이면 원본에서의 위치와 결과에서의 위치를 각각 적는다.
 - 의상·포즈·스타일용 사진에서는 지정한 요소만 가져온다. 체형이나 헤어까지 보존해 달라는 요청은 그 대상에 연결한다. 보존할 얼굴·체형을 바꾸는 기본 미화·등신 문구는 뺀다.

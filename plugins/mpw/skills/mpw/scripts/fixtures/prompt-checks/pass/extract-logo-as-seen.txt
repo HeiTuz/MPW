@@ -1,7 +1,7 @@
 A compact digital camera snapshot on a sunny day in a Japanese 下町 shopping street: a woman with long wind-blown hair, a phone held in both hands, turns back to look into the camera while the sky behind her blows out to white.
 
 ## Identity Reference
-If a model reference is provided, the woman in this photo is that model: take only the face shape and facial features from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old Japanese woman with a soft 透明感 look: a small face, gentle features and clear, fair skin. In either case she has 7.5-head proportions, a small head over level shoulders and a long neck.
+If a model reference is provided, the woman in this photo is that model: take only the face shape and facial features from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old Japanese woman with a soft 透明感 look: a small face, gentle features and clear, fair skin. In either case she has 8-head proportions, a small head over level shoulders and a long neck.
 
 ## Hair and makeup
 黒髪ロング — Long straight black hair falls past the chest with a loose center part and no fringe, turning warm dark brown wherever the sun shines through it.
