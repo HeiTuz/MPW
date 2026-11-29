@@ -123,6 +123,9 @@ for (const people of ["two women", "two men", "a person", "two people", "Korean 
   assert.ok(codes(`Photograph ${people} in a Seoul alley.`, { engine: "seedream" }).has("mix/thin"), people);
 }
 const naturalSections = "A chest-up documentary photograph.\n\n## Identity Reference\nTake only the woman's facial structure from Image 1.\n\n## Scene\nBehind her is a 한옥 courtyard with timber posts.";
+const mediumHeading = "## Medium\nA chest-up documentary photograph.";
+assert.ok(codes(mediumHeading, { engine: "seedream" }).has("coherence/engine-layers"), "seedream flags a leading Medium heading even when it is the only heading");
+assert.ok(codes(`\n## Medium\n${naturalSections}`, { engine: "seedream" }).has("coherence/engine-layers"), "seedream flags the heading before otherwise valid sections");
 assert.ok(!codes(naturalSections, { engine: "seedream" }).has("coherence/engine-layers"), "seedream allows natural-language sections");
 assert.ok(!checkText(naturalSections, { engine: "seedream" }).scope.unchecked.includes("layer_line_checks"));
 const prose = "The lights are low — dusk has fallen.\nHer pose is relaxed — she is seated.";

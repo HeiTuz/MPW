@@ -47,7 +47,7 @@ export const CODE_REGISTRY = Object.freeze({
   legwear: { code: "coherence/legwear", severity: { native: "warning", assembled: "warning" }, intent: "Flag a stockings or tights line in Legwear next to an Outfit line whose garment covers the whole leg, read from the lexicon row tags." },
   bodyDir: { code: "coherence/body-dir", severity: { native: "warning", assembled: "warning" }, intent: "Flag an Expression row that turns the body away beside a Pose row that faces the camera square on, or the reverse, read from the lexicon row tags." },
   posePlace: { code: "coherence/pose-place", severity: { native: "warning", assembled: "warning" }, intent: "Flag a Pose row that needs a place (car, rail, stair, bed, sofa, water's edge, road, elevator) that nothing outside the Pose layer shows." },
-  engineLayers: { code: "coherence/engine-layers", severity: { native: "warning", assembled: "warning" }, intent: "Flag GPT Image layer headings left in a prompt for another engine; Seedream keeps its headings and natural-language sections, so only leftover 토큰 — 문장 work lines are flagged there." },
+  engineLayers: { code: "coherence/engine-layers", severity: { native: "warning", assembled: "warning" }, intent: "Flag GPT Image layer headings in prompts for other engines. Seedream allows natural-language sections and flags a leading Medium heading or leftover 토큰 — 문장 work lines." },
   engineFlag: { code: "coherence/engine-flag", severity: { native: "warning", assembled: "warning" }, intent: "Flag a Midjourney flag or ratio token in the body of an engine that takes it as a setting." },
   engineBan: { code: "coherence/engine-ban", severity: { native: "warning", assembled: "warning" }, intent: "Flag a spoken ban on illustration or CGI where the engine's cell says to state the medium or use its own exclusion syntax." },
   slotName: { code: "token/slot-name", severity: { native: "warning", assembled: "warning" }, intent: "Flag a layer-line token that names the slot (hair color, passersby, road surface) instead of the thing shown." },
@@ -1154,6 +1154,9 @@ function inspectEngine(result, instruction, sections) {
   const engine = result.engine;
   if (!LAYER_ENGINES.has(engine)) return;
   const hint = "engine-levers.md §4 flattens a GPT Image layer prompt into this engine's form.";
+  if (engine === "seedream" && /^##[ \t]+Medium(?:[ \t]+#+)?[ \t]*(?:\r?\n|$)/iu.test(instruction.trimStart())) {
+    emit(result, CODE_REGISTRY.engineLayers, "A Seedream prompt starts with a Medium heading.", { hint: "Remove the heading and start with the sentence beneath it. Keep any later natural-language sections (engine-levers.md §3)." });
+  }
   const headed = sections.filter((section) => section.name);
   if (headed.length >= 2) {
     if (engine === "seedream") {
