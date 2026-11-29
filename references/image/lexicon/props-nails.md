@@ -86,6 +86,14 @@ Props and nails 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 파우치 | 화장 파우치; 필통 파우치; 지퍼 파우치; zip pouch | KR | 파우치; 가방 속; 작은 소품; 일상 | A small zip pouch in cotton or nylon with a wrist loop, slightly bulging from what is inside. | item |
 | 쇼핑백 | 브랜드 쇼핑백; 종이가방; paper shopping bag | KR | 쇼핑; 손; 종이; 거리 | A stiff paper shopping bag with twisted rope handles held by one hand, its plain faces left without any visible mark. | item |
 | 손거울 | 콤팩트 거울; 미니 거울; hand mirror | KR | 거울; 메이크업; 화장 고치기; 반사 | A small round hand mirror held up near the face, flashing a bright reflection of the sky or a lamp. | item |
+| 필름 카메라 | 35mm 필름 카메라; 아날로그 카메라; 35mm film camera; 胶片相机 | KR | 필름; 출사; 스트랩; 레트로 | A compact silver-and-black 35mm film camera hanging from a thin neck strap or held lightly in one hand with a small metallic sheen. | gear |
+| 무선 헤드폰 | 오버이어 헤드폰; 헤드셋; over-ear headphones; 头戴式耳机 | KR | 음악; 거리; Y2K; 캐주얼 | Matte silver or black over-ear wireless headphones worn over the ears or resting casually around the neck above a hoodie or coat collar. | gear |
+| 종이책 | 문고본; 단행본; paperback book; 纸质书 | KR | 카페; 독서; 서점; 소품 | A softcover paperback book with slightly worn matte pages held open in the hands or resting beside a coffee cup on a wooden table. | item |
+| 투명 우산 | 비닐 우산; 맑은 우산; clear vinyl umbrella; 透明雨伞 | KR | 비; 장마; 야간; 반사 | A clear dome vinyl umbrella beaded with raindrops that lets ambient streetlamps and daylight pass straight through onto the face. | item |
+| 가죽 크로스백 | 미니 크로스백; 레더 숄더백; leather crossbody bag; 皮质斜挎包 | KR | 가방; 데일리; 외출; 스트리트 | A structured small matte-black or dark-brown leather crossbody bag slung diagonally across the coat with a thin strap and minimal metal buckle. | item |
+| 아이스 라떼 | 아라; 아이스 카페라떼; iced latte; 冰拿铁 | KR | 카페; 음료; 투명 컵; 일상 | A clear plastic or glass cup of iced latte with swirling milk and espresso layers, ice cubes and condensation beads along the rim. | item |
+| 도자기 머그잔 | 세라믹 머그; 수제 머그잔; handmade ceramic mug; 陶瓷马克杯 | KR | 카페; 실내; 따뜻함; 소품 | A thick matte stoneware mug with faint wheel-thrown glaze variation held in the hand or resting on a saucer beside a window. | item |
+| 프렌치 네일 | 화이트 프렌치 네일; 미니멀 프렌치; classic French nails; 法式美甲 | KR | 네일; 깔끔함; 손톱; 클래식 | Clean sheer-pink glossy nails tipped with a crisp hair-thin white crescent edge along each fingertip. | look |
 
 ## CN
 

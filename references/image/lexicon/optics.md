@@ -43,6 +43,13 @@ Optics 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 빛샘 | 필름 빛샘; 빛 샘; light leak; 漏光; 光漏れ | KR | 주황 빛; 필름 가장자리; 카메라 뒷면 | Warm orange or red streaks of stray light flare in from one edge of the frame, as if the camera back had leaked light onto the film. | look |
 | 쨍한 색감 | 쨍한 보정; 선명한 색감; 채도 높은 색감; vivid color; 鲜艳色彩; 鮮やかな色 | KR | 선명; 청량; 비비드 | Colors are pushed clean and saturated with high clarity, giving punchy blue skies, bright reds and green leaves. | look |
 | 색온도 | 화이트밸런스; 색 온도 조절; white balance; 色温; 白平衡 | KR | 따뜻한 쏠림; 푸른 쏠림 | The color cast of the whole frame shifts toward warm yellow or cool blue, tinting whites and skin accordingly. | look |
+| 블랙 미스트 필터 | 블랙미스트; 블랙 프로미스트; black mist filter; 黑柔滤镜 | KR | 하이라이트 번짐; 야간; 영화적; 부드러운 대비 | A subtle diffusion filter blooms small soft halos around lamps, specular skin highlights and bright window edges while keeping focus crisp. | gear |
+| 시네마틱 색보정 | 시네마 색감; 영화 색감; cinematic color grade; 电影色调 | KR | 청록 암부; 따뜻한 피부; 영화적 | Shadows lean subtly cool teal-blue while skin tones and practical lights stay warm amber, with gentle roll-off in the highlights. | look |
+| 저대비 필름 | 로우 콘트라스트 필름; 부드러운 대비 필름; low-contrast film; 低对比度胶片 | KR | 뜬 암부; 부드러운 톤; 자연광 | Shadow blacks lift slightly to soft charcoal and bright highlights stay creamy without harsh clipping, giving a calm analog tonal curve. | look |
+| 망원 보케 | 망원 아웃포커싱; 크리미 보케; telephoto bokeh; 长焦虚化 | KR | 85mm; 135mm; 얕은 심도; 인물 분리 | A long fast lens dissolves distant trees, storefronts and streetlights into large smooth overlapping discs behind the sharp subject. | look |
+| 야간 텅스텐 색감 | 텅스텐 야경 색감; 800T 색감; tungsten night grade; 钨丝灯夜景 | KR | 밤; 가로등; 차가운 그림자; 붉은 광원 | Night scenes balance cool blue-green in the ambient dark while warm shop signs and bulbs glow amber-orange with soft red halation. | look |
+| 역광 헤이즈 | 역광 안개빛; 역광 대비 저하; backlit veil haze; 逆光雾感 | KR | 역광; 낮은 대비; 우윳빛 베일 | Strong backlight scatters across the lens glass, lifting shadow areas with a faint milky warm veil along hair and shoulder edges. | look |
+| 광각 원근 | 와이드 원근감; 24mm 원근; wide-angle perspective; 广角透视 | KR | 24mm; 28mm; 넓은 공간감; 깊이 | A wide focal length exaggerates front-to-back depth so nearby hands or foreground props feel close while streets and ceilings recede rapidly. | look |
 
 ## CN
 
@@ -102,6 +109,11 @@ Optics 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 一次性相机 | 一次性胶片相机; 일회용 카메라; disposable camera; 使い捨てカメラ | CN | 정면 플래시; 입자; 어두운 모서리 | Flat on-camera flash, a slightly soft plastic lens, dark corners and visible grain give a casual disposable-camera snapshot look. | look |
 | 胶片感 | 胶片质感; 필름 감성; film look | CN | 필름 감성; 입자; 부드러운 대비 | Soft contrast, gently rolled-off highlights, a fine grain and slightly shifted color recall the look of a film negative. | look |
 | 通透 | 通透感; 투명한 색감; clear transparent tones | CN | 맑은 공기; 깨끗한 색; 투명한 톤 | Clean, clear tones with crisp air between subject and background, clear whites and no muddy haze in shadows or sky. | look |
+| 黑柔滤镜 | 黑柔; 블랙 미스트 필터; black pro-mist filter | CN | 야간; 하이라이트 번짐; 부드러운 윤곽 | A black mist diffusion filter spreads soft, restrained halos around streetlamps and bright edges while keeping facial features sharp. | gear |
+| 胶片色调 | 复古胶片色; 필름 색감; analog film color | CN | 필름; 따뜻한 하이라이트; 미세 입자 | Analog film color balance with gentle highlight roll-off, rich midtones, subtle green-tinted shadows and fine natural grain. | look |
+| 青橙色调 | 青橙电影感; 틸 앤 오렌지; teal and orange grade | CN | 영화적; 야간; 대비 색감 | Cool cyan-teal shadows balance warm amber-orange highlights and skin tones for a distinct theatrical color separation. | look |
+| 低对比度 | 低反差; 저대비; low contrast rendering | CN | 부드러운 톤; 흐린 날; 차분함 | Compressed tonal range where shadows stay open grey-brown and highlights remain soft without harsh black crushes or clipped whites. | look |
+| 夜拍噪点 | 暗部噪点; 야간 고감도 노이즈; low-light grain noise | CN | 밤; 고감도; 자연스러운 입자 | Fine high-ISO luminance noise gathers organically across dark alleys and shadow areas, preserving an unretouched night-snapshot texture. | look |
 
 ## JP
 

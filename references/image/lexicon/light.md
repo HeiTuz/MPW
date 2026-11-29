@@ -64,6 +64,12 @@ Light 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 소프트박스 | 소프트 박스; 소프트박스 조명; softbox; 柔光箱; ソフトボックス | KR | 부드러운 그림자; 사각 눈빛; 스튜디오 | A large softbox beside the camera spreads smooth light over the face with gentle falloff and leaves a soft rectangular glint in each eye. | gear |
 | 하이키 | 하이키 조명; 하이키 사진; high-key; 高调; ハイキー | KR | 밝고 가벼움; 그림자 적음; 저대비 | The whole frame is bright with pale, low-contrast tones and almost no deep shadow, so skin and clothes look airy and clean. | look |
 | 로우키 | 로우키 조명; 로우키 사진; low-key; 低调; ローキー | KR | 어둡고 묵직함; 강한 명암; 좁은 빛 | Most of the frame sinks into deep shadow with one narrow bright area on the face, giving a dark, heavy mood with strong contrast. | look |
+| 카페 간접조명 | 카페 웜톤 조명; 펜던트 간접광; warm cafe ambient light; 咖啡馆暖光 | KR | 카페; 실내; 따뜻함; 아늑함 | Low warm tungsten pendants and wall sconces cast overlapping amber pools across wooden tables while corners stay softly dim. | look |
+| 가로등 불빛 | 가로등 빛; 야간 가로등; streetlight glow; 路灯光 | KR | 밤; 거리; 횡단보도; 고독 | Overhead streetlights throw cones of warm sodium or cool LED light down onto the pavement and hair, leaving deep night shadows between poles. | look |
+| 역광 림라이트 | 역광 테두리 빛; 헤어 림라이트; backlit rim light; 逆光轮廓光 | KR | 역광; 윤곽선; 머리카락 빛 테 | Strong light from behind traces a bright glowing rim along hair strands, shoulders and coat edges while the front of the face sits in soft fill. | look |
+| 흐린 날 확산광 | 흐린 날 자연광; 오버캐스트 라이트; overcast diffused light; 阴天漫射光 | KR | 흐림; 부드러운 그림자; 균일한 빛 | Cloud cover turns the entire sky into a huge softbox, wrapping faces and clothes in even shadowless daylight with clean neutral color. | look |
+| 노을 측광 | 해질녘 옆빛; 석양 사광; sunset side light; 夕阳侧光 | KR | 노을; 오후; 따뜻함; 긴 그림자 | Low orange-gold sun rakes across from one side, warming one cheek and shoulder brightly while stretching long cool shadows to the other side. | look |
+| 네온 반사광 | 네온 빛 반사; 젖은 바닥 네온; neon spill reflection; 霓虹反光 | KR | 밤; 비; 골목; 색광 | Colored magenta, cyan or red sign light reflects off rain-slick asphalt and shop glass, tinting the lower jawline and wet coat folds. | look |
 
 ## CN
 
@@ -208,6 +214,10 @@ Light 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 障子明かり | 障子越しの光; 쇼지 아카리; 쇼지 빛; shoji light | JP | 장지문; 종이 창; 부드러운 빛 | Daylight filtered through paper shoji panels reaches the room as soft, even, slightly warm light, with faint lines of the wooden lattice on the floor. | look |
 | 夕焼け | 유야케; 夕映え; 붉은 하늘; sunset glow | JP | 붉게 물든 하늘; 저녁; 오렌지 | The sky and clouds burn orange and red after sunset, and the glow tints the face and white clothes with a warm rose cast. | look |
 | シルエット | 시루엣토; 실루엣; 影絵; silhouette; 剪影 | JP | 윤곽만; 검은 형태; 창가 역광 | The figure is a flat dark shape against a bright sky or window, with no facial detail and only the outline of hair, shoulders and clothes readable. | look |
+| 夕焼けの逆光 | 유야케노 갹코; 노을 역광; sunset backlight; 夕阳逆光 | JP | 노을; 역광; 주황빛; 강변 | Deep orange sunset light pours from directly behind the figure, igniting the hair outline in warm gold while the front falls into gentle warm shade. | look |
+| 曇り空の拡散光 | 쿠모리조라노 카쿠산코; 흐린 하늘 확산광; overcast soft daylight; 阴天柔光 | JP | 흐림; 부드러움; 거리; 맑은 피부톤 | Even, shadow-free daylight from an overcast sky keeps skin tones clean and calm with soft tonal transitions across clothes and buildings. | look |
+| 街灯の光 | 가이토노 히카리; 가로등 불빛; night streetlight pool; 路灯光晕 | JP | 밤; 주택가; 골목; 고요함 | A single overhead streetlamp carves a quiet pool of light on the asphalt and hair while surrounding alleys recede into soft dark blue. | look |
+| カフェの暖色照明 | 카페노 단쇼쿠 쇼메이; 카페 웜톤 조명; warm cafe tungsten light; 咖啡馆暖色灯光 | JP | 카페; 킷사텐; 실내; 따뜻함 | Warm amber pendant bulbs inside a quiet cafe light the tabletop and one side of the face softly against darker wood-paneled walls. | look |
 
 ## US
 
