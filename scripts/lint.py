@@ -317,7 +317,7 @@ def parse_frontmatter(fm, use_yaml=True):
     # metadata 블록: 들여쓴 항목 + 빈 줄 + 주석 줄까지 포함, 다음 최상위 키에서 종료 (PyYAML과 동일 범위)
     block = re.search(r"^metadata:\s*\n((?:^(?: {2}.*|[ \t]*(?:#.*)?)(?:\n|$))*)", fm, re.M)
     if block:
-        for field in (*REVIEW_STAMP_FIELDS, "version"):
+        for field in (*REVIEW_STAMP_FIELDS, "platform_roster_reviewed_at", "version"):
             stamp = re.search(rf"^ {{2}}{field}:\s*(?:\"([^\"\n]*)\"|'([^'\n]*)'|([^#\n]*))", block.group(1), re.M)
             if stamp:
                 value = next(g for g in stamp.groups() if g is not None).strip()
@@ -390,6 +390,33 @@ def check_review_stamps(metadata, errors, today, warnings=None):
             errors.append(f"frontmatter: {field} {value} violates the 6-month re-verification rule (AGENTS.md hardline 4)")
         else:
             warn_expiring(warnings, f"frontmatter: {field}", value, review_stamp_expiry(reviewed_at), today)
+
+
+def check_platform_roster_stamp(root, metadata, errors):
+    """Ensure SKILL.md and plugin overlay platform_roster_reviewed_at match model-routing.md roster-snapshot."""
+    routing = root / "references" / "image" / "model-routing.md"
+    if not routing.is_file():
+        return
+    markers = re.findall(r"<!--\s*roster-snapshot:\s*(\d{4}-\d{2}-\d{2})\s*-->", routing.read_text(encoding="utf-8"))
+    if len(set(markers)) != 1:
+        errors.append("references/image/model-routing.md: expected one unique roster-snapshot marker")
+        return
+    snapshot = markers[0]
+    targets = [("SKILL.md", metadata)]
+    overlay = root / "agents" / "plugin" / "SKILL.md"
+    if overlay.is_file():
+        om = re.match(r"---\n(.*?)\n---\n", overlay.read_text(encoding="utf-8"), re.S)
+        if om:
+            _, overlay_meta = parse_frontmatter(om.group(1))
+            targets.append(("agents/plugin/SKILL.md", overlay_meta))
+    for label, meta in targets:
+        value = meta.get("platform_roster_reviewed_at")
+        if isinstance(value, date):
+            value = value.isoformat()
+        if not value:
+            errors.append(f"{label}: frontmatter platform_roster_reviewed_at missing (model-routing.md roster-snapshot is {snapshot})")
+        elif value != snapshot:
+            errors.append(f"{label}: platform_roster_reviewed_at {value} != model-routing.md roster-snapshot {snapshot}")
 
 
 def check_measurement_stamps(f, s, errors, today, warnings=None):
@@ -1136,6 +1163,7 @@ def main():
             errors.append("frontmatter: version missing")
         check_version_digits(skill_version, errors)
         check_review_stamps(metadata, errors, today, warnings)
+        check_platform_roster_stamp(ROOT, metadata, errors)
 
         check_plugin_skill_sync(ROOT, errors)
 

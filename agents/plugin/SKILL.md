@@ -11,7 +11,7 @@ metadata:
   canonical_source: "HeiTuz/MPW SKILL.md v4.3.6"
   updated_at: "2026-11-29"
   model_claims_reviewed_at: "2026-10-02"
-  platform_roster_reviewed_at: "2026-10-10"
+  platform_roster_reviewed_at: "2026-11-25"
   role_routing_reviewed_at: "2026-09-05"
 ---
 

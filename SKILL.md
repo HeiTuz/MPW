@@ -10,7 +10,7 @@ metadata:
   updated_at: "2026-11-29"
   model_claims_reviewed_at: "2026-10-02"
   role_routing_reviewed_at: "2026-09-05"
-  platform_roster_reviewed_at: "2026-10-10"
+  platform_roster_reviewed_at: "2026-11-25"
 ---
 
 # MPW — 디스패치 커널

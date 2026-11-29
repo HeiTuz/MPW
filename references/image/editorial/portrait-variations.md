@@ -38,7 +38,7 @@ A waist-up studio profile portrait of a woman standing at a workbench in front o
 If a model reference is provided, the woman in this photo is that model: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
-straight bob — Dark brown hair cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
+단발머리 — Dark brown hair cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
 촉촉피부 — A thin dewy base leaves a soft sheen on the cheekbones and the nose bridge, and fine pores still show through it.
 애교살 — A soft pearly band under the lower lashes with a faint shadow line beneath it.
 점막 아이라인 — A hair-thin dark line along the upper lash roots defines the eye with no visible wing.
@@ -46,11 +46,11 @@ lips and cheeks — A sheer coral-pink lip tint with a soft edge and a diffuse r
 
 ## Expression
 off-lens gaze — Her eyes rest just past the lens, the lids relaxed and the brows level.
-small smile — One corner of her mouth lifts slightly while the rest of the face stays calm.
+옅은 미소 — 입꼬리가 살짝 올라간다 while the rest of the face stays calm.
 
 ## Outfit
 canvas jacket — A navy cotton canvas jacket with a matte surface, worn open, with straight, heavy folds at the elbows.
-white tee — A plain white cotton tee under it, with a soft round neckline that sits flat against the collarbones.
+흰 티셔츠 — Plain cotton sits flat against the collarbones under the jacket with a soft round neckline.
 
 ## Props and nails
 closed notebook — A closed black linen-bound notebook held against her left hip, its cover matte with a single pale edge of pages showing.
@@ -69,22 +69,22 @@ workbench — A worn wooden workbench with a few marks from use stands in front 
 floor line — The wall meets a pale concrete floor at the bottom edge of the frame.
 
 ## Light
-window light — Soft daylight from a tall window at the camera's left wraps the face and the jacket, so the shadows on the right fade slowly.
+落地窗柔光 — Soft daylight from a tall window at the camera's left wraps the face and the jacket, so the shadows on the right fade slowly.
 wall bounce — Light reflected off the gray wall fills the shadow side of the jacket with a cool, even tone.
-catchlight — A small window shaped point of light sits in each eye.
+창문 캐치라이트 — A small window shaped point of light sits in each eye.
 
 ## Optics
-ノンフラッシュ — Only the window light is used and the camera flash stays off, so the skin has low contrast, gentle warm highlights and a softly washed background.
-muted color — The color is calm, with slightly lifted shadows and highlights on the jacket that roll off without clipping.
+no flash — Only the ambient daylight is used with the camera light turned off, so the skin has low contrast, gentle warm 高光 and a softly washed background.
+muted color — The color is calm, with slightly lifted 暗部 and 高光 on the jacket that roll off without clipping.
 
 ## Camera
-vertical frame — A vertical 3:4 frame from the top of her head to her waist, shot from chest height about two meters away with a moderate telephoto lens so the face keeps natural proportions.
+vertical frame — A vertical 3:4 frame from the top of her head to her waist, shot from chest height about two meters away with a 标准至中长焦 lens so the face keeps natural proportions.
 focus — The face and the notebook are sharp, and the bench edge in the foreground softens slightly.
 
 ## Finish
-photograph — The whole frame reads as a real studio profile portrait photograph.
-photorealistic — Ultra-realistic 8K photographic detail: real pores on the skin, real weave in the canvas, real marks on the wood.
-real photograph — A real person photographed in a studio, never an illustration, anime frame, 3D render or plastic-skinned CGI.
+실사 — The whole frame reads as a real studio profile portrait photograph.
+극사실 — Ultra-realistic 8K photographic detail: real pores on the skin, real weave in the canvas, real marks on the wood.
+실사 촬영 — A real person photographed in a studio, never an illustration, anime frame, 3D render or plastic-skinned CGI.
 ```
 
 ```text
@@ -94,7 +94,7 @@ A waist-up studio profile portrait of a woman standing at a workbench in front o
 If a model reference is provided, the woman in this photo is that model: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
-straight bob — Dark brown hair cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
+단발머리 — Dark brown hair cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
 촉촉피부 — A thin dewy base leaves a soft sheen on the cheekbones and the nose bridge, and fine pores still show through it.
 애교살 — A soft pearly band under the lower lashes with a faint shadow line beneath it.
 점막 아이라인 — A hair-thin dark line along the upper lash roots defines the eye with no visible wing.
@@ -102,11 +102,11 @@ lips and cheeks — A sheer coral-pink lip tint with a soft edge and a diffuse r
 
 ## Expression
 off-lens gaze — Her eyes rest just past the lens, the lids relaxed and the brows level.
-small smile — One corner of her mouth lifts slightly while the rest of the face stays calm.
+옅은 미소 — 입꼬리가 살짝 올라간다 while the rest of the face stays calm.
 
 ## Outfit
 canvas jacket — A navy cotton canvas jacket with a matte surface, worn open, with straight, heavy folds at the elbows.
-white tee — A plain white cotton tee under it, with a soft round neckline that sits flat against the collarbones.
+흰 티셔츠 — Plain cotton sits flat against the collarbones under the jacket with a soft round neckline.
 
 ## Props and nails
 closed notebook — A closed black linen-bound notebook held against her left hip, its cover matte with a single pale edge of pages showing.
@@ -125,22 +125,22 @@ workbench — A worn wooden workbench with a few marks from use stands in front 
 floor line — The wall meets a pale concrete floor at the bottom edge of the frame.
 
 ## Light
-window light — Soft daylight from a tall window at the camera's left wraps the face and the jacket, so the shadows on the right fade slowly.
+落地窗柔光 — Soft daylight from a tall window at the camera's left wraps the face and the jacket, so the shadows on the right fade slowly.
 wall bounce — Light reflected off the gray wall fills the shadow side of the jacket with a cool, even tone.
-catchlight — A small window shaped point of light sits in each eye.
+창문 캐치라이트 — A small window shaped point of light sits in each eye.
 
 ## Optics
-机顶直闪 — An on-camera flash fires straight from the front, flattening the face into even bright light, putting small hot spots on the forehead and nose, and throwing a short, hard shadow on the wall just behind her.
-flash falloff — The background drops a stop darker than the face, and the navy jacket reads saturated with small bright reflections on its folds.
+直闪 — A sharp frontal burst of light fires straight from the camera body, flattening the face into even brightness, putting small 高光 on the forehead and nose, and throwing a short, crisp shadow on the wall just behind her.
+flash falloff — The background drops a stop darker into 暗部 than the face, and the navy jacket reads saturated with small bright reflections on its folds.
 
 ## Camera
-vertical frame — A vertical 3:4 frame from the top of her head to her waist, shot from chest height about two meters away with a moderate telephoto lens so the face keeps natural proportions.
+vertical frame — A vertical 3:4 frame from the top of her head to her waist, shot from chest height about two meters away with a 标准至中长焦 lens so the face keeps natural proportions.
 focus — The face and the notebook are sharp, and the bench edge in the foreground softens slightly.
 
 ## Finish
-photograph — The whole frame reads as a real studio profile portrait photograph.
-photorealistic — Ultra-realistic 8K photographic detail: real pores on the skin, real weave in the canvas, real marks on the wood.
-real photograph — A real person photographed in a studio, never an illustration, anime frame, 3D render or plastic-skinned CGI.
+실사 — The whole frame reads as a real studio profile portrait photograph.
+극사실 — Ultra-realistic 8K photographic detail: real pores on the skin, real weave in the canvas, real marks on the wood.
+실사 촬영 — A real person photographed in a studio, never an illustration, anime frame, 3D render or plastic-skinned CGI.
 ```
 
 ### 한국어 지정 문안
