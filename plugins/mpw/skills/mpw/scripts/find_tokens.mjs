@@ -37,7 +37,26 @@ export function loadLayer(slug, dir = LEXICON_DIR) {
     const cells = splitRow(line);
     if (cells.length !== COLS || !section) throw new Error(`${slug}.md: bad row: ${line.slice(0, 60)}`);
     const [token, aliases, culture, tags, looks, kind] = cells;
-    rows.push({ token, aliases: list(aliases), culture: culture.split(',').map((c) => c.trim()), tags: list(tags), looks, kind, section });
+    const aliasList = list(aliases);
+    const tagList = list(tags);
+    const cultureList = culture.split(',').map((c) => c.trim());
+    rows.push({
+      token,
+      aliases: aliasList,
+      culture: cultureList,
+      tags: tagList,
+      looks,
+      kind,
+      section,
+      _nToken: norm(token),
+      _sToken: squash(token),
+      _nAliases: aliasList.map(norm),
+      _sAliases: aliasList.map(squash),
+      _nTags: tagList.map(norm),
+      _sTags: tagList.map(squash),
+      _nLooks: norm(looks),
+      _lCulture: cultureList.map((c) => c.toLowerCase()),
+    });
   }
   return { slug, title, rows };
 }
@@ -45,7 +64,15 @@ export function loadLayer(slug, dir = LEXICON_DIR) {
 export const loadAll = (dir = LEXICON_DIR) => SLUGS.map((slug) => loadLayer(slug, dir));
 
 const escapeRe = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const hasWord = (text, w) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(w)}(?![\\p{L}\\p{N}])`, 'u').test(text);
+const wordReCache = new Map();
+const hasWord = (text, w) => {
+  let re = wordReCache.get(w);
+  if (!re) {
+    re = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(w)}(?![\\p{L}\\p{N}])`, 'u');
+    wordReCache.set(w, re);
+  }
+  return re.test(text);
+};
 // Per query term: token/alias exact 100/90, partial 60/50, tag 30, culture code 20, looks 10. A row scores the sum over terms.
 // A tag that is a look card's calling name (폴라로이드 빛샘, Kodak FunSaver) matches only a term equal to it, so "폴라로이드" does not pull every row linked to a Polaroid card.
 // A term given as {q, exact:true} (a one-character word from a split phrase) scores only on an exact token, alias or tag match.
@@ -57,9 +84,11 @@ const isLookNameTag = (tag) => {
 };
 function scoreRow(row, terms) {
   let total = 0;
-  const token = norm(row.token), sToken = squash(row.token);
-  const aliases = row.aliases.map(norm), sAliases = row.aliases.map(squash);
-  const tags = row.tags.map(norm), sTags = row.tags.map(squash);
+  const token = row._nToken ?? norm(row.token), sToken = row._sToken ?? squash(row.token);
+  const aliases = row._nAliases ?? row.aliases.map(norm), sAliases = row._sAliases ?? row.aliases.map(squash);
+  const tags = row._nTags ?? row.tags.map(norm), sTags = row._sTags ?? row.tags.map(squash);
+  const looks = row._nLooks ?? norm(row.looks);
+  const cultures = row._lCulture ?? row.culture.map((c) => c.toLowerCase());
   for (const item of terms) {
     const q = item.q ?? item, exact = item.exact === true, word = item.word === true;
     const sq = squash(q);
@@ -73,8 +102,8 @@ function scoreRow(row, terms) {
     else if (part(token, sToken)) best = 60;
     else if (aliases.some((a, i) => part(a, sAliases[i]))) best = 50;
     else if (tags.some((t, i) => (isLookNameTag(t) ? same(t, sTags[i]) : part(t, sTags[i])))) best = 30;
-    else if (row.culture.some((c) => c.toLowerCase() === q)) best = 20;
-    else if (q.length >= 2 && (word ? hasWord(norm(row.looks), q) : norm(row.looks).includes(q))) best = 10;
+    else if (cultures.includes(q)) best = 20;
+    else if (q.length >= 2 && (word ? hasWord(looks, q) : looks.includes(q))) best = 10;
     total += best;
   }
   return total;
@@ -278,7 +307,7 @@ export function findLookCandidates(terms, called = [], dir = LOOKS_DIR) {
 // Returns [{slug, title, matches:[row+score]}] with every match (sorted); callers cut to a limit or draw at random.
 // `cards` are the look cards the query called (findLookCards); their matched names feed expandTerms.
 export function search({ terms, layers = SLUGS, culture = null, dir = LEXICON_DIR, cards = [] }) {
-  const picked = loadAll(dir).filter((l) => layers.includes(l.slug));
+  const picked = SLUGS.filter((slug) => layers.includes(slug)).map((slug) => loadLayer(slug, dir));
   const base = terms.map(norm).filter(Boolean);
   const cardWords = new Set(cards.flatMap((c) => nameWords(c.matched)));
   return picked.map(({ slug, title, rows }) => {

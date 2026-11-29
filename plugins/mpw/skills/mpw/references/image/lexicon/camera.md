@@ -29,6 +29,11 @@ Camera 층에서 쓰는 원어 토큰 사전이다. 프레이밍·카메라 높�
 | 자연스러운 원근감 | 표준 렌즈 원근; 왜곡 없는 원근; natural perspective; 自然透视; 標準レンズの遠近感 | KR | 왜곡 없음; 자연스러운 비율 | A normal-length lens keeps proportions as the eye sees them, with no stretching of limbs or face and a calm sense of depth between near and far planes. | look |
 | 망원 압축 | 공간 압축; 압축감; telephoto compression; 长焦压缩; 望遠圧縮 | KR | 겹쳐 보임; 배경이 당겨짐 | A long lens flattens distance so far buildings and hills pile up close behind the subject like stacked layers. | look |
 | 광각 왜곡 | 광각 렌즈 왜곡; 와이드 왜곡; wide-angle distortion; 广角畸变 | KR | 가까운 손이 커짐; 가장자리 늘어남 | A wide lens held close enlarges the nearest hand or face and stretches the edges of the frame. | look |
+| 투샷 | 2인 샷; 커플 샷; 커플 투샷; two shot; 双人同框 | KR | 두 사람; 커플; 대화; 균형 | Two people share the frame side by side or slightly staggered so both faces, expressions and the space between them read together. | look |
+| 버드아이 뷰 | 탑뷰; 수직 부감; 항공 시점; bird's-eye view; top-down shot; 俯视全景 | KR | 위에서 수직; 테이블; 바닥 패턴 | The camera points straight down from high above, flattening figures and furniture into geometric shapes against the floor or table. | look |
+| 니샷 | 무릎 위 샷; 니 샷; knee shot; three-quarter shot; 七分身 | KR | 무릎 위; 코트; 전신과 상반신 사이 | The frame cuts just above or below the knees, showing outfit proportions and hand gestures while keeping the face clearly readable. | look |
+| 로우 웨이스트 샷 | 허리 높이 로우 샷; 낮은 허리 시점; waist-level angle; ウエストレベル | KR | 허리 높이; 자연스러운 상승감 | The camera sits at waist height and looks slightly upward, giving the subject quiet presence without dramatic low-angle distortion. | look |
+| 어깨너머 투샷 | 어깨 너머 커플 샷; 대화 투샷; over-the-shoulder two shot; 过肩双人 | KR | 커플; 대화; 시선 교환; 깊이감 | Seen past the soft out-of-focus shoulder and cheek of one person in the near foreground, the second person faces them sharply across the table or street. | look |
 
 ## CN
 
@@ -61,6 +66,9 @@ Camera 층에서 쓰는 원어 토큰 사전이다. 프레이밍·카메라 높�
 | 中心构图 | 居中构图; 중앙 구도; centered composition | CN | 정중앙; 가운데 배치 | The subject stands dead center with the surroundings balanced evenly on both sides, giving a calm, direct look. | look |
 | 引导线构图 | 引导线; 引导线条; leading lines; 리딩 라인 | CN | 시선 유도; 길; 난간 | Roads, rails, railings or corridor edges run toward the subject and carry the eye straight to her. | look |
 | 直视镜头 | 看镜头; 直视相机; direct gaze; front lens gaze; camera gaze; 정면 응시 | CN | 시선; 눈 맞춤; 직시 | The eyes look straight into the lens so the viewer feels directly met. | look |
+| 双人同框 | 两人同框; 情侣同框; 투샷; two shot | CN | 커플; 두 사람; 상호작용; 구도 | Two people occupy the same frame at comfortable conversational distance, with their faces and shared gesture balanced across the composition. | look |
+| 七分身 | 七分身构图; 膝上构图; 니샷; knee shot | CN | 무릎 위; 의상 비율; 스트리트 | The frame cuts near the knees so the full coat or dress silhouette reads clearly while the expression stays close enough to notice. | look |
+| 低机位仰拍 | 低角度仰拍; 로우앵글 촬영; low-angle shot | CN | 낮은 카메라; 긴 다리; 하늘 배경 | The camera rests low near knee height angled upward, stretching the leg line and setting the head cleanly against sky or upper architecture. | look |
 
 ## JP
 
@@ -87,6 +95,10 @@ Camera 층에서 쓰는 원어 토큰 사전이다. 프레이밍·카메라 높�
 | 額縁構図 | 窓枠構図; 액자 구도; 프레임 속 프레임; frame within a frame | JP | 액자; 문틀; 창틀 | A window, arch or door opening works like a picture frame around the figure and gives the shot depth. | look |
 | 前ボケ | マエボケ; 手前ボケ; 전경 흐림; foreground blur | JP | 앞쪽 흐림; 꽃 프레임 | Blurred leaves, flowers or lights in the near foreground soften one edge of the frame and push the sharp subject back into depth. | look |
 | 余白 | 余白構図; 요하쿠; 여백; negative space | JP | 여백; 고요; 미니멀 | The subject fills a small part of the frame and the rest stays as plain wall, sky or water, leaving quiet empty space. | look |
+| ツーショット | 투샷; 2인 샷; two shot; 双人同框 | JP | 두 사람; 커플; 나란히; 거리 스냅 | Two people are framed together side by side or slightly angled toward each other, keeping both faces and their shared posture clearly visible. | look |
+| 引きの構図 | 히키노 코즈; 풀 롱 샷; wide environmental framing; 远景构图 | JP | 넓은 배경; 작은 인물; 거리 분위기 | The camera steps far back so the person reads small inside the street, coast or room, letting the surrounding space carry the mood. | look |
+| ニーショット | 니샷; 무릎 위 샷; knee shot; 七分身 | JP | 무릎 위; 코디; 전신과 상반신 사이 | Framed from the head down to the knees so the outfit silhouette and hand placement show clearly without losing facial detail. | look |
+| 俯瞰ショット | 후칸 샷; 부감 샷; high overhead shot; 俯拍全景 | JP | 높은 시점; 계단; 거리 패턴 | Shot from a high vantage point looking down at the subject and the pavement or floor pattern spreading out around them. | look |
 
 ## US
 
@@ -104,6 +116,14 @@ Camera 층에서 쓰는 원어 토큰 사전이다. 프레이밍·카메라 높�
 | Leading Lines | 리딩 라인; 유도선; 시선 유도선; 引导线 | US | 加州 골든아워; 캘리포니아 골든아워; California golden hour; 도로; 난간; 구도; 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰; 계단; 도시 | Road edges, rails or fence lines run across the frame toward the subject and lead the eye straight to her. | look |
 | Shallow Depth of Field | 얕은 심도; 셸로우 DOF; 아웃포커스; 浅景深; shallow focus | US | 加州 골든아워; 캘리포니아 골든아워; California golden hour; 보케; 도시; 구도; Kodak Gold 200; 코닥 골드 200; 柯达Gold 200; 회전목마 | A wide aperture keeps only the face sharp and melts the distant lights and scenery into large soft discs. | look |
 | Puddle Reflection | 퍼들 리플렉션; 물웅덩이 반사 구도; 물웅덩이 구도; puddle mirror shot; 水洼倒影构图 | US | 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰; 비 온 뒤; 물웅덩이; 반사; 구도 | The camera sits low over a wet street so a puddle mirrors the figure and the sky upside down below her feet. | look |
+| Close-Up | 클로즈업; 얼굴 클로즈업; tight face shot; 特写 | US | 얼굴 가득; 표정; 피부결 | The face fills almost the entire frame, bringing eyes, lashes, lips and natural skin texture forward while the background falls away. | look |
+| Full-Body Shot | 전신 샷; 풀샷; full-length shot; 全身镜头 | US | 머리부터 발끝; 전체 코디; 자세 | The entire body from head to shoes fits inside the frame with clean headroom and ground clearance so stance and silhouette read in full. | look |
+| Low-Angle Shot | 로우앵글; 낮은 앵글; worm's-eye tilt; 仰拍 | US | 아래에서 위로; 긴 비율; 하늘 | Placed below waist height and tilted upward, the lens lengthens the legs and frames the upper body against open sky or ceiling lines. | look |
+| High-Angle Shot | 하이앵글; 높은 앵글; elevated angle; 俯拍 | US | 위에서 아래로; 바닥 배경; 시선 올림 | Held above eye level and angled downward, the camera brings the eyes and forehead closer while showing the floor or street beneath. | look |
+| Dutch Angle | 더치 앵글; 기울어진 앵글; canted angle; 荷兰角 | US | 기울임; 긴장감; 스트리트 | The horizon and building verticals tilt noticeably off level, adding restless energy and movement to an otherwise still frame. | look |
+| Eye-Level Shot | 눈높이 샷; 아이레벨; straight-on eye level; 平视 | US | 수평 시선; 자연스러운 원근 | The lens sits level with the subject's eyes, keeping facial proportions natural and meeting the viewer on equal footing. | look |
+| Frame Within a Frame | 프레임 속 프레임; 액자 구도; doorway framing; 框架构图 | US | 문틀; 창틀; 깊이감 | A doorway, window sash or architectural arch surrounds the subject inside the outer border, concentrating attention on the lit interior. | look |
+| Rule of Thirds | 삼분할 구도; 3분할; off-center balance; 三分法构图 | US | 교차점; 여백; 균형 | The subject stands along a vertical third line rather than dead center, leaving open room on the opposite side for the gaze or setting. | look |
 
 ## FR
 

@@ -74,6 +74,18 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 빙글 돌기 | 한 바퀴 돌기; 빙글빙글; twirl; 转圈 | KR | 회전; 치맛자락; 움직임 | A spin caught mid-turn with the skirt or coat flaring and the hair swinging around the head. | look |
 | 손차양 | 손으로 햇빛 가리기; 손으로 눈 위 가리기; shading the eyes; 手搭凉棚 | KR | 햇빛; 이마 위 손 | One flat hand is raised above the brow to shade the eyes from the sun. | look |
 | 반측면 | 반측면 포즈; 45도 측면; 3/4 측면; three-quarter turn; 3/4侧颜 | KR | 45도; 얼굴 각도 | The face and shoulders turn into a three-quarter view, about forty-five degrees from the lens, with the far cheek slightly hidden and the eyes returned to the camera. | look |
+| 팔짱 끼기 | 팔짱 끼고 걷기; 커플 팔짱; linking arms; 挽手 | KR | 커플; 두 사람; 데이트; 걷기 | One person slips an arm through the crook of the other's elbow, shoulders close together as they walk or stand side by side. | look |
+| 어깨동무 | 어깨에 팔 두르기; 커플 어깨동무; arm around shoulder; 搭肩 | KR | 커플; 두 사람; 친밀함; 스냅 | One person drapes an arm loosely across the other's shoulders, pulling their upper bodies slightly inward in a relaxed shared stance. | look |
+| 마주 보고 웃기 | 서로 마주 보기; 마주 보고 미소; laughing face to face; 对视微笑 | KR | 커플; 두 사람; 대화; 자연스러움 | Two people turn toward each other at close range, faces angled in profile or three-quarter view as both share a candid laugh. | look |
+| 기대어 앉기 | 어깨에 기대기; 커플 기대어 앉기; leaning head on shoulder; 靠肩坐 | KR | 커플; 두 사람; 벤치; 카페; 휴식 | Seated side by side, one person rests their head or temple lightly against the other's shoulder with relaxed hands in their lap. | look |
+| 우산 함께 쓰기 | 한 우산 같이 쓰기; 커플 우산; sharing an umbrella; 相合伞 | KR | 커플; 두 사람; 비; 우산; 거리 | Two people stand close under a single umbrella held slightly tilted between them, shoulders nearly touching to stay out of the rain. | look |
+| 이마 맞대기 | 이마 대고 눈 감기; 커플 이마 맞대기; foreheads touching; 额头相抵 | KR | 커플; 두 사람; 클로즈업; 친밀함 | Two faces come close in side profile with foreheads gently touching and eyes lowered or softly closed, hands resting near each other's coat or cheek. | look |
+| 커피잔 두 손으로 감싸기 | 머그컵 두 손으로 잡기; 컵 감싸 쥐기; cupping a warm mug | KR | 카페; 겨울; 손동작; 아늑함 | Both palms wrap around a warm ceramic mug or paper cup held near chest height, elbows resting lightly on the table or tucked close. | look |
+| 창밖 바라보기 | 창밖 멍하니 보기; 창가 시선; gazing out the window; 望窗外 | KR | 창가; 카페; 기차; 사색 | Seated or standing beside a window with the chin slightly turned toward the glass, eyes resting on the street or sky outside rather than the camera. | look |
+| 머리 귀 뒤로 넘기기 | 머리카락 귀 뒤로 넘기기; 귀 뒤로 쓸어 넘기기; tucking hair behind ear; 撩头发 | KR | 손동작; 옆선; 자연스러움 | One hand lifts softly to brush loose strands of hair behind the ear, opening the cheek and jawline toward the light. | look |
+| 코트 깃 여미기 | 옷깃 여미기; 코트 카라 잡기; holding coat collar; 拢衣领 | KR | 겨울; 바람; 코트; 거리 | One hand gathers the wool coat lapels together near the collarbone against a chill breeze, shoulders slightly drawn in. | look |
+| 책장 넘기기 | 책 넘기기; 페이지 넘기기; turning a book page; 翻书 | KR | 카페; 서점; 독서; 손동작 | Head tilted gently down over an open paperback, fingertips lifting the corner of a page mid-turn while the other hand holds the spine steady. | look |
+| 손목시계 보기 | 시계 확인하기; 시간 확인 포즈; checking wristwatch; 看手表 | KR | 거리; 약속; 기다림; 도시 | One forearm rises toward chest height with the sleeve pulled back slightly as the gaze drops to check the wristwatch face. | look |
 
 ## CN
 

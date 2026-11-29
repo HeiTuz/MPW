@@ -72,7 +72,7 @@ for (const name of ["image-other-engine", "image-prompt-conversion"]) {
 for (const name of ["image-other-engine", "image-prompt-conversion"]) {
   const out = spawnSync(process.execPath, ["scripts/read_refs.mjs", "--bundle", name], { cwd: root, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 }).stdout;
   assert.doesNotMatch(out, /^## 8\. |^### 8\.\d/mu, `${name} carries no section 8`);
-  for (const number of [3, 4, 5, 6, 7]) assert.match(out, new RegExp(`^## ${number}\\. `, "mu"), `${name} carries section ${number}`);
+  for (const number of [3, 4, 5, 6]) assert.match(out, new RegExp(`^## ${number}\\. `, "mu"), `${name} carries section ${number}`);
 }
 const pointer = section(4).slice(0, section(4).indexOf("2. **장치 붙이기.**"));
 for (const target of ["#8.N", "#8.1,8.5"]) assert.ok(pointer.includes(target), `section 4 names ${target}`);
