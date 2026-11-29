@@ -35,7 +35,7 @@
 A waist-up studio profile portrait of a woman standing at a workbench in front of a plain gray wall, in a navy canvas jacket and holding a closed notebook.
 
 ## Identity Reference
-If a model reference is provided, the woman in this photo is that model: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
 단발머리 — Dark brown hair cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
@@ -91,7 +91,7 @@ focus — The face and the notebook are sharp, and the bench edge in the foregro
 A waist-up studio profile portrait of a woman standing at a workbench in front of a plain gray wall, in a navy canvas jacket and holding a closed notebook.
 
 ## Identity Reference
-If a model reference is provided, the woman in this photo is that model: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
 단발머리 — Dark brown hair cut to the jaw with a soft side part, one side tucked behind the ear so the jawline shows.
@@ -149,7 +149,7 @@ focus — The face and the notebook are sharp, and the bench edge in the foregro
 단색 회색 벽 앞 작업대에서 남색 캔버스 재킷을 입고 닫힌 노트를 든 성인 여성의 허리 위 인물 사진. 스튜디오 프로필 페이지용이다.
 
 ## 인물 참조
-참조가 있으면 사진의 여성은 그 모델이고, 얼굴형과 이목구비만 가져와 장면의 표정·각도·빛에 맞추며 피부색은 그 모델 그대로 둔다. 헤어·메이크업 등은 프롬프트를 따른다. 없으면 얼굴이 작고 콧대가 또렷하며 턱선이 깨끗하고 피부가 맑고 흰 22세 동아시아 여성이다. 어느 쪽이든 머리가 작고 어깨선이 수평이며 목이 긴 7.5등신 비율이다.
+첨부한 이미지가 있으면 사진의 여성은 첨부한 이미지의 인물이고, 얼굴형과 이목구비만 가져와 장면의 표정·각도·빛에 맞추며 피부색은 그 모델 그대로 둔다. 헤어·메이크업 등은 프롬프트를 따른다. 없으면 얼굴이 작고 콧대가 또렷하며 턱선이 깨끗하고 피부가 맑고 흰 22세 동아시아 여성이다. 어느 쪽이든 머리가 작고 어깨선이 수평이며 목이 긴 7.5등신 비율이다.
 
 ## 헤어와 메이크업
 단발 — 짙은 갈색 머리를 턱선 길이로 자르고 옆가르마를 탔으며, 한쪽은 귀 뒤로 넘겨 턱선이 드러난다.
@@ -205,7 +205,7 @@ focus — The face and the notebook are sharp, and the bench edge in the foregro
 단색 회색 벽 앞 작업대에서 남색 캔버스 재킷을 입고 닫힌 노트를 든 성인 여성의 허리 위 인물 사진. 스튜디오 프로필 페이지용이다.
 
 ## 인물 참조
-참조가 있으면 사진의 여성은 그 모델이고, 얼굴형과 이목구비만 가져와 장면의 표정·각도·빛에 맞추며 피부색은 그 모델 그대로 둔다. 헤어·메이크업 등은 프롬프트를 따른다. 없으면 얼굴이 작고 콧대가 또렷하며 턱선이 깨끗하고 피부가 맑고 흰 22세 동아시아 여성이다. 어느 쪽이든 머리가 작고 어깨선이 수평이며 목이 긴 7.5등신 비율이다.
+첨부한 이미지가 있으면 사진의 여성은 첨부한 이미지의 인물이고, 얼굴형과 이목구비만 가져와 장면의 표정·각도·빛에 맞추며 피부색은 그 모델 그대로 둔다. 헤어·메이크업 등은 프롬프트를 따른다. 없으면 얼굴이 작고 콧대가 또렷하며 턱선이 깨끗하고 피부가 맑고 흰 22세 동아시아 여성이다. 어느 쪽이든 머리가 작고 어깨선이 수평이며 목이 긴 7.5등신 비율이다.
 
 ## 헤어와 메이크업
 단발 — 짙은 갈색 머리를 턱선 길이로 자르고 옆가르마를 탔으며, 한쪽은 귀 뒤로 넘겨 턱선이 드러난다.
