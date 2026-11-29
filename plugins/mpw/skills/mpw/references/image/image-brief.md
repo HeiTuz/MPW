@@ -38,15 +38,14 @@
 | 자리 | 쓰는 말 |
 |---|---|
 | 위치·방향·수량·크기·관계, 자세·동작, 조건과 지시, 그 밖의 묘사(색, 빛의 방향과 결과), Finish 문장 | 영어 |
-| 표정의 기색 | 한국어 낱말·구절(JP·CN 장면은 그 말, US·FR은 영어). 시선이 닿는 곳은 영어 |
-| 사진 용어(Optics·Camera), 질감·마감·빛의 느낌, Identity 문단 | [fixed-lines.md](fixed-lines.md) §문장 속 낱말(`gently lifted 暗部`) |
+| 표정의 기색, 사진 용어(Optics·Camera), 질감·마감·빛의 느낌, Identity 문단 | 한·중·일 가운데 가장 정확한 원어([fixed-lines.md](fixed-lines.md) §문장 속 낱말). 시선이 닿는 곳은 영어 |
 
-1. **가져다 쓴다.** 문장 안의 원어는 사전 토큰, 쓰기로 한 룩 카드의 줄, fixed-lines.md의 고정 문장과 낱말 표, 사용자 말에서만 가져오고, 그 밖은 즉석에서 번역하지 않고 영어로 쓴다. 줄 머리는 사전에 행이 없어도 그 문화권에서 그 뜻으로 쓰인다고 확실히 아는 이름이면 원어로 쓴다(`マウンテンパーカー`, `ネオン街`). 뜻이나 쓰임을 모르면 지어내지 않고 영어다. 프랑스어 등 그 밖의 문화권은 사전 토큰만.
-2. **이름은 빠짐없이 원어로.** 장면의 장소·옷·소품·머리·화장·포즈·표정·빛마다 사전을 찾아 행이 있으면 **줄 머리를 그 토큰으로** 쓴다(`プリーツスカート`, `ビニール傘`, `立ち姿`). 어디에나 있는 옷·물건도 원어 이름으로 부른다. 줄 머리의 언어는 장면의 문화가 정한다(일본 거리면 일본어, 단서가 없으면 한국어 행 먼저, [fixed-lines.md](fixed-lines.md) §문화권 고르기). 문장 안에서는 줄 머리로 부른 것과 다른 문화에 고유한 것을 그 이름으로 부르고(`a 立领 and 盘扣`, 한옥 장면의 `文庫本`), 곁들여 말하는 재료·색·일반 사물(velvet, marble, a water glass)만 영어로 둔다.
+1. **가져다 쓴다.** 문장 안의 원어는 사전 토큰, 쓰기로 한 룩 카드의 줄, fixed-lines.md의 고정 문장과 낱말 표, 사용자 말에서만 가져오고, 그 밖은 즉석에서 번역하지 않고 영어로 쓴다. 줄 머리는 사전에 행이 없어도 그 뜻으로 널리 쓰이는 한·중·일 이름이면 원어로 쓴다(`マウンテンパーカー`, `ネオン街`). 뜻이나 쓰임을 모르면 지어내지 않고 영어다. 프랑스어 등 그 밖의 언어는 사전 토큰만.
+2. **이름은 문화권 없이 가장 정확한 한·중·일 원어로.** 장면의 지역·문화권(KR/CN/JP/US/FR)에 얽매이지 않고, 장소·옷·소품·머리·화장·포즈·표정·빛·광학·카메라의 **섹션 핵심 키워드(줄 머리)와 문장 속 낱말**을 한·중·일 가운데 이미지 모델이 그 뉘앙스를 가장 정확하게 알아보는 원어로 자유롭게 혼용한다. 영어는 문장 뼈대와 곁들이는 재료·색·일반 사물(velvet, marble, a water glass)에만 두고, 새 인물 사진은 원어 줄 머리 **50% 이상**과 **한·중·일 스크립트 중 최소 2종 이상(한글·한자·가나)** 혼용을 기본으로 한다.
 3. **한 물건 한 이름.** 원어로 부른 것은 첫 줄부터 Finish까지 그 이름으로 부르고 영어 일반명사(`the book`)나 다른 원어(`茶碗`)로 바꾸지 않는다. 꾸밈말이 붙은 토큰(`紫砂盖碗`)은 물건 이름(`盖碗`)으로 불러도 되고, 그 토큰 줄의 문장은 모습을 풀어 써도 된다. 이름은 §4 슬롯 표에서 정한다.
-4. **양.** 원어는 세지 않고 길이(§1)만 본다. 넘치면 영어 구절을 1항의 출처와 `references/image/fixed-lines.md#압축 낱말`의 같은 뜻 원어로 바이트가 줄 때만 바꾼다. 문화색이 뚜렷한 원어(이름, 표정 구절, 그 말이어야 그 느낌이 나는 문장 속 낱말 空気感·물광·やわらかい影 류)는 바이트가 늘어도 두고 문화색 없는 자리에서 줄인다. 사진 용어 표와 압축 낱말은 바이트가 가장 적은 칸(같으면 장면 칸, 비면 단서 없음), 질감·빛 표는 장면 칸을 쓴다. 영어 자리와 2항의 재료·색·사물은 영어로 두고 장면 사실은 빼지 않는다. 문장마다 영어 뼈대를 남기고 첫 줄은 층에서 쓴 이름만 쓴다. 띄어 쓴 원어 구절(낱말 셋 이상)은 Expression(표정 구절)과 Style(줄 머리 룩을 푼 구절)에만, 줄마다 하나까지다.
+4. **양.** 원어는 세지 않고 길이(§1)만 본다. 넘치면 영어 구절을 1항의 출처와 `references/image/fixed-lines.md#압축 낱말`의 같은 뜻 원어로 바이트가 줄 때만 바꾼다. 문화색이 뚜렷한 원어(이름, 표정 구절, 空気感·물광·やわらかい影 류)는 바이트가 늘어도 두고 문화색 없는 자리에서 줄인다. 영어 자리와 2항의 재료·색·사물은 영어로 두고 장면 사실은 빼지 않는다. 문장마다 영어 뼈대를 남기고 첫 줄은 층에서 쓴 이름만 쓴다. 띄어 쓴 원어 구절(낱말 셋 이상)은 Expression(표정 구절)과 Style(줄 머리 룩을 푼 구절)에만, 줄마다 하나까지다.
 5. **겹쳐 쓰지 않는다.** 줄 머리가 물건·질감·빛의 원어 이름이면 뒤 문장은 위치나 물리적 모습부터 쓴다. 예: `留白 — A small cup sits at lower left; bare paper fills the upper two thirds.` 영어 별칭은 검색에만 쓴다.
-6. 장면과 다른 문화권의 빛·공기 이름도 뜻이 맞으면 쓴다(홍콩 밤거리의 `雨の夜`). 일부 수정은 원문 언어 그대로(§7), 전체 정제는 §11이다.
+6. 어떤 장면에서든 빛·공기·질감·표정·소품에 가장 잘 맞는 한·중·일 원어를 자유롭게 섞어 쓴다(서울 카페의 `木漏れ日`·`高光`, 뉴욕 거리의 `촉촉피부`·`空気感`). 일부 수정은 원문 언어 그대로(§7), 전체 정제는 §11이다.
 
 ## 3. 층 고르기
 
@@ -322,7 +321,7 @@ unchanged — Keep the room, the sofa's shape and position, the window light dir
 
 인물, 참조 없이 기본 인물(요청: 가을 성수동 카페 앞에서 찍은 패션 스냅, 전신):
 ```text
-A clean digital street-style photograph: a woman pausing outside a converted red-brick café in 성수동 on an autumn afternoon, a stone-beige trench open over a charcoal skirt, shot full-length.
+A clean digital street-style photograph: a woman pausing outside a converted red-brick café in 성수동 on an autumn afternoon, a stone-beige 트렌치 코트 open over a charcoal skirt, shot full-length.
 
 ## Identity Reference
 If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old Korean woman with a 청순 face: 순한 이목구비, 작은 얼굴, 오똑한 콧대, a clean 턱선 and 맑고 흰 쿨톤 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
@@ -336,39 +335,39 @@ long hair — Dark brown hair falls straight past the shoulders, tucked behind t
 lips and cheeks — A sheer coral-pink lip tint with a little gloss at the center of the lower lip, and a diffuse rose blush that fades into the cheeks with no visible edge.
 
 ## Expression
-off-lens gaze — Her eyes rest on a point just past the lens to the lower right, the lids relaxed.
+시선 회피 — Her eyes rest on a point just past the lens to the lower right, the lids relaxed.
 옅은 미소 — 입꼬리가 살짝 올라간다 on one side while the rest of the face stays calm, as if someone just called her name.
 
 ## Outfit
-oversized trench — A stone-beige cotton gabardine trench cut wide through the shoulders, worn open, the belt hanging loose at both sides and the hem swinging just below the knee.
-knit and skirt — An ivory fine-gauge knit tucked into a charcoal wool midi skirt; the knit has a soft 무광 surface and the skirt falls in straight, heavy folds.
-shoes and bag — Black leather loafers with a low heel, and a small black leather shoulder bag pressed under the left arm.
+트렌치 코트 — Stone-beige cotton gabardine cut wide through the shoulders, worn open, the belt hanging loose at both sides and the hem swinging just below the knee.
+미디 스커트 — An ivory fine-gauge knit tucked into a charcoal wool skirt; the knit has a soft 무광 surface and the wool falls in straight, heavy folds.
+로퍼 — Black leather with a low heel, paired with a small black leather shoulder bag pressed under the left arm.
 
 ## Legwear
 30D charcoal tights — Semi-sheer charcoal tights let the skin tone show faintly over the shins and knees, while the sides of the calves read darker where the fabric is seen at an angle.
-matte finish — The tights have a soft matte surface, with only a faint highlight line running down the front of each shin.
+무광 마감 — The tights have a soft sheen-free surface, with only a faint highlight line running down the front of each shin.
 
 ## Props and nails
 아아 — Dark coffee and faceted ice show through the clear cup in her right hand at hip height. Fine beads of condensation wet her fingertips.
 시럽 네일 — Short almond nails in a translucent blush jelly that shows the pale nail bed, each topped with a thick 물광 coat that catches one small highlight.
 
 ## Pose
-weight shift — Her weight rests on the right leg, the left knee bends slightly and the left foot turns out, so the hips tilt into a gentle S-line.
+짝다리 — Her weight rests on the right leg, the left knee bends slightly and the left foot turns out, so the hips tilt into a gentle S-line.
 hands — The right hand holds the cup; the left hand hooks under the bag strap at chest height.
-turn — The shoulders face three-quarters to the camera's left while the head turns back toward the lens.
+반측면 — The shoulders face three-quarters to the camera's left while the head turns back toward the lens.
 
 ## Style
 꾸안꾸 — The whole look reads as put together without effort: neutral colors, clean lines, plain unbranded pieces and nothing that looks newly bought.
-palette — Stone beige, ivory, charcoal and black, warmed only by the red brick behind her.
+低饱和 — Stone beige, ivory, charcoal and black, warmed only by the red brick behind her.
 
 ## Scene
 성수동 — A Seoul neighborhood where old red-brick factories became cafés: the wall behind her is weathered red brick with patched gray mortar, and a black steel-framed glass door sits at the right edge.
 sidewalk — Gray paving stones with a few fallen ginkgo leaves near her feet and an empty wooden bench beside the door.
 
 ## Light
-late-afternoon sun — Low autumn sun from camera left skims across the brick so each brick edge throws a small shadow; it lights the left side of her face and the trench, and the right side falls into soft shadow.
+늦은 오후 빛 — Low autumn sun from camera left skims across the brick so each brick edge throws a small shadow; it lights the left side of her face and the coat, and the right side falls into soft shadow.
 brick bounce — Warm light reflected off the wall fills the shadow side of the coat with a faint orange tint.
-highlights — The sun turns the ice in the cup bright and puts a small white catchlight in each eye.
+창문 캐치라이트 — The sun turns the ice in the cup bright and puts a small white catchlight in each eye.
 
 ## Optics
 clean digital color — Natural color with gently lifted 暗部, and 高光 on the trench that roll off smoothly instead of 过曝 to white.
@@ -401,7 +400,7 @@ face clear — The near side is tucked behind her right ear so the eye, brow and
 豆沙唇 — A muted rosy-brown 哑光 lip with a softly blurred edge and no gloss.
 
 ## Expression
-惆怅 — The inner brows lift a little and the eyes look far off, the lips pressed lightly together.
+惆怅 — The inner brows lift a little and 눈빛이 아련하다 as she looks far off, the lips pressed lightly together.
 far gaze — Her eyes are fixed on something at the far end of the street to frame right, not on the lens, as if waiting for someone who is late.
 
 ## Outfit

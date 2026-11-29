@@ -54,9 +54,9 @@ export const CODE_REGISTRY = Object.freeze({
   mixLine: { code: "mix/line", severity: { native: "warning", assembled: null }, intent: "Flag a layer line with no English frame, or a spaced original-language phrase outside Expression and Style or twice in one line (image-brief.md §2)." },
   mixUnlisted: { code: "mix/unlisted", severity: { native: "warning", assembled: null }, intent: "Flag original-language words that no lexicon row, look card or fixed-lines.md carries." },
   mixRenamed: { code: "mix/renamed", severity: { native: "warning", assembled: null }, intent: "Flag one thing called by two names: another alias on a different line, or an English gloss introducing the token’s own description." },
-  mixCulture: { code: "mix/culture", severity: { native: "warning", assembled: null }, intent: "Flag a photo term from the other culture's column of fixed-lines.md (白飛び in a KR or CN scene) unless it is shorter than the scene column's word in the same row (高光 in a JP scene), the culture read from the Finish tokens, or from the language of the line heads and sentence words when there are none. Also flag a person photo whose Finish heads are only the US·FR row in a KR, CN or JP scene (references/image/production.md)." },
+  mixCulture: { code: "mix/culture", severity: { native: "warning", assembled: null }, intent: "Flag a person photo whose Finish heads are only the US·FR English row instead of KR/CN/JP original-language tokens, or French-only line heads inside a KR/CN/JP mixed prompt. Cross-mixing among KR, CN and JP is freely allowed (image-brief.md §2.1, references/image/production.md)." },
   mixDropped: { code: "mix/dropped", severity: { native: "warning", assembled: "warning" }, intent: "With --source: flag original-language names of the layer prompt that are missing from its flattened form for another engine, or replaced by another alias of the same dictionary row." },
-  mixThin: { code: "mix/thin", severity: { native: "warning", assembled: null }, intent: "Flag a KR, CN or JP photo prompt that barely mixes: no Finish layer in a person photo prompt, an owner (한복, 고궁) called without any of its part names in the original language, few original-language line heads, no photo term (either column) in Optics or Camera, or no expression word in Expression. For --engine seedream, midjourney and soul (one paragraph, no line heads): a person photo in a KR, CN or JP scene with fewer than three original-language words (engine-levers.md §3)." },
+  mixThin: { code: "mix/thin", severity: { native: "warning", assembled: null }, intent: "Flag a person photo prompt that barely mixes KR/CN/JP with English regardless of scene culture: no Finish layer, an owner (한복, 고궁) called without any of its part names, fewer than 50% original-language line heads, fewer than two KR/CN/JP scripts mixed (Hangul, Han, Kana), no photo term in Optics or Camera, or no expression word in Expression. For --engine seedream, midjourney and soul: a person photo with fewer than three original-language words or fewer than two KR/CN/JP scripts (excluding single-language Chinese prompts and Nano Banana)." },
   pickOne: { code: "phrasing/pick-one", severity: { native: "warning", assembled: "warning" }, intent: "Flag wording that hands the choice to the model: the author writes one value and leaves no option list in the prompt." },
   poseOptions: { code: "coherence/pose-options", severity: { native: "warning", assembled: "warning" }, intent: "Flag a Pose layer that lists alternative poses (numbered or bulleted lines, or two posture words joined by or) instead of one pose." },
   engineBrand: { code: "coherence/engine-brand", severity: { native: "warning", assembled: "warning" }, intent: "Flag a film stock brand name in a Soul prompt, which draws the film border." },
@@ -999,87 +999,77 @@ function inspectMix(result, instruction) {
     emit(result, CODE_REGISTRY.mixRenamed, `One thing is called by two names: ${[...new Set(renamed)].slice(0, 3).join(" | ")}`, { hint: "Keep the original-language name. Replace its English gloss with what is visible: position, extent, surface or light (image-brief.md §2.1)." });
   }
   inspectParts(result, sections, lines, first, instruction, sources);
-  // One photo-term column a prompt: the Finish tokens name the culture row (KR, CN or 단서 없음 the KR·CN column, JP the JP column); US·FR tokens, nothing is read.
-  // No Finish tokens at all (no Finish layer, or slot-name heads) and not a drawn or 3D medium: the language of the line heads and sentence words names the column instead (proseCulture), so the checks below still run.
   const groups = new Set(lines.filter((item) => item.section === "Finish").map((item) => sources.finish.get(mixKey(item.head))).filter(Boolean));
   const finishLines = lines.filter((item) => item.section === "Finish");
   const person = sections.some((section) => section.name === "Identity Reference");
-  const sceneParts = sections.filter((section) => section.name === "Scene").flatMap((section) => section.lines);
-  const sceneLines = sceneParts.join(" ");
-  const identity = sections.filter((section) => section.name === "Identity Reference").flatMap((section) => section.lines).join(" ");
-  let own = groups.size ? (groups.size === 1 && !groups.has("LATIN") ? [...groups][0] : null)
-    : NOT_PHOTO.test(first) ? null : proseCulture(lines, first, sceneLines, sources);
-  // The places below are read first: the E check and, in a KR, CN or JP prompt, the other side's line heads (西日 in a Korean palace, 旗袍 in a Tokyo street) both need them.
-  const asian = new Set(["KR", "CN", "JP"]);
-  // fixed-lines.md §문화권 고르기: a place that mixes KR·CN and JP (한옥에 차린 純喫茶) or names no culture takes the 단서 없음 row, and no side's head is the other's then.
-  // The place is read from the scene-lexicon tokens of the first line and the Scene layer; a place that names no culture is trusted only when the Identity paragraph says so (East Asian).
-  // A mixed place passes both columns' heads whatever the Identity row says.
-  const sideOf = (rows) => { const sets = rows.map((row) => row.culture.filter((culture) => asian.has(culture))); return !sets.length || sets.some((set) => !set.length) ? null : sets.every((set) => set.every((culture) => culture === "JP")) ? "JP" : sets.every((set) => !set.includes("JP")) ? "KRCN" : null; };
-  const sceneText = [first, ...sceneParts].join("\n");
-  // Each scene-lexicon token named there gives its side (a spaced Hangul run glued to a Han or kana word, 純喫茶처럼 꾸민 한옥 카페에서, or a token with a describing word after it, 경복궁 회랑, is read from the trailing and the leading word runs of the chunk); only kind "place" rows (한옥 카페, 純喫茶, 商店街) make a place mixed, while items (창살, 通行人) still show that the place has a culture.
-  const placed = chunksOf(unquote(sceneText)).flatMap((chunk) => { const words = chunk.split(/ +/u); const read = (spans) => spans.flatMap((span) => { const key = mixKey(span.join(" ")); return [key, ...particleStems(key)]; }).map((key) => (sources.rowsByToken.get(key) ?? []).filter((row) => row.slug === "scene")).find((rows) => sideOf(rows)) ?? []; return [...read(words.map((_, from) => words.slice(from))), ...read(words.map((_, to) => words.slice(0, words.length - to)))]; });
-  const sides = (kind) => new Set(placed.filter((row) => !kind || row.kind === kind).map((row) => sideOf([row])).filter(Boolean));
-  // Finish heads that are only the US·FR row would switch every check below off. In a person photo that is the wrong row when the first line or Scene names a KR, CN or JP place (a lexicon place row or
-  // a place name; a person's culture, Korean woman, is no place), or names no place and the Identity is the East Asian row, unless the scene names a place outside KR·CN·JP or, for the East Asian row alone,
-  // carries any capitalized name (fixed-lines.md §문화권 고르기). It warns once and reads the rest by that place's column (no place: KR·CN). A place on both sides of KR·CN and JP is left unread.
-  if (person && groups.size === 1 && groups.has("LATIN") && !NOT_PHOTO.test(first) && !elsewhere(`${first} ${sceneLines}`, sources)) {
-    const places = new Set([...sides("place"), ...[...`${first} ${sceneLines}`.matchAll(ASIAN_PLACE)].map((match) => (JP_PLACE.test(match[0]) ? "JP" : "KRCN"))]);
-    const column = places.size === 1 ? [...places][0] : !places.size && /\bEast Asian\b/u.test(identity) && !properNoun(first, sceneParts) ? "KRCN" : null;
-    if (column) {
-      emit(result, CODE_REGISTRY.mixCulture, `The Finish line heads are the US·FR row in a ${places.size ? "KR, CN or JP place" : "no-cue East Asian"} prompt.`, { hint: "Take the Finish tokens from the row of the scene's culture in fixed-lines.md §문화권 고르기 (no KR, CN or JP place: the KR row), unless the scene names a place outside KR·CN·JP (image-brief.md §3)." });
-      own = column;
-    }
+  const sceneLines = sections.filter((section) => section.name === "Scene").flatMap((section) => section.lines).join(" ");
+  const hasCjkFinish = [...groups].some((g) => g !== "LATIN");
+  const isPhotoPrompt = !NOT_PHOTO.test(first);
+  // Person photos always mix KR/CN/JP with English regardless of scene culture; Finish heads that are only US·FR English warn once.
+  if (person && groups.size === 1 && groups.has("LATIN") && isPhotoPrompt) {
+    emit(result, CODE_REGISTRY.mixCulture, "The Finish line heads use only the US·FR English row in a person photo prompt.", { hint: "Use KR, CN or JP Finish tokens from fixed-lines.md ## Finish so the prompt stays in the KR/CN/JP+English mix (image-brief.md §2.1)." });
   }
   // Finish heads that are slot names (closer, realism, anti-cg) instead of the culture row's tokens: the prompt was written without the fixed-lines.md rows at all.
   if (person && finishLines.length && !groups.size) {
-    emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages: the Finish line heads (${finishLines.slice(0, 3).map((item) => item.head).join(" | ")}) are not the culture row's tokens.`, { hint: "Pick the culture row in fixed-lines.md §문화권 고르기 (no cue: the KR row) and use its Finish tokens, Identity paragraph and §문장 속 낱말 column; name what is in the frame with lexicon tokens at the line heads (image-brief.md §2.1)." });
+    emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages: the Finish line heads (${finishLines.slice(0, 3).map((item) => item.head).join(" | ")}) are not the culture row's tokens.`, { hint: "Use KR, CN or JP Finish tokens from fixed-lines.md ## Finish and mix original-language tokens freely across layers (image-brief.md §2.1)." });
   }
   // image-brief.md §3: a photo always ends in Finish; only a machine contract (2,000 characters, so the layers are trimmed, §1) or a drawn or 3D medium leaves it out.
-  const photo = sections.some((section) => /^(?:Optics|Camera)$/u.test(section.name ?? "")) && !NOT_PHOTO.test(first);
+  const photo = sections.some((section) => /^(?:Optics|Camera)$/u.test(section.name ?? "")) && isPhotoPrompt;
   if (person && photo && !sections.some((section) => section.name === "Finish") && result.surface !== "s1" && result.length.codepoints > CONTRACT_LIMIT) {
-    emit(result, CODE_REGISTRY.mixThin, "A person photo prompt has no Finish layer, so its closer, realism and anti-cg line heads (the culture row's tokens) are missing.", { hint: "End with ## Finish: the three lines of the scene's culture row in fixed-lines.md ## Finish, unless the contract limit or a drawn or 3D medium leaves it out (image-brief.md §3)." });
+    emit(result, CODE_REGISTRY.mixThin, "A person photo prompt has no Finish layer, so its closer, realism and anti-cg line heads are missing.", { hint: "End with ## Finish using KR, CN or JP tokens from fixed-lines.md ## Finish, unless the contract limit or a drawn or 3D medium leaves it out (image-brief.md §3)." });
   }
-  if (own) {
-    const other = own === "JP" ? "KRCN" : "JP";
-    // The other column's word is fine when it has fewer UTF-8 bytes than the scene column's word of the same row (a length-limited prompt takes the shortest word, image-brief.md §2.1 rule 4); equal is not.
-    const shorter = (key) => (sources.photo.rows.get(key) ?? []).some((pair) => pair[other] === key && (!pair[own] || Buffer.byteLength(key) < Buffer.byteLength(pair[own])));
-    const wrong = lines.flatMap((item) => item.chunks).filter((chunk) => { const key = mixKey(chunk); return sources.photo[other].has(key) && !sources.photo[own].has(key) && !shorter(key); });
-    if (wrong.length) emit(result, CODE_REGISTRY.mixCulture, `Photo terms from the ${other === "JP" ? "JP" : "KR·CN"} column in a ${own === "JP" ? "JP" : "KR·CN"} prompt: ${[...new Set(wrong)].slice(0, 5).join(" | ")}`, { hint: "Take the photo terms from the column of the scene's culture in fixed-lines.md §문장 속 낱말 (the one its Finish tokens come from), or a word of the other column only when it is shorter in the same row, or write them in English." });
-    // French tokens belong to French scenes only (image-brief.md §2.1): a line head whose every lexicon row is FR does not go in a KR, CN or JP prompt.
+  // French-only lexicon line heads are flagged when used in a KR/CN/JP mixed prompt that is not a French scene.
+  if ((hasCjkFinish || cjkScripts(unquote(instruction)).length > 0) && !/\b(?:paris|seine|france|french|lyon|marseille|provence|montmartre)\b/iu.test(`${first} ${sceneLines}`)) {
     const french = lines.filter((item) => item.section !== "Finish").map((item) => item.head)
       .filter((head) => { const rows = sources.rowsByToken.get(mixKey(head)) ?? []; return rows.length && rows.every((row) => row.culture.length === 1 && row.culture[0] === "FR"); });
-    if (french.length) emit(result, CODE_REGISTRY.mixCulture, `French tokens in a ${own === "JP" ? "JP" : "KR·CN"} prompt: ${[...new Set(french)].slice(0, 5).join(" | ")}`, { hint: "French tokens go only in a French scene. Search the scene's own culture first (find_tokens --culture KR, or JP, CN) and write the head in English when it has no row." });
-    const unread = sides("place").size === 2 || (!sides().size && /\bEast Asian\b/u.test(identity));
-    const aside = unread ? [] : lines.filter((item) => item.section !== "Finish").map((item) => item.head).filter((head) => {
-      const rows = sources.rowsByToken.get(mixKey(head)) ?? [];
-      return rows.length && rows.every((row) => { const cultures = row.culture.filter((culture) => asian.has(culture)); return cultures.length && (own === "JP" ? !cultures.includes("JP") : cultures.every((culture) => culture === "JP")); });
-    });
-    if (aside.length) emit(result, CODE_REGISTRY.mixCulture, `${other === "JP" ? "JP" : "KR·CN"} tokens in a ${own === "JP" ? "JP" : "KR·CN"} prompt: ${[...new Set(aside)].slice(0, 5).join(" | ")}`, { hint: "Search the scene's own culture first (find_tokens --culture KR, or JP, CN) and write the head in English when it has no row." });
-    // The mix is the point of the prompt (image-brief.md §2.1): with or without a look card, most line heads are lexicon tokens and the Optics, Camera and Expression sentences carry table words.
+    if (french.length) emit(result, CODE_REGISTRY.mixCulture, `French tokens in a non-French mixed prompt: ${[...new Set(french)].slice(0, 5).join(" | ")}`, { hint: "French-only tokens go in French scenes; pick KR, CN or JP tokens freely for general mixing (image-brief.md §2.1)." });
+  }
+  // Free KR/CN/JP+English mixing check (regardless of scene culture):
+  // - At least 50% of non-Finish line heads must be original-language tokens (when body has >= 8 lines).
+  // - At least two of the three KR/CN/JP scripts (Hangul, Han, Kana) must appear in the prompt.
+  // - Optics/Camera must carry a photo term and Expression must carry an expression word.
+  if (person && isPhotoPrompt) {
     const body = lines.filter((item) => item.section !== "Finish");
     const nativeHeads = body.filter((item) => NATIVE_CHAR.test(item.head)).length;
     const inSection = (pattern) => body.filter((item) => pattern.test(item.section));
     const optics = inSection(/^(?:Optics|Camera)$/u);
     const expression = inSection(/^Expression$/u);
+    const scripts = cjkScripts(unquote(instruction));
     const thin = [];
-    if (body.length >= 8 && nativeHeads * 3 < body.length) thin.push(`${nativeHeads} of ${body.length} line heads are original-language tokens`);
+    if (body.length >= 8 && nativeHeads * 2 < body.length) thin.push(`${nativeHeads} of ${body.length} line heads are original-language tokens (under 50%)`);
+    if (scripts.length < 2) thin.push(`only ${scripts.length} KR/CN/JP script(s) used (${scripts.join(", ") || "none"}; need at least 2 of Hangul/Han/Kana)`);
     if (optics.length && !optics.some((item) => item.chunks.some((chunk) => sources.photo.rows.has(mixKey(chunk)) || sources.photo.compress.has(mixKey(chunk))) || sources.photo.rows.has(mixKey(item.head)) || sources.photo.compress.has(mixKey(item.head)))) thin.push("no photo term in Optics or Camera");
     if (expression.length && !expression.some((item) => item.chunks.length || NATIVE_CHAR.test(item.head))) thin.push("no expression word in Expression");
-    if (person && thin.length) emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages: ${thin.join("; ")}.`, { hint: "Name what is in the frame at the line heads in the scene's language: the lexicon token when find_tokens has a row, and without a row the everyday name people there use (린넨 팬츠, 선글라스, 카디건 / マウンテンパーカー, デニムスカート). Put photo terms from the scene's column of fixed-lines.md §문장 속 낱말 into the Optics and Camera sentences, and an expression word into Expression (image-brief.md §2.1)." });
+    if (thin.length) emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages: ${thin.join("; ")}.`, { hint: "Keep English as the sentence frame and freely choose the most accurate KR, CN or JP tokens across layers (at least 50% original-language line heads and at least 2 of Hangul/Han/Kana), with photo terms in Optics/Camera and expression words in Expression (image-brief.md §2.1)." });
   }
 }
 
+const SCRIPT_HANGUL = /\p{Script=Hangul}/u;
+const SCRIPT_HAN = /\p{Script=Han}/u;
+const SCRIPT_KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+function cjkScripts(text) {
+  const found = [];
+  if (SCRIPT_HANGUL.test(text)) found.push("Hangul");
+  if (SCRIPT_HAN.test(text)) found.push("Han");
+  if (SCRIPT_KANA.test(text)) found.push("Kana");
+  return found;
+}
+
 // engine-levers.md §3 keeps original-language names inside the English sentences of these engines' paragraphs (Nano Banana's cell limits them, so it is not read).
-// A one-paragraph prompt has no line heads to count, so only the original-language words in the text are: a person in a KR, CN or JP scene with fewer than three is the flattening this rule exists to stop.
+// Regardless of scene culture, a person photo must keep at least 3 original-language words and at least 2 KR/CN/JP scripts (single-language Chinese prompts start with Han and are skipped).
 const MIX_ENGINES = new Set(["seedream", "midjourney", "soul"]);
 const PERSON_WORD = /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|lad(?:y|ies)|she|he|her|his)\b/iu;
-// Only a person's culture ("Korean woman") or a KR, CN, JP place counts; a bare adjective ("Japanese selvedge denim" in Paris) does not.
-const ASIAN_SCENE = new RegExp(`\\b(?:(?:korean|chinese|japanese)\\s+(?:\\w+\\s+){0,2}?(?:wom[ae]n|m[ae]n|girls?|boys?|lad(?:y|ies)|models?|students?|persons?|people)|${ASIAN_PLACE_WORDS}|wong kar-wai)\\b`, "iu");
 function inspectEngineMix(result, instruction) {
-  if (!MIX_ENGINES.has(result.engine) || !PERSON_WORD.test(instruction) || !ASIAN_SCENE.test(instruction)) return;
-  const chunks = chunksOf(unquote(instruction));
-  if (chunks.length >= 3) return;
-  emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages: ${chunks.length} original-language word(s) in a ${result.engine} person photo prompt (fewer than three).`, { hint: "Keep the English sentence frame and leave the names, expression words, photo terms and texture or light words in their original language instead of translating them (engine-levers.md §3, image-brief.md §2.1)." });
+  const firstSentence = instruction.trim().split(/[.!?\n]/u)[0] ?? "";
+  if (!MIX_ENGINES.has(result.engine) || !PERSON_WORD.test(instruction) || NOT_PHOTO.test(firstSentence) || /^\p{Script=Han}/u.test(instruction.trim())) return;
+  const cleaned = unquote(instruction);
+  const chunks = chunksOf(cleaned);
+  const scripts = cjkScripts(cleaned);
+  const reasons = [];
+  if (chunks.length < 3) reasons.push(`${chunks.length} original-language word(s) (fewer than three)`);
+  if (scripts.length < 2) reasons.push(`only ${scripts.length} KR/CN/JP script(s) (${scripts.join(", ") || "none"}; need at least 2 of Hangul/Han/Kana)`);
+  if (!reasons.length) return;
+  emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages in a ${result.engine} person photo prompt: ${reasons.join("; ")}.`, { hint: "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely (at least 3 words and 2 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1)." });
 }
 
 // engine-levers.md §3 ("펴는 것은 모양이지 원어가 아니다") and §4 step 3: the flattened prompt keeps the original-language names of the layer prompt it was made from.

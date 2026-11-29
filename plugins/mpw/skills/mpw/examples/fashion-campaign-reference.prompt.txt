@@ -1,15 +1,15 @@
-A vertical autumn fashion campaign photo of a woman walking across a stone plaza in a belted stone-beige trench coat.
+A vertical autumn fashion campaign photo of a woman walking across a stone plaza in a belted stone-beige 트렌치 코트.
 
 ## Identity Reference
 If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Attachments
 image 1 — Image 1 is the model photo and gives only the 얼굴형 and 이목구비.
-image 2 — Image 2 is the trench coat product photo and gives the coat's color, cut and details.
+image 2 — Image 2 is the 트렌치 코트 product photo and gives the coat's color, cut and details.
 
 ## Hair and makeup
-loose updo — Her dark hair is pulled back loosely into a low twist, with a few soft strands falling at the temples and one longer strand moving in the wind.
-natural makeup — A sheer, soft matte base with a faint satin glow only on the cheekbones, and a muted rose lip color with a soft powdery edge.
+로우 번 — Her dark hair is pulled back loosely into a low twist, with a few soft strands falling at the temples and one longer strand moving in the wind.
+꾸안꾸 메이크업 — A sheer, soft matte base with a faint satin glow only on the cheekbones, and a muted rose lip color with a soft powdery edge.
 毛流眉 — The brows are brushed up and filled in a soft brown-gray; a thin brown liner and a single coat of mascara define the lashes without making the eyes heavy.
 애교살 — A soft pearly band under the lower lashes with a faint shadow line beneath it.
 로즈 블러셔 — A diffuse dusty-rose blush sits high on the cheeks and fades out with no visible edge.
@@ -19,26 +19,26 @@ natural makeup — A sheer, soft matte base with a faint satin glow only on the 
 시선 회피 — The head turns slightly toward her shoulder with the chin level while she looks past the lens.
 
 ## Outfit
-trench coat — The trench coat from image 2, belted and open at the collar, in cotton gabardine with a fine diagonal twill and a soft matte surface.
-under layers — A cream fine-gauge knit under the coat with a plain neckline, and dark straight wool trousers that fall to the ankle.
-coat details — The coat keeps its color, double-breasted button layout, epaulettes, storm flap, belt buckle and cuff straps exactly as in image 2.
-shoes and bag — Black leather loafers with a low heel, and a small structured black leather bag carried in the left hand.
+트렌치 코트 — The coat from image 2, belted and open at the collar, in cotton gabardine with a fine diagonal twill and a soft matte surface.
+이너 니트 — A cream fine-gauge knit under the coat with a plain neckline, and dark straight wool trousers that fall to the ankle.
+코트 디테일 — The coat keeps its color, double-breasted button layout, epaulettes, storm flap, belt buckle and cuff straps exactly as in image 2.
+가죽 로퍼 — Black leather loafers with a low heel, paired with a small structured black leather bag carried in the left hand.
 
 ## Legwear
-ankle socks — Thin black cotton socks show for a few centimeters between the trouser hem and the loafers, with a soft matte weave and no pattern.
+발목 양말 — Thin black cotton socks show for a few centimeters between the trouser hem and the loafers, with a soft matte weave and no pattern.
 
 ## Props and nails
-bag — The black bag has a smooth leather surface with a single soft highlight along its top edge; its handle sits in the left hand.
+가죽 크로스백 — The structured black bag has a smooth leather surface with a single soft highlight along its top edge; its handle sits in the left hand.
 시럽 네일 — Short rounded nails in a soft sheer beige gloss that catches one small highlight each.
 
 ## Pose
 워킹샷 — She walks across the plaza mid-stride, with the back hem and belt ends swinging with the step so the coat's length and flare read clearly.
-arms — The right arm swings loose, with the hand half closed, and the left carries the bag close to the hip.
-posture — The shoulders stay level and the chest open, and the front foot lands heel first with the toes pointing slightly out.
+팔 스윙 — The right arm swings loose, with the hand half closed, and the left carries the bag close to the hip.
+바른 자세 — The shoulders stay level and the chest open, and the front foot lands heel first with the toes pointing slightly out.
 
 ## Style
-quiet luxury — An understated autumn look: structured outerwear, clean tonal layers and plain pieces that read as well made rather than loud.
-palette — Stone beige, cream, charcoal and black, warmed only by the late sun on the stone.
+老钱风 — An understated autumn look: structured outerwear, clean tonal layers and plain pieces that read as well made rather than loud.
+低饱和 — Stone beige, cream, charcoal and black, warmed only by the late sun on the stone.
 
 ## Scene
 stone plaza — A pale stone plaza with a smooth honed surface stretches to the edges of the frame, with fine joint lines and a few fallen leaves.

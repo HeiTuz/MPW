@@ -45,35 +45,24 @@ has("A natural-light photograph of a woman at a window seat.\n\n## Expression\ns
 lacks("A natural-light photograph of a woman at a window seat.\n\n## Expression\n멍때리기 — Her eyes rest on the window, 눈빛이 멍하고 차가운, as if she forgot the cup.\ngaze — She looks past the lens.", "mix/unlisted");
 // Exact copy in quotes is the photo's or the user's text, not mixed-in words.
 lacks("A natural-light photograph of a small shop front.\n\n## Scene\nshop sign — A white board over the door reads \"営業中\" in small black letters, the only text in the frame.\nchalkboard — A stand by the door reads \"오늘의 커피\" in chalk.", "mix/unlisted");
-// One photo-term column a prompt, read from the Finish tokens: another column's word is fine only when it is shorter in the same row (高光 for an empty JP cell), 白飛び in a KR prompt is longer than 过曝.
+// Free KR/CN/JP mixing: photo terms and line heads from KR, CN and JP can be mixed freely across any scene culture without triggering mix/culture.
 const finish = (realism, cg) => `\n\n## Finish\n${realism} — Ultra-realistic 8K photographic detail.\n${cg} — A real photograph, never an illustration, 3D render or CGI.`;
 const optics = (word) => `A natural-light photograph of a woman by a window.\n\n## Optics\nclean color — Natural color with ${word} on the shirt that roll off smoothly.\nfocus — Her face is sharp.`;
+const count = (text, code) => codes(text).filter((item) => item === code).length;
 lacks(optics("高光") + finish("高精細", "実写"), "mix/culture");
-has(optics("白飛び") + finish("극사실", "실사 촬영"), "mix/culture");
+lacks(optics("白飛び") + finish("극사실", "실사 촬영"), "mix/culture");
 lacks(optics("高光") + finish("극사실", "실사 촬영"), "mix/culture");
 lacks(optics("最暗部") + finish("高精細", "実写"), "mix/culture");
-
-// No Finish layer: the culture is read from the language of the line heads and sentence words, then from place cues, so the other mix checks still run.
-const count = (text, code) => codes(text).filter((item) => item === code).length;
 lacks(optics("高光"), "mix/culture");
-// A lead of three decides: line heads and sentence words in one language against a single token of the other.
 const light = (...heads) => "\n\n## Light\n" + heads.map((head) => `${head} — Soft low sun.`).join("\n");
-has(optics("白飛び").replace("clean color", "깨끗한 색").replace("focus —", "초점 —") + light("노을빛", "그림자", "역광"), "mix/culture");
+lacks(optics("白飛び").replace("clean color", "깨끗한 색").replace("focus —", "초점 —") + light("노을빛", "그림자", "역광"), "mix/culture");
 lacks(optics("高光").replace("clean color", "自然な色").replace("focus —", "ピント —") + light("西日", "木漏れ日", "逆光"), "mix/culture");
-// One Japanese head in a Paris scene is not a JP prompt, so its French head is not out of place.
+// French tokens are fine in a Paris scene, and flagged in a non-French KR/CN/JP mixed prompt.
 lacks("A street photograph of a young woman on the Seine embankment in Paris.\n\n## Outfit\nデニムジャケット — A snow-washed denim jacket.\n\n## Pose\nAdossée à la vitrine — Her back rests against a bookshop window.", "mix/culture");
-// One Han chunk and one kana chunk tie, so the place decides; with no place cue nothing is read.
-const tied = optics("高光 and 白飛び");
-lacks(tied, "mix/culture");
-lacks(tied.replace("a woman by", "a woman in Tokyo by"), "mix/culture");
-has(tied.replace("a woman by", "a woman in Seoul by"), "mix/culture");
-// JP-column photo terms are the JP scene's own cue: with no Finish and no place cue they still decide the culture, so the KR·CN word 广角 is caught.
-has("A natural-light photograph of a young woman by a window.\n\n## Identity Reference\nThe same young woman as in the reference photo, her face kept exactly.\n\n## Optics\nピント — Her face is sharp with soft 背景のボケ behind her and no 白飛び on the shirt.\n逆光 — Low sun from behind through a 广角 view of the room.\n\n## Expression\ncalm — Her eyes rest on the window.", "mix/culture");
-// A length-limited prompt takes the shortest word of the row: a shorter other-column word passes, an equal one (广角 and 広角) and an English-less line do not.
+has("A street photograph of a young woman in Seoul.\n\n## Pose\nAdossée à la vitrine — Her back rests against a bookshop window." + finish("극사실", "실사 촬영"), "mix/culture");
 const jp = finish("高精細", "実写");
 lacks(optics("过曝 and 噪点") + jp, "mix/culture");
-lacks(optics("过曝 and 噪点") + jp, "mix/thin");
-has(optics("广角") + jp, "mix/culture");
+lacks(optics("广角") + jp, "mix/culture");
 lacks("A natural-light photograph of a woman by a window.\n\n## Optics\n高光 — Soft 高光 and 暗部, 过曝 and 死黑 and 白平衡 and 噪点 on the shirt.\nfocus — Her face is sharp." + jp, "mix/line");
 has("A natural-light photograph of a woman by a window.\n\n## Optics\nfocus — 高光と暗部と過曝と黒つぶれと白平衡のバランスを取る。" + jp, "mix/line");
 
@@ -89,56 +78,27 @@ const noFinishWarning = (text) => checkText(text, { profile: "native", surface: 
 assert.ok(noFinishWarning(noFinish) && !noFinishWarning(short), "under the 2,000-character contract ceiling no Finish layer is asked");
 assert.ok(!noFinishWarning(noFinish.replace("A warm late-afternoon telephoto photograph", "A watercolor illustration")), "a drawn medium needs no Finish");
 
-// A drawn medium with no Finish layer has no photo column to read; a part of the owner's layer and culture (立领 for 旗袍) satisfies it though its first tag names no owner;
-// a line head that is only the other side's word (西日, a Japanese head, in a Korean scene) is flagged.
-assert.equal(count(noFinish.replace("A warm late-afternoon telephoto photograph", "An anime illustration"), "mix/culture"), 0, "no culture column for a drawn medium");
-assert.equal(count(noFinish, "mix/culture") - count(noFinish.replace("西日", "sunset glow"), "mix/culture"), 1, "a Japanese head in a Korean scene");
-// 문화권 줄 머리 검사는 장소를 읽는다 (fixed-lines.md §문화권 고르기): 섞인 장소(kind place 행이 KR·CN과 JP 양쪽)는 Identity 행과 상관없이 줄 머리를 보지 않고, 장소가 문화권이 없으면 East Asian Identity만 건너뛴다.
-const jpHeads = (text) => checkText(text, { profile: "native", surface: "s3", engine: "gpt-image" }).warnings.filter((item) => item.code === "mix/culture" && /^JP tokens in a KR·CN/u.test(item.message)).length;
-const place = (text, line) => text.replace("palace courtyard —", line + "\npalace courtyard —");
-const hanok = "한옥 카페 — An open-sky courtyard with wooden verandas around gravel and stones.";
-const cafe = "純喫茶 — A deep wine-red velvet bench and a small round marble table sit across the hall.";
-const korean = place(noFinish.replace(/## Identity Reference[\s\S]*?(?=## Hair)/u, ""), hanok);
-const eastAsian = place(noFinish.replace("create a new person suited to the scene.", "a 22-year-old East Asian woman with 小脸 and a clean 턱선."), hanok);
-assert.equal(jpHeads(korean), 1, "a Korean place with a Japanese head");
-assert.equal(jpHeads(place(korean, cafe)), 0, "no person, KR·CN and JP place rows: a mixed place");
-assert.equal(jpHeads(eastAsian), 1, "a Korean place with an East Asian row does not excuse a Japanese head");
-assert.equal(jpHeads(noFinish.replace("create a new person suited to the scene.", "a 22-year-old East Asian woman with 小脸 and a clean 턱선.")), 1, "the fixture's own 경복궁 회랑 head (a token and a describing word) reads as a Korean place");
-assert.equal(jpHeads(place(eastAsian, "通行人 — A few passers-by walk past behind her.")), 1, "a Japanese item row is no mixed place");
-assert.equal(jpHeads(place(eastAsian, cafe)), 0, "the same with a Japanese place row: mixed");
-assert.equal(jpHeads(place(eastAsian, cafe).replace("East Asian woman", "Korean woman")), 0, "a mixed place passes both columns' heads under a single-culture Identity row too");
+// KR/CN/JP heads mix freely (西日 in a Korean palace passes), while French-only heads in non-French prompts still warn; part-name checks still apply.
+assert.equal(count(noFinish, "mix/culture"), 1, "only the French head Main en visière warns in noFinish");
+assert.equal(count(noFinish.replace("西日", "sunset glow"), "mix/culture"), 1, "removing Japanese head leaves French head warning unchanged");
 const qipao = "A natural-light photograph of a woman in a qipao.\n\n## Outfit\n旗袍 — A fitted ivory silk sheath with a high 立领.";
 assert.equal(count(qipao, "mix/thin"), 0, "a part of the same layer and culture is enough");
 assert.equal(count(qipao.replace("立领", "stand collar"), "mix/thin"), 1, "no part name at all");
 
-// Finish heads that are only the US·FR row switch the other checks off, so a person photo with a KR, CN or JP cue or the East Asian Identity row gets one warning for it,
-// unless the scene names a place outside KR·CN·JP (a US or FR scene row of the lexicon, or a capitalized place after in, at, on or near).
-const wrongRow = (text) => checkText(text, { profile: "native", surface: "s3", engine: "gpt-image" }).warnings.filter((item) => item.code === "mix/culture" && /US·FR row/u.test(item.message)).length;
+// Person photos require KR/CN/JP Finish tokens (US/FR English Finish row warns regardless of scene culture), >=50% original-language line heads, and >=2 KR/CN/JP scripts.
+const wrongRow = (text) => checkText(text, { profile: "native", surface: "s3", engine: "gpt-image" }).warnings.filter((item) => item.code === "mix/culture" && /US·FR English row/u.test(item.message)).length;
 const portrait = (first, who, finishHeads = ["photograph", "photorealistic", "real photograph"]) => `${first}\n\n## Identity Reference\nIf none is provided, she is a 22-year-old ${who} woman with a clean jawline. In either case she has 7.5-head proportions.\n\n## Finish\n${finishHeads.map((head) => `${head} — A real photograph.`).join("\n")}`;
-const frenchHeads = ["Photographie", "photoréaliste", "prise de vue réelle"];
 assert.equal(wrongRow(portrait("A studio headshot of a woman.", "East Asian")), 1, "East Asian row with the US Finish row");
 assert.equal(wrongRow(portrait("A natural-light photograph of a woman in Seoul.", "Korean")), 1, "a Korean place with the US Finish row");
-assert.equal(wrongRow(portrait("A natural-light photograph of a woman in Paris.", "East Asian", frenchHeads)), 0, "a Paris scene takes the French Finish row");
-assert.equal(wrongRow(portrait("A natural-light photograph of an East Asian woman in New York.", "East Asian")), 0, "a New York scene takes the US Finish row");
-assert.equal(wrongRow(portrait("A natural-light photograph of a woman on Fifth Avenue.", "East Asian")), 0, "a US lexicon place");
-assert.equal(wrongRow(portrait("A natural-light photograph of a woman.", "East Asian").replace("\n\n## Finish", "\n\n## Scene\nSoHo — A cast-iron street.\n\n## Finish")), 0, "a US scene row in the Scene layer");
-assert.equal(wrongRow(portrait("A studio headshot of a woman.", "American")), 0, "no KR, CN or JP cue and no East Asian row");
-assert.equal(wrongRow(portrait("A studio headshot of a woman.", "East Asian", ["실사", "극사실", "실사 촬영"])), 0, "the KR Finish row");
-// The check is sure or silent: a KR, CN or JP place (lexicon place row or a place name, not a person's culture) fires it; a plain word that merely contains a lexicon name, a film name after in or on,
-// or any capitalized name beside the East Asian row does not switch it off or on wrongly.
-const withScene = (text, scene) => text.replace("\n\n## Finish", `\n\n## Scene\n${scene}\n\n## Finish`);
-assert.equal(wrongRow(portrait("A nicely lit photograph of a woman in Seoul.", "Korean")), 1, "nicely holds no lexicon name");
-assert.equal(wrongRow(withScene(portrait("A photograph of a woman.", "Korean"), "한옥 카페 — An open-sky courtyard with wooden verandas.")), 1, "a Korean place row, courtyard is no place");
-assert.equal(wrongRow(portrait("A photograph of a woman in Seoul in Kodak Gold tones.", "Korean")), 1, "a film name after in is no place outside KR·CN·JP");
-assert.equal(wrongRow(portrait("A photograph of a woman in her London flat.", "East Asian")), 0, "a capitalized name beside the East Asian row stays silent");
-assert.equal(wrongRow(portrait("A photograph of a woman walking a Paris street.", "East Asian")), 0, "a Paris street stays silent");
-assert.equal(wrongRow(portrait("A photograph of a woman shot in Kodak Gold.", "East Asian")), 0, "a film name stays silent too: sure or silent");
-assert.equal(wrongRow(withScene(portrait("A photograph of a woman.", "Japanese"), "下町 — Low wooden houses and narrow lanes.")), 1, "a Japanese place row");
-assert.equal(wrongRow(portrait("A photograph of a Korean woman against a wall.", "Korean")), 0, "a person's culture is no place");
-const koreanInTokyo = withScene(portrait("A natural-light photograph of a Korean woman walking down a Tokyo street.", "Korean"), "商店街 — A shopping street.").replace("\n\n## Scene", "\n\n## Outfit\nプリーツスカート — A pleated skirt.\n\n## Scene");
-const jpHeadWarnings = checkText(koreanInTokyo, { profile: "native", surface: "s3", engine: "gpt-image" }).warnings.filter((item) => /^JP tokens in a KR·CN/u.test(item.message)).length;
-assert.equal(wrongRow(koreanInTokyo), 1, "a Korean woman in Tokyo gets the one row warning");
-assert.equal(jpHeadWarnings, 0, "and is read in the JP column, so its Japanese heads pass");
+assert.equal(wrongRow(portrait("A natural-light photograph of a woman in New York.", "American")), 1, "even a New York person photo expects KR/CN/JP Finish under universal mixing");
+assert.equal(wrongRow(portrait("A studio headshot of a woman.", "East Asian", ["실사", "극사실", "실사 촬영"])), 0, "the KR Finish row passes");
+assert.equal(wrongRow(portrait("A studio headshot of a woman.", "American", ["写真", "高精細", "実写"])), 0, "the JP Finish row passes");
+
+// 50% line-head threshold and >=2 KR/CN/JP scripts check:
+const thinMessages = (text) => checkText(text, { profile: "native", surface: "s3", engine: "gpt-image" }).warnings.filter((item) => item.code === "mix/thin").map((item) => item.message);
+assert.ok(thinMessages(portrait("A studio headshot of a woman.", "East Asian", ["실사", "극사실", "실사 촬영"])).some((m) => /only 1 KR\/CN\/JP script/u.test(m)), "Hangul alone triggers <2 scripts");
+assert.ok(!thinMessages(portrait("A studio headshot of a woman.", "East Asian", ["실사", "극사실", "실사 촬영"]).replace("clean jawline", "clean 턱선, 小头")).some((m) => /KR\/CN\/JP script/u.test(m)), "Hangul + Han satisfies >=2 scripts");
+assert.ok(thinMessages(noFinish.replace("西日", "late sun").replace("85mm 人像", "telephoto")).some((m) => /under 50%/u.test(m)), "fewer than 50% original-language line heads triggers mix/thin");
 
 // A thing with part names (한복: 고름, 동정 …) called at a line head or in the first line but with none of the part names in the prompt gets one mix/thin;
 // a part name anywhere, or no Outfit layer for a clothes part, takes it away.
