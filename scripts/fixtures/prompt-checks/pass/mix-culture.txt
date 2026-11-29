@@ -1,11 +1,15 @@
-A natural-light photograph of a cat napping on the wooden 縁側 of an old Japanese country house.
+A natural-light portrait photograph of a woman standing beside a wooden window.
 
-## Cat
-curled sleep — A gray tabby sleeps curled on its side on the sunlit boards.
+## Identity Reference
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 7.5등신, 小头 over 直角肩 and 天鹅颈.
+
+## Expression
+옅은 미소 — 입꼬리가 살짝 올라간다 while the rest of the face stays calm.
 
 ## Optics
-wide look — A 广角 view keeps the whole veranda in the frame.
+自然光 — Soft daylight with gently lifted 暗部 and calm 高光.
 
 ## Finish
-写真 — The whole frame reads as a real natural-light photograph.
-実写 — A real photograph of a real cat on a real 縁側, never an illustration, 3D render or CGI.
+photograph — The whole frame reads as a real natural-light portrait photograph.
+photorealistic — Ultra-realistic 8K photographic detail: real pores on the skin and real grain in the wood.
+real photograph — A real person photographed by a window, never an illustration, 3D render or CGI.

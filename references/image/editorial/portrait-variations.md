@@ -45,27 +45,27 @@ If an attached image is provided, the woman in this photo is that person: take o
 lips and cheeks — A sheer coral-pink lip tint with a soft edge and a diffuse rose blush that fades into the cheeks with no visible edge.
 
 ## Expression
-off-lens gaze — Her eyes rest just past the lens, the lids relaxed and the brows level.
+시선 회피 — Her eyes rest just past the lens, the lids relaxed and the brows level.
 옅은 미소 — 입꼬리가 살짝 올라간다 while the rest of the face stays calm.
 
 ## Outfit
-canvas jacket — A navy cotton canvas jacket with a matte surface, worn open, with straight, heavy folds at the elbows.
+캔버스 재킷 — Navy matte cotton worn open, with straight, heavy folds at the elbows.
 흰 티셔츠 — Plain cotton sits flat against the collarbones under the jacket with a soft round neckline.
 
 ## Props and nails
-closed notebook — A closed black linen-bound notebook held against her left hip, its cover matte with a single pale edge of pages showing.
-short nails — Short rounded nails in a clear glossy coat that catches one small highlight each.
+노트 — A closed black linen-bound book held against her left hip, its cover matte with a single pale edge of pages showing.
+짧은 손톱 — Rounded tips in a clear glossy coat that catches one small highlight each.
 
 ## Pose
-weight shift — Her weight rests on the right leg, so the right shoulder sits slightly lower than the left.
-hands — The left hand holds the notebook; the right hand rests on the edge of the workbench.
+짝다리 — Her weight rests on the right leg, so the right shoulder sits slightly lower than the left.
+hands — The left hand holds the 노트; the right hand rests on the edge of the workbench.
 
 ## Style
-quiet workwear — The whole look reads as calm and practical: neutral colors, clean lines and plain unbranded pieces.
-palette — Navy, white and warm gray, with the brown of the bench as the only warm color.
+꾸안꾸 — The whole look reads as calm and practical: neutral colors, clean lines and plain unbranded pieces.
+低饱和 — Navy, white and warm gray, with the brown of the bench as the only warm color.
 
 ## Scene
-workbench — A worn wooden workbench with a few marks from use stands in front of a plain gray wall, with nothing else in the frame.
+작업대 — A worn wooden bench with a few marks from use stands in front of a plain gray wall, with nothing else in the frame.
 floor line — The wall meets a pale concrete floor at the bottom edge of the frame.
 
 ## Light
@@ -101,27 +101,27 @@ If an attached image is provided, the woman in this photo is that person: take o
 lips and cheeks — A sheer coral-pink lip tint with a soft edge and a diffuse rose blush that fades into the cheeks with no visible edge.
 
 ## Expression
-off-lens gaze — Her eyes rest just past the lens, the lids relaxed and the brows level.
+시선 회피 — Her eyes rest just past the lens, the lids relaxed and the brows level.
 옅은 미소 — 입꼬리가 살짝 올라간다 while the rest of the face stays calm.
 
 ## Outfit
-canvas jacket — A navy cotton canvas jacket with a matte surface, worn open, with straight, heavy folds at the elbows.
+캔버스 재킷 — Navy matte cotton worn open, with straight, heavy folds at the elbows.
 흰 티셔츠 — Plain cotton sits flat against the collarbones under the jacket with a soft round neckline.
 
 ## Props and nails
-closed notebook — A closed black linen-bound notebook held against her left hip, its cover matte with a single pale edge of pages showing.
-short nails — Short rounded nails in a clear glossy coat that catches one small highlight each.
+노트 — A closed black linen-bound book held against her left hip, its cover matte with a single pale edge of pages showing.
+짧은 손톱 — Rounded tips in a clear glossy coat that catches one small highlight each.
 
 ## Pose
-weight shift — Her weight rests on the right leg, so the right shoulder sits slightly lower than the left.
-hands — The left hand holds the notebook; the right hand rests on the edge of the workbench.
+짝다리 — Her weight rests on the right leg, so the right shoulder sits slightly lower than the left.
+hands — The left hand holds the 노트; the right hand rests on the edge of the workbench.
 
 ## Style
-quiet workwear — The whole look reads as calm and practical: neutral colors, clean lines and plain unbranded pieces.
-palette — Navy, white and warm gray, with the brown of the bench as the only warm color.
+꾸안꾸 — The whole look reads as calm and practical: neutral colors, clean lines and plain unbranded pieces.
+低饱和 — Navy, white and warm gray, with the brown of the bench as the only warm color.
 
 ## Scene
-workbench — A worn wooden workbench with a few marks from use stands in front of a plain gray wall, with nothing else in the frame.
+작업대 — A worn wooden bench with a few marks from use stands in front of a plain gray wall, with nothing else in the frame.
 floor line — The wall meets a pale concrete floor at the bottom edge of the frame.
 
 ## Light
