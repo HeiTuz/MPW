@@ -2,36 +2,66 @@
 """Tests for the offline behavioral response checker CLI."""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKER = ROOT / "scripts" / "check_behavioral_responses.py"
+SCRIPTS_DIR = ROOT / "scripts"
+CHECKER = SCRIPTS_DIR / "check_behavioral_responses.py"
+
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+_prev_dont_write_bytecode = sys.dont_write_bytecode
+sys.dont_write_bytecode = True
+try:
+    import check_behavioral_responses  # noqa: E402
+finally:
+    sys.dont_write_bytecode = _prev_dont_write_bytecode
 
 
 class BehavioralResponseCheckerTests(unittest.TestCase):
-    def run_checker(self, cases, responses, *, reviews=None):
+    def run_checker(self, cases, responses, *, reviews=None, via_subprocess=False):
         with tempfile.TemporaryDirectory() as directory:
             temporary = Path(directory)
             case_path = temporary / "cases.json"
             response_path = temporary / "responses.json"
             case_path.write_text(json.dumps(cases), encoding="utf-8")
             response_path.write_text(json.dumps(responses), encoding="utf-8")
-            command = [
-                sys.executable, str(CHECKER), "--cases", str(case_path),
+            argv = [
+                "--cases", str(case_path),
                 "--responses", str(response_path), "--model", "test-model",
                 "--revision", "r1",
             ]
             if reviews is not None:
                 review_path = temporary / "reviews.json"
                 review_path.write_text(json.dumps(reviews), encoding="utf-8")
-                command.extend(["--reviews", str(review_path)])
-            return subprocess.run(command, capture_output=True, text=True, check=False)
+                argv.extend(["--reviews", str(review_path)])
+            if via_subprocess:
+                return subprocess.run(
+                    [sys.executable, str(CHECKER), *argv],
+                    capture_output=True, text=True, check=False,
+                )
+            stdout_buffer = io.StringIO()
+            stderr_buffer = io.StringIO()
+            with contextlib.redirect_stdout(stdout_buffer), contextlib.redirect_stderr(stderr_buffer):
+                try:
+                    returncode = check_behavioral_responses.main(argv)
+                except SystemExit as exc:
+                    returncode = exc.code if isinstance(exc.code, int) else 2
+            return subprocess.CompletedProcess(
+                args=argv,
+                returncode=returncode,
+                stdout=stdout_buffer.getvalue(),
+                stderr=stderr_buffer.getvalue(),
+            )
 
     def report(self, result):
         self.assertIn(result.returncode, (0, 1, 3), result.stderr)
@@ -85,7 +115,7 @@ class BehavioralResponseCheckerTests(unittest.TestCase):
                 self.assertEqual("needs_review", self.report(result)["results"][0]["status"])
 
     def test_non_string_response_is_input_error(self):
-        result = self.run_checker([{"id": "a"}], [{"id": "a", "response": 4}])
+        result = self.run_checker([{"id": "a"}], [{"id": "a", "response": 4}], via_subprocess=True)
         self.assertEqual(2, result.returncode)
 
     def test_json_format_requires_whole_response_to_parse(self):
@@ -169,7 +199,8 @@ class BehavioralResponseCheckerTests(unittest.TestCase):
     def test_valid_mechanical_and_manual_pass_reports_metadata_and_counts(self):
         cases = [{"id": "a", "expected": "x"}]
         result = self.run_checker(cases, [{"id": "a", "response": "x"}],
-                                  reviews=[{"id": "a", "verdict": "pass", "reason": "matches"}])
+                                  reviews=[{"id": "a", "verdict": "pass", "reason": "matches"}],
+                                  via_subprocess=True)
         report = self.report(result)
         self.assertEqual(0, result.returncode)
         self.assertTrue(report["ok"])
@@ -231,21 +262,27 @@ class BehavioralResponseCheckerTests(unittest.TestCase):
 
 
     def test_committed_case_files_load_under_current_schema(self):
+        relatives = (
+            Path("scripts/fixtures/behavioral/cases.json"),
+            Path("scripts/fixtures/behavioral/image-planning.json"),
+            Path("scripts/fixtures/skill_behavior_cases.json"),
+        )
         with tempfile.TemporaryDirectory() as directory:
             empty = Path(directory) / "responses.json"
             empty.write_text("[]", encoding="utf-8")
-            for relative in (
-                Path("scripts/fixtures/behavioral/cases.json"),
-                Path("scripts/fixtures/behavioral/image-planning.json"),
-                Path("scripts/fixtures/skill_behavior_cases.json"),
-            ):
+
+            def check_committed(relative):
+                return relative, subprocess.run(
+                    [sys.executable, str(CHECKER), "--cases", str(ROOT / relative),
+                     "--responses", str(empty), "--model", "schema",
+                     "--revision", "r0"],
+                    capture_output=True, text=True, check=False,
+                )
+
+            with ThreadPoolExecutor(max_workers=len(relatives)) as pool:
+                outcomes = list(pool.map(check_committed, relatives))
+            for relative, result in outcomes:
                 with self.subTest(relative=str(relative)):
-                    result = subprocess.run(
-                        [sys.executable, str(CHECKER), "--cases", str(ROOT / relative),
-                         "--responses", str(empty), "--model", "schema",
-                         "--revision", "r0"],
-                        capture_output=True, text=True, check=False,
-                    )
                     self.assertEqual(3, result.returncode, result.stderr)
                     report = json.loads(result.stdout)
                     self.assertGreater(len(report["results"]), 0)

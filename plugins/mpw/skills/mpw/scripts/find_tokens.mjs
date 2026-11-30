@@ -931,11 +931,11 @@ export function drawRandom(results, count, pickIndex = randomInt) {
 
 // Two ways to read a called card, one line each: for writing a new image (outline, then the branch with its set and pair) and for extracting a prompt from a photo (facts, then the branch without pairs).
 const cardBlock = (cards) => (cards.length
-  ? `## Look card\n${cards.map((c) => `${c.title} [${c.axis}] — ${c.file}\nnew image: node scripts/read_look.mjs ${c.slug} --outline, then --branch <A|B|C|D> [--set S<n>] [--pair <n>]\nextract: node scripts/read_look.mjs ${c.slug} --facts, then --branch <A|B|C|D> --no-pairs`).join('\n')}\n(Read the card before the layer rows below. Use a scene set only when the request names its place or prop, not a city or a kind of place alone; the request beats the card. No shell: open the card file. New image: in the same message as read_look --outline, run node scripts/read_refs.mjs "references/image/image-brief.md#룩 카드" once. Extraction: image-brief §12.0.)\n\n`
+  ? `## Look card\n${cards.map((c) => `${c.title} [${c.axis}] — ${c.file}\nnew image: node scripts/read_look.mjs ${c.slug} --outline, then --branch <A|B|C|D> [--set S<n>] [--pair <n>]\nextract: node scripts/read_look.mjs ${c.slug} --facts, then --branch <A|B|C|D> --no-pairs`).join('\n')}\n(Read card before layers; request beats card. Use a scene set only when a specific place or prop is named, not a city or place type alone. No shell: open card file. New image: run node scripts/read_refs.mjs "references/image/image-brief.md#룩 카드" once with --outline. Extract: image-brief §12.0.)\n\n`
   : '');
 
-const candidateBlock = (candidates, called) => (candidates.length
-  ? `## Look card candidates\n(${called ? 'a card was named above, so read a candidate only as its second card.' : 'no card was named; if the request names no medium or look (a place name alone), write without a card.'} New image: read the first whose summary fits with \`node scripts/read_look.mjs <slug> --outline\` and, in the same message, \`node scripts/read_refs.mjs "references/image/image-brief.md#룩 카드"\` once; if none fits, write without a card. Photo extraction: a candidate is only a suggestion; check it with \`--facts\` only when the photo shows that medium's marks (image-brief §12.0), otherwise write without a card. [매체] cards name a film or camera, [장면] cards a place.)\n${candidates.map((c) => `- ${c.slug} · ${c.title} [${c.axis}, ${c.culture}] — ${c.summary}`).join('\n')}\n\n`
+const candidateBlock = (candidates) => (candidates.length
+  ? `## Look card candidates\n(no card was named; write without a card if the request names a place name alone or no summary fits. New image: read first fit with \`node scripts/read_look.mjs <slug> --outline\` + \`node scripts/read_refs.mjs "references/image/image-brief.md#룩 카드"\` once. Extract: check \`--facts\` only when the photo shows medium marks (image-brief §12.0). [매체]=film/camera, [장면]=place.)\n${candidates.map((c) => `- ${c.slug} · ${c.title} [${c.axis}, ${c.culture}] — ${c.summary}`).join('\n')}\n\n`
   : '');
 
 // --limit above 6 is the long listing, so the hint asks for at least 7.
@@ -944,10 +944,10 @@ const partBlock = (parts, more = 0) => (parts.length
   : '');
 
 // Rows are candidates for one image: the author picks the one that fits (image-brief.md slot table), so the prompt never carries the other rows or a choose-one line.
-export const ROWS_ARE_CANDIDATES = '(layer rows are candidates: for one image pick the row that fits and write it; leave the other candidates and any "choose one" wording out of the prompt. Keep the chosen name; describe its visible effect without repeating its translated alias.)';
+export const ROWS_ARE_CANDIDATES = '(layer rows are candidates: pick one fitting row per image, omit unused rows and "choose one" wording; keep the chosen name and write its visible effect without its alias.)';
 
 export function formatText(results, cards = [], candidates = [], { aliases = false } = {}, parts = [], more = 0) {
-  const head = cardBlock(cards) + candidateBlock(candidates, cards.length > 0);
+  const head = cardBlock(cards) + (cards.length ? '' : candidateBlock(candidates));
   if (results.every((l) => l.matches.length === 0) && !parts.length) {
     if (cards.length) return `${head}no layer rows matched; the card above carries the look.\n`;
     return `${head}no match in any layer. Use English tokens and sentences: original-language words come only from the lexicon, a look card, fixed-lines.md or the user (image-brief.md §2.1).\n`;
@@ -1030,7 +1030,7 @@ if (isMainModule()) {
       ({ layers: results, parts, more } = takeParts(results, opts.limit > 6 ? opts.limit : Math.min(opts.limit, PART_LIMIT), opts.terms));
       results = results.map((l) => ({ ...l, matches: l.matches.slice(0, opts.limit) }));
     }
-    const candidates = findLookCandidates(opts.terms, cards);
+    const candidates = opts.json || !cards.length ? findLookCandidates(opts.terms, cards) : [];
     process.stdout.write(opts.json ? JSON.stringify(formatJson(results, opts.terms, cards, candidates, parts, more)) + '\n' : formatText(results, cards, candidates, opts, parts, more));
   } catch (error) {
     console.error(`find_tokens: ${error.message}`);
