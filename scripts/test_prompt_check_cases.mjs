@@ -13,7 +13,7 @@ const validator = resolve(scripts, "check_prompt.mjs");
 const cases = JSON.parse(await readFile(resolve(fixtureRoot, "cases.json"), "utf8"));
 const coverageExceptions = {};
 const registryCodes = new Set(Object.values(CODE_REGISTRY).map((entry) => entry.code));
-assert.equal(registryCodes.size, 60);
+assert.equal(registryCodes.size, 75);
 const validatorSource = await readFile(validator, "utf8");
 for (const code of registryCodes) assert.equal(validatorSource.split(JSON.stringify(code)).length - 1, 1, code);
 assert.ok(validatorSource.split("\n").includes('const BANNED_MJ_FLAGS = ["no", "ar", "p", "stylize", "v", "sref", "seed"];'));

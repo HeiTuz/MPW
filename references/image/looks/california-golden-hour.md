@@ -20,7 +20,7 @@
 | figure | 한 사람이 빛 속에서 움직이거나 쉰다. 바람이 머리카락과 천을 한 방향으로 날린다. 정면 증명사진 자세 없음. 시선은 렌즈·해·먼 곳 중 하나 |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A 태평양 역광 (기본) | 해안 도로, 1번 국도, 절벽, 말리부, 서핑, 컨버터블, 바닷바람, 역광, 금빛 테두리, 스케이트보드, 베니스 비치, 보드워크, 해변, 바닷가, 바다 산책 | 낮은 해가 머리 뒤에서 금빛 테를 두르고 바다가 반짝인다. 플레어와 블룸이 번진다 | 滤镜 #001 #002 #003 #009 #010 #015, 05 #074 #080 |
 | B 사막 로드트립 | 사막, 조슈아 트리, 모하비, 66번 국도, 다이너, 솔턴 호수, 데스밸리, 먼지, 서부, 도로 여행, 자동차 여행, 황야 | 마른 공기에 먼지가 빛 줄기를 만들고 붉은 흙과 암석이 호박색으로 탄다 | 滤镜 #007 #013 #017 #019, 风格 #020 #022 #034 |
@@ -30,12 +30,12 @@
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
-| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | Iris 꼬리의 위·옆 입체광이 #001 #003 #080류 역광(얼굴은 그늘, 가장자리만 금빛)과 부딪혔다 |
-| catchlight | 카드 줄이 이긴다. 선글라스·감은 눈이면(세트 S4, `Ray-Ban Aviator`, `Sun-Worshipping Bliss`) 붙이지 않는다 | Iris는 모든 블록에 캐치라이트를 넣었는데 #008 #010 #014는 선글라스라 눈이 안 보인다 |
-| face-clear | 켠다. 끔: A의 Expression `Windswept Coastal Laugh`(가닥이 뺨을 가로지름), 쌍 1의 Pose(머리가 한쪽으로 흩날림. 쌍 1의 Camera 줄만 빌리면 켠다). 켠 채: A·B의 `Windswept Waves`·`Voluminous Curls`, 쌍 2의 머리를 뒤로 날리는 자세(얼굴 반대쪽으로 날림), S7의 젖은 머리. 다시 붙이지 않음: D의 `Slick Low Bun` | #001 #007 #013 #080의 바람머리가 이 룩의 특징인데 Iris 금지문(머리가 눈썹·눈을 가림)이 같은 프롬프트에 있었다 |
-| base, blush | D에서 카드 줄(`Dewy Makeup`, `Post-Workout Flush`)이 이긴다. A·B·C는 켠다 | #072 #083의 땀·선크림 광과 자연 홍조가 Iris 고정 메이크업과 겹쳤다 |
+| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | 기본 꼬리의 위·옆 입체광이 #001 #003 #080류 역광(얼굴은 그늘, 가장자리만 금빛)과 부딪혔다 |
+| catchlight | 카드 줄이 이긴다. 선글라스·감은 눈이면(세트 S4, `Ray-Ban Aviator`, `Sun-Worshipping Bliss`) 붙이지 않는다 | 원본은 모든 블록에 캐치라이트를 넣었는데 #008 #010 #014는 선글라스라 눈이 안 보인다 |
+| face-clear | 켠다. 끔: A의 Expression `Windswept Coastal Laugh`(가닥이 뺨을 가로지름), 쌍 1의 Pose(머리가 한쪽으로 흩날림. 쌍 1의 Camera 줄만 빌리면 켠다). 켠 채: A·B의 `Windswept Waves`·`Voluminous Curls`, 쌍 2의 머리를 뒤로 날리는 자세(얼굴 반대쪽으로 날림), S7의 젖은 머리. 다시 붙이지 않음: D의 `Slick Low Bun` | #001 #007 #013 #080의 바람머리가 이 룩의 특징인데 기본 금지문(머리가 눈썹·눈을 가림)이 같은 프롬프트에 있었다 |
+| base, blush | D에서 카드 줄(`Dewy Makeup`, `Post-Workout Flush`)이 이긴다. A·B·C는 켠다 | #072 #083의 땀·선크림 광과 자연 홍조가 기본 고정 메이크업과 겹쳤다 |
 | lip | C에서 카드 줄(`Classic Red Lip`)이 이긴다. 나머지는 켠다 | #014의 烈焰红唇과 고정문의 玫瑰裸色果冻唇이 한 프롬프트에 둘 다 있었다 |
-| grain | 카드의 grain 줄이 이긴다(B 줄은 입자가 거의 안 보이게 쓴다). 세트가 입자를 말하면 세트가 이긴다(S1 중간 입자, S2 Gold 200의 실제 입자). `Kodak Gold 200` stock 줄은 입자를 말하지 않는다 | #013(Ektar)과 #017(4x5)은 입자가 거의 없는데 고정 꼬리는 입자를 넣었다. Iris #001은 중간 입자, #003은 실제 필름 입자다 |
+| grain | 카드의 grain 줄이 이긴다(B 줄은 입자가 거의 안 보이게 쓴다). 세트가 입자를 말하면 세트가 이긴다(S1 중간 입자, S2 Gold 200의 실제 입자). `Kodak Gold 200` stock 줄은 입자를 말하지 않는다 | #013(Ektar)과 #017(4x5)은 입자가 거의 없는데 고정 꼬리는 입자를 넣었다. 원본 #001은 중간 입자, #003은 실제 필름 입자다 |
 | lens | 세트, 세트 없는 쌍 6·10, 갈래 Optics 렌즈 줄(A `Telephoto Compression`·D `Zeiss Planar 80mm f/2.8`)을 고른 쌍에서 끈다. 렌즈 줄 — 세트: 세트 Optics의 `<본체> + <렌즈>` 값(예: S1 `Leica M6 + Summilux 35mm f/1.4`)을 Optics 본체·렌즈 줄 한 줄로 쓴다. `stock` 줄에는 렌즈를 쓰지 않고 갈래의 Optics 렌즈 줄은 붙이지 않는다. 세트+쌍 6·10: 28mm대 광각 문구는 쓰지 않는다. 세트 없음+쌍 6·10: Optics `Zeiss Biogon 28mm f/2.8` 줄(Camera 줄은 거리만 말한다). 세트 없음+쌍 1~5, 7, 8, 9, 11, 12: 갈래의 Optics 렌즈 줄(A `Telephoto Compression`, D `Zeiss Planar 80mm f/2.8`)을 골랐으면 그 줄, 아니면 고정 몫 lens 줄. B·C의 `Zeiss Biogon 28mm f/2.8`은 이 쌍들에서 쓰지 않는다(고정 몫 lens 줄). 쌍 8은 Biogon의 deep focus와 심도가 반대라 Biogon 줄을 고르지 않고 고정 몫 lens 줄 | #009(43mm) #010 #018(28mm)에 50mm 무왜곡 꼬리가 같이 있어 렌즈가 둘이었다. 쌍 1(knee-high)·쌍 9(Plongée)와 렌즈 줄의 출처를 시험에서 추론해야 했다 |
 | framing | 켠다. 범위 — 쌍 6·7·10·11: 쌍 Camera가 말한 범위. 쌍 1·4·9·12: 머리부터 발끝(Pose가 낮은 몸을 말한다). 그 밖 쌍: 중심 층(고정 몫) | 나머지 쌍은 범위를 말하지 않고 Pose가 허리 위에서 보인다 |
 | ratio | 켠다. 사용자 비율이 없으면 3:4 세로(S3의 6x9는 2:3 세로) | 쌍은 비율을 정하지 않는다 |
@@ -147,7 +147,7 @@
 | B | grain | film grain — Grain stays very faint and even across the whole frame, barely visible even in the deepest shadows. |
 | A | highlight | Highlight Roll-off — Bright areas such as the low sun, white cloth and skin highlights fade gradually toward white with no hard clipped edge, the texture still readable in the brightest cloth. (S1 전용) |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 
 세트는 자기 Pose를 쓰고 같은 갈래의 쌍 Pose를 붙이지 않는다. 세트가 Camera를 말하지 않으면 쌍에서 Camera 줄만 빌리고, 어느 쌍의 Camera를 빌릴지는 세트 묶음의 `쌍` 값이 정한다.
 
@@ -185,4 +185,4 @@
 ## 출처
 Iris (noahvisualsx/Iris b83de4c, MIT, © 2026 noahvisuals): 美国/滤镜/01 #001–020, 美国/滤镜/05 #071–085, 美国/风格/01 #002 #004 #006 #013 #016, 美国/风格/02 #019–022 #034, 美国/拍照姿势/01 #001. 낱말과 구성은 참고했고 문장은 MPW용으로 새로 썼다. 라이선스 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
 
-S2의 카메라는 Iris #003 원문 `Canon Canonet QL17 G-III, 40mm f/1.7`(고정 40mm 렌즈의 G-III 모델)로 되돌렸다. 초대 Canonet QL17은 45mm f/1.7이라 `QL17 40mm`만 적으면 다른 기종이 된다. S7의 `中世纪现代主义平层别墅`는 미드센추리 모던 양식의 단층 주택이다.
+S2의 카메라는 원본 #003 `Canon Canonet QL17 G-III, 40mm f/1.7`(고정 40mm 렌즈의 G-III 모델)로 되돌렸다. 초대 Canonet QL17은 45mm f/1.7이라 `QL17 40mm`만 적으면 다른 기종이 된다. S7의 `中世纪现代主义平层别墅`는 미드센추리 모던 양식의 단층 주택이다.

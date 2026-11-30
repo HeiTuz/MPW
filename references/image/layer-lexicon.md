@@ -15,16 +15,16 @@
 <!-- lexicon-counts:start -->
 | 층 | 파일 | 행 수 | KR | CN | JP | US | FR |
 |---|---|---|---|---|---|---|---|
-| Optics | [lexicon/optics.md](lexicon/optics.md) | 527 | 44 | 59 | 195 | 184 | 45 |
-| Light | [lexicon/light.md](lexicon/light.md) | 333 | 64 | 79 | 59 | 86 | 45 |
-| Pose | [lexicon/pose.md](lexicon/pose.md) | 527 | 80 | 149 | 85 | 121 | 92 |
-| Outfit | [lexicon/outfit.md](lexicon/outfit.md) | 670 | 145 | 120 | 178 | 115 | 112 |
-| Legwear | [lexicon/legwear.md](lexicon/legwear.md) | 273 | 44 | 58 | 66 | 70 | 35 |
-| Style | [lexicon/style.md](lexicon/style.md) | 662 | 126 | 64 | 140 | 195 | 137 |
-| Hair and makeup | [lexicon/hair-makeup.md](lexicon/hair-makeup.md) | 527 | 104 | 127 | 113 | 113 | 70 |
-| Expression | [lexicon/expression.md](lexicon/expression.md) | 377 | 92 | 72 | 78 | 61 | 74 |
-| Props and nails | [lexicon/props-nails.md](lexicon/props-nails.md) | 650 | 88 | 127 | 183 | 133 | 119 |
-| Scene | [lexicon/scene.md](lexicon/scene.md) | 1178 | 221 | 221 | 249 | 280 | 207 |
+| Optics | [lexicon/optics.md](lexicon/optics.md) | 504 | 43 | 56 | 193 | 175 | 37 |
+| Light | [lexicon/light.md](lexicon/light.md) | 330 | 64 | 79 | 58 | 85 | 44 |
+| Pose | [lexicon/pose.md](lexicon/pose.md) | 507 | 79 | 130 | 85 | 121 | 92 |
+| Outfit | [lexicon/outfit.md](lexicon/outfit.md) | 670 | 145 | 121 | 178 | 115 | 111 |
+| Legwear | [lexicon/legwear.md](lexicon/legwear.md) | 262 | 44 | 49 | 65 | 70 | 34 |
+| Style | [lexicon/style.md](lexicon/style.md) | 615 | 111 | 61 | 136 | 175 | 132 |
+| Hair and makeup | [lexicon/hair-makeup.md](lexicon/hair-makeup.md) | 515 | 104 | 122 | 110 | 112 | 67 |
+| Expression | [lexicon/expression.md](lexicon/expression.md) | 362 | 89 | 71 | 74 | 56 | 72 |
+| Props and nails | [lexicon/props-nails.md](lexicon/props-nails.md) | 609 | 88 | 123 | 175 | 116 | 107 |
+| Scene | [lexicon/scene.md](lexicon/scene.md) | 1139 | 218 | 217 | 248 | 257 | 199 |
 | Camera | [lexicon/camera.md](lexicon/camera.md) | 126 | 28 | 30 | 25 | 20 | 23 |
 <!-- lexicon-counts:end -->
 

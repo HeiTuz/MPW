@@ -20,7 +20,7 @@
 | figure | 한 사람이 걷기, 앉아 읽기, 기대기 같은 일상 동작 중에 잡힌다. 렌즈를 슬쩍 보거나 먼 곳을 본다. 정면 증명사진 자세 없음 |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A Le moment décisif (기본) | 센강, 다리, 강변, 카페 테라스 신문, 몽마르트 계단, 광장 벤치, 낙엽, 바람, 롱코트, 낮 거리, 결정적 순간, 흐린 날, 산책, 공원 | 흐린 낮의 거리, Tri-X 400, 35mm 표준, 굵은 입자, 동작의 정점 | 滤镜 #076 #078 #080 #085 #087 |
 | B Nuit et pluie | 밤, 비, 웅덩이, 가로등, 촛불, 실루엣, 푸시 현상, 고감도, 델타 3200, 밤 거리, 비 오는 밤 | EI 1600~3200 푸시나 고감도 필름, 점광원 하나, 딱딱한 그림자, 거친 입자. stock 줄은 하나다: 가로등·비는 `Kodak Tri-X 400`, 촛불 식탁은 `Ilford Delta 3200`이 Tri-X 줄을 대신하고 이때 `Pellicule poussée` 줄은 쓰지 않는다(Tri-X를 푸시한다는 문장이라 Delta에 붙으면 틀린다) | 滤镜 #082 #088 #089 #090 |
@@ -30,13 +30,13 @@
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
-| face-light | 모든 갈래에서 끈다. 얼굴 빛은 Light 줄이 정한다 | Iris 꼬리의 위·옆 입체광이 #088 머리 위 단일 가로등, #089 아래에서 올라오는 촛불, #083 기둥에 잘린 측광과 부딪혔다 |
+| face-light | 모든 갈래에서 끈다. 얼굴 빛은 Light 줄이 정한다 | 기본 꼬리의 위·옆 입체광이 #088 머리 위 단일 가로등, #089 아래에서 올라오는 촛불, #083 기둥에 잘린 측광과 부딪혔다 |
 | face-clear | A·B에서 끈다. A는 바람에 머리가 옆으로 날려 뺨과 눈썹 가까이 지나가고(S2는 눈을 스친다), B는 젖은 가닥이 한쪽 뺨을 가로지른다. 어느 쪽도 눈은 읽힌다. C·D는 켠다(C의 `chignon flou`와 D의 `Chignon bas`는 얼굴을 가리지 않는다) | #085 강풍에 눈을 스치는 머리와 #082 목에 붙은 젖은 머리가 귀 뒤로 넘긴 머리 줄과 공존했다 |
-| base, lip | 카드 줄이 이긴다(base 줄은 기본 인물 공식과 겹치지 않는다) | Iris 고정문의 浆果玫瑰唇이 #076 #084 #086의 맨 입술과 #088 #089의 어두운 입술 위에 둘째 입술색을 얹었다. 흑백에서 입술색은 회색 톤으로만 남는다 |
+| base, lip | 카드 줄이 이긴다(base 줄은 기본 인물 공식과 겹치지 않는다) | 기본 고정문의 浆果玫瑰唇이 #076 #084 #086의 맨 입술과 #088 #089의 어두운 입술 위에 둘째 입술색을 얹었다. 흑백에서 입술색은 회색 톤으로만 남는다 |
 | blush | 끈다. 뺨의 톤은 Light 줄이 정한다 | 흑백이라 블러셔 색이 화면에 없고, 고정문의 뺨 혈색이 #088의 하드 그림자와 부딪혔다 |
 | catchlight | 카드 줄이 이긴다. 가로등 세트 S3에는 눈빛 점이 없다 | #089의 촛불 두 점이 고정 줄의 점 하나와 어긋나고, #088 머리 위 가로등은 눈 속 점보다 눈 밑 그림자를 만든다 |
 | grain | 카드 줄이 이긴다 | 고정 줄의 고운 입자가 Tri-X의 굵은 입자(#076 #080)·푸시 3200(#088)과 어긋나고, T-Max는 입자가 거의 없다(#079) |
-| lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 렌즈 줄 — 세트: 세트 렌즈를 Optics `lens` 자리 한 줄에 쓴다. S1·S2 Summicron 35mm는 A `Summicron 35mm f/2`, S3 Summilux 35mm는 B `Summilux 35mm f/1.4`, S6 Summicron 50mm는 D `Summicron 50mm f/2`. S4 `Canon FD 50mm f/1.2L`·S5 `Summilux 50mm f/1.4`는 카드 `lens` 줄에 없어 그 렌즈 토큰을 줄 머리로 `lens` 줄을 새로 쓰고 갈래의 `lens` 줄(B `Summilux 35mm f/1.4`, C `Canon FD 50mm f/1.4`)은 붙이지 않는다. 세트 없음(어느 쌍이든, 쌍 Camera 줄은 렌즈를 말하지 않음): 갈래 Optics lens 줄 — A Summicron 35mm, B Summilux 35mm, C Canon FD 50mm, D Summicron 50mm. | 고정 줄의 `뒤로 물러선 표준~중망원`이 35mm 레인지파인더(#076 #080 #085 #088)와 부딪히고, 계단 이음새와 기둥 그림자가 또렷해야 하는 #080 #083에 Iris 꼬리가 얕은 심도를 요구했다(원본 값: 浅景深自然虚化背景) |
+| lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 렌즈 줄 — 세트: 세트 렌즈를 Optics `lens` 자리 한 줄에 쓴다. S1·S2 Summicron 35mm는 A `Summicron 35mm f/2`, S3 Summilux 35mm는 B `Summilux 35mm f/1.4`, S6 Summicron 50mm는 D `Summicron 50mm f/2`. S4 `Canon FD 50mm f/1.2L`·S5 `Summilux 50mm f/1.4`는 카드 `lens` 줄에 없어 그 렌즈 토큰을 줄 머리로 `lens` 줄을 새로 쓰고 갈래의 `lens` 줄(B `Summilux 35mm f/1.4`, C `Canon FD 50mm f/1.4`)은 붙이지 않는다. 세트 없음(어느 쌍이든, 쌍 Camera 줄은 렌즈를 말하지 않음): 갈래 Optics lens 줄 — A Summicron 35mm, B Summilux 35mm, C Canon FD 50mm, D Summicron 50mm. | 고정 줄의 `뒤로 물러선 표준~중망원`이 35mm 레인지파인더(#076 #080 #085 #088)와 부딪히고, 계단 이음새와 기둥 그림자가 또렷해야 하는 #080 #083에 기본 꼬리가 얕은 심도를 요구했다(원본 값: 浅景深自然虚化背景) |
 | framing | 켠다. 쌍 5·6·7·8·11은 프레임 범위를 직접 말하니 그때는 3:4만 쓴다. 나머지 쌍은 고정 몫 기준이다(범위는 fixed-lines.md의 중심 층) | 나머지 쌍은 범위를 말하지 않는다 |
 | ratio | 켠다. | 쌍은 비율을 정하지 않는다 |
 | realism | A·B(굵은 입자·푸시)에서 바꾼다: `native resolution — The frame holds the resolution of a heavily grained black-and-white 35mm negative and no more: coarse silver grain over softened fine detail.` 이 줄에는 모공을 말하는 구절을 넣지 않는다(A의 `Teint nu` 줄이 모공을 톤의 작은 점으로 읽히게 한다). C·D(곱고 촘촘한 입자)는 켠다: `8K` 줄을 그대로 쓰되 C는 `Teint nu` 줄이 모공을 말하니 `real pores on the skin,`만 뺀다 | 강하게 푸시한 흑백과 굵은 은염 입자(A·B)는 8K 모공 줄과 부딪히고, 입자가 곱거나 거의 없는 C·D에 굵은 입자와 부드러운 가장자리를 씌우면 이 갈래의 Optics 줄과 어긋난다. `anti-cg` 줄은 그대로 붙는다 |
@@ -179,7 +179,7 @@
 | B | push | Pellicule poussée — The Tri-X is pushed two to three stops, giving harder contrast and deeper blacks than the stock gives at its normal speed. |
 | A | motion | 1/1000s Shutter — The coat hem and hair freeze mid-gust with crisp edges while the background stays perfectly still. (강풍 장면일 때) |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 센강 둑 (滤镜 #076) | A | 단서: 장소 센강 둑, 청석 둑길 / 소품 - / 시간대 흐린 낮 / 의상 줄무늬 면 상의 / Hair Coiffure effet saut du lit(깊은 갈색 어깨 길이, 헝클어진 결) + Frange rideau / Base Teint nu(맨 피부) / Lip 입술선만 자연스럽게 보이는 맨 입술(립 줄 없음) / Outfit Marinière classique bretonne(두툼한 면 줄무늬) + 짙은 하이웨이스트 Jean droit / Scene quai de Seine, 오래된 청석 둑길 옆 강물과 건너편 건물 실루엣 / Light Paris Overcast Light / Optics Leica M6 + Summicron 35mm f/2, Kodak Tri-X 400(D-76 현상), Grain argentique, 하이라이트는 순백이고 그림자는 두툼한 검정 / Expression Nonchalance parisienne, 느긋하게 렌즈 옆 한 점을 본다 / Pose Marcher d'un pas vif, 렌즈를 향해 성큼성큼 걷는다 / Camera Instant décisif |
@@ -213,6 +213,6 @@
 ## 출처
 Iris (noahvisualsx/Iris b83de4c, MIT, © 2026 noahvisuals): 法国/滤镜/05 #076–090, 风格/01 #001–003 #005–006, 风格/02 #021–022 #031, 风格/03 #049–050 #053 #056 #060, 穿搭/01 #001, 穿搭/03 #049, 拍照姿势/04 #069, 发型与妆容/04 #031. 낱말과 구성은 참고했고 문장은 MPW용으로 새로 썼다. 라이선스 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
 
-Iris 원문 값 기록(렌더링에는 쓰지 않는다):
-- S1 센강 둑, Expression: Iris 원문은 렌즈를 보지만 이 카드는 토큰의 렌즈 옆 시선에 맞춘다.
-- S5 소르본 석조 아치, Expression: Iris 원문은 앞을 응시하지만 이 카드는 토큰의 아래 시선과 책에 숙인 포즈에 맞춘다.
+원본 값 기록(렌더링에는 쓰지 않는다):
+- S1 센강 둑, Expression: 원본은 렌즈를 보지만 이 카드는 토큰의 렌즈 옆 시선에 맞춘다.
+- S5 소르본 석조 아치, Expression: 원본은 앞을 응시하지만 이 카드는 토큰의 아래 시선과 책에 숙인 포즈에 맞춘다.

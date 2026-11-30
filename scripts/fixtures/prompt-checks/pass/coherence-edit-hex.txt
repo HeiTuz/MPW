@@ -1,0 +1,7 @@
+Edit the attached photo of a living room.
+
+## Sofa fabric
+corduroy — Change the sofa upholstery to rust-colored (#8B4513) corduroy.
+
+## Keep
+unchanged — Keep the room lighting and crop unchanged.

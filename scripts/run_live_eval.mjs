@@ -126,14 +126,14 @@ function displayCommand(words) {
   return words.map((word) => /^[A-Za-z0-9_./:=+-]+$/.test(word) ? word : `'${word.replace(/'/g, "'\\''")}'`).join(" ");
 }
 
-function runCommand(words, cwd, timeoutSeconds, stdoutFile, stderrFile) {
+function runCommand(words, cwd, timeoutSeconds, stdoutFile, stderrFile, env = process.env) {
   return new Promise((resolve) => {
     const stdout = fs.createWriteStream(stdoutFile);
     const stderr = fs.createWriteStream(stderrFile);
     let timedOut = false;
     let settled = false;
     // A separate process group lets a timeout stop the runner and anything it started.
-    const child = spawn(words[0], words.slice(1), { cwd, stdio: ["ignore", "pipe", "pipe"], detached: true });
+    const child = spawn(words[0], words.slice(1), { cwd, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
     child.stdout.pipe(stdout);
     child.stderr.pipe(stderr);
     const finish = (error, code, signal) => {
@@ -214,7 +214,13 @@ async function collect(options, cases, reviews, slugs, out, jobs, workRoot) {
     fs.writeFileSync(values.prompt_file, prompt);
     fs.writeFileSync(path.join(folder, "prompt.txt"), prompt);
     const command = runnerSpec(options, values);
-    const result = await runCommand(command, cwd, options.timeout, path.join(folder, "stdout.log"), path.join(folder, "stderr.log"));
+    const traceFile = options.runnerCommand === null ? path.join(folder, "trace.json") : null;
+    const childEnv = traceFile ? { ...process.env, MPW_EVAL_TRACE_FILE: traceFile } : process.env;
+    const result = await runCommand(command, cwd, options.timeout, path.join(folder, "stdout.log"), path.join(folder, "stderr.log"), childEnv);
+    let trace = null;
+    if (traceFile) {
+      try { trace = JSON.parse(fs.readFileSync(traceFile, "utf8")); } catch { /* absent or incomplete */ }
+    }
     let response = "";
     if (!result.error && !result.timedOut && result.code === 0) {
       try { response = fs.readFileSync(values.out_file, "utf8"); } catch { /* recorded below */ }
@@ -228,7 +234,7 @@ async function collect(options, cases, reviews, slugs, out, jobs, workRoot) {
     else if (result.code !== 0) reason = `runner exited ${result.code}${result.signal ? ` (${result.signal})` : ""}`;
     else if (!response.trim()) reason = "empty response";
     else if (options.runnerCommand && criteriaAccess) reason = "custom runner log contains grading material";
-    records.push({ model: job.model, id: job.item.id, command, folder, status: reason ? "not_run" : "collected", reason, launchError: Boolean(result.error), criteriaAccess, response: reason ? null : response });
+    records.push({ model: job.model, id: job.item.id, command, folder, status: reason ? "not_run" : "collected", reason, launchError: Boolean(result.error), criteriaAccess, response: reason ? null : response, trace, hasPromptCheck: Boolean(job.item.prompt_check) });
   });
   const summaries = [];
   const launchErrors = records.filter((record) => record.launchError).map(({ model, id, reason }) => ({ model, id, reason }));
@@ -242,8 +248,29 @@ async function collect(options, cases, reviews, slugs, out, jobs, workRoot) {
     fs.writeFileSync(path.join(out, `check-${slugs[index]}.json`), checked.stdout || "");
     if (checked.stderr) fs.writeFileSync(path.join(out, `check-${slugs[index]}.stderr.log`), checked.stderr);
     let counts = null;
-    try { counts = JSON.parse(checked.stdout).counts; } catch { /* checker error appears in summary */ }
-    summaries.push({ model, responses: responseFile, checker_exit: checked.status ?? 2, counts, failures: modelRecords.filter((record) => record.reason).map(({ id, reason }) => ({ id, reason })), criteria_access_suspected: modelRecords.filter((record) => record.criteriaAccess).map(({ id }) => id), checker_error: checked.error?.message ?? (checked.stderr.trim() || null) });
+    let promptCheckSummary = null;
+    try {
+      const parsed = JSON.parse(checked.stdout);
+      counts = parsed.counts;
+      promptCheckSummary = parsed.prompt_check_summary ?? null;
+    } catch { /* checker error appears in summary */ }
+    const traced = modelRecords.filter((record) => record.trace);
+    const telemetry = traced.length ? {
+      cases_with_trace: traced.length,
+      total_llm_turns: traced.reduce((sum, r) => sum + (r.trace.llm_turns ?? 0), 0),
+      total_read_turns: traced.reduce((sum, r) => sum + (r.trace.read_turns ?? 0), 0),
+      total_read_refs_calls: traced.reduce((sum, r) => sum + (r.trace.read_refs_calls ?? 0), 0),
+      total_read_refs_bytes: traced.reduce((sum, r) => sum + (r.trace.read_refs_bytes ?? 0), 0),
+      total_tool_bytes: traced.reduce((sum, r) => sum + (r.trace.total_tool_bytes ?? 0), 0),
+      total_check_prompt_calls: traced.reduce((sum, r) => sum + (r.trace.check_prompt_calls ?? 0), 0),
+      cases_calling_check_prompt: traced.filter((r) => (r.trace.check_prompt_calls ?? 0) > 0).length,
+      prompt_check_cases_skipping_tool: traced.filter((r) => r.hasPromptCheck && (r.trace.check_prompt_calls ?? 0) === 0).map((r) => r.id),
+      prompt_tokens: traced.reduce((sum, r) => sum + (r.trace.prompt_tokens ?? 0), 0),
+      completion_tokens: traced.reduce((sum, r) => sum + (r.trace.completion_tokens ?? 0), 0),
+      total_tokens: traced.reduce((sum, r) => sum + (r.trace.total_tokens ?? 0), 0),
+      total_wall_ms: traced.reduce((sum, r) => sum + (r.trace.wall_ms ?? 0), 0),
+    } : null;
+    summaries.push({ model, responses: responseFile, checker_exit: checked.status ?? 2, counts, prompt_check_summary: promptCheckSummary, telemetry, failures: modelRecords.filter((record) => record.reason).map(({ id, reason }) => ({ id, reason })), criteria_access_suspected: modelRecords.filter((record) => record.criteriaAccess).map(({ id }) => id), checker_error: checked.error?.message ?? (checked.stderr.trim() || null) });
   }
   const summary = { cases: options.cases, evaluated_cases: evaluatedCases, selected_ids: cases.map((item) => item.id), revision: { source_head: head.stdout.trim(), writer_skill_sha256: skillDigest }, writer_isolation: options.runnerCommand ? "custom-unverified" : "request-only-restricted-tools", runner: options.runnerCommand ?? "chat/completions", launch_errors: launchErrors, results: summaries };
   fs.writeFileSync(path.join(out, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`);

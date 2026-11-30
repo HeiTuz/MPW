@@ -8,7 +8,7 @@ GPT Image(웹·API)·대상 미정인 새 이미지(인물 사진과 인물 없�
 
 ## 문장 속 낱말
 
-영어 문장 안에 섞는 낱말이다(자리와 양은 image-brief.md §2.1). 빈 칸은 '뜻'의 영어로 쓰고, 이 파일의 고정 문장 속 원어도 장면 문화권의 칸대로 바꾼다.
+영어 문장 안에 섞는 낱말이다(자리와 양은 image-brief.md §2.1). 빈 칸은 '뜻'의 영어로 쓰고, 이 파일의 고정 문장 속 원어는 §문화권 고르기대로 한·중·일 원어를 자유롭게 혼용해 고른다.
 
 사진 용어(Optics·Camera 문장):
 
@@ -85,7 +85,7 @@ GPT Image(웹·API)·대상 미정인 새 이미지(인물 사진과 인물 없�
 
 성인이고 얼굴이 보일 때만 붙인다. `face-clear`만 예외로 아이·학생에게도 붙는다.
 
-문화권 줄은 §문화권 고르기로 고른다.
+줄은 §문화권 고르기대로 한·중·일 원어 가운데 장면에 맞는 행을 자유롭게 고른다.
 
 - `face-clear`: `face clear — The hair falls away from the face, tucked behind one ear, so the brows, eyes and jawline stay clear.` 끄는 조건: 사용자나 룩 카드가 얼굴을 가리는 머리(눈을 덮는 앞머리, 얼굴을 가로지르는 가닥, 얼굴에 붙는 바람맞은 머리)를 원함, 뒷모습. 이마가 비치는 시스루뱅과 젖은 머리는 걸리지 않는다.
 - `base`: 문화권마다 한 줄. 끄는 조건: 사용자나 카드가 베이스를 정함, 맨얼굴.
@@ -149,7 +149,7 @@ GPT Image(웹·API)·대상 미정인 새 이미지(인물 사진과 인물 없�
 | FR | `Photographie` | `photoréaliste` | `prise de vue réelle` |
 | US·그 밖(영어) | `photograph` | `photorealistic` | `real photograph` |
 
-행은 §문화권 고르기로 정한다.
+행은 §문화권 고르기대로 한·중·일(KR·CN·JP) 원어 행 가운데 고른다.
 
 - `closer`: `<closer 토큰> — The whole frame reads as <첫 줄의 매체>, not a <반대 매체>.` 카드의 고정 사실이 closer 토큰을 주면 그것을 쓰고(왕가위 카드는 `港片剧照`, 반대 매체는 스냅·화보), 카드가 없으면 위 표의 `closer` 기본으로 `<closer 기본> — The whole frame reads as a real <첫 줄의 매체>.`를 쓴다. 매체 이름이 `photograph`·`snapshot`·`still`로 끝나지 않으면 끝에 `photograph`를 붙인다(`clean digital`이면 `a real clean digital photograph`, `candid street-style photograph`면 이름 그대로). 사진 추출에서 카드가 없으면 사진 문화권의 말로 부른 매체 이름도 closer 토큰이 된다(일본 스냅이면 `実写スナップ`). 끄는 조건 없음.
 - `realism`: `<realism 토큰> — Ultra-realistic 8K photographic detail: real pores on the skin, real weave in the fabric, real wear on the surfaces.` 인물 없는 사진은 `real <장면의 재질 둘> and real wear on the surfaces`로 바꾼다. 끄는 조건: 그림·3D 매체를 요청함. 사용자가 피부 디테일을 빼 달라고 했으면 `real pores on the skin,`만 뺀다. 일반 35mm·중형 필름(고운~보통 입자)은 이 8K 줄을 그대로 쓴다. 아래 두 경우에만 이 줄 대신 매체의 해상도를 말하는 `native resolution — The frame holds the resolution of a <그 매체> and no more: <그 매체가 만드는 질감 한 구절>.`을 쓴다. 이 줄에는 숫자 품질 표기를 쓰지 않고, 금지 한 줄(`anti-cg`)은 그대로 붙는다.

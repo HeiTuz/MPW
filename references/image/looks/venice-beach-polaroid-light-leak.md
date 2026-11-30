@@ -20,7 +20,7 @@
 | figure | 한 사람이 해 아래에서 웃거나 움직인다. 친구가 찍어 준 스냅의 거리감으로 렌즈나 먼 곳을 본다. 정면 증명사진 자세 없음. 빛샘·플레어가 머리와 어깨를 삼켜도 눈은 보인다(선글라스 장면 제외) |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A Venice Beach Polaroid (기본) | 폴라로이드, 즉석사진, SX-70, Polaroid 600, Sun 660, 스펙트라, 인스탁스 와이드, 흰 테두리, 베니스 비치, 산타모니카, 팜스프링스 수영장, 조슈아 트리 캠핑, 금문교 안개, 사용 기한이 지난 즉석필름, 해변, 바닷가, 해질녘 | 흰 테두리 인화지, 크림빛 하이라이트, 해변의 포화된 빨강·파랑, `Polaroid 600`일 때 정면에서 터지는 작은 플래시, 평평하게 선명한 배경 | 滤镜 #086 #087 #090 #092 #096 |
 | B Road-Trip Light Leak | 빛샘, 카메라 뒷판, 필름 끝, 첫 컷·마지막 컷, 컨버터블, 1번 국도, 빅서, 낙조 정면 플레어, 포트라 400, 골드 200, 여행, 자동차, 도로 | 화면 한쪽에서 적주황 광염이 흘러들거나 롤 끝이 레몬 노랑까지 타오른다. 바람에 날리는 머리와 낙조 | 滤镜 #088 #093 #100, 风格 #019 |
@@ -31,15 +31,15 @@
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
 | face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | 고정 줄의 위·옆 입체광이 A·D의 정면 플래시, B의 정면 낙조와 가장자리 빛샘, C의 한낮 직사광과 부딪혔다(#087 #089 #100) |
-| catchlight | A·B·C는 켠다. 선글라스(Ray-Ban Aviator·Cat-Eye Sunglasses·tortoiseshell sunglasses)나 감은 눈(Eye-Closed Smile)이면 붙이지 않는다. 캠프파이어 쌍(4번)은 `Campfire Flicker Catchlight`, B의 낙조 장면은 `Golden Sunset Arc Catchlight`가 고정 줄을 대신한다. D는 카드 줄 `Paparazzi Direct Flash Catchlight`가 이긴다 | Iris는 모든 블록에 단일 캐치라이트를 넣었는데 #088 #092 #094는 선글라스라 눈이 안 보이고, #089 #097의 직사 플래시는 동공에 흰 점 하나를 남긴다 |
+| catchlight | A·B·C는 켠다. 선글라스(Ray-Ban Aviator·Cat-Eye Sunglasses·tortoiseshell sunglasses)나 감은 눈(Eye-Closed Smile)이면 붙이지 않는다. 캠프파이어 쌍(4번)은 `Campfire Flicker Catchlight`, B의 낙조 장면은 `Golden Sunset Arc Catchlight`가 고정 줄을 대신한다. D는 카드 줄 `Paparazzi Direct Flash Catchlight`가 이긴다 | 원본은 모든 블록에 단일 캐치라이트를 넣었는데 #088 #092 #094는 선글라스라 눈이 안 보이고, #089 #097의 직사 플래시는 동공에 흰 점 하나를 남긴다 |
 | grain | A는 끈다. B·C·D는 카드 줄이 이긴다 | 고정 줄의 고운 균일 입자가 인화지(#086)와 부딪히고, 굵은 은염 HP5(#091)·보이는 Gold 200(#093)과도 양이 갈린다 |
 | lens | 고정 몫 lens 줄 — 끈다: A·C, D의 `Kodak FunSaver` 줄이나 세트 S6. 켠다: B, D에서 `Kodak ColorPlus 200`만 고를 때. 렌즈 줄 — 세트: 세트 Optics가 말한 렌즈 하나(갈래 줄과 고정 몫 lens 줄은 붙이지 않는다). S1·S2는 `Polaroid SX-70`·`Polaroid 600` 줄, S5는 `Holga 120N` 줄이 렌즈 줄이다. B·D에는 본체·렌즈 줄이 없어 S3 Nikkor 50mm f/1.8은 `Nikkor`, S4 New Canonet 40mm f/1.7은 `Canon Canonet QL17 G-III`(고정 40mm f/1.7), S6 Freedom Zoom 90 Date의 내장 줌은 `Minolta Freedom Zoom 90 Date` 토큰을 줄 머리로 Optics 줄 하나를 쓴다. 세트 없음+A(쌍 1~4): Optics `Polaroid SX-70`·`Polaroid 600`·`Polaroid Spectra` 줄(쌍 2의 `deep focus` Camera 줄은 렌즈를 말하지 않고 보이는 초점 결과만 말한다). 세트 없음+B(쌍 5·6·7): 고정 몫 lens 줄. 세트 없음+C(쌍 8·9): Optics `Holga 120N`·`Lomography Diana F+` 줄. 세트 없음+D(쌍 10~12): Optics `Kodak FunSaver` 줄, `Kodak ColorPlus 200`만 고르면 고정 몫 lens 줄. | #087의 116mm f/11 단초점 렌즈, #091 Holga와 #089의 30mm f/10 플라스틱 렌즈는 모두 깊은 심도와 가장자리 저하가 정체인데 고정 몫 렌즈 줄이 얕은 심도·표준 렌즈로 덮었다. 50mm는 B(#088 Nikkor 50mm)에서만 원본이다 |
-| face-clear | 켠다. 끄는 곳 — C의 `Windblown Hair` 줄, 쌍 6의 Pose를 쓸 때. 켜 둠 — 쌍 6의 Camera 줄만 빌림, B의 `Windswept Waves` 줄, 쌍 5, A·D. | #088 #091 #093 #100의 바람머리가 이 룩의 특징인데 Iris 금지문(머리가 눈썹·눈을 가림)이 같은 프롬프트에 있다 |
+| face-clear | 켠다. 끄는 곳 — C의 `Windblown Hair` 줄, 쌍 6의 Pose를 쓸 때. 켜 둠 — 쌍 6의 Camera 줄만 빌림, B의 `Windswept Waves` 줄, 쌍 5, A·D. | #088 #091 #093 #100의 바람머리가 이 룩의 특징인데 기본 금지문(머리가 눈썹·눈을 가림)이 같은 프롬프트에 있다 |
 | lip | D에서 카드 줄 `Classic Red Lip`이 이긴다. 나머지는 켠다 | #097의 烈焰红唇과 고정문의 玫瑰裸色果冻唇이 한 프롬프트에 둘 다 있었다 |
 | blush | A에서 카드 줄 `Sunburn Blush`가 이긴다. 나머지는 켠다 | #087의 햇볕 홍조와 고정 줄의 반짝이는 코랄이 겹친다 |
 | realism | A·C·D에서 바꾼다. B는 켠다. `8K`·땀구멍 줄 대신 `native resolution` 줄을 쓴다. 매체 구절은 A `instant print`, C `plastic toy camera`, D `consumer film compact`이고 질감은 `soft edges, creamy faded detail and skin that shows no individual pores` | 인스턴트 인화지·플라스틱 렌즈·값싼 컴팩트 필름이 만드는 해상도에 8K 모공 묘사를 얹으면 크림빛 번짐이라는 룩의 정체와 반대다 |
 | framing | 켠다. 범위 — 쌍 7·11: 쌍 Camera가 말한 범위. 쌍 2·3·6·9·12: 머리부터 발끝. 그 밖 쌍: 중심 층(고정 몫). | 나머지 쌍은 범위를 말하지 않고 Pose가 허리 위에서 보인다 |
-| ratio | 켠다. 사용자 비율이 없을 때 — A의 `Polaroid SX-70`·`Polaroid 600` 줄(세트 S1·S2 포함): 인화지 전체가 프레임이고 세로로 긴 약 4:5, 그 안에 정사각 이미지 영역, 아래 테두리가 위·옆보다 두껍다. A의 `Polaroid Spectra` 줄: 인화지 전체가 프레임이고 거의 정사각(약 101×103mm)이라 1:1 안팎, 그 안에 가로로 긴 약 5:4 이미지 영역. C의 `Holga 120N`·`Lomography Diana F+` 줄(세트 S5 포함): 1:1 정사각(120 중형 6x6 프레임). B·D: 3:4 세로. 인화지의 흰 테두리는 이미지 영역 바깥, 프레임 안쪽 가장자리에 그린다. | SX-70·600은 이미지 영역이 정사각이고 인화지 전체는 세로로 긴 흰 테두리 포함 프레임이다. Spectra는 인화지 전체가 거의 정사각이고 이미지 영역만 가로로 길다. Holga는 6x6 정사각인데 Iris는 모든 블록을 3:4로 닫았다 |
+| ratio | 켠다. 사용자 비율이 없을 때 — A의 `Polaroid SX-70`·`Polaroid 600` 줄(세트 S1·S2 포함): 인화지 전체가 프레임이고 세로로 긴 약 4:5, 그 안에 정사각 이미지 영역, 아래 테두리가 위·옆보다 두껍다. A의 `Polaroid Spectra` 줄: 인화지 전체가 프레임이고 거의 정사각(약 101×103mm)이라 1:1 안팎, 그 안에 가로로 긴 약 5:4 이미지 영역. C의 `Holga 120N`·`Lomography Diana F+` 줄(세트 S5 포함): 1:1 정사각(120 중형 6x6 프레임). B·D: 3:4 세로. 인화지의 흰 테두리는 이미지 영역 바깥, 프레임 안쪽 가장자리에 그린다. | SX-70·600은 이미지 영역이 정사각이고 인화지 전체는 세로로 긴 흰 테두리 포함 프레임이다. Spectra는 인화지 전체가 거의 정사각이고 이미지 영역만 가로로 길다. Holga는 6x6 정사각인데 원본은 모든 블록을 3:4로 닫았다 |
 
 ## Hair and makeup
 | 갈래 | 슬롯 | 줄 |
@@ -177,7 +177,7 @@
 | D | stamp | Date Imprint — A glowing orange LED date sits in the lower right corner of the frame, like a printed snapshot from the early 2000s. (2000년대 스냅 장면일 때) |
 | D | grain | Visible Film Grain — Rough consumer-film grain sits across the whole frame, heavier in the dark areas behind the flash. |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 베니스 카페 (滤镜 #086) | A | 단서: 장소 베니스 비치 카페 야외 나무 의자 / 소품 아이스바·폴라로이드 SX-70 / 시간대 낮 / 의상 줄무늬 크롭 탑 / Hair Half Bun, 헝클어진 금발을 뒤로 느슨하게 묶음 / Outfit Striped Crop Cami(컬러 줄무늬 끈 크롭 탑) / Props ice pop, 녹는 과일 아이스바를 든 채 / Scene Open-Air Beach Cafe, 베니스 비치 야외 나무 의자 / Light 4200K 낮 해에 하이라이트가 크림색으로 읽힌다 / Optics Polaroid SX-70, Chemical Spread Artifacts(테두리 현상 얼룩), 정사각 이미지 영역 아래가 두꺼운 흰 인화지 프레임 / Expression Candid Laugh, 렌즈를 향해 크게 웃음 / Pose Arm Over Chair Back, 나무 의자에 비스듬히 앉음 |
@@ -211,5 +211,5 @@
 ## 출처
 Iris (noahvisualsx/Iris b83de4c, MIT, © 2026 noahvisuals): 美国/滤镜/06 #086–100, 美国/风格/02 #019–022, 美国/发型与妆容/02 #011 #013 #016 #018, 美国/拍照姿势/03 #041 #045 #049, 美国/拍照姿势/05 #070 #072 #079, 美国/神态与微表情/03 #036 #040, 美国/神态与微表情/06 #085 #088 #094, 美国/道具与美甲/02 #017 #020, 美国/道具与美甲/04 #045. 낱말과 구성은 참고했고 문장은 MPW용으로 새로 썼다. 라이선스 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
 
-Iris 원문 값 기록(렌더링에는 쓰지 않는다):
-- S4 롤 끝 번, Optics: Iris 원문은 `Canon Canonet QL17, 40mm f/1.7`인데 40mm f/1.7은 New Canonet 이후 모델이고 첫 Canonet QL17은 45mm라서 세트에는 New Canonet QL17로 옮겼다.
+원본 값 기록(렌더링에는 쓰지 않는다):
+- S4 롤 끝 번, Optics: 원본은 `Canon Canonet QL17, 40mm f/1.7`인데 40mm f/1.7은 New Canonet 이후 모델이고 첫 Canonet QL17은 45mm라서 세트에는 New Canonet QL17로 옮겼다.

@@ -20,7 +20,7 @@
 | figure | 한 사람이 느슨하게 앉거나 기대거나 걷는다. 빛이 몸 전체를 고르게 감싼다. 시선은 렌즈 옆이나 먼 곳이고 가끔 렌즈를 곧게 본다. 책·컵·가방 같은 손 안의 물건은 장면(세트·쌍·소품 줄)이 정할 때만 하나 쓰고, 포즈가 두 손을 쓰고 있으면(주머니, 난간) 따로 얹지 않는다 |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A Ciel couvert (기본) | 카페 테라스, 생제르맹, 센강 다리, 튈르리, 콩코르드, 오랑주리 수련, 북향 발코니, 마리니에르, 바람에 날리는 머리, 열린 하늘, 거리, 공원, 산책, 낮 | 하늘 전체가 소프트박스다. 그림자 가장자리가 없고 암부는 옅은 청회색이다 | 滤镜 #021 #022 #026 #032 #037 #039 #040 |
 | B Pierre blanche | 오스만 석회암 벽, 오페라 대리석, 퐁피두 광장, 팡테옹 기둥, 냉백, 도자기 피부, 검은 캐시미어 코트, 검은 슬립, 건물 앞, 계단 | 밝은 돌 벽이 반사판이다. 얼굴이 맑고 차갑게 뜨고 암부는 푸른 회색이다 | 滤镜 #023 #030 #034 #035 |
@@ -32,10 +32,10 @@
 |---|---|---|
 | face-light | 모든 갈래에서 끈다. 얼굴 빛은 Light 줄이 정한다 | 고정 줄의 위·옆 입체광(코 옆 그림자)이 #022 #037 #039의 "그림자 없는 균일광"과 부딪혔다 |
 | face-clear | 켠다. 켬: `hair`(`Coiffure effet saut du lit`, 한쪽을 귀 뒤로 넘긴 `Coiffé-décoiffé`)와 `bangs`의 `Frange rideau`. 다시 붙이지 않음: `Chignon bas`. 끔: `hair-detail`의 `Effet mouillé`(C와 세트 S4)·`mèche derrière l'oreille`(D와 세트 S3)를 쓸 때, 쌍 7을 쓸 때. 끄는 경우에도 눈썹과 눈은 드러난다(`bangs` 줄이 그렇게 쓴다) | #021 #024 #032 #039의 八字刘海와 바람 머리가 귀 뒤로 넘긴 머리 줄과 공존했다 |
-| base, lip | 카드 줄이 이긴다(base 줄은 기본 인물 공식과 겹치지 않는다) | Iris 고정문의 浆果玫瑰唇이 #023 #025 #030 #031의 입술색(豆沙·红棕·枯玫瑰) 위에 둘째 입술색을 얹었다 |
+| base, lip | 카드 줄이 이긴다(base 줄은 기본 인물 공식과 겹치지 않는다) | 기본 고정문의 浆果玫瑰唇이 #023 #025 #030 #031의 입술색(豆沙·红棕·枯玫瑰) 위에 둘째 입술색을 얹었다 |
 | catchlight | A·B·C는 카드 줄이 이긴다. D는 고정 줄을 켠다 | A·B·C는 하늘 초승달 한 점이 이 룩의 눈빛이다. D의 아케이드·안뜰은 하늘이 가려져 창·램프 모양이 맞다 |
 | grain | 카드 줄이 이긴다 | 고정 줄은 "고르게"만 말하지만 C·D의 어두운 골목·아케이드(#025 #029)는 암부에서 입자가 더 보인다 |
-| lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 렌즈 줄 — 세트(S1~S6 모두 렌즈를 말한다, 세트가 속한 갈래의 Optics `lens` 줄 자리): S1·S2·S5 `Summicron 35mm f/2` 줄, S3 `Zeiss Planar 45mm f/2` 줄, S4 `Canon FD 50mm f/1.4` 줄 그대로. S6은 세트의 `Zeiss Planar 50mm f/1.4`가 D의 `Summicron 35mm f/2` 줄 문장을 대신한다. 세트+쌍 2: 렌즈 줄은 위 세트 줄이고, 쌍 2 Camera `telephoto compression`은 `A longer lens` 같은 렌즈 구절을 빼고 줄기들이 한 장의 띠로 겹친다는 구도만. 세트 없음+쌍 2: Camera `telephoto compression`. 세트 없음+그 밖 쌍(1·3~11): 갈래의 Optics `lens` 줄(A·D Summicron 35mm, B Zeiss Planar 45mm, C Canon FD 50mm) | Iris는 #030 #034의 필드를 Biogon 28mm f/2.8로 적었지만 본문과 고정 꼬리는 50mm 인물 렌즈를 말해 어긋났다. 이 카드는 Planar 45mm로 쓴다 |
+| lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 렌즈 줄 — 세트(S1~S6 모두 렌즈를 말한다, 세트가 속한 갈래의 Optics `lens` 줄 자리): S1·S2·S5 `Summicron 35mm f/2` 줄, S3 `Zeiss Planar 45mm f/2` 줄, S4 `Canon FD 50mm f/1.4` 줄 그대로. S6은 세트의 `Zeiss Planar 50mm f/1.4`가 D의 `Summicron 35mm f/2` 줄 문장을 대신한다. 세트+쌍 2: 렌즈 줄은 위 세트 줄이고, 쌍 2 Camera `telephoto compression`은 `A longer lens` 같은 렌즈 구절을 빼고 줄기들이 한 장의 띠로 겹친다는 구도만. 세트 없음+쌍 2: Camera `telephoto compression`. 세트 없음+그 밖 쌍(1·3~11): 갈래의 Optics `lens` 줄(A·D Summicron 35mm, B Zeiss Planar 45mm, C Canon FD 50mm) | 원본은 #030 #034의 필드를 Biogon 28mm f/2.8로 적었지만 본문과 고정 꼬리는 50mm 인물 렌즈를 말해 어긋났다. 이 카드는 Planar 45mm로 쓴다 |
 | realism | `Kodak Tri-X 400`(흑백)과 `Pellicule poussée`(D)를 함께 고르면 `8K`·땀구멍 줄 대신 `native resolution — The frame holds the resolution of pushed Tri-X 400 and no more: coarse grain over softened fine detail and skin that shows no individual pores.`를 쓴다. 다른 매체는 realism 줄을 그대로 켠다 | 강하게 푸시한 흑백은 굵은 입자가 모공을 가려 8K 묘사와 부딪힌다 |
 | framing | 켠다. 쌍 1·4·5·9·11은 프레임 범위를 직접 말하니 그때는 3:4만 쓴다. 나머지 쌍은 고정 몫 기준이다(범위는 fixed-lines.md의 중심 층) | 나머지 쌍은 범위를 말하지 않는다 |
 | ratio | 켠다. 사용자 비율이 없으면 3:4 세로 | 쌍은 비율을 정하지 않는다 |
@@ -183,7 +183,7 @@
 | A, B | grain | Grain argentique — Fine color-film grain sits evenly across the whole frame, a touch denser in the blue-grey shadows. |
 | C, D | grain | Grain fin — Fine, visible grain across the whole frame that thickens in the dark of the arcade, the alley and the deep shade. |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 생제르맹 카페 테라스 (滤镜 #021) | A | 단서: 장소 생제르맹 카페 테라스, 등나무 의자 / 소품 - / 시간대 오후 / 의상 줄무늬 상의, 청바지 / Hair Coiffure effet saut du lit(깊은 갈색 곱슬 장발, 결이 흐트러진다) + Frange rideau / Base Teint nu / Lip Framboise(물기 있는 베리 로즈) / Outfit Marinière classique bretonne + Jean évasé / Scene Terrasse de Café, 생제르맹 대로 인도 쪽 등나무 의자 / Light Paris Overcast Light(오후 5200K, 단단한 하이라이트 가장자리 없음, 암부는 옅은 청회색, 중간 톤이 풍부) / Optics Leica M6, Summicron 35mm f/2, Kodak Portra 400, 암부에 가는 입자 / Expression Nonchalance parisienne, 시선이 거리로 / Pose 등나무 의자에 앉아 몸을 느슨하게 |
@@ -216,7 +216,7 @@
 ## 출처
 Iris (noahvisualsx/Iris b83de4c, MIT, © 2026 noahvisuals): 法国/滤镜/02 #021–040, 风格/01 #001 #011 #015·03 #049 #053 #060, 发型与妆容/04 #031 #033 #035, 穿搭/01 #001·03 #036, 拍照姿势/01 #001·04 #062 #063 #066. 낱말과 구성은 참고했고 문장은 MPW용으로 새로 썼다. 라이선스 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
 
-Iris 원문 값 기록(렌더링에는 쓰지 않는다):
-- S3 Optics: Iris 필드는 Biogon 28mm f/2.8이고, 본문은 50mm 인물 렌즈로 어긋난다.
-- S4 Optics: Iris 필드는 Kodak Tri-X 400이고, 이 세트는 일부러 컬러로 다시 해석해 Portra 400을 쓴다.
-- S5 Optics: Iris 필드는 Kodak Tri-X 400 Pushed to 800이고, 이 세트는 일부러 컬러로 다시 해석한다.
+원본 값 기록(렌더링에는 쓰지 않는다):
+- S3 Optics: 원본 필드는 Biogon 28mm f/2.8이고, 본문은 50mm 인물 렌즈로 어긋난다.
+- S4 Optics: 원본 필드는 Kodak Tri-X 400이고, 이 세트는 일부러 컬러로 다시 해석해 Portra 400을 쓴다.
+- S5 Optics: 원본 필드는 Kodak Tri-X 400 Pushed to 800이고, 이 세트는 일부러 컬러로 다시 해석한다.

@@ -1,0 +1,4 @@
+Edit the photo at /Users/example/Desktop/sofa.jpg of a living room.
+
+## Keep
+unchanged — Keep the room lighting as is.

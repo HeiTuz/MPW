@@ -20,7 +20,7 @@
 | figure | 한 사람이 화면 중앙 축이나 삼분선 위에 서거나 앉는다. 벽·바닥·검은 공간이 여백이 되고 건축의 수직·수평선이 몸선과 맞선다. 시선은 렌즈를 직시하거나 먼 곳을 지나간다. 큰 웃음 없음 |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A 冷光展厅 (기본) | 미술관, 갤러리, 전시실, 화이트 큐브, 노출 콘크리트, 안도 다다오, 나선 계단, 긴 복도, 검은 대리석 바닥, 석고, 조각 전시관, 냉광, 흰 벽, 천창, 실내, 건축 | 흰 벽·콘크리트·돌 앞에서 차가운 확산광이나 한 방향 냉광이 뼈 윤곽을 깎는다. 색은 검정·흰색·회색에 입술 하나 | 滤镜 #061 #063 #064 #066 #069 #072, 风格 #053 #054 #055 #060 #062 |
 | B 纯黑白灰阶 | 흑백, 모노크롬, 은염, 그레이 스케일, 사선 그림자, 기하학 그림자, 콘크리트 회랑, 검은 옷에 흰 벽, 라이카 모노크롬, 건축 흑백, 거리 흑백 | 색이 없다. 천창의 해가 흰 벽에 삼각형 그림자를 긋고 회색이 스무 단계로 이어진다 | 滤镜 #062 #070 #075 |
@@ -30,13 +30,13 @@
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
-| face-light | 모든 갈래에서 끈다. 얼굴 빛은 갈래의 Light 줄이 정한다. A는 `雕塑切光`이면 `柔和漫射光` 줄을 쓰지 않고(칼 그림자와 넓은 부드러운 그림자가 부딪힌다), D는 `无影棚拍`과 `环形灯` 가운데 하나만 쓴다. C의 유리 커튼월 역광(金鹰美术馆, 쌍 10)에서는 `低调布光`(거의 어두운 방) 줄을 쓰지 않는다. 바닥이 낮빛으로 밝아 어두운 방이 아니다 | Iris 꼬리의 얼굴 입체광이 단일 스포트(#065)·광속 한 줄기(#071)·역광(#067)·환형 정면광(#073)과 한 프롬프트에서 부딪혔다 |
+| face-light | 모든 갈래에서 끈다. 얼굴 빛은 갈래의 Light 줄이 정한다. A는 `雕塑切光`이면 `柔和漫射光` 줄을 쓰지 않고(칼 그림자와 넓은 부드러운 그림자가 부딪힌다), D는 `无影棚拍`과 `环形灯` 가운데 하나만 쓴다. C의 유리 커튼월 역광(金鹰美术馆, 쌍 10)에서는 `低调布光`(거의 어두운 방) 줄을 쓰지 않는다. 바닥이 낮빛으로 밝아 어두운 방이 아니다 | 기본 꼬리의 얼굴 입체광이 단일 스포트(#065)·광속 한 줄기(#071)·역광(#067)·환형 정면광(#073)과 한 프롬프트에서 부딪혔다 |
 | face-clear | 켠다. 어느 갈래·쌍·세트에서도 끄지 않는다. B의 `波波头`와 D의 `低马尾`는 헤어 줄이 이미 귀 뒤로 넘겼으니 face-clear 줄을 다시 붙이지 않는다 | 얼굴을 가로지르는 머리를 원하는 줄이 이 카드에 없다(C의 `高马尾`는 관자놀이와 목을 드러내고 `黑长直`는 잔머리가 없다). #067 #071의 날리는 가닥은 카드 줄이 가져오지 않았다 |
-| base, lip | 카드 줄이 이긴다 | Iris 메이크업 고정문의 豆沙红唇이 프리셋 입술색(#061 冷调红, #065 深红, #075 黑唇) 위에 또 얹혔고, 광택 정도도 프리셋마다 갈렸다(#072 석고 무광, #073 물광) |
+| base, lip | 카드 줄이 이긴다 | 기본 메이크업 고정문의 豆沙红唇이 프리셋 입술색(#061 冷调红, #065 深红, #075 黑唇) 위에 또 얹혔고, 광택 정도도 프리셋마다 갈렸다(#072 석고 무광, #073 물광) |
 | blush | A·B·C에서 끈다. D는 고정 몫이 그대로 붙는다 | 장밋빛 번짐이 냉백 마감 베이스와 석고 무광(#072)을 따뜻하게 만들고, 흑백(B)에서는 회색 단계를 흐린다 |
 | catchlight | C는 끈다. D는 카드 줄이 이기고 눈의 빛점 모양은 고른 광원이 정한다: `环形灯`를 고르면 그 줄의 동공 링이 캐치라이트이고 `柔光箱眼神光` 줄은 쓰지 않는다. `无影棚拍`이면 `柔光箱眼神光` 줄 하나만 쓴다. 쌍 11(`微距特写`)은 빛점의 크기만 키울 뿐 광원이 정한 모양(링 또는 직사각형)을 바꾸지 않는다 | C는 빛 줄기가 눈에 닿거나 눈이 암전이라 따로 점을 찍으면 부딪히고(#065 #067), D는 점의 모양이 광원 모양(환형·직사각형)이라 고정 줄의 창 모양 점과 다르다(#073 #074) |
 | grain | B는 카드 줄이 이긴다. A·C·D는 고정 몫이 그대로 붙는다 | #070의 은염 입자와 고정 몫의 디지털 노이즈 문장은 모양이 다르다 |
-| lens | 켠다. 렌즈 줄 — 세트(S2~S5): 세트 렌즈를 세트 본체의 Optics `stock` 줄 문장 안에 한 번만 쓰고 `85mm 人像`·고정 몫 `自然透视` 줄은 쓰지 않는다. S2 광각 24mm는 `Sony A7R V` 줄(얼굴을 프레임 가장자리에 두지 않는다), S4 Summicron 35mm는 `Leica Monochrom` 줄, S5 Nikkor 50mm는 `Nikon Z8` 줄, S3 망원 90–280mm는 카드에 Leica SL2 줄이 없어 세트의 본체 이름으로 `stock` 줄 한 줄. S1·S6은 `85mm 人像`이 세트 값과 같아 그 줄. 세트+쌍: S3은 쌍을 붙이지 않고 세트의 Pose·Camera를 그대로 쓴다(쌍 8은 B 갈래라 A 세트와 짝이 아니다). 그 밖 — 쌍 8(B): Camera `长焦压缩`. 쌍 11(D): D의 `微距特写` 줄이 `85mm 人像` 대신. A·D: Optics `85mm 人像`. B·C: 고정 몫 `自然透视`. | Iris의 50mm 평시 꼬리와 #066(24mm)·#074(90mm 접사)가 한 프롬프트에 공존했다 |
+| lens | 켠다. 렌즈 줄 — 세트(S2~S5): 세트 렌즈를 세트 본체의 Optics `stock` 줄 문장 안에 한 번만 쓰고 `85mm 人像`·고정 몫 `自然透视` 줄은 쓰지 않는다. S2 광각 24mm는 `Sony A7R V` 줄(얼굴을 프레임 가장자리에 두지 않는다), S4 Summicron 35mm는 `Leica Monochrom` 줄, S5 Nikkor 50mm는 `Nikon Z8` 줄, S3 망원 90–280mm는 카드에 Leica SL2 줄이 없어 세트의 본체 이름으로 `stock` 줄 한 줄. S1·S6은 `85mm 人像`이 세트 값과 같아 그 줄. 세트+쌍: S3은 쌍을 붙이지 않고 세트의 Pose·Camera를 그대로 쓴다(쌍 8은 B 갈래라 A 세트와 짝이 아니다). 그 밖 — 쌍 8(B): Camera `长焦压缩`. 쌍 11(D): D의 `微距特写` 줄이 `85mm 人像` 대신. A·D: Optics `85mm 人像`. B·C: 고정 몫 `自然透视`. | 기본 50mm 평시 꼬리와 #066(24mm)·#074(90mm 접사)가 한 프롬프트에 공존했다 |
 | framing | 켠다. 범위 — 쌍 3·4·5·7·11·12: 쌍 Camera가 말한 범위이고 framing은 `vertical frame — A vertical 3:4 frame.` 한 문장만. 그 밖 쌍: 중심 층(고정 몫). | 쌍 대부분이 프레임 범위를 말하지 않는다 |
 | ratio | 켠다. 사용자 비율이 없으면 3:4 세로 | 쌍은 비율을 정하지 않는다 |
 
@@ -189,7 +189,7 @@ C의 유리 커튼월 역광(金鹰美术馆, 쌍 10)에서는 `key`의 `低调�
 | D | stock | Phase One IQ4 — An ultra-high-resolution IQ4 digital back on a medium-format Phase One XF body. |
 | D | color | 冷白 — Whites sit slightly cold and clean, so the skin reads with a clear porcelain finish and no warm yellow. |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 단서는 찾기용이고 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층'. 이 표의 켈빈 숫자는 광원을 잰 값이 아니라 이 룩에서 정한 연출 값이다)
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 단서는 찾기용이고 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층'. 이 표의 켈빈 숫자는 광원을 잰 값이 아니라 이 룩에서 정한 연출 값이다)
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 雕塑切光 (滤镜 #061) | A | 단서: 장소 흰 전시 벽, 화이트 큐브 / 소품 - / 시간대 낮의 실내 / 의상 无领 블레이저 / Hair 贴头皮盘发, 중분 낮은 쪽 / Lip 正红唇(무광 냉색 홍색) / Outfit 无领西装外套(墨黑 精纺 울, 허리선을 잡은 핏) / Scene 白盒子美术馆, 순백 전시 벽 앞에 선다 / Light 雕塑切光(5600K, 측상방 45도 단일 방향 광이 광대·콧대·턱선을 칼로 깎은 듯 나눈다) / Optics Sony A7R V, 85mm 人像, 모공과 직물 결까지 선명 / Expression 冷艳, 렌즈를 직시 / Pose 极简雕塑立姿 |
@@ -210,8 +210,8 @@ C의 유리 커튼월 역광(金鹰美术馆, 쌍 10)에서는 `key`의 `低调�
 | 6 | B | 3/4侧颜 — Her head turns into a three-quarter view with the far cheek just visible and her eyes lowered, the jaw and cheekbone edge drawn as clean lines. | 三分法构图 — She stands on one vertical third line while the bare white wall fills the other two thirds. |
 | 7 | B | 纯侧颜 — Her head turns a full ninety degrees so brow, nose line and jaw form one clean outline against the pale wall. | Medium Close-Up — The frame runs from the top of her head to mid-chest, the profile filling most of it. |
 | 8 | B | 背影巡展 — She walks away from the lens down a long gallery corridor, back straight and arms relaxed, the hem swinging. | 长焦压缩 — A moderate telephoto down the corridor stacks the repeating walls and openings behind her into one flat graphic plane. |
-| 9 | C | 顶光孤立 — She stands alone in the middle of a black room, upright and still with the head and shoulders squared and the rest of the room empty. | 留白 — She fills about a third of the vertical frame and the black space around her stays empty. |
-| 10 | C | 逆光勾边 — She stands in profile before a floor-to-ceiling glass wall. | 框架构图 — The tall dark mullions of the glass wall box her profile into one panel between two others. |
+| 9 | C | 极简雕塑立姿 — She stands alone in the middle of a black room, upright and still with the head and shoulders squared and the rest of the room empty. | 留白 — She fills about a third of the vertical frame and the black space around her stays empty. |
+| 10 | C | 纯侧颜 — She stands in profile before a floor-to-ceiling glass wall. | 框架构图 — The tall dark mullions of the glass wall box her profile into one panel between two others. |
 | 11 | D | 微扬下颌 — The chin lifts about ten degrees and the face squares to the lens, the brow and cheek line set at a slight upward tilt. | 大特写 — The frame holds the eyes, the brow and the bridge of the nose, filling the picture edge to edge with nothing else in view. |
 | 12 | D | 双手叠放腹前 — She stands straight with level shoulders and both hands resting one over the other at her lower stomach, facing the lens. | Cowboy Shot — The frame cuts at mid-thigh, so her folded hands and the line of the gown or coat both read against the white. |
 
@@ -223,7 +223,7 @@ C의 유리 커튼월 역광(金鹰美术馆, 쌍 10)에서는 `key`의 `低调�
 ## 출처
 Iris (noahvisualsx/Iris b83de4c, MIT, © 2026 noahvisuals): 中国/滤镜/04 #061–075, 风格/04 #053–068, 穿搭/04 #051–065, 发型与妆容/01 #001–010, 发型与妆容/04 #031–040, 拍照姿势/01 #001–018, 拍照姿势/06 #085–100, 神态与微表情/01 #001–007, 神态与微表情/05 #041–047, 神态与微表情/08 #071–076, 丝袜/02 #011–020(제목). 낱말과 구성은 참고했고 문장은 MPW용으로 새로 썼다. 라이선스 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
 
-Iris 원문 값 기록(렌더링에는 쓰지 않는다):
+원본 값 기록(렌더링에는 쓰지 않는다):
 - S1 Optics: 85mm f/1.4
 - S2 Lip: 红棕唇. Optics: FE 24mm f/1.4 GM
 - S3 Lip: 正宫唇. Optics: APO-Vario-Elmarit-SL 90-280mm

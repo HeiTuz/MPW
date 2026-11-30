@@ -20,7 +20,7 @@
 | figure | 한 사람이 걷거나 멈춘다. 외투 자락과 머리가 바람에 한 방향으로 움직인다. 시선은 렌즈 직시, 먼 곳, 어깨 너머 중 하나다. 정면 증명사진 자세와 연출된 큰 웃음은 없다(A·C의 순간 웃음만 허용) |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A Overcast Downtown (기본) | 소호, 주철 건물, 자갈길, 트라이베카, 비상계단, 브루클린 브리지 파크, 하이라인, 허드슨 강변 부두, 로어 이스트 사이드 붉은 벽돌, 윌리엄스버그 창고, 컬럼비아 계단, 코트, 쿨톤, SoHo, cast-iron, High Line, 길거리, 거리, 스냅, 걷는, 산책, 흐린 날, 공원 | 구름이 하늘을 덮어 그림자 없는 빛이 외투와 석재·벽돌 위에 내린다. 색은 냉회색 계열이고 벽돌 적갈색은 벽에만 남는다 | 滤镜 #041 #042 #046 #047 #049 #050 #052 #053 |
 | B Black-and-White Street | 흑백, 은염, 브루클린 브리지 안개, 월스트리트, 플랫아이언, 첼시 갤러리, 트라이엑스, 티맥스, 모노크롬, 강한 바람, black and white, 거리 흑백 | 색이 없다. 안개, 빌딩 협곡의 한 줄기 빛, 바람에 날리는 외투가 회색 단계로만 남는다 | 滤镜 #044 #045 #048 #054 |
@@ -30,13 +30,13 @@
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
-| face-light | 모든 갈래에서 끈다. 얼굴 빛은 갈래의 Light 줄이 정한다 | Iris 꼬리의 위·옆 입체광이 그림자 없는 흐린 하늘빛(#041 #042), 빌딩 협곡의 수직 광선(#045), 상점 형광등(#055)과 한 프롬프트에서 부딪혔다 |
-| catchlight | 카드 줄이 이긴다. 선글라스를 쓴 장면(S1·S5와 `Sunglasses` 줄)에서는 붙이지 않는다 | #041 #043은 선글라스를 쓰는데 Iris 고정문에는 눈의 캐치라이트가 같이 있었다 |
-| face-clear | hair 줄·세트로 정한다. 끈다: `Windblown Hair`·`Sea Salt Waves`·`Air-Dried Texture` 줄을 고른 때와 그 줄을 쓰는 S2·S3·S6. 켠다: `Glass Hair`(S1)·`Half Bun`(S5). 안 붙임(줄이 이미 귀 뒤로 넘겼다): `Neat Pixie Cut`·`Ear-Tucked Bob`(S4). 쌍 5·8: hair 줄을 따른다. 끌 때도 hair 줄 문장이 눈썹과 눈을 열어 둔다. | #044 #052 #054의 바람머리가 이 룩의 특징인데 Iris는 가림 금지문으로 지웠다 |
+| face-light | 모든 갈래에서 끈다. 얼굴 빛은 갈래의 Light 줄이 정한다 | 기본 꼬리의 위·옆 입체광이 그림자 없는 흐린 하늘빛(#041 #042), 빌딩 협곡의 수직 광선(#045), 상점 형광등(#055)과 한 프롬프트에서 부딪혔다 |
+| catchlight | 카드 줄이 이긴다. 선글라스를 쓴 장면(S1·S5와 `Sunglasses` 줄)에서는 붙이지 않는다 | #041 #043은 선글라스를 쓰는데 기본 고정문에는 눈의 캐치라이트가 같이 있었다 |
+| face-clear | hair 줄·세트로 정한다. 끈다: `Windblown Hair`·`Sea Salt Waves`·`Air-Dried Texture` 줄을 고른 때와 그 줄을 쓰는 S2·S3·S6. 켠다: `Glass Hair`(S1)·`Half Bun`(S5). 안 붙임(줄이 이미 귀 뒤로 넘겼다): `Neat Pixie Cut`·`Ear-Tucked Bob`(S4). 쌍 5·8: hair 줄을 따른다. 끌 때도 hair 줄 문장이 눈썹과 눈을 열어 둔다. | #044 #052 #054의 바람머리가 이 룩의 특징인데 기본 고정문이 가림 금지문으로 지웠다 |
 | lip | 카드 줄이 이긴다 | 고정 US 입술 줄은 복숭아빛 글로스인데 #041은 무광 누드 입술이고 B는 흑백이라 광택이 입술 모양을 흐린다 |
 | blush | A·B·C에서 카드 줄이 이긴다. D는 고정 몫이 그대로 붙는다 | 고정 US 코랄 블러셔는 따뜻한 색이라 냉회색 팔레트와 부딪힌다. 이 룩의 뺨 색은 찬 바람에 오른 홍조다 |
 | grain | 카드의 `film grain` 줄은 필름 stock(Portra·Gold·T-Max·Tri-X)일 때만 쓴다. 디지털 stock(`Leica M11`, `Hasselblad 907X`, `Ricoh GR IIIx`, `Leica Monochrom`)이면 줄을 쓰지 않고 고정 몫의 디지털 노이즈 줄이 붙는다 | #044의 T-Max 극세 은염 입자와 고정 몫의 컬러 필름 입자 문장은 모양이 다르고, #041 #042 #055는 디지털이다 |
-| lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 얕은 심도 문구는 쓰지 않는다. 렌즈 줄 — 세트: 세트 렌즈 구절을 세트가 고른 Optics `stock` 줄 문장 끝에 붙이고 Optics `lens` 줄은 따로 두지 않는다. S1 APO-Summicron-M 50mm f/2 ASPH는 `Leica M11`(예: `Leica M11` 줄 끝에 `with an APO-Summicron-M 50mm f/2 ASPH lens`), S2 Zuiko 28mm f/2·S5 Summilux 35mm f/1.4는 `Kodak Portra 400`, S3 AI Nikkor 50mm f/1.4S는 `Kodak T-Max`, S4 EF 24-70mm f/2.8L 줌(약 35–50mm대로 쓴다)은 `Kodak Tri-X 400`, S6 Ricoh GR IIIx 내장 렌즈의 약 40mm 환산 시야는 `Ricoh GR IIIx`. 세트+쌍 1: Camera 줄에서 `A moderate telephoto`를 빼고 거리와 층쌓임만. 세트 없음+쌍 1: Camera `telephoto compression`. 쌍 11·12(D): Optics `Ricoh GR IIIx` 줄의 40mm 시야. 그 밖(쌍 2~10): 본체와 마운트가 맞는 Optics `lens` 줄 하나 — A·B `Summicron 50mm f/2`(`Leica M11`·`Leica Monochrom`이나 본체가 정해지지 않았을 때), A의 `Hasselblad 907X`는 `XCD 45mm f/4 P`, C `Summilux 35mm f/1.4`, A의 `Zeiss Biogon 28mm f/2.8`은 사용자가 광각을 말할 때만이고 `Hasselblad 907X`에는 붙이지 않는다. | Iris의 50mm 눈높이 시점 고정문이 #049(28mm) #043 #048 #051(35mm) #045(24-70mm)와 한 프롬프트에 공존했고, #042는 룩에 없는 얕은 심도를 요구했다. 쌍마다 렌즈 줄의 출처를 정해 둔다 |
+| lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 얕은 심도 문구는 쓰지 않는다. 렌즈 줄 — 세트: 세트 렌즈 구절을 세트가 고른 Optics `stock` 줄 문장 끝에 붙이고 Optics `lens` 줄은 따로 두지 않는다. S1 APO-Summicron-M 50mm f/2 ASPH는 `Leica M11`(예: `Leica M11` 줄 끝에 `with an APO-Summicron-M 50mm f/2 ASPH lens`), S2 Zuiko 28mm f/2·S5 Summilux 35mm f/1.4는 `Kodak Portra 400`, S3 AI Nikkor 50mm f/1.4S는 `Kodak T-Max`, S4 EF 24-70mm f/2.8L 줌(약 35–50mm대로 쓴다)은 `Kodak Tri-X 400`, S6 Ricoh GR IIIx 내장 렌즈의 약 40mm 환산 시야는 `Ricoh GR IIIx`. 세트+쌍 1: Camera 줄에서 `A moderate telephoto`를 빼고 거리와 층쌓임만. 세트 없음+쌍 1: Camera `telephoto compression`. 쌍 11·12(D): Optics `Ricoh GR IIIx` 줄의 40mm 시야. 그 밖(쌍 2~10): 본체와 마운트가 맞는 Optics `lens` 줄 하나 — A·B `Summicron 50mm f/2`(`Leica M11`·`Leica Monochrom`이나 본체가 정해지지 않았을 때), A의 `Hasselblad 907X`는 `XCD 45mm f/4 P`, C `Summilux 35mm f/1.4`, A의 `Zeiss Biogon 28mm f/2.8`은 사용자가 광각을 말할 때만이고 `Hasselblad 907X`에는 붙이지 않는다. | 기본 50mm 눈높이 시점 고정문이 #049(28mm) #043 #048 #051(35mm) #045(24-70mm)와 한 프롬프트에 공존했고, #042는 룩에 없는 얕은 심도를 요구했다. 쌍마다 렌즈 줄의 출처를 정해 둔다 |
 | framing | 켠다. 범위 — 쌍 2·5: 쌍 Camera가 말한 범위. 쌍 1·4·6·9: 머리부터 발끝. 그 밖 쌍: 중심 층(고정 몫). | 나머지 쌍은 범위를 말하지 않고 Pose가 허리 위에서 보인다 |
 | ratio | 켠다. 사용자 비율이 없으면 3:4 세로 | 쌍은 비율을 정하지 않는다 |
 
@@ -194,7 +194,7 @@
 | B | tone-monochrom | Monochrome Tonal Depth — Rich tonal depth and razor-fine edge detail run along a long, clean grey ramp. |
 | D | tone-ricoh | Punchy Accent Colour — Only the small accents, a yellow taxi or a snack wrapper, come out crisp and punchy against the cold white light, with a deep dark falloff beyond it. |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 SoHo Cobblestones (滤镜 #041) | A | 단서: 장소 소호 자갈길·주철 건물 / 소품 선글라스 / 시간대 흐린 낮 / 의상 숯회색 트렌치 코트 / Hair Glass Hair, 짙은 검은 직모가 어깨 위 코트로 떨어진다 / Lip Taupe Matte Lips(누드 무광, 입술을 살짝 다문다) / Outfit wool trench coat(숯회색 더블 브레스티드 울, 어깨선이 큼직) + Sunglasses(복고풍 검정 선글라스, 눈이 안 보이니 catchlight 끈다) / Scene SoHo, 자갈길과 주철·붉은 벽돌 건물 / Light Overcast Light(6500K 그림자 없는 확산 하늘빛) / Optics Leica M11, APO-Summicron-M 50mm f/2 ASPH, Cool Grey Tone / Pose 자갈길을 걷는다 / Camera 허리 위, 눈높이 |
@@ -228,7 +228,7 @@
 ## 출처
 Iris (noahvisualsx/Iris b83de4c, MIT, © 2026 noahvisuals): 美国/滤镜/03 #041–055, 美国/穿搭/03 #036 #038 #039 #045, 美国/穿搭/04 #054 #060 #061 #066 #067, 美国/拍照姿势/02 #019–035, 美国/神态与微表情/05 #069–082. 낱말과 구성은 참고했고 문장은 MPW용으로 새로 썼다. 라이선스 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
 
-Iris 원문 값 기록(렌더링에는 쓰지 않는다):
+원본 값 기록(렌더링에는 쓰지 않는다):
 - S1 Optics: Cool Grey Tone은 원본이 Custom SoHo Cool Grey DNG
 - S2 Optics: Kodak Portra 400은 원본이 Tungsten Push
 - S5 Optics: Kodak Portra 400은 원본이 Cool Shifted

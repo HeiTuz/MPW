@@ -46,8 +46,9 @@ try {
     fs.writeFileSync(promptFile, "writer request");
     await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
     try {
+      const traceFile = path.join(tmp, "trace.json");
       await promisify(execFile)(process.execPath, [path.join(root, "scripts/live_eval_writer.mjs"), "fixture", skill, promptFile, responseFile],
-        { env: { MPW_EVAL_BASE_URL: `http://127.0.0.1:${server.address().port}/v1` } });
+        { env: { MPW_EVAL_BASE_URL: `http://127.0.0.1:${server.address().port}/v1`, MPW_EVAL_TRACE_FILE: traceFile } });
       assert.equal(requests.length, 2);
       assert.deepEqual(requests[0].messages.map(m => m.role), ["system", "user"]);
       assert.equal(requests[0].messages[1].content, "writer request");
@@ -55,6 +56,15 @@ try {
       assert.match(requests[1].messages.at(-1).content, /cannot read/);
       assert.ok(!JSON.stringify(requests).includes(marker));
       assert.equal(fs.readFileSync(responseFile, "utf8"), "done");
+      const trace = JSON.parse(fs.readFileSync(traceFile, "utf8"));
+      assert.equal(trace.ok, true);
+      assert.equal(trace.llm_turns, 2);
+      assert.equal(trace.read_turns, 1);
+      assert.equal(trace.read_refs_calls, 1);
+      assert.ok(trace.read_refs_bytes > 0);
+      assert.equal(trace.check_prompt_calls, 0);
+      assert.equal(trace.tool_trace.length, 1);
+      assert.equal(trace.tool_trace[0].helper, "read_refs");
     } finally { await new Promise(resolve => server.close(resolve)); }
   } else {
     assert.throws(() => stageWriterSkill(root, skill), /permissions/);

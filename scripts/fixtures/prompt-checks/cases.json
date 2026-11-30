@@ -1,198 +1,2595 @@
 [
-  {"case":"mug background edit","input":"pass/input-mug-edit.txt","args":[],"expect":{"ok":true,"warnings_exclude":["phrasing/negation","phrasing/exclusion-list"]}},
-  {"case":"rain shelter still","input":"pass/input-rain-shelter.txt","args":[],"expect":{"ok":true}},
-  {"case":"bakery copy placement","input":"pass/copy-bakery-opening.txt","args":[],"expect":{"ok":true,"warnings_exclude":["copy/repeated-lock","copy/role-missing","copy/mixed-script","copy/render-guard-missing"]}},
-  {"case":"flyer preservation repeat","input":"pass/copy-flyer-price-lock.txt","args":[],"expect":{"ok":true,"warnings_include":["copy/repeated-lock"]}},
-  {"case":"sofa reference label","input":"pass/input-sofa-reference.txt","args":[],"expect":{"ok":true}},
-  {"case":"code camp braces copy","input":"pass/copy-code-camp.txt","args":[],"expect":{"ok":true}},
-  {"case":"terminal flag copy","input":"pass/copy-terminal-shirt.txt","args":[],"expect":{"ok":true}},
-  {"case":"greenhouse portrait controls","input":"pass/portrait-greenhouse-closeup.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["portrait/glow-stack"]}},
-  {"case":"greenhouse matte balance","input":"pass/portrait-controlled-shine.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["portrait/glow-stack"]}},
-  {"case":"cafe mixed copy","input":"pass/copy-cafe-mixed.txt","args":[],"expect":{"ok":true,"warnings_include":["copy/mixed-script"]}},
-  {"case":"camping copy roles absent","input":"pass/copy-camping-coupon.txt","args":[],"expect":{"ok":true,"warnings_include":["copy/role-missing"]}},
-  {"case":"stationery guard absent","input":"pass/copy-stationery-sign.txt","args":[],"expect":{"ok":true,"warnings_include":["copy/render-guard-missing"]}},
-  {"case":"dock trailing ratio","input":"pass/syntax-dock-ratio.txt","args":[],"expect":{"ok":true,"warnings_include":["syntax/ratio-token"]}},
-  {"case":"cover section reference","input":"pass/syntax-book-section.txt","args":[],"expect":{"ok":true,"warnings_include":["syntax/section-sign"]}},
-  {"case":"bouquet vague evaluation","input":"pass/phrasing-bouquet-evaluation.txt","args":[],"expect":{"ok":true,"warnings_include":["phrasing/vague-adjective"]}},
-  {"case":"perfume labeled exclusions","input":"pass/phrasing-perfume-exclusions.txt","args":[],"expect":{"ok":true,"warnings_include":["phrasing/exclusion-list"]}},
-  {"case":"bicycle single negation","input":"pass/phrasing-bicycle-negation.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["phrasing/negation"],"warnings_exclude":["phrasing/exclusion-list"]}},
-  {"case":"reading room directive","input":"pass/phrasing-reading-room.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["phrasing/ko-negation"]}},
-  {"case":"plant shop manifest","input":"pass/manifest-plant-shop.jsonl","args":["--manifest"],"expect":{"ok":true}},
-  {"case":"harbor grain new image unscreened","input":"pass/phrasing-harbor-grain.txt","args":[],"expect":{"ok":true,"warnings_exclude":["phrasing/noise-trigger"]}},
-  {"case":"harbor grain edit screened","input":"pass/phrasing-harbor-edit-grain.txt","args":[],"expect":{"ok":true,"warnings_include":["phrasing/noise-trigger"]}},
-  {"case":"harbor grain assembled screened","input":"pass/phrasing-harbor-assembled-grain.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["phrasing/noise-trigger"]}},
-  {"case":"harbor negated grain","input":"pass/phrasing-harbor-clean.txt","args":[],"expect":{"ok":true,"warnings_exclude":["phrasing/noise-trigger"]}},
-  {"case":"harbor grain other engine","input":"pass/phrasing-harbor-grain.txt","args":["--profile","assembled","--surface","s2","--engine","higgsfield"],"expect":{"ok":false,"errors":["phrasing/quality-tag"],"warnings_exclude":["phrasing/noise-trigger"]}},
-  {"case":"trail sign narrow channel","input":"pass/length-trail-sign.txt","args":["--channel-limit","50"],"expect":{"ok":false,"errors":["length/channel"]}},
-  {"case":"greenhouse layered glow","input":"pass/portrait-uncontrolled-shine.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["portrait/glow-stack"]}},
-  {"case":"trail sign unknown ceiling","input":"pass/length-trail-sign.txt","args":["--profile","assembled","--surface","s2","--engine","higgsfield"],"expect":{"ok":true,"warnings_include":["length/ungated"]}},
-  {"case":"boots structured request","input":"fail/input-boots-request.txt","args":[],"expect":{"ok":false,"errors":["input/structured-body"]}},
-  {"case":"whitespace only","input":"fail/input-whitespace.txt","args":[],"expect":{"ok":false,"errors":["input/empty"]}},
-  {"case":"bookstore unquoted copy","input":"fail/copy-bookstore-unquoted.txt","args":[],"expect":{"ok":false,"errors":["copy/unquoted"]}},
-  {"case":"chamber concert duplicate","input":"fail/copy-chamber-repeat.txt","args":[],"expect":{"ok":false,"errors":["copy/repeated"]}},
-  {"case":"beach leading settings","input":"fail/syntax-beach-metadata.txt","args":[],"expect":{"ok":false,"errors":["syntax/leading-meta"]}},
-  {"case":"property unresolved fields","input":"fail/syntax-property-slot.txt","args":[],"expect":{"ok":false,"errors":["syntax/placeholder"]}},
-  {"case":"watercolor weight notation","input":"fail/syntax-watercolor-weight.txt","args":[],"expect":{"ok":false,"errors":["syntax/weight"]}},
-  {"case":"cat reference flag","input":"fail/syntax-cat-flag.txt","args":[],"expect":{"ok":false,"errors":["syntax/foreign-flag"]}},
-  {"case":"caravan style flag","input":"fail/syntax-caravan-style.txt","args":["--profile","assembled"],"expect":{"ok":false,"errors":["syntax/foreign-flag"]}},
-  {"case":"kitchen exclusion chain","input":"fail/phrasing-kitchen-exclusions.txt","args":["--profile","assembled"],"expect":{"ok":false,"errors":["phrasing/exclusion-list"],"warnings_exclude":["phrasing/negation"]}},
-  {"case":"lake quality pile","input":"fail/phrasing-lake-tags.txt","args":["--profile","assembled"],"expect":{"ok":false,"errors":["phrasing/quality-tag"]}},
-  {"case":"portrait artificial texture","input":"pass/portrait-id-texture.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["portrait/skin-token"]}},
-  {"case":"portrait flash skin repeat","input":"pass/portrait-flash-skin-repeat.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["portrait/skin-repeat"]}},
-  {"case":"portrait fixed skin color","input":"pass/portrait-fixed-color.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["portrait/nationality-skin"]}},
-  {"case":"cabin unsupported grammar","input":"fail/input-cabin-engine.txt","args":["--profile","assembled","--engine","midjourney"],"expect":{"ok":false,"errors":["input/engine-scope"]}},
-  {"case":"mural native other engine","input":"pass/input-mural-engine.txt","args":["--engine","higgsfield"],"expect":{"ok":true,"warnings_exclude":["input/engine-scope","phrasing/noise-trigger"]}},
-  {"case":"mural native soul engine","input":"pass/input-mural-engine.txt","args":["--engine","soul"],"expect":{"ok":true}},
-  {"case":"mural native nano banana engine","input":"pass/input-mural-engine.txt","args":["--engine","nano-banana"],"expect":{"ok":true}},
-  {"case":"seedream word guidance","input":"pass/length-seedream-words.txt","args":["--engine","seedream"],"expect":{"ok":true,"warnings_include":["length/engine-words"]}},
-  {"case":"seedream under word guidance","input":"pass/input-mural-engine.txt","args":["--engine","seedream"],"expect":{"ok":true,"warnings_exclude":["length/engine-words"]}},
-  {"case":"hair over face and face-clear line","input":"pass/coherence-occlusion.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/occlusion"]}},
-  {"case":"two focal lengths","input":"pass/coherence-focal.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/focal"]}},
-  {"case":"skin color outside identity","input":"pass/coherence-identity-skin.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/identity-skin"]}},
-  {"case":"ratio written twice","input":"pass/coherence-ratio-dup.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/ratio-dup"]}},
-  {"case":"decimal point replaced","input":"fail/coherence-decimal.txt","args":[],"expect":{"ok":false,"errors":["coherence/decimal"]}},
-  {"case":"two lip lines","input":"pass/coherence-slot-dup.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/slot-dup"]}},
-  {"case":"night with midday light","input":"pass/coherence-day-night.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/day-night"]}},
-  {"case":"coherence clean layered prompt","input":"pass/coherence-clean.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/occlusion","coherence/focal","coherence/identity-skin","coherence/ratio-dup","coherence/slot-dup","coherence/day-night","phrasing/noise-trigger"]}},
-  {"case":"coherence runs for other engines","input":"pass/coherence-focal.txt","args":["--engine","seedream"],"expect":{"ok":true,"warnings_include":["coherence/focal"]}},
-  {"case":"slot names used as tokens","input":"pass/token-slot-name.txt","args":[],"expect":{"ok":true,"warnings_include":["token/slot-name"]}},
-  {"case":"photo extraction example names the things shown","input":"pass/extract-japan-street.txt","args":[],"expect":{"ok":true,"warnings_exclude":["token/slot-name","coherence/ratio-dup","coherence/slot-dup","coherence/focal","coherence/identity-skin","phrasing/noise-trigger"]}},
-  {"case":"photo extraction writes the chest logo and bag brand text as seen","input":"pass/extract-logo-as-seen.txt","args":[],"expect":{"ok":true,"warnings_exclude":["copy/unquoted","copy/repeated","copy/role-missing","copy/mixed-script","copy/render-guard-missing","token/slot-name","coherence/slot-dup"]}},
-  {"case":"manifest row resilience","input":"fail/manifest-row-recovery.jsonl","args":["--manifest"],"expect":{"ok":false,"errors":["manifest/parse","manifest/not-object","manifest/missing-field","manifest/duplicate-id"]}},
-  {"case":"blank manifest","input":"fail/manifest-blank.jsonl","args":["--manifest"],"expect":{"ok":false,"errors":["manifest/empty"]}},
-  {"case":"profile outside enumeration","input":"pass/input-rain-shelter.txt","args":["--profile","retired"],"expect":{"ok":false,"errors":["input/flag"]}},
-  {"case":"GPT token lines left in a seedream prompt","input":"pass/engine-layers.txt","args":["--engine","seedream"],"expect":{"ok":true,"warnings_include":["coherence/engine-layers"]}},
-  {"case":"seedream natural-language sections without token lines","input":"pass/engine-layers-natural.txt","args":["--engine","seedream"],"expect":{"ok":true,"warnings_exclude":["coherence/engine-layers"]}},
-  {"case":"layer headings still flag other engines","input":"pass/engine-layers-natural.txt","args":["--engine","nano-banana"],"expect":{"ok":true,"warnings_include":["coherence/engine-layers"]}},
-  {"case":"layer headings are normal for gpt image","input":"pass/engine-layers.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/engine-layers"]}},
-  {"case":"midjourney flag in a nano banana body","input":"pass/engine-flag.txt","args":["--engine","nano-banana"],"expect":{"ok":true,"warnings_include":["coherence/engine-flag"]}},
-  {"case":"midjourney flag is syntax for midjourney","input":"pass/engine-midjourney-flags.txt","args":["--engine","midjourney"],"expect":{"ok":true,"warnings_exclude":["coherence/engine-flag","coherence/engine-ban"]}},
-  {"case":"spoken ban in a soul prompt","input":"pass/engine-ban.txt","args":["--engine","soul"],"expect":{"ok":true,"warnings_include":["coherence/engine-ban"]}},
-  {"case":"spoken ban is the seedream cell","input":"pass/engine-ban.txt","args":["--engine","seedream"],"expect":{"ok":true,"warnings_exclude":["coherence/engine-ban"]}},
-  {"case":"choose-one wording left in a prompt","input":"pass/pose-pick-one.txt","args":[],"expect":{"ok":true,"warnings_include":["phrasing/pick-one"]}},
-  {"case":"numbered pose list in the Pose layer","input":"pass/pose-list-numbered.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/pose-options"],"warnings_exclude":["phrasing/pick-one"]}},
-  {"case":"two postures joined by or in the Pose layer","input":"pass/pose-or-postures.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["coherence/pose-options"]}},
-  {"case":"one pose split into weight shift, hands and turn","input":"pass/pose-single-parts.txt","args":[],"expect":{"ok":true,"warnings_exclude":["phrasing/pick-one","coherence/pose-options"]}},
-  {"case":"film brand in a soul prompt","input":"pass/engine-brand.txt","args":["--engine","soul"],"expect":{"ok":true,"warnings_include":["coherence/engine-brand"]}},
-  {"case":"film brand is allowed for nano banana","input":"pass/engine-brand.txt","args":["--engine","nano-banana"],"expect":{"ok":true,"warnings_exclude":["coherence/engine-brand"]}},
-  {"case":"finish eight k in an assembled prompt","input":"pass/phrasing-finish-eightk.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["phrasing/noise-trigger"]}},
-  {"case":"eight k outside finish stays an error","input":"fail/phrasing-eightk-body.txt","args":["--profile","assembled"],"expect":{"ok":false,"errors":["phrasing/quality-tag"]}},
-  {"case":"light original-language mix in a default-person prompt","input":"pass/mix-default-person.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/line","mix/unlisted","mix/renamed","mix/culture"]}},
-  {"case":"layer line with no English frame","input":"pass/mix-line.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/line"]}},
-  {"case":"many culture names in lines that keep an English frame","input":"pass/mix-amount.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/line"]}},
-  {"case":"original-language words nothing carries","input":"pass/mix-unlisted.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/unlisted"]}},
-  {"case":"one thing called by two names","input":"pass/mix-renamed.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/renamed"]}},
-  {"case":"person photo using only US/FR English Finish row","input":"pass/mix-culture.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/culture"]}},
-  {"case":"a person photo prompt written with no original-language words","input":"pass/mix-thin.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/thin"]}},
-  {"case":"seedream person paragraph with original-language names kept","input":"pass/mix-engine-seedream.txt","args":["--engine","seedream"],"expect":{"ok":true,"warnings_exclude":["mix/thin"]}},
-  {"case":"seedream person paragraph translated to English only","input":"pass/mix-engine-thin.txt","args":["--engine","seedream"],"expect":{"ok":true,"warnings_include":["mix/thin"]}},
-  {"case":"seedream Paris scene with English only still flags mix/thin under universal KR/CN/JP mixing","input":"pass/mix-engine-paris.txt","args":["--engine","seedream"],"expect":{"ok":true,"warnings_include":["mix/thin"]}},
-  {"case":"a hanbok photo prompt with no Finish layer, English part names and a French head still reads as KR","input":"pass/mix-no-finish.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/culture","mix/thin"]}},
-  {"case":"the same hanbok scene with part names kept, a Finish layer and no French head","input":"pass/mix-with-finish.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/line","mix/unlisted","mix/renamed","mix/culture","mix/thin"]}},
-  {"case":"Optics words from the shrink section count as photo terms","input":"pass/mix-compress-words-optics.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/thin","mix/culture"]}},
-  {"case":"words of the confirmed and unconfirmed shrink subsections are listed in a sentence","input":"pass/mix-compress-confirmed-words.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/unlisted"]}},
-  {"case":"the Korean prose of the shrink table's 결과 column is not a listed word","input":"pass/mix-compress-result-words.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/unlisted"]}},
-  {"case":"seedream paragraph flattened from a layer prompt keeps its original-language names","input":"pass/mix-dropped-kept.txt","args":["--engine","seedream","--source","source/mix-dropped-layers.txt"],"expect":{"ok":true,"warnings_exclude":["mix/dropped"]}},
-  {"case":"seedream paragraph flattened to English drops every original-language name","input":"pass/mix-dropped-english.txt","args":["--engine","seedream","--source","source/mix-dropped-layers.txt"],"expect":{"ok":true,"warnings_include":["mix/dropped"]}},
-  {"case":"nano banana may gloss original-language names so --source is not read","input":"pass/mix-dropped-english.txt","args":["--engine","nano-banana","--source","source/mix-dropped-layers.txt"],"expect":{"ok":true,"warnings_exclude":["mix/dropped"]}},
-  {"case":"trousers in Outfit and stockings in Legwear, heads in Korean","input":"pass/coherence-legwear.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/legwear"]}},
-  {"case":"expression that turns the body away beside a front-facing selfie pose","input":"pass/coherence-body-dir.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/body-dir"]}},
-  {"case":"a car pose in a scene with no car","input":"pass/coherence-pose-place.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/pose-place"]}},
-  {"case":"Korean night and noon words together (the Korean words are the point of this case, not a lexicon test)","input":"pass/coherence-day-night-ko.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/day-night"]}},
-  {"case":"a night-only Scene row beside a midday-only Light row","input":"pass/coherence-day-night-tags.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/day-night"]}},
-  {"case":"a skirt with stockings","input":"pass/coherence-legwear-ok.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/legwear"]}},
-  {"case":"trousers with knee socks","input":"pass/coherence-legwear-socks.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/legwear"]}},
-  {"case":"trousers with a slit and stockings that show through it","input":"pass/coherence-legwear-slit.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/legwear"]}},
-  {"case":"expression and pose that both turn the body away","input":"pass/coherence-body-dir-ok.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/body-dir"]}},
-  {"case":"a neutral expression beside a front-facing pose","input":"pass/coherence-body-dir-neutral.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/body-dir"]}},
-  {"case":"a car pose beside a scene that parks a car","input":"pass/coherence-pose-place-ok.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/pose-place"]}},
-  {"case":"a stair pose whose scene row describes steps","input":"pass/coherence-pose-place-row.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/pose-place"]}},
-  {"case":"밤색 is a brown, not a night cue, beside a Korean midday phrase (한낮 햇빛, a lexicon alias, so the case tests only coherence/day-night)","input":"pass/coherence-day-night-ok.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/day-night"]}},
-  {"case":"a night market with moonlight is one time of day","input":"pass/coherence-day-night-both-night.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/day-night"]}},
-  {"case":"integer weight notation","input":"fail/syntax-int-weight.txt","args":[],"expect":{"ok":false,"errors":["syntax/weight"]}},
-  {"case":"parenthesised integers that are not weights","input":"pass/syntax-int-weight-ok.txt","args":[],"expect":{"ok":true,"warnings_exclude":["syntax/weight"]}},
-  {"case":"fullwidth-colon trailing ratio","input":"pass/syntax-dock-ratio-fullwidth.txt","args":[],"expect":{"ok":true,"warnings_include":["syntax/ratio-token"]}},
-  {"case":"fullwidth-colon ratio written twice","input":"pass/coherence-ratio-dup-fullwidth.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/ratio-dup"]}},
-  {"case":"one fullwidth-colon ratio mid-prompt","input":"pass/coherence-ratio-once-fullwidth.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/ratio-dup","syntax/ratio-token"]}},
-  {"case":"Korean prohibitions on other verbs","input":"pass/phrasing-ko-verbs.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["phrasing/ko-negation"]}},
-  {"case":"Korean preservation locks and ordinary sentences","input":"pass/phrasing-ko-keep-ok.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["phrasing/ko-negation"]}},
-  {"case":"Korean night words with particles beside noon","input":"pass/coherence-day-night-ko-particles.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/day-night"]}},
-  {"case":"Chinese and Japanese night words beside noon","input":"pass/coherence-day-night-cjk.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/day-night"]}},
-  {"case":"capitalised or large integer labels are not weights","input":"pass/syntax-int-weight-labels.txt","args":[],"expect":{"ok":true,"warnings_exclude":["syntax/weight"]}},
-  {"case":"Japanese night-sky colour and night-mode negation beside noon","input":"pass/coherence-day-night-cjk-color.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/day-night"]}},
-  {"case":"Korean fix and change-state preservation locks","input":"pass/phrasing-ko-keep-verbs.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["phrasing/ko-negation"]}},
-  {"case":"chestnut 밤 is not a night cue","input":"pass/coherence-day-night-chestnut.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/day-night"]}},
-  {"case":"layer headings with hyphen lines: the line checks read nothing","input":"pass/scope-layer-hyphen.txt","args":[],"expect":{"ok":true,"unchecked_include":["layer_line_checks"],"unchecked_exclude":["lexicon_checks"]}},
-  {"case":"a layer prompt in the documented line shape is read in full","input":"pass/coherence-clean.txt","args":[],"expect":{"ok":true,"unchecked_exclude":["layer_line_checks","lexicon_checks"]}},
-  {"case":"an edit with a Keep layer is not a layer prompt","input":"pass/scope-edit-keep.txt","args":[],"expect":{"ok":true,"unchecked_exclude":["layer_line_checks","lexicon_checks"]}},
-  {"case":"a one-paragraph prompt has no layers to read","input":"pass/input-rain-shelter.txt","args":[],"expect":{"ok":true,"unchecked_exclude":["layer_line_checks","lexicon_checks"]}},
-  {"case":"a flattened seedream paragraph has no layers to read","input":"pass/mix-engine-seedream.txt","args":["--engine","seedream"],"expect":{"ok":true,"unchecked_exclude":["layer_line_checks","lexicon_checks"]}},
-  {"case":"particles on lexicon words in three languages are still those words","input":"pass/mix-particles.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/unlisted"]}},
-  {"case":"a one-syllable Hangul stem plus a new tail is not a listed word (사랑 도랑 가나)","input":"pass/mix-particles-short-stem.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/unlisted"]}},
-  {"case":"an edit that opens with Replace only and has a Keep layer is not a layer prompt","input":"pass/scope-edit-replace.txt","args":[],"expect":{"ok":true,"unchecked_exclude":["layer_line_checks","lexicon_checks"]}},
-  {"case":"a manifest row with hyphen layers reports the line checks as unchecked","input":"pass/scope-layer-hyphen-manifest.jsonl","args":["--manifest"],"expect":{"ok":true,"unchecked_include":["layer_line_checks"]}},
-  {"case":"a word no lexicon row carries stays unlisted with a particle on it","input":"pass/mix-particles-unlisted.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/unlisted"]}},
-  {"case":"particle-only changes keep the original-language names","input":"pass/mix-dropped-particles-kept.txt","args":["--engine","seedream","--source","source/mix-dropped-particles.txt"],"expect":{"ok":true,"warnings_exclude":["mix/dropped"]}},
-  {"case":"a name translated to English is dropped even beside kept particle names","input":"pass/mix-dropped-particles-translated.txt","args":["--engine","seedream","--source","source/mix-dropped-particles.txt"],"expect":{"ok":true,"warnings_include":["mix/dropped"]}},
-  {"case":"a one-syllable Hangul name is not kept by a longer word that starts with it","input":"pass/mix-dropped-particles-eye.txt","args":["--engine","seedream","--source","source/mix-dropped-particles.txt"],"expect":{"ok":true,"warnings_include":["mix/dropped"]}},
-  {"case":"a bounded channel gives the length a ceiling to judge by","input":"pass/length-trail-sign.txt","args":["--profile","assembled","--surface","s2","--engine","higgsfield","--channel","bounded"],"expect":{"ok":true,"warnings_exclude":["length/ungated"]}},
-  {"case":"a section sign inside quoted sign copy is the text, not an instruction","input":"pass/syntax-section-sign-copy.txt","args":[],"expect":{"ok":true,"warnings_exclude":["syntax/section-sign"]}},
-  {"case":"a natural-language aspect ratio line ends a native web prompt","input":"pass/syntax-ratio-natural.txt","args":[],"expect":{"ok":true,"warnings_exclude":["syntax/ratio-token"]}},
-  {"case":"perfectly and epicenter are not evaluative adjectives","input":"pass/phrasing-vague-ok.txt","args":[],"expect":{"ok":true,"warnings_exclude":["phrasing/vague-adjective"]}},
-  {"case":"micro-expression and a plain skin tone are not skin tokens","input":"pass/portrait-clean-skin-words.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["portrait/skin-token"]}},
-  {"case":"a yellow raincoat and a kept skin tone are not a skin color inference","input":"pass/portrait-clean-skin-words.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["portrait/nationality-skin"]}},
-  {"case":"skin texture written in one section is not a repeat","input":"pass/portrait-clean-skin-words.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["portrait/skin-repeat"]}},
-  {"case":"hot pants show the leg, so stockings beside them are fine","input":"pass/coherence-legwear-hot-pants.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/legwear"]}},
-  {"case":"knee-length trousers leave the calf, so stockings beside them are fine","input":"pass/coherence-legwear-knee-length.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/legwear"]}},
-  {"case":"lace-up boots are not a see-through cue, so long trousers with stockings still clash","input":"pass/coherence-legwear-lace-up.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/legwear"]}},
-  {"case":"a lace panel on the trousers is a see-through cue","input":"pass/coherence-legwear-lace-sheer.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/legwear"]}},
-  {"case":"Vans sneakers are not a car, so a car pose still has no place","input":"pass/coherence-pose-place-vans.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/pose-place"]}},
-  {"case":"a white van parked is a car","input":"pass/coherence-pose-place-van-parked.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/pose-place"]}},
-  {"case":"midnight blue and night-blooming are not night beside noon","input":"pass/coherence-day-night-colour-plant.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/day-night"]}},
-  {"case":"a perfect circle and a Beautiful Day Bakery name are not evaluations","input":"pass/phrasing-vague-fact-name.txt","args":[],"expect":{"ok":true,"warnings_exclude":["phrasing/vague-adjective"]}},
-  {"case":"Title Case evaluations and a perfect line are still evaluations","input":"pass/phrasing-vague-title.txt","args":[],"expect":{"ok":true,"warnings_include":["phrasing/vague-adjective"]}},
-  {"case":"a perfect skin and a stunning sunset are still evaluations","input":"pass/phrasing-vague-still.txt","args":[],"expect":{"ok":true,"warnings_include":["phrasing/vague-adjective"]}},
-  {"case":"lovely and magnificent are evaluations like beautiful","input":"pass/phrasing-vague-synonym.txt","args":[],"expect":{"ok":true,"warnings_include":["phrasing/vague-adjective"]}},
-  {"case":"adverb forms of evaluations are still evaluations","input":"pass/phrasing-vague-adverb.txt","args":[],"expect":{"ok":true,"warnings_include":["phrasing/vague-adjective"]}},
-  {"case":"inflected Korean evaluations are still evaluations","input":"pass/phrasing-vague-korean-inflected.txt","args":[],"expect":{"ok":true,"warnings_include":["phrasing/vague-adjective"]}},
-  {"case":"a pretty good match, pretty soft light and a Lovely Day Bakery name are not evaluations","input":"pass/phrasing-vague-fact-pretty.txt","args":[],"expect":{"ok":true,"warnings_exclude":["phrasing/vague-adjective"]}},
-  {"case":"glaze micro texture and oak pores are not skin","input":"pass/portrait-material-pores.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["portrait/skin-token","portrait/skin-repeat"]}},
-  {"case":"micro texture on cheeks and pores in two skin sections are still skin vocabulary","input":"pass/portrait-skin-still.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["portrait/skin-token","portrait/skin-repeat"]}},
-  {"case":"a \uc8fc\ucc28\uae08\uc9c0 sign noun is not a directive","input":"pass/phrasing-ko-sign.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["phrasing/ko-negation"]}},
-  {"case":"a spaced \uae08\uc9c0 directive is still a directive","input":"pass/phrasing-ko-sign-still.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["phrasing/ko-negation"]}},
-  {"case":"the same room under the Korean Identity row keeps its Japanese heads: a mixed place passes both columns","input":"pass/mix-korean-room-jp-head.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/culture"]}},
-  {"case":"words a look card's line cell hands over are listed","input":"pass/mix-card-line-words.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/unlisted"]}},
-  {"case":"a scene set's slot values (\u6bdb\u8fb9, \u70c8\u7130\u7ea2\u5507) are listed","input":"pass/mix-card-set-words.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/unlisted"]}},
-  {"case":"general Korean words that only a look card's explanation columns carry are unlisted","input":"pass/mix-card-prose-words.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/unlisted"]}},
-  {"case":"a word of a multi-word line head, or the whole head, is that head's word","input":"pass/mix-head-word.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/unlisted"]}},
-  {"case":"a part of a line-head word (나다 in 가나다) is not that head's word","input":"pass/mix-head-part.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/unlisted"]}},
-  {"case":"a backticked card section name (끄는 고정 몫) is not a word to write, so 끄는 is unlisted","input":"pass/mix-card-section-name.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/unlisted"]}},
-  {"case":"a set's Expression value of several Korean words is listed as it stands","input":"pass/mix-card-set-expression.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/unlisted"]}},
-  {"case":"a particle on one word of a multi-word line head (다라는 under 가나 다라 마바) is still that word","input":"pass/mix-head-word-particle.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/unlisted"]}},
-  {"case":"an unspaced CJK head is one word: 瓷杯 inside the head 青花瓷杯 is unlisted (intended, write the whole head or a lexicon word)","input":"pass/mix-head-cjk-compound.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/unlisted"]}},
-  {"case":"Korean 말다 and 없게 directives","input":"pass/phrasing-ko-mal-forms.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["phrasing/ko-negation"]}},
-  {"case":"Korean 말다 after 하다 verbs","input":"pass/phrasing-ko-mal-ha.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["phrasing/ko-negation"]}},
-  {"case":"shouldn't and mustn't contractions","input":"pass/phrasing-neg-contractions.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["phrasing/negation"]}},
-  {"case":"Korean 말다 preservation locks and absence descriptions","input":"pass/phrasing-ko-mal-keep.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["phrasing/ko-negation"]}},
-  {"case":"English modal and copula negation","input":"pass/phrasing-neg-auxiliaries.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_include":["phrasing/negation"]}},
-  {"case":"words that only contain not or can","input":"pass/phrasing-neg-auxiliaries-ok.txt","args":["--profile","assembled"],"expect":{"ok":true,"warnings_exclude":["phrasing/negation"]}},
-  {"case":"ratio written twice with spaces around the colon","input":"pass/coherence-ratio-dup-spaced.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/ratio-dup"]}},
-  {"case":"a spaced time and a mixing ratio beside one frame ratio are not a repeated ratio","input":"pass/coherence-ratio-time-mix.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/ratio-dup"]}},
-  {"case":"a spaced time does not hide a frame ratio written twice","input":"pass/coherence-ratio-time-and-dup.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/ratio-dup"]}},
-  {"case":"one spaced ratio beside a plain number","input":"pass/coherence-ratio-once-spaced.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/ratio-dup"]}},
-  {"case":"AR token followed by a period","input":"pass/syntax-dock-ratio-period.txt","args":[],"expect":{"ok":true,"warnings_include":["syntax/ratio-token"]}},
-  {"case":"an 85-millimeter lens beside a 35mm lens","input":"pass/coherence-focal-spelled.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/focal"]}},
-  {"case":"35-millimeter film is not a lens","input":"pass/coherence-focal-film-spelled.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/focal"]}},
-  {"case":"film brands beyond Kodak in a soul prompt","input":"pass/engine-brand-other.txt","args":["--engine","soul"],"expect":{"ok":true,"warnings_include":["coherence/engine-brand"]}},
-  {"case":"a soul prompt without a film brand","input":"pass/engine-brand-plain.txt","args":["--engine","soul"],"expect":{"ok":true,"warnings_exclude":["coherence/engine-brand"]}},
-  {"case":"Korean 거나 joins two postures in the Pose layer","input":"pass/pose-or-korean.txt","args":[],"expect":{"ok":true,"warnings_include":["coherence/pose-options"]}},
-  {"case":"Korean single pose with a trailing negator","input":"pass/pose-korean-single.txt","args":[],"expect":{"ok":true,"warnings_exclude":["coherence/pose-options"]}},
-  {"case":"a Hangul alias with a particle in another line","input":"pass/mix-renamed-particle.txt","args":[],"expect":{"ok":true,"warnings_include":["mix/renamed"]}},
-  {"case":"the line-head word used again in another line","input":"pass/mix-renamed-particle-ok.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/renamed"]}},
-  {"case":"an A4 bracket is not a slot","input":"pass/syntax-placeholder-digit-ok.txt","args":[],"expect":{"ok":true,"warnings_exclude":["syntax/placeholder"]}},
-  {"case":"fullwidth-colon leading ratio bracket","input":"fail/syntax-beach-metadata-fullwidth.txt","args":[],"expect":{"ok":false,"errors":["syntax/leading-meta"]}},
-  {"case":"slot with a digit","input":"fail/syntax-property-slot-digit.txt","args":[],"expect":{"ok":false,"errors":["syntax/placeholder"]}},
-  {"case":"s1 machine contract length ceiling","input":"fail/length-over-2000.txt","args":["--surface","s1"],"expect":{"ok":false,"errors":["length/contract"]}},
-  {"case":"midjourney engine writing cap","input":"fail/length-over-2000.txt","args":["--engine","midjourney"],"expect":{"ok":false,"errors":["length/engine"]}},
-  {"case":"missing input file","input":"absent/unreadable.txt","args":[],"expect":{"ok":false,"errors":["input/unreadable"]}}
+  {
+    "case": "mug background edit",
+    "input": "pass/input-mug-edit.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/negation",
+        "phrasing/exclusion-list"
+      ]
+    }
+  },
+  {
+    "case": "rain shelter still",
+    "input": "pass/input-rain-shelter.txt",
+    "args": [],
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "case": "bakery copy placement",
+    "input": "pass/copy-bakery-opening.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "copy/repeated-lock",
+        "copy/role-missing",
+        "copy/mixed-script",
+        "copy/render-guard-missing"
+      ]
+    }
+  },
+  {
+    "case": "flyer preservation repeat",
+    "input": "pass/copy-flyer-price-lock.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "copy/repeated-lock"
+      ]
+    }
+  },
+  {
+    "case": "sofa reference label",
+    "input": "pass/input-sofa-reference.txt",
+    "args": [],
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "case": "code camp braces copy",
+    "input": "pass/copy-code-camp.txt",
+    "args": [],
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "case": "terminal flag copy",
+    "input": "pass/copy-terminal-shirt.txt",
+    "args": [],
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "case": "greenhouse portrait controls",
+    "input": "pass/portrait-greenhouse-closeup.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "portrait/glow-stack"
+      ]
+    }
+  },
+  {
+    "case": "greenhouse matte balance",
+    "input": "pass/portrait-controlled-shine.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "portrait/glow-stack"
+      ]
+    }
+  },
+  {
+    "case": "cafe mixed copy",
+    "input": "pass/copy-cafe-mixed.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "copy/mixed-script"
+      ]
+    }
+  },
+  {
+    "case": "camping copy roles absent",
+    "input": "pass/copy-camping-coupon.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "copy/role-missing"
+      ]
+    }
+  },
+  {
+    "case": "stationery guard absent",
+    "input": "pass/copy-stationery-sign.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "copy/render-guard-missing"
+      ]
+    }
+  },
+  {
+    "case": "dock trailing ratio",
+    "input": "pass/syntax-dock-ratio.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "syntax/ratio-token"
+      ]
+    }
+  },
+  {
+    "case": "cover section reference",
+    "input": "pass/syntax-book-section.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "syntax/section-sign"
+      ]
+    }
+  },
+  {
+    "case": "bouquet vague evaluation",
+    "input": "pass/phrasing-bouquet-evaluation.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/vague-adjective"
+      ]
+    }
+  },
+  {
+    "case": "perfume labeled exclusions",
+    "input": "pass/phrasing-perfume-exclusions.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/exclusion-list"
+      ]
+    }
+  },
+  {
+    "case": "bicycle single negation",
+    "input": "pass/phrasing-bicycle-negation.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/negation"
+      ],
+      "warnings_exclude": [
+        "phrasing/exclusion-list"
+      ]
+    }
+  },
+  {
+    "case": "reading room directive",
+    "input": "pass/phrasing-reading-room.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/ko-negation"
+      ]
+    }
+  },
+  {
+    "case": "plant shop manifest",
+    "input": "pass/manifest-plant-shop.jsonl",
+    "args": [
+      "--manifest"
+    ],
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "case": "harbor grain new image unscreened",
+    "input": "pass/phrasing-harbor-grain.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/noise-trigger"
+      ]
+    }
+  },
+  {
+    "case": "harbor grain edit screened",
+    "input": "pass/phrasing-harbor-edit-grain.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/noise-trigger"
+      ]
+    }
+  },
+  {
+    "case": "harbor grain assembled screened",
+    "input": "pass/phrasing-harbor-assembled-grain.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/noise-trigger"
+      ]
+    }
+  },
+  {
+    "case": "harbor negated grain",
+    "input": "pass/phrasing-harbor-clean.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/noise-trigger"
+      ]
+    }
+  },
+  {
+    "case": "harbor grain other engine",
+    "input": "pass/phrasing-harbor-grain.txt",
+    "args": [
+      "--profile",
+      "assembled",
+      "--surface",
+      "s2",
+      "--engine",
+      "higgsfield"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "phrasing/quality-tag"
+      ],
+      "warnings_exclude": [
+        "phrasing/noise-trigger"
+      ]
+    }
+  },
+  {
+    "case": "trail sign narrow channel",
+    "input": "pass/length-trail-sign.txt",
+    "args": [
+      "--channel-limit",
+      "50"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "length/channel"
+      ]
+    }
+  },
+  {
+    "case": "greenhouse layered glow",
+    "input": "pass/portrait-uncontrolled-shine.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/glow-stack"
+      ]
+    }
+  },
+  {
+    "case": "trail sign unknown ceiling",
+    "input": "pass/length-trail-sign.txt",
+    "args": [
+      "--profile",
+      "assembled",
+      "--surface",
+      "s2",
+      "--engine",
+      "higgsfield"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "length/ungated"
+      ]
+    }
+  },
+  {
+    "case": "boots structured request",
+    "input": "fail/input-boots-request.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "input/structured-body"
+      ]
+    }
+  },
+  {
+    "case": "whitespace only",
+    "input": "fail/input-whitespace.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "input/empty"
+      ]
+    }
+  },
+  {
+    "case": "bookstore unquoted copy",
+    "input": "fail/copy-bookstore-unquoted.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "copy/unquoted"
+      ]
+    }
+  },
+  {
+    "case": "chamber concert duplicate",
+    "input": "fail/copy-chamber-repeat.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "copy/repeated"
+      ]
+    }
+  },
+  {
+    "case": "beach leading settings",
+    "input": "fail/syntax-beach-metadata.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/leading-meta"
+      ]
+    }
+  },
+  {
+    "case": "property unresolved fields",
+    "input": "fail/syntax-property-slot.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/placeholder"
+      ]
+    }
+  },
+  {
+    "case": "watercolor weight notation",
+    "input": "fail/syntax-watercolor-weight.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/weight"
+      ]
+    }
+  },
+  {
+    "case": "cat reference flag",
+    "input": "fail/syntax-cat-flag.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/foreign-flag"
+      ]
+    }
+  },
+  {
+    "case": "caravan style flag",
+    "input": "fail/syntax-caravan-style.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/foreign-flag"
+      ]
+    }
+  },
+  {
+    "case": "kitchen exclusion chain",
+    "input": "fail/phrasing-kitchen-exclusions.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "phrasing/exclusion-list"
+      ],
+      "warnings_exclude": [
+        "phrasing/negation"
+      ]
+    }
+  },
+  {
+    "case": "lake quality pile",
+    "input": "fail/phrasing-lake-tags.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "phrasing/quality-tag"
+      ]
+    }
+  },
+  {
+    "case": "portrait artificial texture",
+    "input": "pass/portrait-id-texture.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/skin-token"
+      ]
+    }
+  },
+  {
+    "case": "portrait flash skin repeat",
+    "input": "pass/portrait-flash-skin-repeat.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/skin-repeat"
+      ]
+    }
+  },
+  {
+    "case": "portrait fixed skin color",
+    "input": "pass/portrait-fixed-color.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/nationality-skin"
+      ]
+    }
+  },
+  {
+    "case": "cabin unsupported grammar",
+    "input": "fail/input-cabin-engine.txt",
+    "args": [
+      "--profile",
+      "assembled",
+      "--engine",
+      "midjourney"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "input/engine-scope"
+      ]
+    }
+  },
+  {
+    "case": "mural native other engine",
+    "input": "pass/input-mural-engine.txt",
+    "args": [
+      "--engine",
+      "higgsfield"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "input/engine-scope",
+        "phrasing/noise-trigger"
+      ]
+    }
+  },
+  {
+    "case": "mural native soul engine",
+    "input": "pass/input-mural-engine.txt",
+    "args": [
+      "--engine",
+      "soul"
+    ],
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "case": "mural native nano banana engine",
+    "input": "pass/input-mural-engine.txt",
+    "args": [
+      "--engine",
+      "nano-banana"
+    ],
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "case": "seedream word guidance",
+    "input": "pass/length-seedream-words.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "length/engine-words"
+      ]
+    }
+  },
+  {
+    "case": "seedream under word guidance",
+    "input": "pass/input-mural-engine.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "length/engine-words"
+      ]
+    }
+  },
+  {
+    "case": "hair over face and face-clear line",
+    "input": "pass/coherence-occlusion.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/occlusion"
+      ]
+    }
+  },
+  {
+    "case": "two focal lengths",
+    "input": "pass/coherence-focal.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/focal"
+      ]
+    }
+  },
+  {
+    "case": "skin color outside identity",
+    "input": "pass/coherence-identity-skin.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/identity-skin"
+      ]
+    }
+  },
+  {
+    "case": "ratio written twice",
+    "input": "pass/coherence-ratio-dup.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/ratio-dup"
+      ]
+    }
+  },
+  {
+    "case": "decimal point replaced",
+    "input": "fail/coherence-decimal.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "coherence/decimal"
+      ]
+    }
+  },
+  {
+    "case": "two lip lines",
+    "input": "pass/coherence-slot-dup.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/slot-dup"
+      ]
+    }
+  },
+  {
+    "case": "night with midday light",
+    "input": "pass/coherence-day-night.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/day-night"
+      ]
+    }
+  },
+  {
+    "case": "coherence clean layered prompt",
+    "input": "pass/coherence-clean.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/occlusion",
+        "coherence/focal",
+        "coherence/identity-skin",
+        "coherence/ratio-dup",
+        "coherence/slot-dup",
+        "coherence/day-night",
+        "phrasing/noise-trigger"
+      ]
+    }
+  },
+  {
+    "case": "coherence runs for other engines",
+    "input": "pass/coherence-focal.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/focal"
+      ]
+    }
+  },
+  {
+    "case": "slot names used as tokens",
+    "input": "pass/token-slot-name.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "token/slot-name"
+      ]
+    }
+  },
+  {
+    "case": "photo extraction example names the things shown",
+    "input": "pass/extract-japan-street.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "token/slot-name",
+        "coherence/ratio-dup",
+        "coherence/slot-dup",
+        "coherence/focal",
+        "coherence/identity-skin",
+        "phrasing/noise-trigger"
+      ]
+    }
+  },
+  {
+    "case": "photo extraction writes the chest logo and bag brand text as seen",
+    "input": "pass/extract-logo-as-seen.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "copy/unquoted",
+        "copy/repeated",
+        "copy/role-missing",
+        "copy/mixed-script",
+        "copy/render-guard-missing",
+        "token/slot-name",
+        "coherence/slot-dup"
+      ]
+    }
+  },
+  {
+    "case": "manifest row resilience",
+    "input": "fail/manifest-row-recovery.jsonl",
+    "args": [
+      "--manifest"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "manifest/parse",
+        "manifest/not-object",
+        "manifest/missing-field",
+        "manifest/duplicate-id"
+      ]
+    }
+  },
+  {
+    "case": "blank manifest",
+    "input": "fail/manifest-blank.jsonl",
+    "args": [
+      "--manifest"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "manifest/empty"
+      ]
+    }
+  },
+  {
+    "case": "profile outside enumeration",
+    "input": "pass/input-rain-shelter.txt",
+    "args": [
+      "--profile",
+      "retired"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "input/flag"
+      ]
+    }
+  },
+  {
+    "case": "GPT token lines left in a seedream prompt",
+    "input": "pass/engine-layers.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "seedream natural-language sections without token lines",
+    "input": "pass/engine-layers-natural.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "layer headings still flag other engines",
+    "input": "pass/engine-layers-natural.txt",
+    "args": [
+      "--engine",
+      "nano-banana"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "layer headings are normal for gpt image",
+    "input": "pass/engine-layers.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "midjourney flag in a nano banana body",
+    "input": "pass/engine-flag.txt",
+    "args": [
+      "--engine",
+      "nano-banana"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-flag"
+      ]
+    }
+  },
+  {
+    "case": "midjourney flag is syntax for midjourney",
+    "input": "pass/engine-midjourney-flags.txt",
+    "args": [
+      "--engine",
+      "midjourney"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/engine-flag",
+        "coherence/engine-ban"
+      ]
+    }
+  },
+  {
+    "case": "spoken ban in a soul prompt",
+    "input": "pass/engine-ban.txt",
+    "args": [
+      "--engine",
+      "soul"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-ban"
+      ]
+    }
+  },
+  {
+    "case": "spoken ban is the seedream cell",
+    "input": "pass/engine-ban.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/engine-ban"
+      ]
+    }
+  },
+  {
+    "case": "choose-one wording left in a prompt",
+    "input": "pass/pose-pick-one.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/pick-one"
+      ]
+    }
+  },
+  {
+    "case": "numbered pose list in the Pose layer",
+    "input": "pass/pose-list-numbered.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/pose-options"
+      ],
+      "warnings_exclude": [
+        "phrasing/pick-one"
+      ]
+    }
+  },
+  {
+    "case": "two postures joined by or in the Pose layer",
+    "input": "pass/pose-or-postures.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/pose-options"
+      ]
+    }
+  },
+  {
+    "case": "one pose split into weight shift, hands and turn",
+    "input": "pass/pose-single-parts.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/pick-one",
+        "coherence/pose-options"
+      ]
+    }
+  },
+  {
+    "case": "film brand in a soul prompt",
+    "input": "pass/engine-brand.txt",
+    "args": [
+      "--engine",
+      "soul"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-brand"
+      ]
+    }
+  },
+  {
+    "case": "film brand is allowed for nano banana",
+    "input": "pass/engine-brand.txt",
+    "args": [
+      "--engine",
+      "nano-banana"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/engine-brand"
+      ]
+    }
+  },
+  {
+    "case": "finish eight k in an assembled prompt",
+    "input": "pass/phrasing-finish-eightk.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/noise-trigger"
+      ]
+    }
+  },
+  {
+    "case": "eight k outside finish stays an error",
+    "input": "fail/phrasing-eightk-body.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "phrasing/quality-tag"
+      ]
+    }
+  },
+  {
+    "case": "light original-language mix in a default-person prompt",
+    "input": "pass/mix-default-person.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/line",
+        "mix/unlisted",
+        "mix/renamed",
+        "mix/culture"
+      ]
+    }
+  },
+  {
+    "case": "layer line with no English frame",
+    "input": "pass/mix-line.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/line"
+      ]
+    }
+  },
+  {
+    "case": "many culture names in lines that keep an English frame",
+    "input": "pass/mix-amount.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/line"
+      ]
+    }
+  },
+  {
+    "case": "original-language words nothing carries",
+    "input": "pass/mix-unlisted.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "one thing called by two names",
+    "input": "pass/mix-renamed.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/renamed"
+      ]
+    }
+  },
+  {
+    "case": "person photo using only US/FR English Finish row",
+    "input": "pass/mix-culture.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/culture"
+      ]
+    }
+  },
+  {
+    "case": "a person photo prompt written with no original-language words",
+    "input": "pass/mix-thin.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/thin"
+      ]
+    }
+  },
+  {
+    "case": "seedream person paragraph with original-language names kept",
+    "input": "pass/mix-engine-seedream.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/thin"
+      ]
+    }
+  },
+  {
+    "case": "seedream person paragraph translated to English only",
+    "input": "pass/mix-engine-thin.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/thin"
+      ]
+    }
+  },
+  {
+    "case": "seedream Paris scene with English only still flags mix/thin under universal KR/CN/JP mixing",
+    "input": "pass/mix-engine-paris.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/thin"
+      ]
+    }
+  },
+  {
+    "case": "a hanbok photo prompt with no Finish layer, English part names and a French head still reads as KR",
+    "input": "pass/mix-no-finish.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/culture",
+        "mix/thin"
+      ]
+    }
+  },
+  {
+    "case": "the same hanbok scene with part names kept, a Finish layer and no French head",
+    "input": "pass/mix-with-finish.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/line",
+        "mix/unlisted",
+        "mix/renamed",
+        "mix/culture",
+        "mix/thin"
+      ]
+    }
+  },
+  {
+    "case": "Optics words from the shrink section count as photo terms",
+    "input": "pass/mix-compress-words-optics.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/thin",
+        "mix/culture"
+      ]
+    }
+  },
+  {
+    "case": "words of the confirmed and unconfirmed shrink subsections are listed in a sentence",
+    "input": "pass/mix-compress-confirmed-words.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "the Korean prose of the shrink table's 결과 column is not a listed word",
+    "input": "pass/mix-compress-result-words.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "seedream paragraph flattened from a layer prompt keeps its original-language names",
+    "input": "pass/mix-dropped-kept.txt",
+    "args": [
+      "--engine",
+      "seedream",
+      "--source",
+      "source/mix-dropped-layers.txt"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/dropped"
+      ]
+    }
+  },
+  {
+    "case": "seedream paragraph flattened to English drops every original-language name",
+    "input": "pass/mix-dropped-english.txt",
+    "args": [
+      "--engine",
+      "seedream",
+      "--source",
+      "source/mix-dropped-layers.txt"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/dropped"
+      ]
+    }
+  },
+  {
+    "case": "nano banana may gloss original-language names so --source is not read",
+    "input": "pass/mix-dropped-english.txt",
+    "args": [
+      "--engine",
+      "nano-banana",
+      "--source",
+      "source/mix-dropped-layers.txt"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/dropped"
+      ]
+    }
+  },
+  {
+    "case": "trousers in Outfit and stockings in Legwear, heads in Korean",
+    "input": "pass/coherence-legwear.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/legwear"
+      ]
+    }
+  },
+  {
+    "case": "expression that turns the body away beside a front-facing selfie pose",
+    "input": "pass/coherence-body-dir.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/body-dir"
+      ]
+    }
+  },
+  {
+    "case": "a car pose in a scene with no car",
+    "input": "pass/coherence-pose-place.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/pose-place"
+      ]
+    }
+  },
+  {
+    "case": "Korean night and noon words together (the Korean words are the point of this case, not a lexicon test)",
+    "input": "pass/coherence-day-night-ko.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/day-night"
+      ]
+    }
+  },
+  {
+    "case": "a night-only Scene row beside a midday-only Light row",
+    "input": "pass/coherence-day-night-tags.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/day-night"
+      ]
+    }
+  },
+  {
+    "case": "a skirt with stockings",
+    "input": "pass/coherence-legwear-ok.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/legwear"
+      ]
+    }
+  },
+  {
+    "case": "trousers with knee socks",
+    "input": "pass/coherence-legwear-socks.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/legwear"
+      ]
+    }
+  },
+  {
+    "case": "trousers with a slit and stockings that show through it",
+    "input": "pass/coherence-legwear-slit.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/legwear"
+      ]
+    }
+  },
+  {
+    "case": "expression and pose that both turn the body away",
+    "input": "pass/coherence-body-dir-ok.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/body-dir"
+      ]
+    }
+  },
+  {
+    "case": "a neutral expression beside a front-facing pose",
+    "input": "pass/coherence-body-dir-neutral.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/body-dir"
+      ]
+    }
+  },
+  {
+    "case": "a car pose beside a scene that parks a car",
+    "input": "pass/coherence-pose-place-ok.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/pose-place"
+      ]
+    }
+  },
+  {
+    "case": "a stair pose whose scene row describes steps",
+    "input": "pass/coherence-pose-place-row.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/pose-place"
+      ]
+    }
+  },
+  {
+    "case": "밤색 is a brown, not a night cue, beside a Korean midday phrase (한낮 햇빛, a lexicon alias, so the case tests only coherence/day-night)",
+    "input": "pass/coherence-day-night-ok.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/day-night"
+      ]
+    }
+  },
+  {
+    "case": "a night market with moonlight is one time of day",
+    "input": "pass/coherence-day-night-both-night.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/day-night"
+      ]
+    }
+  },
+  {
+    "case": "integer weight notation",
+    "input": "fail/syntax-int-weight.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/weight"
+      ]
+    }
+  },
+  {
+    "case": "parenthesised integers that are not weights",
+    "input": "pass/syntax-int-weight-ok.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "syntax/weight"
+      ]
+    }
+  },
+  {
+    "case": "fullwidth-colon trailing ratio",
+    "input": "pass/syntax-dock-ratio-fullwidth.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "syntax/ratio-token"
+      ]
+    }
+  },
+  {
+    "case": "fullwidth-colon ratio written twice",
+    "input": "pass/coherence-ratio-dup-fullwidth.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/ratio-dup"
+      ]
+    }
+  },
+  {
+    "case": "one fullwidth-colon ratio mid-prompt",
+    "input": "pass/coherence-ratio-once-fullwidth.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/ratio-dup",
+        "syntax/ratio-token"
+      ]
+    }
+  },
+  {
+    "case": "Korean prohibitions on other verbs",
+    "input": "pass/phrasing-ko-verbs.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/ko-negation"
+      ]
+    }
+  },
+  {
+    "case": "Korean preservation locks and ordinary sentences",
+    "input": "pass/phrasing-ko-keep-ok.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/ko-negation"
+      ]
+    }
+  },
+  {
+    "case": "Korean night words with particles beside noon",
+    "input": "pass/coherence-day-night-ko-particles.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/day-night"
+      ]
+    }
+  },
+  {
+    "case": "Chinese and Japanese night words beside noon",
+    "input": "pass/coherence-day-night-cjk.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/day-night"
+      ]
+    }
+  },
+  {
+    "case": "capitalised or large integer labels are not weights",
+    "input": "pass/syntax-int-weight-labels.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "syntax/weight"
+      ]
+    }
+  },
+  {
+    "case": "Japanese night-sky colour and night-mode negation beside noon",
+    "input": "pass/coherence-day-night-cjk-color.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/day-night"
+      ]
+    }
+  },
+  {
+    "case": "Korean fix and change-state preservation locks",
+    "input": "pass/phrasing-ko-keep-verbs.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/ko-negation"
+      ]
+    }
+  },
+  {
+    "case": "chestnut 밤 is not a night cue",
+    "input": "pass/coherence-day-night-chestnut.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/day-night"
+      ]
+    }
+  },
+  {
+    "case": "layer headings with hyphen lines: the line checks read nothing",
+    "input": "pass/scope-layer-hyphen.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "unchecked_include": [
+        "layer_line_checks"
+      ],
+      "unchecked_exclude": [
+        "lexicon_checks"
+      ]
+    }
+  },
+  {
+    "case": "a layer prompt in the documented line shape is read in full",
+    "input": "pass/coherence-clean.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "unchecked_exclude": [
+        "layer_line_checks",
+        "lexicon_checks"
+      ]
+    }
+  },
+  {
+    "case": "an edit with a Keep layer is not a layer prompt",
+    "input": "pass/scope-edit-keep.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "unchecked_exclude": [
+        "layer_line_checks",
+        "lexicon_checks"
+      ]
+    }
+  },
+  {
+    "case": "a one-paragraph prompt has no layers to read",
+    "input": "pass/input-rain-shelter.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "unchecked_exclude": [
+        "layer_line_checks",
+        "lexicon_checks"
+      ]
+    }
+  },
+  {
+    "case": "a flattened seedream paragraph has no layers to read",
+    "input": "pass/mix-engine-seedream.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "unchecked_exclude": [
+        "layer_line_checks",
+        "lexicon_checks"
+      ]
+    }
+  },
+  {
+    "case": "particles on lexicon words in three languages are still those words",
+    "input": "pass/mix-particles.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "a one-syllable Hangul stem plus a new tail is not a listed word (사랑 도랑 가나)",
+    "input": "pass/mix-particles-short-stem.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "an edit that opens with Replace only and has a Keep layer is not a layer prompt",
+    "input": "pass/scope-edit-replace.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "unchecked_exclude": [
+        "layer_line_checks",
+        "lexicon_checks"
+      ]
+    }
+  },
+  {
+    "case": "a manifest row with hyphen layers reports the line checks as unchecked",
+    "input": "pass/scope-layer-hyphen-manifest.jsonl",
+    "args": [
+      "--manifest"
+    ],
+    "expect": {
+      "ok": true,
+      "unchecked_include": [
+        "layer_line_checks"
+      ]
+    }
+  },
+  {
+    "case": "a word no lexicon row carries stays unlisted with a particle on it",
+    "input": "pass/mix-particles-unlisted.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "particle-only changes keep the original-language names",
+    "input": "pass/mix-dropped-particles-kept.txt",
+    "args": [
+      "--engine",
+      "seedream",
+      "--source",
+      "source/mix-dropped-particles.txt"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/dropped"
+      ]
+    }
+  },
+  {
+    "case": "a name translated to English is dropped even beside kept particle names",
+    "input": "pass/mix-dropped-particles-translated.txt",
+    "args": [
+      "--engine",
+      "seedream",
+      "--source",
+      "source/mix-dropped-particles.txt"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/dropped"
+      ]
+    }
+  },
+  {
+    "case": "a one-syllable Hangul name is not kept by a longer word that starts with it",
+    "input": "pass/mix-dropped-particles-eye.txt",
+    "args": [
+      "--engine",
+      "seedream",
+      "--source",
+      "source/mix-dropped-particles.txt"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/dropped"
+      ]
+    }
+  },
+  {
+    "case": "a bounded channel gives the length a ceiling to judge by",
+    "input": "pass/length-trail-sign.txt",
+    "args": [
+      "--profile",
+      "assembled",
+      "--surface",
+      "s2",
+      "--engine",
+      "higgsfield",
+      "--channel",
+      "bounded"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "length/ungated"
+      ]
+    }
+  },
+  {
+    "case": "a section sign inside quoted sign copy is the text, not an instruction",
+    "input": "pass/syntax-section-sign-copy.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "syntax/section-sign"
+      ]
+    }
+  },
+  {
+    "case": "a natural-language aspect ratio line ends a native web prompt",
+    "input": "pass/syntax-ratio-natural.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "syntax/ratio-token"
+      ]
+    }
+  },
+  {
+    "case": "perfectly and epicenter are not evaluative adjectives",
+    "input": "pass/phrasing-vague-ok.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/vague-adjective"
+      ]
+    }
+  },
+  {
+    "case": "micro-expression and a plain skin tone are not skin tokens",
+    "input": "pass/portrait-clean-skin-words.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "portrait/skin-token"
+      ]
+    }
+  },
+  {
+    "case": "a yellow raincoat and a kept skin tone are not a skin color inference",
+    "input": "pass/portrait-clean-skin-words.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "portrait/nationality-skin"
+      ]
+    }
+  },
+  {
+    "case": "skin texture written in one section is not a repeat",
+    "input": "pass/portrait-clean-skin-words.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "portrait/skin-repeat"
+      ]
+    }
+  },
+  {
+    "case": "hot pants show the leg, so stockings beside them are fine",
+    "input": "pass/coherence-legwear-hot-pants.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/legwear"
+      ]
+    }
+  },
+  {
+    "case": "knee-length trousers leave the calf, so stockings beside them are fine",
+    "input": "pass/coherence-legwear-knee-length.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/legwear"
+      ]
+    }
+  },
+  {
+    "case": "lace-up boots are not a see-through cue, so long trousers with stockings still clash",
+    "input": "pass/coherence-legwear-lace-up.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/legwear"
+      ]
+    }
+  },
+  {
+    "case": "a lace panel on the trousers is a see-through cue",
+    "input": "pass/coherence-legwear-lace-sheer.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/legwear"
+      ]
+    }
+  },
+  {
+    "case": "Vans sneakers are not a car, so a car pose still has no place",
+    "input": "pass/coherence-pose-place-vans.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/pose-place"
+      ]
+    }
+  },
+  {
+    "case": "a white van parked is a car",
+    "input": "pass/coherence-pose-place-van-parked.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/pose-place"
+      ]
+    }
+  },
+  {
+    "case": "midnight blue and night-blooming are not night beside noon",
+    "input": "pass/coherence-day-night-colour-plant.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/day-night"
+      ]
+    }
+  },
+  {
+    "case": "a perfect circle and a Beautiful Day Bakery name are not evaluations",
+    "input": "pass/phrasing-vague-fact-name.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/vague-adjective"
+      ]
+    }
+  },
+  {
+    "case": "Title Case evaluations and a perfect line are still evaluations",
+    "input": "pass/phrasing-vague-title.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/vague-adjective"
+      ]
+    }
+  },
+  {
+    "case": "a perfect skin and a stunning sunset are still evaluations",
+    "input": "pass/phrasing-vague-still.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/vague-adjective"
+      ]
+    }
+  },
+  {
+    "case": "lovely and magnificent are evaluations like beautiful",
+    "input": "pass/phrasing-vague-synonym.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/vague-adjective"
+      ]
+    }
+  },
+  {
+    "case": "adverb forms of evaluations are still evaluations",
+    "input": "pass/phrasing-vague-adverb.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/vague-adjective"
+      ]
+    }
+  },
+  {
+    "case": "inflected Korean evaluations are still evaluations",
+    "input": "pass/phrasing-vague-korean-inflected.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/vague-adjective"
+      ]
+    }
+  },
+  {
+    "case": "a pretty good match, pretty soft light and a Lovely Day Bakery name are not evaluations",
+    "input": "pass/phrasing-vague-fact-pretty.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/vague-adjective"
+      ]
+    }
+  },
+  {
+    "case": "glaze micro texture and oak pores are not skin",
+    "input": "pass/portrait-material-pores.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "portrait/skin-token",
+        "portrait/skin-repeat"
+      ]
+    }
+  },
+  {
+    "case": "micro texture on cheeks and pores in two skin sections are still skin vocabulary",
+    "input": "pass/portrait-skin-still.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/skin-token",
+        "portrait/skin-repeat"
+      ]
+    }
+  },
+  {
+    "case": "a 주차금지 sign noun is not a directive",
+    "input": "pass/phrasing-ko-sign.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/ko-negation"
+      ]
+    }
+  },
+  {
+    "case": "a spaced 금지 directive is still a directive",
+    "input": "pass/phrasing-ko-sign-still.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/ko-negation"
+      ]
+    }
+  },
+  {
+    "case": "the same room under the Korean Identity row keeps its Japanese heads: a mixed place passes both columns",
+    "input": "pass/mix-korean-room-jp-head.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/culture"
+      ]
+    }
+  },
+  {
+    "case": "words a look card's line cell hands over are listed",
+    "input": "pass/mix-card-line-words.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "a scene set's slot values (毛边, 烈焰红唇) are listed",
+    "input": "pass/mix-card-set-words.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "general Korean words that only a look card's explanation columns carry are unlisted",
+    "input": "pass/mix-card-prose-words.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "a word of a multi-word line head, or the whole head, is that head's word",
+    "input": "pass/mix-head-word.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "a part of a line-head word (나다 in 가나다) is not that head's word",
+    "input": "pass/mix-head-part.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "a backticked card section name (끄는 고정 몫) is not a word to write, so 끄는 is unlisted",
+    "input": "pass/mix-card-section-name.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "a set's Expression value of several Korean words is listed as it stands",
+    "input": "pass/mix-card-set-expression.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "a particle on one word of a multi-word line head (다라는 under 가나 다라 마바) is still that word",
+    "input": "pass/mix-head-word-particle.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "an unspaced CJK head is one word: 瓷杯 inside the head 青花瓷杯 is unlisted (intended, write the whole head or a lexicon word)",
+    "input": "pass/mix-head-cjk-compound.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/unlisted"
+      ]
+    }
+  },
+  {
+    "case": "Korean 말다 and 없게 directives",
+    "input": "pass/phrasing-ko-mal-forms.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/ko-negation"
+      ]
+    }
+  },
+  {
+    "case": "Korean 말다 after 하다 verbs",
+    "input": "pass/phrasing-ko-mal-ha.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/ko-negation"
+      ]
+    }
+  },
+  {
+    "case": "shouldn't and mustn't contractions",
+    "input": "pass/phrasing-neg-contractions.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/negation"
+      ]
+    }
+  },
+  {
+    "case": "Korean 말다 preservation locks and absence descriptions",
+    "input": "pass/phrasing-ko-mal-keep.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/ko-negation"
+      ]
+    }
+  },
+  {
+    "case": "English modal and copula negation",
+    "input": "pass/phrasing-neg-auxiliaries.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/negation"
+      ]
+    }
+  },
+  {
+    "case": "words that only contain not or can",
+    "input": "pass/phrasing-neg-auxiliaries-ok.txt",
+    "args": [
+      "--profile",
+      "assembled"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "phrasing/negation"
+      ]
+    }
+  },
+  {
+    "case": "ratio written twice with spaces around the colon",
+    "input": "pass/coherence-ratio-dup-spaced.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/ratio-dup"
+      ]
+    }
+  },
+  {
+    "case": "a spaced time and a mixing ratio beside one frame ratio are not a repeated ratio",
+    "input": "pass/coherence-ratio-time-mix.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/ratio-dup"
+      ]
+    }
+  },
+  {
+    "case": "a spaced time does not hide a frame ratio written twice",
+    "input": "pass/coherence-ratio-time-and-dup.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/ratio-dup"
+      ]
+    }
+  },
+  {
+    "case": "one spaced ratio beside a plain number",
+    "input": "pass/coherence-ratio-once-spaced.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/ratio-dup"
+      ]
+    }
+  },
+  {
+    "case": "AR token followed by a period",
+    "input": "pass/syntax-dock-ratio-period.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "syntax/ratio-token"
+      ]
+    }
+  },
+  {
+    "case": "an 85-millimeter lens beside a 35mm lens",
+    "input": "pass/coherence-focal-spelled.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/focal"
+      ]
+    }
+  },
+  {
+    "case": "35-millimeter film is not a lens",
+    "input": "pass/coherence-focal-film-spelled.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/focal"
+      ]
+    }
+  },
+  {
+    "case": "film brands beyond Kodak in a soul prompt",
+    "input": "pass/engine-brand-other.txt",
+    "args": [
+      "--engine",
+      "soul"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-brand"
+      ]
+    }
+  },
+  {
+    "case": "a soul prompt without a film brand",
+    "input": "pass/engine-brand-plain.txt",
+    "args": [
+      "--engine",
+      "soul"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/engine-brand"
+      ]
+    }
+  },
+  {
+    "case": "Korean 거나 joins two postures in the Pose layer",
+    "input": "pass/pose-or-korean.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/pose-options"
+      ]
+    }
+  },
+  {
+    "case": "Korean single pose with a trailing negator",
+    "input": "pass/pose-korean-single.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/pose-options"
+      ]
+    }
+  },
+  {
+    "case": "a Hangul alias with a particle in another line",
+    "input": "pass/mix-renamed-particle.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/renamed"
+      ]
+    }
+  },
+  {
+    "case": "the line-head word used again in another line",
+    "input": "pass/mix-renamed-particle-ok.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/renamed"
+      ]
+    }
+  },
+  {
+    "case": "an A4 bracket is not a slot",
+    "input": "pass/syntax-placeholder-digit-ok.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "syntax/placeholder"
+      ]
+    }
+  },
+  {
+    "case": "fullwidth-colon leading ratio bracket",
+    "input": "fail/syntax-beach-metadata-fullwidth.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/leading-meta"
+      ]
+    }
+  },
+  {
+    "case": "slot with a digit",
+    "input": "fail/syntax-property-slot-digit.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/placeholder"
+      ]
+    }
+  },
+  {
+    "case": "s1 machine contract length ceiling",
+    "input": "fail/length-over-2000.txt",
+    "args": [
+      "--surface",
+      "s1"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "length/contract"
+      ]
+    }
+  },
+  {
+    "case": "midjourney engine writing cap",
+    "input": "fail/length-over-2000.txt",
+    "args": [
+      "--engine",
+      "midjourney"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "length/engine"
+      ]
+    }
+  },
+  {
+    "case": "missing input file",
+    "input": "absent/unreadable.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "input/unreadable"
+      ]
+    }
+  },
+  {
+    "case": "forbidden Person heading rejected",
+    "input": "fail/syntax-forbidden-heading.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/forbidden-heading"
+      ]
+    }
+  },
+  {
+    "case": "Finish placed before Camera rejected",
+    "input": "fail/syntax-layer-order.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/layer-order"
+      ]
+    }
+  },
+  {
+    "case": "full layered photo prompt missing Finish warns",
+    "input": "pass/syntax-missing-layer.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "syntax/missing-layer"
+      ]
+    }
+  },
+  {
+    "case": "bare comma tag dump line warns",
+    "input": "pass/syntax-comma-tag-dump.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "syntax/comma-tag-dump"
+      ]
+    }
+  },
+  {
+    "case": "local filesystem path rejected",
+    "input": "fail/syntax-local-path.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "syntax/local-path"
+      ]
+    }
+  },
+  {
+    "case": "age and body ratio leaked outside Identity Reference warns",
+    "input": "pass/portrait-identity-leak.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "minor cue paired with sensual wording rejected",
+    "input": "fail/portrait-minor-safety.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "portrait/minor-safety"
+      ]
+    }
+  },
+  {
+    "case": "Keep locking hair while Hair section changes it rejected",
+    "input": "fail/coherence-keep-conflict.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "coherence/keep-conflict"
+      ]
+    }
+  },
+  {
+    "case": "layered attached-photo edit missing Keep warns",
+    "input": "pass/coherence-keep-missing.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/keep-missing"
+      ]
+    }
+  },
+  {
+    "case": "edit prompt pairing HEX code with named color warns",
+    "input": "pass/coherence-edit-hex.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/edit-hex"
+      ]
+    }
+  },
+  {
+    "case": "quoted signage alongside blanket no text ban rejected",
+    "input": "fail/copy-text-ban-conflict.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "copy/text-ban-conflict"
+      ]
+    }
+  },
+  {
+    "case": "8K outside Finish in layered native prompt warns",
+    "input": "pass/phrasing-quality-tag-native.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "phrasing/quality-tag-native"
+      ]
+    }
+  },
+  {
+    "case": "low-res CCD medium with 8K pores Finish warns",
+    "input": "pass/coherence-finish-conflict.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/finish-conflict"
+      ]
+    }
+  },
+  {
+    "case": "anime opener contradicted by anti-anime Finish rejected",
+    "input": "fail/coherence-finish-anti-cg.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "coherence/finish-anti-cg"
+      ]
+    }
+  },
+  {
+    "case": "Kelvin number and dual grain in Optics warns",
+    "input": "pass/coherence-optics-contract.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/optics-contract"
+      ]
+    }
+  }
 ]

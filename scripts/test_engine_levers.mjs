@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkText } from "./check_prompt.mjs";
-import { BUNDLES } from "./read_refs.mjs";
+import { BUNDLES, readTargets } from "./read_refs.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
@@ -33,7 +33,7 @@ for (const name of ["GPT Image 웹", "Seedream ModelArk", "Nano Banana", "Midjou
 }
 
 // §5 effect table: six columns, every cell carries an evidence grade or says there is none.
-const grades = /`\[(?:실측|공식|Iris|문서|미검증)\]`/u;
+const grades = /`\[(?:실측|공식|문서|미검증)\]`/u;
 const effects = cells(section(5).split(/^### /mu)[0]);
 assert.ok(effects.length >= 13, `effect rows ${effects.length}`);
 for (const row of effects) {
@@ -55,24 +55,23 @@ assert.ok(chinese.some((row) => row[0] === "언어"), "5.1 language cell");
 assert.match(effects.find((row) => row[0] === "애니·CG 방지")[5], /\*\*쓰지 않는다\.\*\*/u);
 
 // Grades are defined once, and the two dated claims carry stamps.
-for (const grade of ["실측", "공식", "Iris", "문서", "미검증"]) assert.match(section(2), new RegExp(`\\[${grade}\\]`, "u"));
+for (const grade of ["실측", "공식", "문서", "미검증"]) assert.match(section(2), new RegExp(`\\[${grade}\\]`, "u"));
+assert.doesNotMatch(doc, /\[Iris\]/u, "no [Iris] grade tag remains");
 assert.match(doc, /\(2026-07 실측\)/u);
 assert.match(doc, /\(2026-08-02 확인\)/u);
 
-// Reader bundles carry the file; the two paths named in SKILL.md exist.
+// Reader bundles carry the compact multi-engine lowering contract (bundle-compact.md §6); deep §8 examples stay on-demand.
 for (const name of ["image-prompt-conversion", "image-other-engine"]) {
-  assert.ok(BUNDLES[name]?.some((target) => target.startsWith("references/image/engine-levers.md")), `${name} bundle`);
+  assert.ok(BUNDLES[name]?.some((target) => target.startsWith("references/image/bundle-compact.md")), `${name} bundle carries compact lowering contract`);
 }
 for (const name of ["image-other-engine", "image-prompt-conversion"]) {
   const result = spawnSync(process.execPath, ["scripts/read_refs.mjs", "--bundle", name], { cwd: root, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
   assert.equal(result.status, 0, result.stderr);
-  assert.ok(result.stdout.includes("엔진별 효과 장치"), `${name} output`);
-}
-// The bundles stop before section 8; section 4 sends the reader to one engine's example by command, and each command must run.
-for (const name of ["image-other-engine", "image-prompt-conversion"]) {
-  const out = spawnSync(process.execPath, ["scripts/read_refs.mjs", "--bundle", name], { cwd: root, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 }).stdout;
-  assert.doesNotMatch(out, /^## 8\. |^### 8\.\d/mu, `${name} carries no section 8`);
-  for (const number of [3, 4, 5, 6]) assert.match(out, new RegExp(`^## ${number}\\. `, "mu"), `${name} carries section ${number}`);
+  assert.ok(result.stdout.includes("타 엔진 로어링 계약"), `${name} output`);
+  assert.doesNotMatch(result.stdout, /^## 8\. |^### 8\.\d/mu, `${name} carries no section 8`);
+  for (const eng of ["Seedream", "Nano Banana", "Soul 2", "Midjourney"]) {
+    assert.ok(result.stdout.includes(eng), `${name} covers ${eng}`);
+  }
 }
 const pointer = section(4).slice(0, section(4).indexOf("2. **장치 붙이기.**"));
 for (const target of ["#8.N", "#8.1,8.5"]) assert.ok(pointer.includes(target), `section 4 names ${target}`);
@@ -81,7 +80,7 @@ for (const target of ["8.1", "8.2", "8.3", "8.4", "8.1,8.5"]) {
   assert.equal(run.status, 0, `#${target}: ${run.stderr}`);
   assert.ok(run.stdout.includes("```text"), `#${target} prints an example block`);
 }
-assert.ok(BUNDLES["image-other-engine"].some((target) => target.startsWith("references/image/fixed-lines.md")), "other-engine bundle writes layers first");
+assert.ok(readTargets(BUNDLES["image-other-engine"]).text.includes("고정 몫 표"), "other-engine bundle includes compact fixed-lines contract");
 
 // The worked examples: each form passes its own engine's checks cleanly; the Seedream text is
 // under the word guidance; the same Seedream text moved to Soul trips the two cells that say

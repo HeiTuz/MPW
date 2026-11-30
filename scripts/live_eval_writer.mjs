@@ -38,12 +38,38 @@ export function stageWriterSkill(source, dest) {
   return hash.digest("hex");
 }
 
-export function runWriterTool(skill, input) {
+const READ_HELPERS = new Set(["read_refs", "read_look", "find_tokens", "draw_portrait_options"]);
+
+function summarizeCheckPromptOutput(rawStdout, exitCode) {
+  try {
+    const parsed = JSON.parse(rawStdout);
+    if (parsed && typeof parsed.ok === "boolean") {
+      return {
+        ok: parsed.ok,
+        exit_code: exitCode ?? null,
+        error_codes: Array.isArray(parsed.errors) ? parsed.errors.map(e => e.code).filter(Boolean) : [],
+        warning_codes: Array.isArray(parsed.warnings) ? parsed.warnings.map(w => w.code).filter(Boolean) : [],
+      };
+    }
+  } catch { /* non-JSON output */ }
+  return null;
+}
+
+export function runWriterToolDetailed(skill, input) {
+  const startedAt = Date.now();
+  const helper = typeof input?.helper === "string" ? input.helper : null;
+  const args = Array.isArray(input?.args) ? input.args : null;
   if (!input || !helpers.includes(input.helper) || !Array.isArray(input.args) ||
-      input.args.some(arg => typeof arg !== "string") || typeof (input.stdin ?? "") !== "string") return "Invalid MPW helper or arguments";
+      input.args.some(arg => typeof arg !== "string") || typeof (input.stdin ?? "") !== "string") {
+    const output = "Invalid MPW helper or arguments";
+    return { output, helper, args, exitCode: null, error: "invalid_input", outputBytes: Buffer.byteLength(output), truncated: false, durationMs: Date.now() - startedAt, checkPrompt: null };
+  }
   const dir = fs.realpathSync(skill);
   // An optional source prompt is model-authored data, private to this one invocation.
-  if (input.source !== undefined && (input.helper !== "check_prompt" || typeof input.source !== "string")) return "Invalid source prompt";
+  if (input.source !== undefined && (input.helper !== "check_prompt" || typeof input.source !== "string")) {
+    const output = "Invalid source prompt";
+    return { output, helper, args, exitCode: null, error: "invalid_source", outputBytes: Buffer.byteLength(output), truncated: false, durationMs: Date.now() - startedAt, checkPrompt: null };
+  }
   const scratch = input.source === undefined ? null : fs.mkdtempSync(path.join(os.tmpdir(), "mpw-writer-source-"));
   try {
     const source = scratch && path.join(scratch, "source.txt");
@@ -53,13 +79,26 @@ export function runWriterTool(skill, input) {
       ...input.args, ...(source ? ["--source", source] : [])], {
       cwd: dir, env: {}, input: input.stdin ?? "", encoding: "utf8", timeout: 20000, maxBuffer: 4 * 1024 * 1024,
     });
-    if (result.error) return "MPW helper failed";
-    const output = result.stdout + result.stderr;
-    if (Buffer.byteLength(output) > 128000) return "Output exceeds tool capacity. Read the required section or a bundle part.";
-    return output;
+    const durationMs = Date.now() - startedAt;
+    if (result.error) {
+      const output = "MPW helper failed";
+      return { output, helper, args, exitCode: result.status ?? null, error: result.error.code ?? result.error.message, outputBytes: Buffer.byteLength(output), truncated: false, durationMs, checkPrompt: null };
+    }
+    const rawOutput = result.stdout + result.stderr;
+    const rawBytes = Buffer.byteLength(rawOutput);
+    const checkPrompt = input.helper === "check_prompt" ? summarizeCheckPromptOutput(result.stdout, result.status) : null;
+    if (rawBytes > 128000) {
+      const output = "Output exceeds tool capacity. Read the required section or a bundle part.";
+      return { output, helper, args, exitCode: result.status ?? null, error: "output_exceeds_capacity", outputBytes: rawBytes, truncated: true, durationMs, checkPrompt };
+    }
+    return { output: rawOutput, helper, args, exitCode: result.status ?? null, error: null, outputBytes: rawBytes, truncated: false, durationMs, checkPrompt };
   } finally {
     if (scratch) fs.rmSync(scratch, { recursive: true, force: true });
   }
+}
+
+export function runWriterTool(skill, input) {
+  return runWriterToolDetailed(skill, input).output;
 }
 
 const tool = { type: "function", function: {
@@ -83,39 +122,138 @@ async function writeResponse(model, skill, promptFile, responseFile) {
   const base = new URL(process.env.MPW_EVAL_BASE_URL ?? "http://127.0.0.1:10100/v1/");
   if (base.protocol !== "https:" && !(base.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(base.hostname))) throw new Error("evaluation endpoint must use HTTPS or loopback HTTP");
   if (!base.pathname.endsWith("/")) base.pathname += "/";
+  const traceFile = process.env.MPW_EVAL_TRACE_FILE || null;
+  const startedAt = Date.now();
+  const helperCounts = Object.fromEntries(helpers.map(name => [name, 0]));
+  const toolTrace = [];
+  const checkPromptInvocations = [];
+  let resolvedModel = model;
+  let llmTurns = 0;
+  let readTurns = 0;
+  let readRefsCalls = 0;
+  let readRefsBytes = 0;
+  let totalToolBytes = 0;
+  let promptTokens = 0;
+  let completionTokens = 0;
+  let totalTokens = 0;
+  let succeeded = false;
+  let errorMessage = null;
+
   const messages = [
     { role: "system", content: fs.readFileSync(path.join(skill, "SKILL.md"), "utf8") + "\n현재 셸 명령은 mpw 도구로 실행한다. helper에는 스크립트 이름만, args에는 해당 인자만 넣는다. 최종 답변은 사용자가 요청한 형식으로 전달한다." },
     { role: "user", content: fs.readFileSync(promptFile, "utf8") },
   ];
   const headers = { "Content-Type": "application/json" };
   if (process.env.MPW_EVAL_API_KEY) headers.Authorization = "Bearer " + process.env.MPW_EVAL_API_KEY;
-  for (let turn = 0; turn < 64; turn++) {
-    const result = await complete(new URL("chat/completions", base), headers,
-      JSON.stringify({ model, messages, tools: [tool], stream: false }));
-    if (!turn) console.error("writer model:", result.model ?? model);
-    const reply = result.choices?.[0];
-    if (!reply || reply.finish_reason === "length") throw new Error("incomplete writer response");
-    const message = reply.message;
-    if (!message?.tool_calls?.length) {
-      if (typeof message?.content !== "string" || !message.content.trim()) throw new Error("empty writer response");
-      fs.writeFileSync(responseFile, message.content);
-      return;
-    }
-    messages.push(message);
-    for (const call of message.tool_calls) {
-      let value = "Unknown tool or invalid JSON";
-      if (call.function?.name === "mpw") {
-        let args;
-        try { args = JSON.parse(call.function.arguments); } catch { /* return validation error to writer */ }
-        if (args) {
-          value = runWriterTool(skill, args);
-          console.error("writer tool:", helpers.includes(args.helper) ? args.helper : "unavailable");
-        }
+  try {
+    for (let turn = 0; turn < 64; turn++) {
+      const result = await complete(new URL("chat/completions", base), headers,
+        JSON.stringify({ model, messages, tools: [tool], stream: false }));
+      llmTurns += 1;
+      if (!turn) {
+        resolvedModel = result.model ?? model;
+        console.error("writer model:", resolvedModel);
       }
-      messages.push({ role: "tool", tool_call_id: call.id, content: value });
+      if (result.usage) {
+        if (typeof result.usage.prompt_tokens === "number") promptTokens += result.usage.prompt_tokens;
+        if (typeof result.usage.completion_tokens === "number") completionTokens += result.usage.completion_tokens;
+        if (typeof result.usage.total_tokens === "number") totalTokens += result.usage.total_tokens;
+      }
+      const reply = result.choices?.[0];
+      if (!reply || reply.finish_reason === "length") throw new Error("incomplete writer response");
+      const message = reply.message;
+      if (!message?.tool_calls?.length) {
+        if (typeof message?.content !== "string" || !message.content.trim()) throw new Error("empty writer response");
+        fs.writeFileSync(responseFile, message.content);
+        succeeded = true;
+        return;
+      }
+      messages.push(message);
+      let turnHasRead = false;
+      for (const call of message.tool_calls) {
+        let value = "Unknown tool or invalid JSON";
+        const toolName = call.function?.name ?? null;
+        if (toolName === "mpw") {
+          let args;
+          try { args = JSON.parse(call.function.arguments); } catch { /* return validation error to writer */ }
+          if (args) {
+            const detail = runWriterToolDetailed(skill, args);
+            value = detail.output;
+            const validHelper = helpers.includes(args.helper);
+            console.error("writer tool:", validHelper ? args.helper : "unavailable");
+            if (validHelper) helperCounts[args.helper] += 1;
+            if (READ_HELPERS.has(args.helper)) turnHasRead = true;
+            if (args.helper === "read_refs") {
+              readRefsCalls += 1;
+              readRefsBytes += detail.outputBytes;
+            }
+            totalToolBytes += detail.outputBytes;
+            const entry = {
+              turn,
+              tool_name: toolName,
+              helper: detail.helper,
+              args: detail.args,
+              exit_code: detail.exitCode,
+              output_bytes: detail.outputBytes,
+              truncated: detail.truncated,
+              duration_ms: detail.durationMs,
+              error: detail.error,
+              check_prompt: detail.checkPrompt,
+            };
+            toolTrace.push(entry);
+            if (args.helper === "check_prompt") {
+              checkPromptInvocations.push({
+                turn,
+                args: detail.args,
+                exit_code: detail.exitCode,
+                ok: detail.checkPrompt?.ok ?? null,
+                error_codes: detail.checkPrompt?.error_codes ?? [],
+                warning_codes: detail.checkPrompt?.warning_codes ?? [],
+                error: detail.error,
+              });
+            }
+          } else {
+            toolTrace.push({ turn, tool_name: toolName, helper: null, args: null, exit_code: null, output_bytes: 0, truncated: false, duration_ms: 0, error: "invalid_json", check_prompt: null });
+          }
+        } else {
+          toolTrace.push({ turn, tool_name: toolName, helper: null, args: null, exit_code: null, output_bytes: 0, truncated: false, duration_ms: 0, error: "unknown_tool", check_prompt: null });
+        }
+        messages.push({ role: "tool", tool_call_id: call.id, content: value });
+      }
+      if (turnHasRead) readTurns += 1;
+    }
+    throw new Error("writer exhausted tool turns");
+  } catch (err) {
+    errorMessage = err?.message ?? String(err);
+    throw err;
+  } finally {
+    if (traceFile) {
+      const lastCheck = checkPromptInvocations.at(-1) ?? null;
+      const trace = {
+        model: resolvedModel,
+        requested_model: model,
+        ok: succeeded,
+        error: errorMessage,
+        wall_ms: Date.now() - startedAt,
+        llm_turns: llmTurns,
+        read_turns: readTurns,
+        prompt_tokens: promptTokens,
+        completion_tokens: completionTokens,
+        total_tokens: totalTokens,
+        helper_counts: helperCounts,
+        read_refs_calls: readRefsCalls,
+        read_refs_bytes: readRefsBytes,
+        total_tool_bytes: totalToolBytes,
+        check_prompt_calls: checkPromptInvocations.length,
+        check_prompt_invocations: checkPromptInvocations,
+        check_prompt_last_ok: lastCheck?.ok ?? null,
+        check_prompt_last_warnings: lastCheck?.warning_codes ?? [],
+        tool_trace: toolTrace,
+      };
+      fs.mkdirSync(path.dirname(traceFile), { recursive: true });
+      fs.writeFileSync(traceFile, `${JSON.stringify(trace, null, 2)}\n`);
     }
   }
-  throw new Error("writer exhausted tool turns");
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

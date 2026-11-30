@@ -47,23 +47,16 @@ const FIXED_LINES_EXTRACT = "references/image/fixed-lines.md#고정 몫: 층마�
 const LEXICON_INDEX = "references/image/layer-lexicon.md#사용법~층별 파일";
 
 export const BUNDLES = {
-  // 대상 미정·GPT Image 새 이미지(사람이 주인공이 아닐 때). 인물 규칙(§5)·부분 수정(§7)·인물/메이크업/인물용 Light·Camera 고정 몫을 빼고 읽는다(§4 '룩 카드' 소절은 카드가 불렸을 때만 find_tokens 안내대로 따로 읽는다). 도해·슬라이드·UI·만화·로고는 -structured.
-  "gpt-image-new": ["references/image/surfaces.md#0", "references/image/image-brief.md#1,2,3,4~토큰 찾기,비워 둔 층~문장 쓰는 법,6,9,10.0,10.2,11", FIXED_LINES_NON_PORTRAIT, LEXICON_INDEX],
-  "gpt-image-new-structured": ["references/image/surfaces.md#0", "references/image/image-brief.md#1,2,3,4~토큰 찾기,비워 둔 층~문장 쓰는 법,6,9,10.0,10.2,11", LEXICON_INDEX, "references/image/surface-contracts.md#3.4"],
-  // 대상 미정·GPT Image 인물·셀피·패션 화보 새 이미지(예시는 인물 §10.1, 부분 수정 §7·비인물 §3 '인물이 아닌 이미지'·추출용 '입력 용도별로 붙는 것' 제외). 층 사전은 색인(layer-lexicon.md의 사용법·층별 파일)만 읽는다. 층별 표는 find_tokens.mjs나 lexicon/ 절 읽기로 따로 찾는다. compiler.md 피부·재질은 GPT Image 새 이미지에 적용하지 않으므로 이 묶음에 넣지 않는다.
-  "gpt-image-portrait": [
-    "references/image/surfaces.md#0",
-    "references/image/image-brief.md#1,2,3~인물 이미지의 기본 층,4~토큰 찾기,비워 둔 층~문장 쓰는 법,5,6,9,10.0,10.1,11",
-    "references/image/editorial/portrait-brief.md",
-    FIXED_LINES_PORTRAIT,
-    LEXICON_INDEX,
-  ],
+  // 대상 미정·GPT Image 새 이미지(사람이 주인공이 아닐 때). 4-매크로 압축 계약(bundle-compact.md) + surfaces.md §0으로 1파트에 담는다. 도해·슬라이드·UI·만화·로고는 -structured.
+  "gpt-image-new": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~3,5"],
+  "gpt-image-new-structured": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~3,5", "references/image/surface-contracts.md#3.4"],
+  // 대상 미정·GPT Image 인물·셀피·패션 화보 새 이미지. 4-매크로 압축 계약 + 인물 압축 본보기(1파트).
+  "gpt-image-portrait": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~4"],
   // 대상 미정·GPT Image 원본 편집(image-brief §1·§2.1·§6~§9 + 편집 패턴 §3.3). 참조 사진의 역할·관찰이 필요하면 from-image.md#1을 덧붙인다.
   "gpt-image-edit": ["references/image/surfaces.md#0", "references/image/image-brief.md#1,2.1,6,7,8,9", "references/image/surface-contracts.md#3.3"],
-  "gpt-image-edit-structured": ["references/image/surfaces.md#0", "references/image/image-brief.md#1,2.1,6,7,8,9", "references/image/surface-contracts.md#3.3,3.4"],
-  // 대상 미정·GPT Image로 사진(첨부 이미지)을 보고 그 사진을 다시 만들 프롬프트를 쓸 때. 새 이미지 규칙에 §12 추출 규칙(매체 판별, 카드 대조, 원어 이름, 본보기)을 얹는다(§7 후속 수정·§8 편집·§10 예시·§11 정제는 뺀다).
-  // §4는 '룩 카드' 하위 절(세트·쌍·여러 장 규칙)을 빼고 읽는다(새 이미지 묶음도 같다). 추출의 카드 절차는 §12.0이 자족하게 갖고, 카드 목록은 색인 파일 대신 read_look.mjs --list로 필요할 때만 읽는다.
-  "gpt-image-extract": ["references/image/surfaces.md#0", "references/image/image-brief.md#1,2,3,사용자가 준 것~토큰 찾기,비워 둔 층~문장 쓰는 법,5,6,9,12", FIXED_LINES_EXTRACT, LEXICON_INDEX],
+  "gpt-image-edit-structured": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0,2", "references/image/image-brief.md#7,8", "references/image/surface-contracts.md#3.3,3.4"],
+  // 대상 미정·GPT Image로 사진(첨부 이미지)을 보고 그 사진을 다시 만들 프롬프트를 쓸 때. 4-매크로 압축 계약 + §12 추출 정본.
+  "gpt-image-extract": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~3", "references/image/image-brief.md#12"],
   // 영상 생성.
   video: ["references/image/surfaces.md#0", "references/image/lanes.md#영상 공통 규칙,이미지 슬롯 기본값", "references/image/model-routing.md#6"],
   // 실행 작업·자동화 지시.
@@ -83,9 +76,9 @@ export const BUNDLES = {
   // 텍스트 모델 적응·변환. 색인이 가리키는 공급자의 날짜 절을 덧붙인다.
   "text-model-adapt": ["references/model-playbooks.md#공통 적응 규칙,공급자 색인"],
   // 이미지·영상 프롬프트의 엔진 간 변환. §6 색인이 가리키는 엔진 어댑터 절을 덧붙인다.
-  "image-prompt-conversion": ["references/image/prompt-conversion.md", "references/image/engine-levers.md#엔진별 효과 장치: 층 문안을 엔진에 맞게 펴는 표~6", "references/image/model-routing.md#6"],
-  // 다른 엔진(Seedream·Nano Banana·Midjourney·Soul)을 지정한 새 이미지. 층 문안은 image-brief.md로 먼저 쓰고 engine-levers.md §3~§6으로 그 엔진에 편다(운영자용 §7과 §8 본보기는 제외, §8 본보기는 §4가 가리키는 대로 대상 엔진 하나만 따로 읽는다). 그 엔진 어댑터는 묶음에 실린 model-routing §6 색인이 가리키는 문서로 덧붙인다.
-  "image-other-engine": ["references/image/surfaces.md#0", "references/image/image-brief.md#1,2,3,4~토큰 찾기,비워 둔 층~문장 쓰는 법,5,6,9,11", FIXED_LINES, LEXICON_INDEX, "references/image/engine-levers.md#엔진별 효과 장치: 층 문안을 엔진에 맞게 펴는 표~6", "references/image/model-routing.md#6"],
+  "image-prompt-conversion": ["references/image/prompt-conversion.md", "references/image/bundle-compact.md#6", "references/image/model-routing.md#6"],
+  // 다른 엔진(Seedream·Nano Banana·Midjourney·Soul)을 지정한 새 이미지. 4-매크로 압축 계약 + 타 엔진 로어링 표(1파트).
+  "image-other-engine": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~4,6"],
 };
 
 export function parseHeadings(text) {

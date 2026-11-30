@@ -10,7 +10,7 @@
 ## 고정 사실 (모든 갈래가 지킨다)
 | 슬롯 | 값 |
 |---|---|
-| medium | 값싼 필름과 즉석사진 인화지로 찍은 낡은 스냅이고 깨끗한 디지털 화보가 아니다. 첫 줄은 갈래마다 다르고 매체만 말한다: A는 `A photograph shot on 35mm consumer color film`, B는 `An instant-print photograph shot on a Polaroid 600 camera`, C는 `A faded photograph printed from years-expired 35mm color film`, D는 `A black-and-white photograph shot on Tri-X 400 35mm film`로 시작한다. 혼자 쓸 때(이 카드만 불릴 때)는 앞에 장소·장르 구절이 붙는다: A `A Seoul everyday snapshot shot on 35mm consumer color film`, B `A Seoul instant-print snapshot shot on a Polaroid 600 camera`, C `A faded Seoul snapshot printed from years-expired 35mm color film`, D `A Seoul black-and-white portrait shot on Tri-X 400 35mm film`(앞의 `Seoul`은 장소 구절이라 사용자가 다른 장소를 말하면 그 장소로 바꾼다). D의 암실(S6과 `암실 안전등` 줄)만 예외다: 흑백 필름에는 붉은색이 찍히지 않으니 첫 줄을 `A photograph shot on 35mm color film`으로 시작하고(혼자 쓸 때 `A Seoul portrait shot on 35mm color film under a single red darkroom safelight`) `Kodak Tri-X 400`·`흑백 필름 그레인` 줄은 쓰지 않는다(Iris #088은 붉은 안전등 아래 장면이고 흑백은 별개의 #083 프리셋이다). B 갈래의 S4(첫 컷 빛샘)도 예외다: Iris 원본이 35mm 필름의 첫 컷이라 그 장면은 첫 줄을 A의 35mm 줄로 시작하고 grain·lens·ratio·realism 행에서 A 갈래 처리를 따른다 |
+| medium | 값싼 필름과 즉석사진 인화지로 찍은 낡은 스냅이고 깨끗한 디지털 화보가 아니다. 첫 줄은 갈래마다 다르고 매체만 말한다: A는 `A photograph shot on 35mm consumer color film`, B는 `An instant-print photograph shot on a Polaroid 600 camera`, C는 `A faded photograph printed from years-expired 35mm color film`, D는 `A black-and-white photograph shot on Tri-X 400 35mm film`로 시작한다. 혼자 쓸 때(이 카드만 불릴 때)는 앞에 장소·장르 구절이 붙는다: A `A Seoul everyday snapshot shot on 35mm consumer color film`, B `A Seoul instant-print snapshot shot on a Polaroid 600 camera`, C `A faded Seoul snapshot printed from years-expired 35mm color film`, D `A Seoul black-and-white portrait shot on Tri-X 400 35mm film`(앞의 `Seoul`은 장소 구절이라 사용자가 다른 장소를 말하면 그 장소로 바꾼다). D의 암실(S6과 `암실 안전등` 줄)만 예외다: 흑백 필름에는 붉은색이 찍히지 않으니 첫 줄을 `A photograph shot on 35mm color film`으로 시작하고(혼자 쓸 때 `A Seoul portrait shot on 35mm color film under a single red darkroom safelight`) `Kodak Tri-X 400`·`흑백 필름 그레인` 줄은 쓰지 않는다(원본 #088은 붉은 안전등 아래 장면이고 흑백은 별개의 #083 프리셋이다). B 갈래의 S4(첫 컷 빛샘)도 예외다: 원본이 35mm 필름의 첫 컷이라 그 장면은 첫 줄을 A의 35mm 줄로 시작하고 grain·lens·ratio·realism 행에서 A 갈래 처리를 따른다 |
 | closer | `필카 감성` |
 | time | 낮이 기본이다(흐린 낮, 한낮, 낮은 오후 해). C는 해 질 녘과 밤 실내 전구, D는 창가나 암실도 된다 |
 | light-key | 있는 빛: 해, 흐린 하늘, 창빛, 실내 전구. B의 `직광 플래시` 장면만 카메라에 달린 작은 플래시가 정면에서 한 발 터진다. D의 암실은 붉은 안전등 하나다(컬러 필름에 찍힌 붉은 조명) |
@@ -20,7 +20,7 @@
 | figure | 한 사람이 일상 동작 중에 잡힌다. 몸은 3/4로 틀고 고개만 렌즈 쪽이나 먼 곳으로 돌린다. 증명사진 자세 없음. 카메라를 든 모습은 쌍 1, A의 `Fujifilm QuickSnap` 줄(손에 든 소품), C의 `Olympus mju II` 줄(손에 든 소품)뿐이다 |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A 서울 일상 필름 (기본) | 골목, 연남동, 홍대 벽화, 한강 피크닉, 데크로드, 바닷가 휴양, 일회용 카메라, 슈페리아, 골드 200, 울트라맥스, 후지 퀵스냅, 코닥 펀세이버, 거리, 동네, 낮, 공원, 산책 | 흐리거나 맑은 낮에 값싼 35mm 필름으로 찍은 생활 스냅. 먹녹색 그림자, 꿀색 하이라이트, 눈에 보이는 입자 | 滤镜 #076 #079 #080 #082, 风格 #062 #073 |
 | B 폴라로이드·빛샘 | 폴라로이드, 인스탁스, 흰 테두리 인화지, 빛샘, 첫 컷, 코르크 보드, 엽서, 선물, 실내, 방 | 흰 테두리 인화지와 가장자리의 붉은 주황 빛샘, 노랗게 바랜 모서리, 평평한 직광 | 滤镜 #077 #078 #086 #089, 风格 #085 |
@@ -30,11 +30,11 @@
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
-| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | Iris 꼬리의 위·옆 입체광이 #078의 가장자리 빛샘, #085의 역광, #088의 붉은 단색 안전등과 부딪혔다 |
+| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | 기본 꼬리의 위·옆 입체광이 #078의 가장자리 빛샘, #085의 역광, #088의 붉은 단색 안전등과 부딪혔다 |
 | catchlight | B는 카드 줄이 이긴다. D는 암실(S6)에서만 카드의 `램프 캐치라이트` 줄(붉은 점)이 이기고, 흑백 장면의 D는 고정 몫 catchlight를 켠다(흑백에는 붉은 점이 찍히지 않는다). A·C는 켠다. 쌍 4(눈을 감음)와 쌍 9(역광으로 눈이 어두움)는 끈다 | #089의 직광 플래시는 동공에 흰 점 하나를 남기고 #088의 안전등은 컬러 장면에 붉은 점 하나를 남긴다 |
-| grain | A·C·D는 카드 줄이 이긴다. B는 끈다(S4만 35mm 필름이라 A의 `필름 그레인` 줄을 쓴다) | 고정 줄의 고운 균일 입자가 Iris의 ISO 400(#076), 굵은 Tri-X(#083)와 어긋나고 인화지(#077)는 입자보다 종이 질감이 보인다 |
+| grain | A·C·D는 카드 줄이 이긴다. B는 끈다(S4만 35mm 필름이라 A의 `필름 그레인` 줄을 쓴다) | 고정 줄의 고운 균일 입자가 원본의 ISO 400(#076), 굵은 Tri-X(#083)와 어긋나고 인화지(#077)는 입자보다 종이 질감이 보인다 |
 | lens | 켠다. 쌍 1~12의 Camera 줄은 렌즈를 말하지 않는다. 렌즈 줄 — 세트: S2는 Optics `Kodak FunSaver` 줄이고 세트의 플라스틱 단렌즈 말은 그 `camera` 줄 문장 안에 한 번만 쓴다(A의 `smear` 줄은 렌즈를 정하지 않으니 함께 쓴다). S3은 B의 Optics `플라스틱 렌즈` 줄. S4는 `플라스틱 렌즈` 줄을 쓰지 않고 고정 몫 lens 줄. 나머지 세트의 Optics는 렌즈를 말하지 않는다. 갈래 — A의 일회용 장면: Optics `Kodak FunSaver` 줄(찍는 카메라이고, 쌍 1에서 얼굴에 대는 Props `Fujifilm QuickSnap` 소품 줄과 다르다). B(쌍 6~8): Optics `플라스틱 렌즈` 줄. C: Optics `Olympus OM-1` 줄(Zuiko 개방)을 고르면 그 줄. 그 밖(A의 일반 스냅, C의 그 밖, D 전부): 고정 몫 lens 줄. | #082의 플라스틱 단렌즈(가장자리 해상력 저하)와 #077·#089의 고정 렌즈가 고정 몫 lens 줄의 표준~중망원과 어긋나고, 찍는 카메라와 손에 든 소품 줄이 헷갈렸다 |
-| base, lip | 카드 줄이 이긴다. base는 C·D만, lip은 A·B·C·D 모두 | Iris 메이크업 고정문의 산호빛 누드 핑크 글래스 립이 #084의 붉은 기운 입술과 갈린다. 가공된 피부는 과기필름의 베일과 안 어울린다 |
+| base, lip | 카드 줄이 이긴다. base는 C·D만, lip은 A·B·C·D 모두 | 기본 메이크업 고정문의 산호빛 누드 핑크 글래스 립이 #084의 붉은 기운 입술과 갈린다. 가공된 피부는 과기필름의 베일과 안 어울린다 |
 | blush | A에서 카드 줄이 이긴다. B·C·D는 켠다 | A는 꿀색 햇빛 아래 코랄 한 줄로 정한다 |
 | face-clear | 켠다. 쌍 4(바닷바람)의 Pose를 쓸 때만 끈다(쌍 4의 Camera 줄만 빌린 경우는 켠다). A·B의 `시스루뱅`은 이마가 비치고 눈썹과 눈이 보이니 켠 채로 둔다. A의 `레이어드 컷`은 헤어 줄이 이미 귀 뒤로 넘겼으니 face-clear 줄을 다시 붙이지 않는다 | #073의 바닷바람이 머리를 얼굴 가장자리 너머로 날리는 것이 쌍 4의 정체라 face-clear와 부딪혔다. 머리가 얼굴 가장자리를 지나가도 눈은 가리지 않는다 |
 | realism | B에서 바꾼다(S4 제외). A는 `Kodak FunSaver` 줄(찍는 카메라)을 쓰는 일회용 장면에서만 바꾸고 C는 켠다. D의 흑백 장면(암실 제외)은 굵은 은염 입자가 정체라 바꾼다. 바꿀 때 `8K`·땀구멍 줄 대신 `native resolution` 줄을 쓴다. 매체 구절은 B `instant print`, A `single-use film camera`, D `coarse-grained Tri-X black-and-white frame`이고 질감은 B·A `a soft print grain, faded corners and skin that shows no individual pores`, D `coarse silver grain over fine texture and skin that shows no individual pores` | 인화지와 일회용 플라스틱 렌즈, 굵은 은염 입자가 만드는 해상도에 8K 모공 묘사를 얹으면 빛바램·번짐·거친 입자라는 룩의 정체와 반대다 |
@@ -183,7 +183,7 @@
 | D | stock | Kodak Tri-X 400 — Pure black-and-white tone with coarse grain, ink-deep blacks and brilliant highlights. |
 | D | grain | 흑백 필름 그레인 — Coarse silver grain over monochrome with deep blacks and bright clipped highlights, giving a gritty high-contrast texture. |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 세트를 고르면 갈래는 그 세트의 갈래 열이다. 단서는 네 칸으로 판정한다. 묶음 속 K 숫자는 Iris 프리셋의 연출 값이고 프롬프트 문장에는 색으로 옮긴다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 세트를 고르면 갈래는 그 세트의 갈래 열이다. 단서는 네 칸으로 판정한다. 묶음 속 K 숫자는 원본 프리셋의 연출 값이고 프롬프트 문장에는 색으로 옮긴다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 서울 옛 골목 (滤镜 #076. 단서: 장소 연남동·오래된 골목 / 소품 - / 시간대 흐린 낮 / 의상 보트넥 니트) | A | Outfit 보트넥(검정 슬림 긴소매 니트) / Scene 연남동, 서울 오래된 골목 / Light 흐린 날 빛, 그림자는 짙은 먹녹색 / Optics Fujicolor Superia 400, 청록 색조, 절제된 붉은색과 노란색, 어두운 곳의 촘촘한 입자 / Style 필름 일상 스냅 / Pose 3/4로 몸을 틀고 고개만 렌즈로 돌린다 / Expression 맑게 렌즈를 본다 |
@@ -217,5 +217,5 @@
 ## 출처
 Iris (noahvisualsx/Iris b83de4c, MIT, © 2026 noahvisuals): 韩国/滤镜/05 #076–090, 风格/05 #085·#089, 风格/04 #062·#073, 道具与美甲/02 #018, 拍照姿势/02 #039. 낱말과 구성은 참고했고 문장은 MPW용으로 새로 썼다. 라이선스 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
 
-Iris 원문 값 기록(렌더링에는 쓰지 않는다):
-- S2 Outfit: 모카색 깊은 V 캐시미어 니트는 Iris 원문 값이다(바닷가 장면과 어긋나 해변 변형을 허용했다).
+원본 값 기록(렌더링에는 쓰지 않는다):
+- S2 Outfit: 모카색 깊은 V 캐시미어 니트는 원본 값이다(바닷가 장면과 어긋나 해변 변형을 허용했다).

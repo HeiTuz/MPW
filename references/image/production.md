@@ -67,16 +67,23 @@ manifest 검사는 한 행에 하나의 객체를 받는다. 필수 텍스트는
 | `copy/role-missing` | 경고, 공통 | 서로 다른 카피 둘 이상에 역할·위치 구분이 없음 |
 | `copy/mixed-script` | 경고, 공통 | 하나의 카피 문자열에 한글과 라틴 문자가 혼재 |
 | `copy/render-guard-missing` | 경고, 공통 | 렌더 의도에 읽기 쉬움·단일 렌더 조건이 없음 |
+| `copy/text-ban-conflict` | 오류, 공통 | 인용된 렌더 텍스트·간판 카피와 포괄 글자 금지(`no text`, `unlettered`, `글자 금지`, `--no text`, `no readable lettering`)가 함께 있음 |
 | `syntax/leading-meta` | 오류, 공통 | 입력 앞에 비율·픽셀·크기 메타데이터가 있음 |
-| `syntax/placeholder` | 오류, 공통 | 치환되지 않은 대문자 슬롯(`[SUBJECT1]`처럼 뒤에 숫자가 붙은 것 포함) 또는 이중 중괄호 |
-| `syntax/weight` | 오류, 공통 | 어댑터 가중치 문법 |
+| `syntax/placeholder` | 오류, 공통 | 치환되지 않은 대문자 슬롯(`[SUBJECT1]`처럼 뒤에 숫자가 붙은 것 포함) 또는 이중 중괄호(비-GPT 엔진 포함) |
+| `syntax/weight` | 오류, 공통 | 어댑터 가중치 문법(비-GPT 엔진 포함) |
 | `syntax/foreign-flag` | 오류, 공통 | assembled의 금지 플래그 또는 native 인용 밖 플래그 |
-| `syntax/section-sign` | 경고, 공통 | 지시 텍스트에 섹션 기호가 남음 |
+| `syntax/section-sign` | 경고, 공통 | 지시 텍스트에 섹션 기호가 남음(비-GPT 엔진 포함) |
 | `syntax/ratio-token` | 경고, 공통 | 본문 끝에 구형 비율 토큰이 붙음(`AR 3:4.`처럼 뒤에 마침표·닫는 괄호가 붙어도 같다). native/S3의 자연어 `Aspect ratio`·`비율` 지시는 제외 |
+| `syntax/forbidden-heading` | 오류, 공통 | `## Person`, `## Details`, `## Quality`, `## Style notes`, `## Constraints`, `## Negative` 같은 금지·포괄 헤딩 사용 |
+| `syntax/layer-order` | 오류, 공통 | 비편집 층 프롬프트에서 `## Identity Reference`가 첫 층이 아니거나 `## Finish`가 마지막 층이 아님 |
+| `syntax/missing-layer` | 경고, 공통 | 전체 층 프롬프트에서 `## Finish` 또는 인물 필수 핵심 층(`Identity Reference`, `Light`, `Camera`, `Pose`, `Scene`, `Optics`, `Expression`)이 누락됨 |
+| `syntax/comma-tag-dump` | 경고, 공통 | 자연어 문장이나 층 없이 쉼표 태그를 8개 이상 나열한 줄 |
+| `syntax/local-path` | 오류, 공통 | 프롬프트 본문에 로컬 파일 경로(`/Users/example/...`, `/home/example/...`, `C:\Users\example\...`, `file://`)가 포함됨 |
 | `phrasing/exclusion-list` | native 경고, assembled 오류 | 제외 구획 라벨 또는 부정 항목의 나열 |
 | `phrasing/negation` | 경고, assembled | 영어 부정문을 원하는 결과 상태로 바꿀 수 있음(`no`·`never`·`avoid`·`without`·`don't`·`do not`에 더해 `must not`·`should not`·`cannot`·`isn't`·`doesn't`·`is not` 같은 조동사·be 동사 부정) |
 | `phrasing/ko-negation` | 경고, assembled | 한국어 지시형 부정문(`금지`, `하지 마`, `~지 말 것`·`~지 말고`·`~지 말아`, `~지 않도록`, `없어야`, `없게 한다`, `없는 상태로 둔다`, `빼고` 등)을 긍정형 결과로 바꿀 수 있음. 동사 어간은 가리지 않지만, `바꾸지 않도록`·`건드리지 마`·`고치지 말 것`처럼 보존·고정 동사 뒤는 보존 지시라 뺀다. `주차금지`·`출입금지`처럼 앞말에 붙은 표지 명사(주차·정차·출입·진입·통행·접근·촬영·흡연·추월·낚시·취식·반입)도 뺀다(띄어 쓴 `글자 금지`는 지시로 본다) |
 | `phrasing/quality-tag` | 오류, assembled | 품질 태그 사용. native 새 이미지 문안의 Finish `8K`([fixed-lines.md](fixed-lines.md))는 보지 않는다. assembled도 `## Finish` 층 안의 첫 `8K` 하나는 보지 않고, 다른 곳의 `8K`와 둘째 `8K`는 오류다 |
+| `phrasing/quality-tag-native` | 경고, native | native 층 프롬프트에서 `## Finish` 밖에 일반 품질 태그(`8K`, `masterpiece`, `ultra-detailed`, `best quality`)가 쓰임 |
 | `phrasing/vague-adjective` | 경고, 공통 | 결과를 판정하기 어려운 평가형 수식어. 목록에 오른 칭찬 낱말(`beautiful`·`stunning`·`gorgeous`·`lovely`·`magnificent`·`wonderful` 등 영어, `예쁘게`·`멋진`·`아름다운`·`훌륭한` 등 한국어)과 그 부사형·활용형(`Beautifully`·`아름답게`)만 보고, 목록 밖 낱말은 보지 않는다. `a perfect circle` 같은 도형 사실, `perfectly centered`의 부사, 강조로도 쓰이는 `pretty`(`a pretty good match`, `pretty soft light`)는 목록에 없어 보지 않는다, 문장 중간에서 뒤에 대문자 낱말이 이어져 상호명 접미 낱말(Bakery·Cafe·Studio 등)로 끝나는 대문자 수식어(`the Lovely Day Bakery`)는 뺀다 |
 | `phrasing/pick-one` | 경고, 공통 | 모델에게 선택을 넘기는 문구. 영어 `choose (exactly·only) one`·`choose one of`·`pick (exactly·only) one`·`select one of`는 문장 첫머리·콜론·대시·글머리표 뒤나 `you must` 뒤의 명령일 때만 본다(`She will choose one of the cups`·`pick one petal`은 장면 묘사). `one of the following`, `any one of these`, 한국어 `다음·아래·위·이·그 중 하나를·만`과 `하나를 고르세요·골라라`. 작성자가 값을 하나로 정해 쓰고 선택지 목록을 프롬프트에 남기지 않는다. 따옴표 안 정확 문구는 보지 않는다 |
 | `phrasing/noise-trigger` | 경고, gpt-image 엔진의 assembled와 `Edit the attached`로 시작하는 편집 문안(새 이미지 native 문안은 입자·`8K`를 [fixed-lines.md](fixed-lines.md)가 정하므로 보지 않는다) | 부정·제거 구문 밖에 [surface-contracts.md](surface-contracts.md) §3.2.4 표의 어휘가 있음. 입자·매체와 과잉 세부 행 전체, 부유 입자 행의 `particles` 계열, 거친 표면 행의 `paper grain`·`canvas texture`·`rough texture`·거친 질감만 본다. 사물로도 흔히 쓰는 `sparkles`·`glitter`·`textured background`와 한국어 먼지·종이 질감은 보지 않는다. 삭제 지시가 아니라 알림 후보 |
@@ -84,6 +91,8 @@ manifest 검사는 한 행에 하나의 객체를 받는다. 필수 텍스트는
 | `portrait/nationality-skin` | 경고, assembled | 색의 출처를 확인하며 요청 캐릭터색을 보존; 어휘만으로 국적 추론을 단정하지 않음 |
 | `portrait/glow-stack` | 경고, assembled | 광택 어휘 중첩 검토 휴리스틱이며 실패 예측이나 매트 강제 아님 |
 | `portrait/skin-repeat` | 경고 | 여러 구획의 피부 질감 표현을 검토하되 서로 다른 부위·부분 수정 조건을 보존. 비피부 재료 문장의 `visible pores`(참나무 결)는 세지 않는다 |
+| `portrait/identity-leak` | 경고, 공통 | `## Identity Reference` 밖 층에 나이·비율 공식(`8등신`/`小头`/`直角肩`/`天鹅颈`)·타고난 얼굴형·피부톤이 누출되거나, 남성 인물에 `直角肩`/`天鹅颈`을 사용함 |
+| `portrait/minor-safety` | 오류, 공통 | 아동·학생 단서에 관능·글래머 어휘, 성인 비율(`8등신`/`直角肩`/`天鹅颈`), 성인 나이(`20대`) 모순이 결합되거나, 새로 지은 인물 공식에 20세 미만 숫자 나이를 씀 |
 | `coherence/occlusion` | 경고, 공통 | 머리가 얼굴을 가린다는 문장과 얼굴을 비워 둔다는 문장(`stay clear`, `no hair across`)이 함께 있음 |
 | `coherence/focal` | 경고, 공통 | 서로 다른 렌즈 mm(`85-millimeter`처럼 풀어 쓴 것 포함)가 둘 이상이거나, 광각 렌즈·28mm 이하와 자연 원근(`自然透视`·`natural perspective`·무왜곡) 문장이 함께 있음. 필름 규격(`35mm film`)은 세지 않는다 |
 | `coherence/identity-skin` | 경고, 공통 | `keep her own skin tone`이 있는데 Identity Reference 밖 층에 피부색 서술이 있음 |
@@ -99,6 +108,12 @@ manifest 검사는 한 행에 하나의 객체를 받는다. 필수 텍스트는
 | `coherence/engine-flag` | 경고, 엔진 한정 | `--engine seedream·nano-banana·soul`의 본문에 `--ar`·`--no`·`--oref` 같은 Midjourney 플래그나 `AR 3:4`. 호출 설정으로 옮긴다 |
 | `coherence/engine-ban` | 경고, 엔진 한정 | `--engine nano-banana·soul·midjourney`에서 `never·not·no` + `illustration·anime·cartoon·3D render·CGI`. Midjourney는 `--no`, 나머지는 `a real photograph` 같은 긍정 매체로(Seedream 칸은 이 문장을 쓴다) |
 | `coherence/engine-brand` | 경고, 엔진 한정 | `--engine soul`에서 Kodak·Kodachrome·Portra(`Portra400`처럼 숫자가 붙은 것 포함)·Fujifilm·Vision3·Agfa·Lomography 같은 필름 상표명. 필름 테두리가 그려진 실측이 있다(soul-v2-director.md 실측 법칙 3) |
+| `coherence/keep-conflict` | 오류, 공통 | 편집 프롬프트의 `## Keep`이 잠근 요소(배경·조명·머리·의상·소파 천 등)를 편집 절에서 동시에 변경함 |
+| `coherence/keep-missing` | 경고, 공통 | `Edit the attached photo/image`로 시작하는 층 편집 프롬프트에 `## Keep` 절이 없음 |
+| `coherence/edit-hex` | 경고, 공통 | 편집 프롬프트에서 색 이름 옆에 HEX 코드(`#RRGGBB`)를 함께 적음 |
+| `coherence/finish-conflict` | 경고, 공통 | 저해상 매체(CCD·16mm·캠코더·일회용 등)에 `8K`/모공 Finish를 쓰거나, `## Finish`에 빛 사실을 섞거나, 한국어 Finish에 `삼차원`/`컴퓨터 그래픽`을 씀 |
+| `coherence/finish-anti-cg` | 오류, 공통 | 그림·애니·3D 매체로 시작하는 프롬프트의 `## Finish`에 `never an illustration`/`anime`/`3D render` 금지가 모순됨 |
+| `coherence/optics-contract` | 경고, 공통 | 필름 입자와 디지털 노이즈 혼용, Light·Optics의 켈빈 숫자(`3200K`/`5600K`), 단일 컷의 분할·콜라주(`2x2 grid` 등), GPT Image 내 타 엔진 레버 유입, 거울 셀카의 인물 기준 좌우, Soul 2의 플라스틱 피부 어휘 |
 | `token/slot-name` | 경고, 공통 | 층 안 `토큰 — 문장` 줄의 토큰이 `hair color`·`passersby`·`road surface`·`background`·`lighting` 같은 칸 이름. 그 대상을 부르는 이름(`黒髪ロング`, `manhole cover`, `cast shadows`)으로 쓴다([image-brief.md](image-brief.md) §12.2) |
 | `mix/line` | 경고, native·gpt-image | 층 줄 문장에 원어 글자가 라틴 글자보다 많은 줄(영어 뼈대 없음), 또는 띄어 쓴 원어 구절(낱말 셋 이상)이 Expression·Style 밖에 있거나 한 줄에 둘. 원어 덩어리 수는 세지 않는다([image-brief.md](image-brief.md) §2.1 4항) |
 | `mix/unlisted` | 경고, native·gpt-image | 사전 토큰·별칭, 룩 카드의 줄 칸(층 표의 `줄`, 쌍 표의 Pose·Camera, 줄 끝의 조건 괄호는 뺀다)과 고정 사실의 백틱, fixed-lines.md의 원어 칸(낱말 표·Identity·Finish·압축 낱말, 결과 칸은 뺀다)과 줄을 쓰는 절의 백틱, Identity 틀에 없는 원어. 장면 세트 표는 묶음 칸에서 층 이름(Hair·Lip·Outfit·Props·Scene·Light·Optics·Expression·Pose)으로 시작하는 조각의 값만 등재이고, 세트 이름과 `단서:`·`소품`·`시간대`·`의상` 요약·`쌍` 안내는 아니다. 카드의 갈래 고르기·끄는 고정 몫과 fixed-lines.md의 절차·입력 용도별 표에만 있는 일반 낱말은 등재가 아니다. 줄 머리의 낱말 하나나 이웃한 낱말들은 등재이고(낱말의 일부는 아니다), 줄 머리의 낱말에 조사가 붙은 것도 그 낱말이다. 띄어 쓰지 않는 한자·가나 머리는 머리 전체가 낱말 하나라 `青花瓷杯` 머리 뒤 문장의 `瓷杯`은 등재가 아니다(머리 그대로나 사전 낱말로 쓴다). 카드 절 이름을 가리키는 백틱(`끄는 고정 몫`)은 등재가 아니다. 따옴표 안 정확 문구는 보지 않고, Expression의 띄어 쓴 구절은 표정 구절 표의 한 구절을 낱말마다 담고 장면 말은 셋까지다. 세트의 Expression 값처럼 등재된 구절은 그대로 쓴다 |

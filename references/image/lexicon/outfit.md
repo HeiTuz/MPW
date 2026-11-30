@@ -218,7 +218,6 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 新中式衬衫 | 신중식 셔츠; 新中式真丝衬衫; 改良真丝; 改良中式衬衫; new Chinese style shirt | CN | 신중식; 실크; 현대; 우아함; 国潮; 궈차오; 국조 | A silk shirt with a stand collar and knot buttons cut in a modern relaxed shape, a soft sheen running along the folds. | look |
 | 苏绣 | 쑤슈; 쑤저우 자수; 수저우 자수; Suzhou embroidery | CN | 자수; 전통; 비단; 수공예; 国潮; 궈차오; 국조 | Very fine silk-thread embroidery in smooth short stitches, giving flowers and birds a soft sheen and gradual color shading. | look |
 | 真丝双绉 | 双绉; 쌍추; 실크 크레이프; 크레이프 드 신; silk crepe de chine | CN | 실크; 소재; 드레이프; 광택 | A lightweight silk with a fine pebbled grain and a soft matte sheen that drapes in loose, fluid folds. | item |
-| 尖头漆皮高跟鞋 | 漆皮尖头高跟; patent pointed pump; 에나멜 뾰족 구두; 红底鞋 | CN | 에나멜; 뾰족 구두; 광택; 정장; 빨간 밑창 | A pointed-toe pump in patent leather with a mirror-like shine, its glossy toe cap catching a clear, bright reflection. | item |
 | 羊绒大衣 | 캐시미어 코트; 大衣; cashmere coat; long coat; 롱코트; 양융 코트 | CN | 겨울; 도시; 울; 고급; 코트; 캐시미어; 롱 기장; 老钱风; 라오첸펑; 올드머니; 驼色大衣; 故宫朱红暖金; 고궁 주홍 웜골드; 宫廷历史胶片; 궁정 역사 필름; 故宫人文大片; 新中式水墨; 신중식 수묵; 水墨影调; 수묵 톤 | A long soft cashmere coat with wide lapels falling in heavy folds, a fuzzy halo on its surface in warm light. | look |
 | 风衣 | 트렌치코트; 风衣翻卷; trench coat; long trench; 풍의 | CN | 가을; 바람; 도시; 동적; 트렌치; 벨트; 클래식; 고독함; 아우터; 계열:클래식; 老钱风; 라오첸펑; 올드머니; 아이폰 원본 셀카; 아이폰 셀카; iPhone native selfie; 江南烟雨柔焦; 강남 연우 소프트 포커스; 烟雨柔焦; 연우 소프트 포커스; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀; 쿨톤 도자기 피부; 블루 그레이 미니멀; 냉백 도자기 피부; 회청색 미니멀; 清冷瓷肌; 极简灰蓝 | A belted knee-length trench coat in muted fabric hanging straight or lifting at the hem in wind. | look |
 | 西装套装 | 서장 세트; 수트 세트; suit set; two-piece suit | CN | 정장; 오피스; 도시; 테일러링; 세트업; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀 | A matching jacket and trousers or skirt cut to the same line, with crisp lapels and pressed edges. | item |
@@ -276,6 +275,8 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 开衩 | 侧开衩; 旗袍开衩; side slit | CN | 旗袍; 新中式; 부분; 디테일 | A side opening cut up from the hem of a qipao or skirt. | item |
 | 滚边 | 镶边; 旗袍滚边; piping trim | CN | 旗袍; 新中式; 부분; 디테일 | A narrow band of contrast fabric wrapped around a hem or collar edge. | item |
 | 广袖 | 宽袖; 汉服广袖; wide sleeves | CN | 汉服; 新中式; 부분; 소매 | Wide flowing sleeves that open broadly at the cuff. | item |
+| 红丝绒盘扣 | 红丝绒边饰; 深红连裤袜; 붉은 벨벳 단추; red velvet trim | CN | 붉은 벨벳; 단추; 고전; 명문가; 연회 | Dark red velvet trim with a deep, light-absorbing pile and knotted buttons that stand out sharply from the sheer black. | item |
+| 浅灰羊绒 | 카시미어 니트; 그레이 니트; cashmere knit; 灰色针织 | CN | 가을; 그레이; 니트; 차분함 | A pale grey cashmere sweater blends in a fine grey scale under cool, clean light. | item |
 
 ## JP
 
@@ -625,7 +626,6 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | Chaussures semelle rouge | 루부탱; 레드솔; red sole pumps; 빨간 밑창 구두; 크리스찬 루부탱; Louboutin | FR | 저녁; 하이힐; 명품; 빨강 | Black patent pointed pumps with a glossy surface and a flat, bright red sole flashing when the heel lifts. | brand |
 | ツイードジャケット | 트위드 재킷; 트위드 수트; tweed jacket; tweed suit; boucle tweed; ブークレ; 부클레; 小香风; シャネル風; ツイードノーカラージャケットスーツ | FR | 클래식; 우아함; 가을; 블랙 앤 화이트; 트위드 | A collarless boxy jacket in black and white bouclé tweed with golden metallic threads and braided fringe along the edges, gold lion buttons. | item |
 | Smoking | 스모킹; 르 스모킹; tuxedo suit; 여성 턱시도; 여성용 스모킹; smoking jacket | FR | 저녁; 테일러링; 검정; 파리 | A slim black wool tuxedo jacket with satin lapels, worn over a silk camisole with a short matching skirt. | item |
-| Manteau jeté sur le dossier | coat over chair; 의자에 걸친 코트; coat drop | FR | 코트; 카페; 가을; 자연스러움 | A heavy coat is thrown over the chair back so the hem drapes in heavy vertical folds while the body sits slightly hunched. | look |
 | trench | trench coat; 트렌치; 트렌치코트; 風衣 | FR | 가을; 클래식; 코트; 파리; 꾸안꾸; 꾸민 듯 안 꾸민 듯 | A khaki cotton gabardine trench with a belted waist, wide storm collar and soft wrinkles that collect at the elbows. | item |
 | peignoir | robe; 페뉘아르; 실내 가운; morning robe | FR | 아침; 실내; 가운; 바람 | A thin cotton robe whose loose hem and sleeves lift away from the legs in the morning breeze. | item |
 | plaid | blanket shawl; 플래드; 담요 숄; plaid wrap | FR | 가을; 따뜻함; 담요; 발코니 | A thick wool plaid wrapped around the shoulders in rounded folds with a fuzzy edge catching the light. | item |

@@ -12,15 +12,15 @@
 |---|---|
 | medium | 코닥 골드 200 컬러 네거티브로 찍은 소형 필름 카메라 스냅. 동네 현상소에서 뽑은 프린트 같은 짙은 원색이 정체이고, 스튜디오 조명 화보도 디지털 보정 사진도 아니다. 35mm 장면의 첫 줄은 `A 35mm photograph shot on Kodak Gold 200 color negative`로 시작한다(매체만 말하는 구절). 혼자 쓸 때: `A sunlit Americana 35mm snapshot shot on Kodak Gold 200 color negative`(`sunlit Americana`는 장면 구절이라 이 카드가 매체 카드로 불리거나 장면이 다를 때는 쓰지 않는다). 120 장면(B 갈래 협곡 한 장, `Mamiya 645`)은 35mm 접두까지 빼고 첫 줄 전체를 `A medium-format photograph shot on Kodak Gold 200 120 color negative`로 쓴다(혼자 쓸 때: `A medium-format snapshot shot on Kodak Gold 200 120 color negative`) |
 | closer | `Kodak Gold 200 snapshot` |
-| time | 낮에서 해질녘까지. A는 해가 높은 한낮~오후(흰빛에 가까운 강한 직사), B·D는 해가 낮은 금주황빛, C는 실내 창가의 오후. 밤·흐린 날·플래시 없음. 세트 묶음의 K 숫자는 Iris 프리셋의 연출 값이다 |
+| time | 낮에서 해질녘까지. A는 해가 높은 한낮~오후(흰빛에 가까운 강한 직사), B·D는 해가 낮은 금주황빛, C는 실내 창가의 오후. 밤·흐린 날·플래시 없음. 세트 묶음의 K 숫자는 원본 프리셋의 연출 값이다 |
 | light-key | 해 하나가 주광이고 그림자는 짙고 단단하다. 앞면은 아스팔트·벽·차체가 되튀긴 빛이 채운다. D의 전구만 실용광이다. 네온·형광등·직부 플래시 없음(S4 다이너 창가의 노란 형광 간판 빛은 세트 값) |
 | palette | 이 룩에서는 노랑·빨강·파랑이 가장 세게 포화된다(레몬 노랑, 벽돌·사과 빨강, 하늘 파랑, 데님 청색, 마른 풀 금색이 그 예). 그림자는 따뜻한 적갈색으로 기운다(B의 협곡 암벽 그늘만 약간 푸르다). 파스텔·네온·차가운 회청 없음 |
 | grain | 눈에 보이는 중간 굵기의 유기 입자가 화면 전체에, 그림자에서 조금 더. 120 중형(`Mamiya 645`) 한 장만 곱다 |
-| lens | 소형 필름 SLR·레인지파인더의 35~50mm 표준 렌즈, 얼굴 비례 자연. 심도는 중간이라 장소가 읽힌다. 28mm 광각은 A의 `Pentax K1000` 줄(Iris #061)이 있을 때만, 큰 구경 보케는 D의 `Nikon FM`·`Pentax Spotmatic F` 줄(50mm f/1.4)과 쌍 12번뿐이다 |
+| lens | 소형 필름 SLR·레인지파인더의 35~50mm 표준 렌즈, 얼굴 비례 자연. 심도는 중간이라 장소가 읽힌다. 28mm 광각은 A의 `Pentax K1000` 줄(원본 #061)이 있을 때만, 큰 구경 보케는 D의 `Nikon FM`·`Pentax Spotmatic F` 줄(50mm f/1.4)과 쌍 12번뿐이다 |
 | figure | 한 사람이 환한 햇빛 속에서 손에 뭔가를 쥐고 움직이거나 쉰다. 크게 웃거나 먼 곳을 본다. 정면 증명사진 자세 없음 |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A Highway Daylight (기본) | 66번 도로, 주유소, 픽업, 컨버터블, 스케이트, 야구장, 수영장, 다이빙대, 피크닉, 한낮, 직사광, 여름, 거리, 낮 야외, 70년대, 로드무비 | 해가 높아 그림자가 짧고 단단하다. 빨강·노랑이 가장 세게 찍힌다 | 滤镜 #056 #057 #059 #061 #066 #069 #070, 拍照姿势 #069~#084 |
 | B Amber Open Country | 밀밭, 농장, 대협곡, 레드우드, 캠핑카, 해질녘 들판, 빛내림, 흙길, 시골, 저녁 들판 | 해가 낮아 금주황빛이 들판과 암벽을 태우고 적갈색 그림자가 길다 | 滤镜 #062 #063 #064 #067 |
@@ -30,10 +30,10 @@
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
-| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | Iris 꼬리의 위·옆 입체광이 #057의 직사 짙은 얼굴 그늘, #061의 역광 금빛 고리, #062의 빛내림과 부딪혔다 |
-| catchlight | B에서 카드 줄(`Golden Sunset Arc Catchlight`)이 이긴다. A·C·D는 켠다 | Iris는 모든 블록에 점 하나를 넣었는데 B의 해 질 녘 장면은 눈 속의 해 모양이 곧 빛이다 |
+| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | 기본 꼬리의 위·옆 입체광이 #057의 직사 짙은 얼굴 그늘, #061의 역광 금빛 고리, #062의 빛내림과 부딪혔다 |
+| catchlight | B에서 카드 줄(`Golden Sunset Arc Catchlight`)이 이긴다. A·C·D는 켠다 | 원본은 모든 블록에 점 하나를 넣었는데 B의 해 질 녘 장면은 눈 속의 해 모양이 곧 빛이다 |
 | face-clear | 모든 갈래·쌍·세트에서 켠다. C의 `Ear-Tucked Bob`은 헤어 줄이 이미 귀 뒤로 넘겼으니 face-clear 줄을 다시 붙이지 않는다 | #061의 질주 포니테일, #063 #067의 강풍 머리, #065의 회전 바람 머리는 모두 머리가 얼굴 반대쪽(뒤·옆)으로 날리고 눈과 눈썹을 덮지 않아 face-clear와 부딪히지 않는다(`Windblown Hair`도 가닥이 얼굴에서 멀어진다). 얼굴을 가로지르는 머리를 원하는 줄이 이 카드에 없다 |
-| grain | 카드의 `Visible Film Grain` 줄이 이긴다 | Iris 꼬리의 `纯净胶片颗粒`·`细致微颗粒感`은 고운 입자로 읽히는데 골드 200은 중간 굵기 입자가 보이는 필름이다(원본 값: 고운 입자) |
+| grain | 카드의 `Visible Film Grain` 줄이 이긴다 | 기본 꼬리의 `纯净胶片颗粒`·`细致微颗粒感`은 고운 입자로 읽히는데 골드 200은 중간 굵기 입자가 보이는 필름이다(원본 값: 고운 입자) |
 | lens | 켠다. 렌즈 줄 — 세트: 세트의 본체+렌즈 한 벌을 Optics `body` 줄 하나의 문장으로 쓰고 갈래 `body` 줄 문장은 쓰지 않는다(S1 AE-1+FD 50mm, S2 OM-1+Zuiko 35mm, S3 A-1+FD 50mm, S4 Canonet QL17 G-III 40mm, S5 Spotmatic F+Takumar 50mm, S6 XA 35mm. 예: S1 `Canon AE-1 — A 1970s film SLR with an FD 50mm f/1.4 lens.`). 세트+쌍 3: `A wide compact lens`가 아니라 세트 렌즈(S1이면 FD 50mm). 세트 없음+쌍 3: Camera `A wide compact lens`이고 갈래 본체 줄은 렌즈 말 없이 본체 이름과 색감만. 세트 없음+쌍 12: Camera는 조리개만 말하니 D 본체 줄의 50mm f/1.4. 그 밖: 갈래 Optics `body` 줄 — A `Canon AE-1` 50mm·`Olympus XA` 35mm·`Pentax K1000` 28mm, B `Mamiya 645` 80mm, C `Canon Canonet QL17` 40mm, D `Nikon FM`·`Pentax Spotmatic F` 50mm f/1.4. 본체 줄을 고르지 않았으면 고정 몫 lens 줄. 본체별 `tone-*` 줄은 렌즈를 말하지 않는다. | #061(28mm)·#065(f/1.4)가 50mm 무왜곡 꼬리와 같은 프롬프트에 있어 렌즈가 둘이었다(원본 값: 50mm 평시). 쌍 3과 세트가 함께 걸리면 값 우선순위(세트가 먼저)와 거꾸로였다 |
 | framing | 켠다. 범위 — 쌍 5·6·7·8·9: 쌍 Camera가 말한 범위. 쌍 2·3·4: 머리부터 발끝. 그 밖 쌍: 중심 층(고정 몫). | 나머지 쌍은 범위를 말하지 않고 Pose가 허리 위에서 보인다 |
 | ratio | 켠다. 사용자 비율이 없으면 3:4 세로 | 쌍은 비율을 정하지 않는다 |
@@ -177,7 +177,7 @@
 | D | tone-fm | Open Airy Exposure — The dusk exposure stays open and airy through the midtones, with honest grain. |
 | D | tone-spotmatic | Takumar — The coated glass gives her face a gentle three-dimensional pop against a softly blended background of bulbs. |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 세트를 고르면 갈래는 그 세트의 갈래 열이다. 단서는 네 칸으로 판정한다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 세트를 고르면 갈래는 그 세트의 갈래 열이다. 단서는 네 칸으로 판정한다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 해안 도로 (滤镜 #056) | A | 단서: 장소 해안 도로·노란 경고 표지판 / 소품 - / 시간대 한낮 / 의상 흰 탱크·데님 컷오프 / Hair Power Ponytail, 금발 포니테일이 걸음에 흔들림 / Lip 고정 몫(Glazed Lips) / Outfit Tank Top(흰색) + Denim Cutoffs(연한 파랑, 낡은 가공) / Scene Pacific Coast Highway, 노란 경고 표지판 옆 갓길 / Light Noon Sunlight, 아스팔트와 노란 중앙선이 선명 / Optics Canon AE-1 + FD 50mm f/1.4, Kodak Gold 200, 중간 유기 입자 / Expression Americana Radiance, 해를 맞고 활짝 웃음 / Pose Hands on Hips, 한 손은 허리 |

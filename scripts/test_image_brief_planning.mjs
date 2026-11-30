@@ -32,63 +32,39 @@ assert.match(evidence.body, /원문 프롬프트·이미지 모음은 재배포�
 const sizes = {};
 // §10 is read by part: 10.0 (how to read the examples) with 10.1 (person examples, portrait bundle) or 10.2 (no-person examples, new bundles).
 // §4 is read by subsection: the '룩 카드' subsection is left out of every bundle and read only when find_tokens.mjs prints a Look card block (it names the command).
-const generationNonPortrait = [s1, s2, s3, s6, s9];
-const s3portrait = sec('3~인물 이미지의 기본 층');
-const s3nonPortrait = sec('인물이 아닌 이미지');
-const generationPortrait = [s1, s2, s3portrait, s5, s6, s9];
-const [s10read, s10person, s10scene] = ['10.0', '10.1', '10.2'].map(sec);
-const s4cards = sec('룩 카드');
-const s4parts = ['사용자가 준 것', '토큰 찾기', '비워 둔 층', '쓰기 전에 슬롯 표를 정한다', '문장 쓰는 법'].map(sec);
-const expectedExamples = {
-  'gpt-image-new': [s10read, s10scene],
-  'gpt-image-new-structured': [s10read, s10scene],
-  'gpt-image-portrait': [s10read, s10person],
-};
-const expectedSections = {
-  'gpt-image-new': generationNonPortrait,
-  'gpt-image-new-structured': generationNonPortrait,
-  'gpt-image-portrait': generationPortrait,
-  'gpt-image-extract': [s1, s2, s3, s5, s6, s9],
-  // The edit routes read section 2.1 (where and how much original-language text) without the 2.2 wrong/right table.
-  'gpt-image-edit': [s1, s6, s7, s8, s9],
-  'gpt-image-edit-structured': [s1, s6, s7, s8, s9],
-};
-const s2place = sec('2.1');
-const fixed = read('references/image/fixed-lines.md');
-const fixedSec = id => {
-  const r = extractSection(fixed, id);
-  assert.equal(r.error, undefined, `fixed-lines §${id}`);
+const compact = read('references/image/bundle-compact.md');
+const compactSec = id => {
+  const r = extractSection(compact, id);
+  assert.equal(r.error, undefined, `bundle-compact §${id}`);
   return r.body;
 };
-const [fixedLight, fixedCamera, fixedUsage] = ['Light', 'Camera', '입력 용도별로 붙는 것'].map(fixedSec);
+const [c0, c1, c2, c3, c4, c5, c6, c7] = ['0', '1', '2', '3', '4', '5', '6', '7'].map(compactSec);
+const s4cards = sec('룩 카드');
+const s4parts = ['사용자가 준 것', '토큰 찾기', '비워 둔 층', '쓰기 전에 슬롯 표를 정한다', '문장 쓰는 법'].map(sec);
+
+const expectedCompact = {
+  'gpt-image-new': [c0, c1, c2, c3, c5],
+  'gpt-image-new-structured': [c0, c1, c2, c3, c5],
+  'gpt-image-portrait': [c0, c1, c2, c3, c4],
+  'gpt-image-extract': [c0, c1, c2, c3],
+  'gpt-image-edit-structured': [c0, c2],
+  'image-other-engine': [c0, c1, c2, c3, c4, c6],
+};
+assert.match(c7, /2-Pass|Look-After|Lock \/ Replace \/ Drop/u, 'bundle-compact §7 holds 2-Pass extraction contract');
+assert.match(sec('12'), /Look-After/u, 'image-brief §12 enforces Look-After card lookup');
+assert.match(sec('12'), /out-of-frame/u, 'image-brief §12 uses 3-state visibility gate');
+assert.match(sec('12'), /Intrinsic Albedo/u, 'image-brief §12 separates intrinsic albedo from light');
+
 for (const [name, targets] of Object.entries(BUNDLES)) {
   const result = readTargets(targets);
   assert.equal(result.error, undefined, name);
   assert.ok(!result.text.includes(evidence.body), `${name}: observation corpus should not be auto-loaded`);
   if (!name.startsWith('gpt-image')) continue;
-  for (const id of ids) {
-    if (name === 'gpt-image-portrait' && id === '3') {
-      assert.equal(result.text.includes(s3portrait), true, `${name}: image-brief §3~인물 이미지의 기본 층 routing`);
-      assert.equal(result.text.includes(s3nonPortrait), false, `${name}: excludes non-portrait §3 subsection`);
-      continue;
-    }
-    const wanted = expectedSections[name].includes(sec(id));
-    assert.equal(result.text.includes(sec(id)), wanted, `${name}: image-brief §${id} routing`);
-  }
-  if (name === 'gpt-image-new') {
-    assert.equal(result.text.includes(fixedLight), false, `${name}: excludes portrait-only fixed-lines Light`);
-    assert.equal(result.text.includes(fixedCamera), false, `${name}: excludes portrait-only fixed-lines Camera`);
-  }
-  if (name === 'gpt-image-portrait') {
-    assert.equal(result.text.includes(fixedUsage), false, `${name}: excludes extraction/non-portrait fixed-lines 입력 용도별로 붙는 것`);
-  }
-  assert.equal(result.text.includes(s2place), true, `${name}: image-brief §2.1 routing`);
-  for (const part of [s10read, s10person, s10scene]) {
-    assert.equal(result.text.includes(part), (expectedExamples[name] ?? []).includes(part), `${name}: image-brief §10 part routing`);
-  }
-  // Every generation bundle reads §4 by subsection without '룩 카드' (find_tokens.mjs prints the command that reads it; §12.0 carries the extraction card steps).
-  if (!name.startsWith('gpt-image-edit')) {
-    for (const part of s4parts) assert.ok(result.text.includes(part), `${name}: image-brief §4 subsection routing`);
+  if (name === 'gpt-image-edit') {
+    for (const part of [s1, s6, s7, s8, s9]) assert.ok(result.text.includes(part), `${name}: image-brief edit section routing`);
+    assert.equal(result.text.includes(sec('2.1')), true, `${name}: image-brief §2.1 routing`);
+  } else if (expectedCompact[name]) {
+    for (const part of expectedCompact[name]) assert.ok(result.text.includes(part), `${name}: bundle-compact section routing`);
     assert.equal(result.text.includes(s4cards), false, `${name}: image-brief §4 '룩 카드' routing`);
   }
   assert.ok(!result.text.includes(legacyPlanning), `${name}: §3.2.2 body must not be bundled`);
@@ -96,20 +72,20 @@ for (const [name, targets] of Object.entries(BUNDLES)) {
   sizes[name] = { utf8_bytes: Buffer.byteLength(result.text), codepoints: [...result.text].length };
 }
 
-// The pointer find_tokens.mjs prints reads exactly the '룩 카드' subsection; the other-engine bundle leaves it out too; every lexicon reader keeps the 층별 파일 table and none the 문화권 룩 묶음 subsection.
+// Verify both compact examples inside bundle-compact.md pass checkText with 0 errors and 0 warnings.
+for (const m of compact.matchAll(/```text\n([\s\S]*?)\n```/g)) {
+  const checked = checkText(m[1], { profile: 'native', surface: 's3', engine: 'gpt-image' });
+  assert.deepEqual([checked.errors.length, checked.warnings.length], [0, 0], `bundle-compact example failed checkText: ${JSON.stringify(checked)}`);
+}
+
+// The pointer find_tokens.mjs prints reads exactly the '룩 카드' subsection; the other-engine bundle leaves it out too.
 {
   const card = readTargets(['references/image/image-brief.md#룩 카드']);
   assert.equal(card.error, undefined);
   assert.ok(card.text.includes(s4cards) && !card.text.includes(s4parts[1]), 'the pointer reads the 룩 카드 subsection alone');
-  const lexicon = read('references/image/layer-lexicon.md');
-  const table = extractSection(lexicon, '층별 파일').body;
-  const cultures = extractSection(lexicon, '문화권 룩 묶음').body;
-  for (const name of ['gpt-image-new', 'gpt-image-new-structured', 'gpt-image-portrait', 'gpt-image-extract', 'image-other-engine']) {
-    const text = readTargets(BUNDLES[name]).text;
-    assert.ok(text.includes(table), `${name}: layer-lexicon 층별 파일 table`);
-    assert.ok(!text.includes(cultures), `${name}: layer-lexicon 문화권 룩 묶음 subsection`);
-    if (name === 'image-other-engine') assert.ok(!text.includes(s4cards), `${name}: image-brief §4 '룩 카드' routing`);
-  }
+  const otherText = readTargets(BUNDLES['image-other-engine']).text;
+  assert.ok(!otherText.includes(s4cards), `image-other-engine: image-brief §4 '룩 카드' routing`);
+  for (const part of expectedCompact['image-other-engine']) assert.ok(otherText.includes(part), 'image-other-engine: bundle-compact routing');
 }
 
 // Structure only (prose is not pinned): every ```text example in image-brief is a
@@ -164,7 +140,7 @@ assert.ok(examples.some(t => t.includes('## Identity Reference')), 'a person exa
   assert.ok(![...named.errors, ...named.warnings].some(item => item.code === 'token/slot-name'), 'extraction example uses no slot-name token');
   assert.ok(/^## Finish$/m.test(extractExample), 'extraction example ends with Finish');
   const extractText = readTargets(BUNDLES['gpt-image-extract']).text;
-  assert.ok(!extractText.includes('# 룩 카드 색인') && extractText.includes('# 고정 몫'), 'extraction bundle carries fixed-lines.md and leaves the look-card index to read_look.mjs --list');
+  assert.ok(!extractText.includes('# 룩 카드 색인') && extractText.includes('고정 몫 표'), 'extraction bundle carries compact fixed-lines table and leaves the look-card index to read_look.mjs --list');
 }
 // Routing only: the photo-extraction bundle carries §12 and no other bundle does.
 const s12 = sec('12');
@@ -254,14 +230,12 @@ for (const [layer, slug] of Object.entries(LAYER_FILES)) {
 // Lowered (look-card read pointer, no 문화권 룩 묶음): the new and portrait bundles read image-brief §4 without '룩 카드' (5,051 chars, read only when a card is called) and layer-lexicon without 문화권 룩 묶음 (new 76142, portrait 89635, extract 99415, other-engine 106287 measured, ceilings about 2% above).
 // Raised (per-person identity row, scene-culture columns): fixed-lines.md §문화권 고르기 now says which Identity cells follow the person and which the scene, and image-brief §5 and §2.1 rule 2 point at it (new 77968, extract 101147 measured; ceilings a few hundred bytes above, edit 21380 shrank).
 // Lowered after trimming portrait-only fixed-lines Light/Camera from gpt-image-new (59159 measured) and non-portrait §3 + 입력 용도별로 붙는 것 from gpt-image-portrait (85767 measured), ceilings ~2% above.
-assert.ok(sizes['gpt-image-new'].utf8_bytes <= 60400, `gpt-image-new is ${sizes['gpt-image-new'].utf8_bytes} bytes`);
-assert.ok(sizes['gpt-image-portrait'].utf8_bytes <= 87500, `gpt-image-portrait is ${sizes['gpt-image-portrait'].utf8_bytes} bytes`);
-// Raised (mix quantity): section 1 and 2.1 rule 4 now say the shrink order and the original-language compression, and 9-10 checks it (edit 21280, extract 101008 measured; ceilings just above, the count cap they replace is gone).
+assert.ok(sizes['gpt-image-new'].utf8_bytes <= 16000, `gpt-image-new is ${sizes['gpt-image-new'].utf8_bytes} bytes`);
+assert.ok(sizes['gpt-image-portrait'].utf8_bytes <= 18000, `gpt-image-portrait is ${sizes['gpt-image-portrait'].utf8_bytes} bytes`);
 assert.ok(sizes['gpt-image-edit'].utf8_bytes <= 21400, `gpt-image-edit is ${sizes['gpt-image-edit'].utf8_bytes} bytes`);
-assert.ok(sizes['gpt-image-edit-structured'].utf8_bytes <= 23500, `gpt-image-edit-structured is ${sizes['gpt-image-edit-structured'].utf8_bytes} bytes`); // 23045 measured, about 2% above
-assert.ok(sizes['gpt-image-extract'].utf8_bytes <= 101400, `gpt-image-extract is ${sizes['gpt-image-extract'].utf8_bytes} bytes`);
-// Engine-levers section 8 (one worked example per engine) is read for the target engine only, so the two engine bundles stay without it (other-engine 107740, conversion 43368 measured).
-for (const [name, ceiling] of [['image-other-engine', 108000], ['image-prompt-conversion', 44000]]) {
+assert.ok(sizes['gpt-image-edit-structured'].utf8_bytes <= 18000, `gpt-image-edit-structured is ${sizes['gpt-image-edit-structured'].utf8_bytes} bytes`);
+assert.ok(sizes['gpt-image-extract'].utf8_bytes <= 48000, `gpt-image-extract is ${sizes['gpt-image-extract'].utf8_bytes} bytes`);
+for (const [name, ceiling] of [['image-other-engine', 20000], ['image-prompt-conversion', 18000]]) {
   const bytes = Buffer.byteLength(readTargets(BUNDLES[name]).text);
   assert.ok(bytes <= ceiling, `${name} is ${bytes} bytes`);
 }

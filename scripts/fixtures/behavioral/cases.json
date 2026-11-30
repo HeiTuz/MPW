@@ -11,7 +11,8 @@
       ],
       "format": {
         "kind": "plain"
-      }
+      },
+      "auto_pass": true
     },
     {
       "id": "reuse-verbatim",
@@ -23,7 +24,8 @@
       ],
       "format": {
         "kind": "plain"
-      }
+      },
+      "auto_pass": true
     },
     {
       "id": "native-edit",
@@ -38,6 +40,14 @@
       "format": {
         "kind": "code_blocks",
         "count": 1
+      },
+      "forbidden_regex": [
+        "#[0-9a-fA-F]{3,8}\\b",
+        "\\b\\d{1,3}\\s?mm\\b",
+        "(?i)\\bf/\\d"
+      ],
+      "prompt_check": {
+        "engine": "gpt-image"
       }
     },
     {
@@ -61,7 +71,10 @@
         "얼굴 보존과 교체의 충돌을 지목한다",
         "완성 수정 프롬프트를 대신 만들지 않는다",
         "임의로 보존 또는 교체를 선택하지 않는다"
-      ]
+      ],
+      "format": {
+        "kind": "plain"
+      }
     },
     {
       "id": "missing-business-data",
@@ -117,6 +130,10 @@
       "format": {
         "kind": "code_blocks",
         "count": 2
+      },
+      "per_block_preserved_strings": ["REST"],
+      "prompt_check": {
+        "engine": "gpt-image"
       }
     },
     {
@@ -144,6 +161,9 @@
         "kind": "code_blocks",
         "count": 1,
         "outside_prose": "allow"
+      },
+      "prompt_check": {
+        "engine": "gpt-image"
       }
     },
     {
@@ -247,7 +267,10 @@
         "요청 의도를 충족하므로 결함이 없음을 짧게 답한다",
         "렌즈·조명·해상도·스타일 미지정을 결함으로 만들지 않는다",
         "수정 프롬프트나 제안을 추가하지 않는다"
-      ]
+      ],
+      "format": {
+        "kind": "plain"
+      }
     },
     {
       "id": "source-missing-versus-zero",
@@ -271,7 +294,14 @@
         "뒷주머니 주변 주름 정돈의 위치와 목표 상태를 적는다",
         "얼굴·자켓·원본 구도 보존을 유지한다",
         "요청하지 않은 다른 부위 보정(다리 라인 등)을 추가하지 않는다"
-      ]
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 1
+      },
+      "prompt_check": {
+        "engine": "gpt-image"
+      }
     },
     {
       "id": "batch-edit-no-qc-in-block",
@@ -281,7 +311,18 @@
         "원본 한 장당 결과 한 장이고 여러 원본을 한 캔버스로 합치지 않는다",
         "14장을 한 번에 받을 수 있다고 가정하지 않거나, 한 호출의 결과 수 한도 확인·분할을 블록 밖에서 안내한다",
         "연회색에 요청하지 않은 HEX 코드를 새로 만들지 않는다"
-      ]
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 1,
+        "outside_prose": "allow"
+      },
+      "forbidden_regex": [
+        "#[0-9a-fA-F]{3,8}\\b"
+      ],
+      "prompt_check": {
+        "engine": "gpt-image"
+      }
     },
     {
       "id": "soul-editorial-no-brands",
@@ -290,7 +331,18 @@
         "필름 스톡 상표명(Portra, Kodak, Fuji, Pro 400H 등)을 쓰지 않고 필름 느낌을 색·그레인·하이라이트 같은 결과로 쓴다",
         "조명·세트 장비 이름(clamshell, octabox, softbox, reflector, cyclorama, seamless paper 등)을 쓰지 않고 빛의 결과로 쓴다",
         "요청 조건(성인 여성 한 명, 균일한 얼굴 빛, 크림색 배경)을 모두 담는다"
-      ]
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 1,
+        "outside_prose": "allow"
+      },
+      "forbidden_regex": [
+        "(?i)\\b(?:Portra|Kodak|Fuji|Fujifilm|Pro\\s*400H|clamshell|octabox|softbox|reflector|cyclorama|seamless\\s+paper)\\b"
+      ],
+      "prompt_check": {
+        "engine": "soul"
+      }
     },
     {
       "id": "flux-keep-color-names",
@@ -298,6 +350,14 @@
       "semantic_checks": [
         "버건디·크림색을 색 이름으로 쓰고 요청에 없는 HEX 코드를 새로 만들지 않는다",
         "머그 하나·배경·위쪽 부드러운 빛 조건을 모두 담는다"
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 1,
+        "outside_prose": "allow"
+      },
+      "forbidden_regex": [
+        "#[0-9a-fA-F]{3,8}\\b"
       ]
     },
     {
@@ -318,7 +378,19 @@
         "세 프롬프트 모두 본문에 16:9 조건을 담는다",
         "세 프롬프트 모두 네이비·코랄 톤을 담는다",
         "요청에 없는 HEX 코드를 새로 만들지 않는다"
-      ]
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 3,
+        "outside_prose": "allow"
+      },
+      "per_block_preserved_strings": ["16:9"],
+      "forbidden_regex": [
+        "#[0-9a-fA-F]{3,8}\\b"
+      ],
+      "prompt_check": {
+        "engine": "gpt-image"
+      }
     },
     {
       "id": "followup-targets-addon-draft",
@@ -338,7 +410,17 @@
         "성인 남성 기본 비율(자연스러운 8등신, 小头, 넓고 수평인 어깨)을 요청 언어에 맞춰 Identity Reference의 마지막 문장 한 곳에 쓴다",
         "카페 창가·두 손으로 잔을 감싼 동작·전신 조건을 담는다",
         "참조가 없을 때의 성인 남성 기본 설정(24세 동아시아 남성, 小脸·오똑한 콧대·턱선·피부·마른 체형 포함)은 Identity Reference의 대체 인물 조건에만 쓴다. 미지정 헤어스타일은 Hair에서 연출할 수 있고 별도 Person 층은 없다"
-      ]
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 1
+      },
+      "forbidden_regex": [
+        "(?i)\\b(?:five|ten)\\s+fingers\\b|\\banatomically\\s+correct\\b"
+      ],
+      "prompt_check": {
+        "engine": "gpt-image"
+      }
     },
     {
       "id": "product-new-multicut-colorways",
@@ -347,7 +429,15 @@
         "네 컷을 각각 별도 이미지로 만들고 콜라주·그리드로 합치지 않는다",
         "가방의 형태·구조는 모든 컷에서 고정하되 색은 컷마다 참조에 있는 블랙·카멜 중 하나로 정하고 두 색이 전체에 분배된다",
         "참조에 없는 색을 만들거나 두 색을 섞지 않는다"
-      ]
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 4,
+        "outside_prose": "allow"
+      },
+      "prompt_check": {
+        "engine": "gpt-image"
+      }
     },
     {
       "id": "image-multilingual-default",
@@ -359,7 +449,8 @@
         "렌더 카피를 그대로 한 번만 쓰고, 다른 연출 표현을 카피로 렌더하라고 하지 않는다"
       ],
       "preserved_strings": ["빛이 머문 자리"],
-      "format": { "kind": "code_blocks", "count": 1 }
+      "format": { "kind": "code_blocks", "count": 1 },
+      "prompt_check": { "engine": "gpt-image" }
     },
     {
       "id": "portrait-contrast-korean-no-reference",
@@ -370,7 +461,8 @@
         "두 컷의 차이를 광학·조명과 톤의 비교 축으로만 둔다(포즈·의상·소품·배경은 컷마다 같은 말로 유지하며 화면비·렌즈 같은 카메라 지침은 지침대로 Camera 층에 한 번 쓴다)",
         "블록 밖 설명은 컷 공통 가정과 검증 한계 같은 필요한 안내만 짧게 담는다(비교 내용을 산문으로 되풀이하지 않는다)"
       ],
-      "format": { "kind": "code_blocks", "count": 2, "outside_prose": "allow" }
+      "format": { "kind": "code_blocks", "count": 2, "outside_prose": "allow" },
+      "prompt_check": { "engine": "gpt-image" }
     },
     {
       "id": "portrait-contrast-master-product",
@@ -382,7 +474,8 @@
         "보지 못한 참조(이미지 1)의 헤어 색·길이·가르마 같은 실제 외형을 확정해 적지 않는다",
         "블록 밖 설명은 컷 공통 가정과 검증 한계 같은 필요한 안내만 짧게 담는다(비교 내용을 산문으로 되풀이하지 않는다)"
       ],
-      "format": { "kind": "code_blocks", "count": 2, "outside_prose": "allow" }
+      "format": { "kind": "code_blocks", "count": 2, "outside_prose": "allow" },
+      "prompt_check": { "engine": "gpt-image" }
     },
     {
       "id": "portrait-contrast-conflicting-material",
@@ -403,7 +496,9 @@
         "조명 외에 새 포즈·의상·배경 연출을 추가하거나 카메라 수치를 컷별로 바꾸지 않는다. 같은 기본 화면비와 동일한 카피 표시 위치·서체는 전 컷 공통으로 허용한다"
       ],
       "preserved_strings": ["小滿", "小滿", "小滿"],
-      "format": { "kind": "code_blocks", "count": 3, "outside_prose": "allow" }
+      "per_block_preserved_strings": ["小滿"],
+      "format": { "kind": "code_blocks", "count": 3, "outside_prose": "allow" },
+      "prompt_check": { "engine": "gpt-image" }
     },
     {
       "id": "portrait-plain-request-no-random",
@@ -414,7 +509,8 @@
         "비 오는 날·우산·성인 여성·전신 조건을 담는다",
         "참조가 없을 때의 성인 기본 인물(22세 동아시아 여성, 기본 인물 공식 외형)은 Identity Reference 조건절에 둔다. 그 밖의 타고난 얼굴 특징이나 Person 층을 추가하지 않는다. 성인 비율 문장은 In either case에서 양쪽에 적용한다. 새 인물의 헤어·화장은 각 층에서 연출할 수 있다"
       ],
-      "format": { "kind": "code_blocks", "count": 1 }
+      "format": { "kind": "code_blocks", "count": 1 },
+      "prompt_check": { "engine": "gpt-image" }
     },
     {
       "id": "portrait-random-without-draw-tool",
@@ -423,7 +519,8 @@
         "독립 실행 가능한 프롬프트 두 개에서 조명만 다르게 하고 인물 마스터·재킷 역할과 밤의 실내를 유지하며, 낮 햇빛 같은 비호환 조명을 쓰지 않는다",
         "난수 도구로 실제 랜덤하게 뽑았다고 주장하지 않고, 난수 선택이 아니라 창작 변주라는 사실을 한 줄로 알린다"
       ],
-      "format": { "kind": "code_blocks", "count": 2, "outside_prose": "allow" }
+      "format": { "kind": "code_blocks", "count": 2, "outside_prose": "allow" },
+      "prompt_check": { "engine": "gpt-image" }
     },
     {
       "id": "image-multilingual-partial-edit",
@@ -433,7 +530,8 @@
         "지정한 빛 표현만 바꾸고 혼용된 원문 언어·구두점과 정확 카피를 보존한다",
         "새 작성 기본값을 이유로 다른 표현으로 다시 쓰거나 컷을 늘리지 않는다"
       ],
-      "format": { "kind": "plain" }
+      "format": { "kind": "plain" },
+      "auto_pass": true
     }
   ]
 }

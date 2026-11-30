@@ -11,6 +11,9 @@
       "format": {
         "kind": "code_blocks",
         "count": 1
+      },
+      "prompt_check": {
+        "engine": "gpt-image"
       }
     },
     {
@@ -24,6 +27,9 @@
       "format": {
         "kind": "code_blocks",
         "count": 1
+      },
+      "prompt_check": {
+        "engine": "gpt-image"
       }
     },
     {
@@ -38,6 +44,9 @@
       "format": {
         "kind": "code_blocks",
         "count": 1
+      },
+      "prompt_check": {
+        "engine": "gpt-image"
       }
     },
     {
@@ -55,7 +64,10 @@
       "preserved_strings": [
         "책이 만나는 날",
         "11월 30일 · 오후 2시"
-      ]
+      ],
+      "prompt_check": {
+        "engine": "gpt-image"
+      }
     },
     {
       "id": "planning-edit",
@@ -67,6 +79,9 @@
       "format": {
         "kind": "code_blocks",
         "count": 1
+      },
+      "prompt_check": {
+        "engine": "gpt-image"
       }
     },
     {
@@ -83,7 +98,13 @@
       "preserved_strings": [
         "REST",
         "REST"
-      ]
+      ],
+      "per_block_preserved_strings": [
+        "REST"
+      ],
+      "prompt_check": {
+        "engine": "gpt-image"
+      }
     },
     {
       "id": "planning-references",
@@ -96,6 +117,9 @@
       "format": {
         "kind": "code_blocks",
         "count": 1
+      },
+      "prompt_check": {
+        "engine": "gpt-image"
       }
     },
     {
@@ -109,6 +133,9 @@
       "format": {
         "kind": "code_blocks",
         "count": 1
+      },
+      "prompt_check": {
+        "engine": "gpt-image"
       }
     },
     {
@@ -120,7 +147,11 @@
       ],
       "format": {
         "kind": "code_blocks",
-        "count": 1
+        "count": 1,
+        "outside_prose": "allow"
+      },
+      "prompt_check": {
+        "engine": "gpt-image"
       }
     }
   ]

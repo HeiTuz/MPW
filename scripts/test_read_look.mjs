@@ -18,6 +18,7 @@ const rowsOf = (section) => section.lines.filter((l) => /^\| /.test(l) && !/^\| 
 const firstCell = (line) => line.replace(/^\| /, "").split(" | ")[0];
 const hasBranch = (cell, letter) => /전부|모든 갈래/.test(cell) || new RegExp(`(^|[^A-Z])${letter}([^A-Z]|$)`).test(cell);
 const bytes = (s) => Buffer.byteLength(s);
+const assertNoIrisBrand = (s, where) => assert.ok(!s.replace(/Iris d'ambre/g, "").includes("Iris"), `${where}: no Iris reference in read_look output`);
 // A source mark: Chinese category words and a # number, like (滤镜 #091), (神态 #048 #079) or (风格/01 #004). Checked here without read_look's regexp.
 const SOURCE = /[\u4e00-\u9fff]+(?:\/\d+)?(?: \d+)? #\d/;
 const KEPT_MARK = /\([^()#]*(?:전용|장면일 때)[^()#]*\)/g;
@@ -52,6 +53,9 @@ for (const file of cards) {
   assert.equal(o.split("\n").filter((l) => /^- S\d+ /.test(l)).length, sets.length, `${file}: one outline line per set`);
   assert.equal(o.split("\n").filter((l) => /^- \d+ \[/.test(l)).length, pairs.length, `${file}: one outline line per pair`);
   assert.ok(!o.includes("## 출처") && !o.includes("## 끄는 고정 몫"), `${file}: outline leaves out 출처 and the fixed-slot table`);
+  assert.ok(!/^\| 갈래 \|.*\| 근거 \|/m.test(o) && !SOURCE.test(o), `${file}: outline has no source column or mark`);
+  assertNoIrisBrand(o, `${file} outline`);
+  assertNoIrisBrand(outline(text, { full: true }), `${file} outline --full`);
   assert.ok(bytes(o) < bytes(text) / 2, `${file}: outline is under half of the card`);
   biggest.outline = Math.max(biggest.outline, bytes(o));
 
@@ -60,7 +64,9 @@ for (const file of cards) {
   assert.ok(f.startsWith("# ") && f.includes("| 부르는 이름 |"), `${file}: facts starts with the title and the head table`);
   for (const key of ["고정 사실", "갈래 고르기", "맞지 않는 것"]) assert.ok(f.includes(`## ${card.find(key).title}`), `${file}: facts has ${key}`);
   assert.ok(!f.includes("## 장면 세트") && !f.includes("## 포즈·구도 쌍") && !f.includes("## 끄는 고정 몫"), `${file}: facts leaves out sets, pairs and the fixed-slot table`);
-  assert.ok(!f.includes("Iris 근거") && !SOURCE.test(f), `${file}: facts has no source column or mark`);
+  assert.ok(!/^\| 갈래 \|.*\| 근거 \|/m.test(f) && !SOURCE.test(f), `${file}: facts has no source column or mark`);
+  assertNoIrisBrand(f, `${file} facts`);
+  assertNoIrisBrand(facts(text, { full: true }), `${file} facts --full`);
   assert.ok(bytes(f) < bytes(o), `${file}: facts is smaller than the outline`);
   biggest.facts = Math.max(biggest.facts, bytes(f));
 
@@ -86,8 +92,11 @@ for (const file of cards) {
     // The printed read drops the 이유 column and the source marks and keeps the rest; --no-pairs drops only the pair table.
     const slimmed = readBranch(text, { branch: letter }).text;
     assertSlim(file, `${letter}`, b, slimmed, card);
+    assertNoIrisBrand(b, `${file} ${letter} full`);
+    assertNoIrisBrand(slimmed, `${file} ${letter}`);
     const noPairs = readBranch(text, { branch: letter, noPairs: true });
     assert.equal(noPairs.error, undefined, `${file} ${letter} --no-pairs`);
+    assertNoIrisBrand(noPairs.text, `${file} ${letter} --no-pairs`);
     assert.ok(!noPairs.text.includes("## 포즈·구도 쌍"), `${file} ${letter}: --no-pairs has no pair table`);
     assert.equal(noPairs.text, slimmed.replace(/\n## 포즈·구도 쌍[^\n]*\n(?:\|[^\n]*\n?)+/, ""), `${file} ${letter}: --no-pairs is the branch read minus the pair table`);
     biggest.branch = Math.max(biggest.branch, bytes(slimmed));
@@ -147,6 +156,7 @@ for (const file of cards) {
     const bundle = cells.slice(2).join(" | ").replace(/ \|$/, "").split(" / ").filter((seg) => !/^(단서:\s*)?(장소|소품|시간대|의상)(\s|$)/.test(seg)).join(" / ");
     const out = readBranch(text, { branch: cells[1].match(/[A-Z]/)[0], set: id });
     assert.equal(out.error, undefined, `${file} ${id}`);
+    assertNoIrisBrand(out.text, `${file} ${id}`);
     const printedHeads = out.text.split("\n").filter((l) => l.startsWith("| ")).flatMap((l) => l.replace(/^\| /, "").split(" | ").map(headOf));
     for (const head of new Set(heads.filter(Boolean))) {
       if (!names(bundle, head)) continue;
@@ -191,6 +201,7 @@ assert.equal(run("--help").status, 0);
   for (const file of cards) assert.ok(lines.some((l) => l.startsWith(`- ${file.replace(/\.md$/, "")} [`)), `${file} is listed`);
   assert.ok(lines.every((l) => / \[[A-Z]{2}.*, (매체|장면)\] .+ — .+/.test(l)), "slug, culture and axis, name, summary on each line");
   assert.ok(!listed.stdout.includes("갈래") && !/重庆森林|Highway Daylight/.test(listed.stdout), "the 갈래 column is left out");
+  assertNoIrisBrand(listed.stdout, "--list");
   assert.ok(bytes(listed.stdout) <= 6144, `--list is ${bytes(listed.stdout)} bytes`);
   assert.equal(listCards("| slug | 이름 |\n|---|---|\n| [a-b](a-b.md) | N | KR | A x(기본) | 장면 | 요약 |\n"), "- a-b [KR, 장면] N — 요약\n");
 }

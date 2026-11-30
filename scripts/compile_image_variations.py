@@ -6,11 +6,15 @@ import argparse
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
+import subprocess
 import sys
+import tempfile
 from typing import Any
 
 MAX_COUNT = 1000
 MAX_PROMPT_CHARS = 2000
+ROOT = Path(__file__).resolve().parent.parent
+CHECK_PROMPT = ROOT / "scripts" / "check_prompt.mjs"
 
 AXES: dict[str, tuple[str, ...]] = {
     "composition": (
@@ -54,7 +58,7 @@ AXES: dict[str, tuple[str, ...]] = {
         "cool off-white, faded pink, and dense black",
     ),
     "surface": (
-        "visible paper grain, dry ink edges, and tactile print texture",
+        "visible cotton-rag tooth, dry ink edges, and tactile print surface",
         "clean photographic realism with subtle halation",
         "matte painted surfaces with imperfect hand-worked edges",
         "rough photocopy texture used sparingly around crisp focal detail",
@@ -193,6 +197,33 @@ def compile_variations(request: dict[str, Any], count: int, seed: int | None = N
     return records
 
 
+def validate_variations(rows: list[dict[str, Any]], *, profile: str = "assembled", surface: str = "s1") -> dict[str, Any]:
+    """Run check_prompt.mjs --manifest as an S1 fail-closed gate on compiled variations."""
+    manifest_text = "\n".join(json.dumps(row, ensure_ascii=False, sort_keys=True) for row in rows) + "\n"
+    with tempfile.TemporaryDirectory(prefix="mpw-variations-check-") as tmp:
+        manifest_file = Path(tmp) / "manifest.jsonl"
+        manifest_file.write_text(manifest_text, encoding="utf-8")
+        proc = subprocess.run(
+            ["node", str(CHECK_PROMPT), "--manifest", str(manifest_file), "--profile", profile, "--surface", surface],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+    if not proc.stdout.strip():
+        raise ValueError(f"check_prompt validation failed to produce JSON output: {proc.stderr.strip()}")
+    report = json.loads(proc.stdout)
+    if not report.get("ok"):
+        failed_rows = [
+            f"{row.get('id')}: {', '.join(err.get('code', 'unknown') for err in row.get('errors', []))}"
+            for row in report.get("rows", [])
+            if not row.get("ok")
+        ]
+        summary = "; ".join(failed_rows[:5]) or ", ".join(err.get("code", "unknown") for err in report.get("errors", [])) or "manifest validation failed"
+        raise ValueError(f"S1 prompt validation gate failed ({report.get('summary', {}).get('failed', 0)} rows): {summary}")
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compile deterministic self-contained image prompt variations")
     parser.add_argument(
@@ -207,10 +238,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--count", required=True, type=int)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--seed", type=int)
+    parser.add_argument("--skip-check", action="store_true", help="skip S1 check_prompt.mjs validation gate")
     args = parser.parse_args(argv)
     try:
         request = _request(args.request)
         rows = compile_variations(request, args.count, args.seed)
+        if not args.skip_check:
+            validate_variations(rows)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8", newline="\n") as handle:
             for row in rows:

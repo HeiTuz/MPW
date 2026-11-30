@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+// Regression suite for documented invariant blind-spot mutations across image-brief.md,
+// fixed-lines.md, and engine-levers.md, plus strict 0-FP check on all examples/*.prompt.txt.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkText } from "./check_prompt.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const readExample = (name) => fs.readFileSync(path.join(root, "examples", name), "utf8");
+
+// 1. Strict 0-FP baseline on all shipped examples/*.prompt.txt.
+const exampleFiles = fs.readdirSync(path.join(root, "examples")).filter((f) => f.endsWith(".prompt.txt")).sort();
+assert.ok(exampleFiles.length >= 6);
+for (const file of exampleFiles) {
+  const res = checkText(readExample(file), { profile: "native", surface: "s3", engine: "gpt-image" });
+  assert.deepEqual([res.errors.length, res.warnings.length], [0, 0], `${file} triggered FP: ${JSON.stringify(res)}`);
+}
+
+const studio = readExample("studio-portrait.prompt.txt");
+const selfie = readExample("daily-selfie.prompt.txt");
+const editSofa = `Edit the attached photo of a living room.\n\n## Sofa fabric\ncorduroy — Change only the sofa upholstery from gray linen to rust-colored corduroy.\n\n## Keep\nunchanged — Keep the room, the sofa's shape and position, the window light direction and the original crop exactly as they are.`;
+
+// 2. Mutation matrix covering every hardened invariant category.
+const mutations = [
+  {
+    id: "forbidden-person-heading",
+    text: studio.replace("## Identity Reference", "## Person"),
+    opts: {},
+    expectOk: false,
+    expectCode: "syntax/forbidden-heading",
+  },
+  {
+    id: "identity-not-first",
+    text: studio.replace("## Identity Reference\n", "## Style\ncandid — Plain mood.\n\n## Identity Reference\n"),
+    opts: {},
+    expectOk: false,
+    expectCode: "syntax/layer-order",
+  },
+  {
+    id: "finish-not-last",
+    text: studio + "\n\n## Scene\nwall — Extra backdrop note after Finish.",
+    opts: {},
+    expectOk: false,
+    expectCode: "syntax/layer-order",
+  },
+  {
+    id: "missing-finish-portrait",
+    text: studio.replace(/\n## Finish[\s\S]*$/u, ""),
+    opts: {},
+    expectOk: true,
+    expectCode: "syntax/missing-layer",
+  },
+  {
+    id: "identity-age-and-ratio-leak",
+    text: studio.replace("## Pose\n", "## Pose\nstance — A 22-year-old woman with 8등신 proportions stands relaxed.\n"),
+    opts: {},
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "male-female-ratio-tokens",
+    text: selfie.replace("natural 8등신, 小头 and broad, level shoulders.", "8등신, 小头 over 直角肩 and 天鹅颈."),
+    opts: {},
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "minor-sensual-blocked",
+    text: studio.replace("A color studio headshot of a woman", "A classroom photo of a high school girl (여고생)").replace("## Expression\n", "## Expression\nsultry — A seductive sensual gaze.\n"),
+    opts: {},
+    expectOk: false,
+    expectCode: "portrait/minor-safety",
+  },
+  {
+    id: "minor-underage-invented-age",
+    text: studio.replace("22-year-old East Asian woman", "17-year-old East Asian woman"),
+    opts: {},
+    expectOk: false,
+    expectCode: "portrait/minor-safety",
+  },
+  {
+    id: "keep-contradicts-edit",
+    text: editSofa.replace("Keep the room,", "Keep the room, the gray linen sofa upholstery,"),
+    opts: {},
+    expectOk: false,
+    expectCode: "coherence/keep-conflict",
+  },
+  {
+    id: "edit-missing-keep",
+    text: editSofa.replace(/\n## Keep[\s\S]*$/u, ""),
+    opts: {},
+    expectOk: true,
+    expectCode: "coherence/keep-missing",
+  },
+  {
+    id: "edit-local-path",
+    text: editSofa.replace("Edit the attached photo", "Edit the photo at /Users/example/Desktop/sofa.jpg"),
+    opts: {},
+    expectOk: false,
+    expectCode: "syntax/local-path",
+  },
+  {
+    id: "signage-vs-blanket-no-text",
+    text: 'A storefront photo with a neon sign reading "COFFEE" above the door, legible and appearing once, with no text in the frame.',
+    opts: {},
+    expectOk: false,
+    expectCode: "copy/text-ban-conflict",
+  },
+  {
+    id: "non-gpt-engine-placeholder-caught",
+    text: "A 1990s Hong Kong film still of [SUBJECT] in rain with neon lights.",
+    opts: { engine: "seedream" },
+    expectOk: false,
+    expectCode: "syntax/placeholder",
+  },
+  {
+    id: "anime-vs-anti-cg-blocked",
+    text: "A cel-shaded anime frame of a student biking along the coast.\n\n## Finish\n실사 — A real person photographed on location, never an illustration, anime frame, or 3D render.",
+    opts: {},
+    expectOk: false,
+    expectCode: "coherence/finish-anti-cg",
+  },
+  {
+    id: "mirror-selfie-subject-lr",
+    text: "A mirror selfie of a woman holding a phone in her left hand beside her right cheek.",
+    opts: {},
+    expectOk: true,
+    expectCode: "coherence/optics-contract",
+  },
+];
+
+for (const m of mutations) {
+  const res = checkText(m.text, { profile: "native", surface: "s3", engine: "gpt-image", ...m.opts });
+  assert.equal(res.ok, m.expectOk, `${m.id}: expected ok=${m.expectOk}, got ${JSON.stringify(res)}`);
+  const codes = [...res.errors, ...res.warnings].map((d) => d.code);
+  assert.ok(codes.includes(m.expectCode), `${m.id}: expected ${m.expectCode}, got [${codes.join(", ")}]`);
+}
+
+console.log(`invariant mutations: ${exampleFiles.length} examples 0 FP, ${mutations.length}/${mutations.length} blind-spot mutations caught`);

@@ -83,7 +83,6 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 심야식당 | 심야식당 바; 심야 식당; Midnight Diner; 深夜食堂 | KR | 따뜻함; 밤; 식당; 정겨움; 폴라로이드 빛샘; 유통기한 지난 필름; 과기필름; 古早胶片; 밤 한정 | A tiny counter diner at night with steaming dishes and hanging paper lamps, wooden counters and ceramic bowls. | place |
 | 아침 주방 | 아침 주방 수증기; 주전자 수증기; morning kitchen steam; 清晨厨房 | KR | 따뜻함; 아침; 주방; 수증기 | A kitchen at dawn with a kettle steaming, white vapor backlit as it curls through side window light. | place |
 | 아트북 라운지 | 아트북 라이브러리; 아트북 카페; art book lounge; 艺术画册馆 | KR | 차분함; 낮; 도서관; 큐레이션 | A lounge of large hardcover photo books on low shelves and tables, even soft light over linen-covered seating. | place |
-| 앤티크 서재 | 타자기 서재; 빈티지 서재; antique study; 复古书房 | KR | 복고; 따뜻함; 서재; 저녁; 다크 아카데미아; Dark Academia | A study with a vintage typewriter on a dark wooden desk, brass lamp light warming old paper and leather book spines. | place |
 | 밤 베란다 | 야간 베란다 바람; 야간 베란다; 베란다; night balcony; 夜晚阳台 | KR | 시원함; 밤; 집; 여름; 밤 한정 | A home balcony at night with a cold drink and a breeze, soft light from the room behind and distant city lights. | place |
 | 엘리베이터 거울 | 오피스 엘리베이터; 엘리베이터 셀카; office elevator; 电梯镜子 | KR | 차가움; 오피스; 거울; 실내; 아이폰 원본 셀카; 아이폰 셀카; iPhone native selfie | A steel elevator cabin with mirrored walls. | place |
 | 우중 육교 | 비 오는 육교; rainy overpass; 雨天天桥 | KR | 비; 차분함; 낮; 도심 | A pedestrian overpass in rain with a black umbrella, wet gray steel and a dim overcast sky reflecting off the walkway. | place |
@@ -107,8 +106,6 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Han River Golden Reed Grass | 한강 골든 리드 | KR | 가을; 황금빛; 저녁 | Golden-hour backlight, glowing seed heads and a warm amber-toned haze over water. | look |
 | Hanok Courtyard Open Sky | 한옥 코트야드 | KR | 전통; 열린하늘; 고요 | Dark timber eaves framing a patch of sky, with pale gravel and clay-toned walls glowing under diffuse light. | look |
 | Hanok Cozy Fusion | 한옥 퓨전; 한옥 카페 퓨전 | KR | 아늑; 절충; 따뜻함; 목재 | Dark timber beams, modern glass counters and warm lantern light, creating a snug blend of old and new. | look |
-| Hipjiro Retro Nostalgia | 힙지로 레트로; 을지로 노스탤지어 | KR | 복고; 산업; 따뜻함; 노포 | Faded signage, worn enamel, mismatched metal stools and amber bulb light that makes every surface look aged and lived in. | look |
-| Nordic Warm Wood | 노르딕 우드; 북유럽 원목; Scandinavian wood | KR | 따뜻함; 원목; 아늑; 북유럽 | Light birch and oak with oatmeal wool, soft matte surfaces and gentle even daylight. | look |
 | Red Brick Loft | 레드브릭 로프트; 붉은벽돌 로프트 | KR | 벽돌; 따뜻함; 작업실 | Exposed red brick, wood beams and worn rugs lit warmly from a skylight above. | look |
 | Samcheong Historical Blend | 삼청 히스토리컬 블렌드 | KR | 고즈넉; 절충; 가을; 전통 | Traditional tiled roofs next to modern glass cafes, with muted earth tones and a slow, unhurried quality of light. | look |
 | Shipping Container Industrial | 컨테이너 인더스트리얼 | KR | 산업; 어두움; 금속 | Corrugated black steel, stenciled numbers and exposed bulbs with dull metal highlights. | look |
@@ -396,14 +393,10 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 雪落修竹 | 설락수죽; 눈 덮인 대숲; snow on bamboo; winter bamboo | CN | 겨울; 초설; 대숲; 대비; 차가움 | Fresh white snow bouncing cold light onto green bamboo leaves, with crisp, clear contrast on skin and stalks. | look |
 | 黑色大理石倒影 | 검은 대리석 반사; 검은 대리석 바닥; black marble reflection | CN | 미술관; 광택; 바닥; 반사; 차가움; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀 | A polished black marble floor that mirrors the subject and room in deep, clear reflections. | item |
 | 徽派 | 휘파; Huizhou style; 徽州; 徽派建筑 | CN | 안후이; 흰 벽; 검은 기와; 목조 | White walls with stepped gable tops and dark grey roofs surround a courtyard with fine wood, brick and stone carving. | look |
-| 矶崎新 | 이소자키 아라타; Arata Isozaki; Isozaki | CN | 건축가; 곡선; 석재; 전시 | Isozaki-style galleries use long sweeping curves in pale stone, with smooth surfaces guiding the eye along the walls. | person-style |
-| 让·努维尔 | 장 누벨; Jean Nouvel; 努维尔 | CN | 건축가; 반사; 프레임; 현대 | Nouvel-style interiors use mirrored and glazed surfaces that stretch the view and bring the outside light deep into the room. | person-style |
-| 邬达克 | 우달크; 후다커; László Hudec; Hudec | CN | 상하이; 1930년대; 건축가; 장식주의 | Hudec's buildings show sharp brick and stone volumes with Art Deco ornament and strong vertical lines in warm tones. | person-style |
 | 绿罩银行灯 | 뱅커스 램프; green banker lamp; 황동 탁상등 | CN | 복고; 탁상등; 서재; 노란빛; 고전 | A green glass shade over a brass stand that pours one pool of warm light on the desk. | item |
 | 紫檀 | 자단; 红木; rosewood; redwood furniture | CN | 저택; 가구; 어두운 나무; 중후함 | Heavy dark red-brown hardwood furniture with a deep, glossy grain and sharp carved edges. | item |
 | 美术馆 | 当代美术馆; 白盒子; 현대 미술관; white cube; gallery | CN | 갤러리; 화이트 큐브; 미니멀; 실내; 조명; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀 | A plain white gallery space with bare concrete floors and even, cool light, with art hung against large blank walls. | place |
 | 清水混凝土 | 노출 콘크리트; 清水混凝土展墙; bare concrete; exposed concrete wall; 청수 콘크리트; exposed concrete; fair-faced concrete; 노출콘크리트; 水泥灰墙 | CN | 건축; 미술관; 차가운 빛; 미니멀; 회색; 차가움; 질감; 콘크리트; 차분함; 실내; 벽; 계열:건축; 갤러리; 거친; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀 | Smooth poured concrete walls with faint formwork holes and seams show a cool matte grey. | item |
-| 线装书 | 古籍; 线装书卷; 실장본; 고서; thread-bound book; traditional thread-bound volume | CN | 고요; 학자; 서재; 낮; 동양여백계열 | Stitched paper volumes with cloth covers stacked on a dark wood desk, pages opened to inked columns of text. | item |
 | 艺术馆 | 예술관; 갤러리; art gallery; museum hall | CN | 미술관; 차분함; 흰 벽; 실내; 전시 | A quiet white-walled hall with a polished floor and even, soft overhead light. | place |
 | 木格栅 | 목재 루버; timber louver; wood lattice; 木格 | CN | 목재; 줄무늬; 빛; 건축 | Slim vertical timber battens set in close rows cast evenly spaced stripes of light and shadow on the surface behind them. | item |
 | 岩茶 | 암차; Wuyi rock tea; 武夷岩茶; 焙火 | CN | 무이산; 차; 절벽; 숯불 | A roasting room with charcoal glow and baskets of dark rolled leaves sits beneath red cliff faces beside a river. | item |
@@ -585,7 +578,6 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 駒沢オリンピック公園 | 고마자와 올림픽 공원; Komazawa Olympic Park; 驹泽奥林匹克公园 | JP | 공원; 러닝; 주말; 잔디 | A running track and a lawn beside a tall concrete tower in weekend sun. | place |
 | 高尾山 | 다카오산; Takaosan; 高尾山缆车站 | JP | 산; 숲; 가을; 트레킹; 고도; 森ガール; 모리걸; Gorpcore; 고프코어; 山系 | A mountain old road through cedar forest near a cable-car station, cool shadow and moss. | place |
 | 打ち放しコンクリート | 打ちっぱなし; 打ちっぱなしコンクリート; 安藤忠雄; 안도 다다오; 안도타다오; Tadao Ando; 콘크리트 건축 | JP | 콘크리트; 미니멀; 건축; 빛 | Smooth bare concrete walls with narrow slits and clean geometric openings, cool grey and quiet. | item |
-| 隈研吾 | 쿠마 켄고; 쿠마겐고; Kengo Kuma; 목재 격자 건축 | JP | 목재; 격자; 건축; 부드러움 | Thin timber slats layered into open lattice walls and ceilings that filter daylight into soft striped shadow. | person-style |
 | 暖簾 | 노렌; 노렌 커튼; 가게 포렴; noren | JP | 가게; 천; 입구; 전통 | Short split cloth curtains hang at a shop entrance, swaying slightly and partly hiding the interior behind them. | item |
 | 竹簾 | 다케스다레; 대발; 발; 죽렴; 簾; bamboo blind | JP | 대나무; 여름; 그늘; 줄무늬 | A roll-up blind of thin bamboo slats that lets in striped light and softens the view from the inside. | item |
 | 侘寂 | 와비사비; 侘び寂び; wabi-sabi; 禅意 | JP | 여백; 불완전; 고요; 자연; 거친 질감 | A restrained look of uneven rough clay, aged wood and muted earth tones with quiet empty space around each object. | look |
@@ -846,7 +838,6 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Times Square | 타임스퀘어; 时代广场 | US | 뉴욕; 네온; 야경 | Gigantic LED billboards flooding the night street and its crowds in saturated, constantly shifting color. | place |
 | Tribeca | 트라이베카; 트리베카; Tribeca loft; 翠贝卡 | US | 뉴욕; 로프트; 벽돌; 돌길; 저녁; 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰 | Quiet cobbled streets with loft windows and and old warehouse brick. | place |
 | Universal Studios Backlot | 유니버설 스튜디오 백롯; 유니버설 백롯 | US | 영화; 세트장; 낮; Old Hollywood; 올드 할리우드; 老好莱坞; 스튜디오 시스템 | A false-front movie street with painted facades and trolley rails in bright dry sun. | place |
-| Upper East Side | 어퍼 이스트 사이드; 어퍼이스트; UES; Upper East Side chic; 업타운; 어퍼이스트사이드 | US | 뉴욕; 고급; 단정; 도시; 클래식; 공원 | A polished Manhattan neighborhood of stone townhouses and tree-lined streets, lit by cool soft daylight. | place |
 | Venetian Pool | 베네시안 풀; 코랄 게이블스 베네시안 풀 | US | 수영장; 석회암; 열대 | A coral rock lagoon pool with stone bridges, caves and clear aqua water. | place |
 | Venice Beach | 베니스 비치; 베니스비치; 베니스 해변; 베니스 비치 스케이트 파크; Venice Beach boardwalk; Venice Boardwalk; 威尼斯海滩; Venice Beach skate park | US | 해변; 캘리포니아; 스케이트; 보드워크; 낮; Venice Beach Polaroid; 베니스 비치 폴라로이드; road trip light leak; 로드트립 빛샘 | A seaside boardwalk and skate bowl with sand-coloured pavement and a haze over the water. | place |
 | Venice Canals | 베니스 커널스; 베니스 운하 | US | 운하; 아침; 안개; LA | A narrow canal lined with small bungalows and a wooden boardwalk, thin morning mist lying on the water. | place |
@@ -897,53 +888,31 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Westchester Country Club | 웨스트체스터 컨트리클럽; 컨트리클럽 골프장; country club golf | US | 골프; 클래식; 낮; 老钱风; 라오첸펑; 올드머니; 高尔夫球场; Preppy; 프레피; 프레피룩; 컨트리클럽 | A manicured green with a flagstick and tall trees under a soft hazy sky. | place |
 | Yosemite redwood camp | 요세미티 캠프; 레드우드 캠프; 세쿼이아 캠프; sequoia camp | US | 캠핑; 숲; 아침; 아웃도어; Gorpcore; 고프코어; 山系 | A forest campsite among towering rust-red trunks in filtered green light. | place |
 | Erewhon | 에레원; Erewhon Tonic Bar; 에레원 토닉바 | US | 웰니스; 아침; LA; 스무디 | A bright organic market juice bar with pale stone counters, cold-pressed glass bottles and kale stacked in clean rows. | brand |
-| American Riviera | 아메리칸 리비에라; 산타바바라 리비에라 | US | 해안; 지중해; 오전 | Sun-bleached stucco, terracotta and deep blue sky over a calm coastline. | look |
-| Beaux-Arts | 보자르; 보자르 양식; Beaux-Arts Grandeur | US | 클래식; 웅장; 금장 | Carved stone, marble stairs, gilded detail and high painted ceilings in warm, glittering light. | look |
-| Bowtie Motif | 보타이 모티프; 보우타이 모티프 | US | 건축; 복고; 마이애미 | A curving, symmetric bowtie shape repeated in floor and ceiling pattern, glossy and playful. | look |
 | Bushwick Street Art | 부시윅 스트리트 아트; 부시윅 스트리트아트 | US | 그래피티; 힙스터; 낮 | Layered bright spray murals behind the subject, loose vintage clothes and daytime city light. | look |
-| Century City Modernism | 센추리 시티 모더니즘; 센추리 시티 | US | 모던; 유리; 스파; 낮 | Steel-framed glass walls, planted terraces and shimmering water in bright, cool light. | look |
 | Chelsea Industrial | 첼시 인더스트리얼; 첼시 갤러리 | US | 갤러리; 철강; 뉴욕 | Raw steel, concrete and a cage-like freight elevator in cool contrasty light. | look |
-| Collegiate Gothic | 콜리지에이트 고딕; 대학 고딕 | US | 대학; 석조; 안개; 가을; Preppy; 프레피; 프레피룩; 아이비리그; 다크 아카데미아; Dark Academia | Pointed stone arches, leaded windows and ivy on grey masonry in cool, soft light. | look |
-| Colonial Craftsmanship | 콜로니얼 크래프트; 식민지 공예 | US | 수공; 가죽; 공방 | Hand-stitched leather, hammered iron and worn wooden benches in warm lamp light. | look |
 | Converted Warehouse | 컨버티드 웨어하우스; 창고 개조 | US | 로프트; 벽돌; 조용한 | Tall arched windows, exposed brick and sparse expensive furniture in even soft light. | look |
 | Coquina | 코키나; 코키나 석재 | US | 석재; 역사; 요새 | Pale rough shell-stone walls full of small bright fossil flecks. | look |
 | Detroit Industrial Ruins | 디트로이트 폐허; 러스트 벨트; Rust Belt | US | 폐허; 녹; 콘크리트 | A rusted, cracked factory interior with peeling paint, weeds and shafts of grey light. | look |
-| Edwardian High Tea | 에드워디안 하이티; 하이티; Afternoon Tea | US | 티타임; 오후; 클래식 | Tiered stands, porcelain cups and white-gloved ease under a glittering chandelier. | look |
-| Gulf Coast Serenity | 걸프 코스트 세레니티; 걸프 코스트 | US | 명상; 일몰; 해변 | Pastel pink and blue dusk over a flat calm sea with a quiet figure on the sand. | look |
-| Hollywood Regency | 할리우드 리젠시; 핑크 팰리스 | US | 호텔; 열대; 복고; 핑크 | Glossy pink walls, banana-leaf wallpaper and white trim with a glamorous tropical sheen. | look |
 | Industrial Waterfront | 인더스트리얼 워터프론트; 워터프런트 인더스트리얼 | US | 항구; 벽돌; 낮 | Brick warehouses, steel girders and the river edge in clear cold light. | look |
 | Malibu Coastline Modern | 말리부 코스트라인 모던; 말리부 모던 | US | 해변; 모던; 아침; 캘리포니아 | Clean-lined white house on a cliff, raw linen and glass, and pale decking. | look |
 | Miami Beach Art Deco | 마이애미 비치 아르데코; 마이애미 아르데코; Art Deco Miami | US | 파스텔; 네온; 열대; 복고 | Pastel-painted curved facades with neon trim and sharp-edged geometric ornament. | look |
 | Montana Big Sky | 몬태나 빅스카이; 빅 스카이 | US | 목장; 카우보이; 서부; 낮 | Huge cloud-filled sky over rolling grassland with a rider and horse small in the frame. | look |
 | Mountain Sunrise Zen | 마운틴 선라이즈 젠; 산 일출 명상 | US | 요가; 새벽; 산; 명상 | A quiet figure silhouetted on a ridge with a pale peach sky and cool fog filling the lower valley. | look |
 | Navajo Sandstone | 나바호 샌드스톤; 나바호 사암 | US | 사암; 사막; 곡선 | Smooth swirling red-orange rock with sculpted curves and warm bounce light. | look |
-| Palm Springs Modernism | 팜스프링스 모더니즘; 팜 스프링스 모던 | US | 휴양; 복고; 수영장; 파스텔 | Flat-roof houses, breeze-block screens, a still turquoise pool and strong sun under dry mountains. | look |
 | Private Social Club | 프라이빗 소셜 클럽; 프라이빗 클럽 | US | 클래식; 가죽; 서재; 밤; 다크 아카데미아; Dark Academia | Dark wood shelves, buttoned leather chairs and low amber lamps in a hushed room. | look |
-| Pueblo Revival | 푸에블로 리바이벌; 푸에블로 리바이벌 모던 | US | 토담; 남서부; 따뜻한; 산타페 | Rounded adobe walls in ochre, wood beam ends and turquoise doors under strong dry sun. | look |
-| Richardsonian Romanesque | 리처드슨 로마네스크; 로마네스크 리바이벌 | US | 건축; 벽돌; 아치 | Massive round stone arches and rough-cut brick in dark, rain-darkened tones. | look |
 | Rooftop Luxe | 루프탑 럭스; 루프탑 럭셔리 | US | 럭셔리; 수영장; 새벽; 도시 | An infinity-edge pool at the lip of a high rooftop, a city skyline in cool blue haze and glittering water. | look |
 | South Bay Coastal | 사우스베이 코스탈; 맨해튼 비치 | US | 해변; 맨발; 아침 | Wet pale sand, low foam lines and soft lilac-blue early light with a long empty horizon. | look |
-| Spanish Colonial Revival | 스패니시 콜로니얼 리바이벌; 스페니시 콜로니얼; 스패니시 리바이벌 | US | 지중해; 정원; 오전; 산타바바라 | White plaster walls, red clay roof tiles, wrought-iron and a citrus tree casting hard-edged sun shadows on a tiled patio. | look |
-| Windy City Heritage | 윈디 시티; 시카고 헤리티지 | US | 시카고; 강철; 겨울 | Dark steel, grey stone and cold wind-whipped light along an industrial street. | look |
 | Wynwood Street Art | 윈우드 스트리트 아트; 윈우드 팝아트 | US | 팝아트; 그래피티; 색채 | A backdrop of loud overlapping murals in neon colors behind the subject. | look |
-| 爱德华巴洛克 | 에드워디언 바로크; Edwardian Baroque | US | 바로크; 장식; 석재; 호텔 | Heavy carved stone, columns and gilt trim dominate the interior, with warm light running over the rich ornament. | look |
-| Addison Mizner | 애디슨 미즈너; 애디슨 미즈너 건축 | US | 건축; 지중해; 열대 | Mediterranean Revival arches, carved stone, tile roofs and shaded courtyards. | person-style |
-| Buckminster Fuller | 버크민스터 풀러; 벅민스터 풀러; Fuller Dome | US | 돔; 건축; 모던 | A lightweight triangulated geodesic dome casting a mesh of shadows. | person-style |
-| Morris Lapidus | 모리스 라피더스; 모리스 래피더스 | US | 건축; 마이애미; 곡선; 복고 | Curving white forms, bowties, holes in walls and playful mid-century glamour. | person-style |
-| Piet Oudolf | 피트 오두프; 피에트 우돌프 | US | 정원; 식물; 가을 | A loose naturalistic planting of tall grasses and seedheads in soft, painterly colors. | person-style |
-| Taxi Backseat Gaze | 택시 뒷좌석 시선; 出租车后座; Melancholy City Lights; Luminous Solitude; Americana Nocturne | US | 밤; 도시; 멜랑콜리; 혼자; 네온 | Seated in a taxi back seat, streaks of passing city lights sliding over the face and window glass. | look |
 | Mustang | Ford Mustang; muscle car; 머스탱; 포드 머스탱; 야생마 | US | 머슬카; 사막; 빈티지; 붉은색 | A red long-hood coupe with a rounded fender, chrome trim and bumper that catches the sun on its curved front wing. | brand |
 | Sub Pop | 서브 팝; 서브팝 레코드 | US | 음반; 그런지; 90년대 | A basement record shop with stacked vinyl crates, band posters and fluorescent light. | brand |
 | Airboat | 에어보트; 공기 추진선 | US | 습지; 모험; 플로리다 | A flat-bottom boat with a tall cage-guarded propeller fan raised at the back. | item |
 | Chesterfield | 체스터필드; 체스터필드 소파 | US | 가죽; 클래식; 서재 | A deep tufted leather sofa with rolled arms and a worn, glossy brown finish. | item |
-| Chrome Jukebox | jukebox; music box machine; 주크박스; 크롬 주크박스; 점보 박스 | US | 50년대; 네온; 다이너; 크롬 | A glass-domed machine with chrome trim and lit color tubes, glowing rainbow light onto her sleeve. | item |
 | Cuban Cigar Factory | 쿠바 시가 공방; 시가 롤러 | US | 쿠바; 공방; 연기 | A wood worktable with golden-brown tobacco leaves and a hand-rolled cigar, hazy with smoke. | item |
 | Freight Elevator | 화물 엘리베이터; 프레이트 엘리베이터 | US | 공업; 철; 콘크리트 | An open steel-cage lift with thick cables, gate bars and harsh overhead light. | item |
 | Pilates Reformer | 필라테스 리포머; 리포머 베드 | US | 운동; 스튜디오; 웰니스 | A long wooden-framed carriage bed with spring bars and padded headrest, one hand resting on the spring handle between sets. | item |
 | Retro Cruiser | 레트로 크루저; 빈티지 컨버터블 | US | 드라이브; 복고; 도로 | A chrome-bumpered open-top car with long glossy body panels and white-wall tires. | item |
 | Soundboard Glamour | 사운드보드 글래머; 믹싱 콘솔 | US | 스튜디오; 밤; 록 | A glowing mixing console with rows of sliders, faders and indicator lights. | item |
 | Vintage Convertible | 빈티지 오픈카; 复古敞篷车; Convertible Car | US | 공도; 거울 반사; 석양; Venice Beach Polaroid; 베니스 비치 폴라로이드; road trip light leak; 로드트립 빛샘 | Open-top car with chrome mirror and window glass. | item |
-| Vintage Pickup | pickup truck; old pickup; 빈티지 픽업; 픽업트럭; 트럭 | US | 시골; 밀밭; 서부; 금속 | A rounded faded-paint pickup with a rusty tailgate and wide fenders, parked in dry grass. | item |
 | VW T2 Camper | 폭스바겐 T2; 大众T2露营车; Volkswagen Bus | US | 캠핑; 히피; 공도; Kodak Gold 200; 코닥 골드 200; 柯达Gold 200 | A classic yellow Volkswagen van with open rear doors and warm wood-and-cloth interior. | item |
 | Gas Station | roadside gas station; old fuel pump; 주유소; 옛 주유소; 로드사이드 | US | 사막; 빈티지; 로드트립; 정오 | A weathered single-pump station with a peeling sign, a dusty forecourt and a long shadow beneath the canopy. | place |
 | Diner | 다이너; 美式餐厅; American Diner; 复古Diner | US | 레트로; 밀크셰이크; 자동차 여행 | Red leather booths, chrome counters and a window onto the street. | place |
@@ -998,7 +967,6 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 토큰 | 별칭 | 문화권 | 태그 | 화면에 보이는 모습 | 종류 |
 |---|---|---|---|---|---|
 | chaise Thonet | thonet chair; 토네트 의자; bentwood chair; 카페 의자 | FR | 카페; 클래식; 오후; 유럽; Parisian Chic; 파리지앵 시크 | A dark bentwood café chair with a curved back and woven cane seat, its thin glossy curves catching window light. | item |
-| guéridon | gueridon; 게리동; round cafe table; 작은 원형 테이블 | FR | 카페; 파리; 소품 가구; 오후; Parisian Chic; 파리지앵 시크 | A small round zinc-topped bistro table with a single pedestal leg and a cool matte grey surface that catches window light. | item |
 | méridienne | chaise longue; 메리디엔; 프렌치 긴 의자; daybed | FR | 실내; 빈티지; 클래식; 눕기 | A French daybed with one raised scrolled end and tufted upholstery, its fabric catching soft window light. | item |
 | trumeau | 트뤼모; 트뤼모 거울; 금박 거울; Miroir trumeau; trumeau mirror | FR | 금박; 거울; 살롱; 실내 | A tall gilded overmantel mirror set into wall paneling above a fireplace, its gold leaf softened by daylight and reflecting the room. | item |
 | parquet point de Hongrie | chevron parquet; 쉐브론 마루; 점 드 옹그리; hungarian point; 人字拼木地板; 파리 마루 | FR | 마루; 실내; 파리; 쉐브론 | Honey-oak floor boards cut at an angle and laid in a chevron pattern with sharp V points. | item |
@@ -1120,7 +1088,6 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | garde-corps vert | 초록 철난간; 강변 난간; green railing; riverside rail | FR | 강변; 난간; 센강; 초록 | A dark green iron railing along a riverbank, its paint worn bare where hands slide along it. | item |
 | tapis persan | 페르시안 러그; 페르시안 카펫; persian rug; persian carpet | FR | 러그; 실내; 따뜻함; 빈티지 | A worn wool rug with dense red-blue geometric pattern and faded flat pile. | item |
 | Flânerie | 플라뇌리; 플라뇌르; 도시 산책; flâneur; city wandering | FR | 산책; 도시; 느긋함; 거리; Parisian Chic; 파리지앵 시크 | An unhurried Paris sidewalk view of storefronts, café chairs and passersby, the street softly out of focus behind a walking figure. | look |
-| Amélie Poulain | 아멜리; 아멜리에; 아멜리 룩; Amélie; Le Fabuleux Destin d'Amélie Poulain | FR | 영화; 몽마르트; 따뜻함; 빈티지; 레드 | A film look of saturated red, green and amber, with a bright red café facade, zinc bar and warm tungsten glow. | look |
 | Coin du feu | 난롯가; 벽난로 앞; 쿠앙 뒤 푀; fireside; by the fireplace | FR | 겨울; 실내; 따뜻함; 벽난로 | A cozy room corner beside a lit fireplace, orange firelight playing over knitwear and a wooden floor. | place |
 | escalator du métro | 지하철 에스컬레이터; 메트로 에스컬레이터; metro escalator | FR | 지하철; 이동; 도시; 파리 | A long steel escalator with grooved steps, cold tube light and tiled walls sliding past. | place |
 | escalier en colimaçon | 나선 계단; 오스만 계단; spiral staircase; helical stair | FR | 계단; 건축; 파리; 곡선 | A spiral wooden staircase with worn treads and a dark curved banister winding around a light well. | place |
@@ -1135,19 +1102,13 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | boulangerie | 불랑제리; 블랑제리; 파리 빵집; French bakery counter | FR | 베이커리; 오전; 파리풍; Parisian Chic; 파리지앵 시크 | A glass-fronted bakery counter with golden croissants on stacked trays. | place |
 | Chambre bohème | bohemian bedroom; 보헤미안 방; bohemian room | FR | 실내; 보헤미안; 따뜻함; 마루 | A cozy bedroom corner with vintage rugs, books and an instrument on the floor in warm light. | look |
 | Café littéraire | literary cafe; 문학 카페; 카페 리테레르; 책 읽는 카페 | FR | 지적; 카페; 독서; 파리 | A reading-café mood with an open book beside a small cup, quiet posture and soft grey window light on the pages. | look |
-| Citroën DS | 시트로엥 DS; 雪铁龙DS; 시트로앵 DS; DS 19 | FR | 빈티지 자동차; 50년대; 크롬; 파리 | Streamlined 1950s French saloon with a round chrome mirror reflecting the street. | brand |
 | Armoire parisienne | 아르무아르; 옷장; painted armoire; 빈티지 옷장; vestiaire | FR | 빈티지; 흰; 옷장; 실크; 블라우스 | A tall two-door old wardrobe in worn grey-white paint, open to silk slip dresses, striped breton tops and herringbone blazers, window light on the carved relief. | item |
 | Baignoire sur pieds de lion | 클로풋 욕조; 클로 풋 욕조; 사자발 욕조; clawfoot tub; freestanding bathtub; 체커보드 타일 | FR | 독립; 욕조; 체크; 타일; 수증기; 아침 | A white enamel cast-iron clawfoot tub with brass lion feet on a black-and-white marble chequerboard floor, steam beading the frosted window. | item |
 | Cabinet de curiosités | 호기심의 방; 호기심 캐비닛; curio cabinet; 앤티크 판화; antique print; 지구본 | FR | 앤티크; 판화; 호두나무; 서랍; 다크 아카데미아; Dark Academia | A dark walnut cabinet of small drawers holding old copper engravings, botanical plates and an antique globe in muted shadow-soft light. | item |
 | Canapé en lin | 린넨 소파; 리넨 소파; deep linen sofa; 프랑스 고양이; French shorthair; chat; Chartreux | FR | 린넨; 소파; 고양이; 포근한; 오후 | A deep grey washed-linen sofa heaped with down cushions, a grey short-haired cat curled on the lap, loose hair and a completely relaxed pose in soft cool light. | item |
-| Casseroles en cuivre | 구리 냄비; 코퍼 팬; copper cookware; copper pots; 모카 포트; espresso steam | FR | 구리; 냄비; 주방; 에스프레소; 아침 | A row of copper pans hanging from a black iron rack above a walnut counter, a moka pot steaming on the hob, bright warm metal highlights. | item |
-| Chevalet | 이젤; 화가 이젤; artist easel; 유화 이젤; atelier; 아틀리에 | FR | 이젤; 유화; 거실; 북향; 창 | A wooden tripod easel holding a half-finished abstract oil painting with wet ridged brush marks, a loaded palette and brushes in turpentine beside it. | item |
 | Draps de lin froissés | 구겨진 린넨; 린넨 침구; 워시드 리넨; washed linen; rumpled linen; lin lavé | FR | 구겨진; 흰; 침구; 아침; 일요일 | Un-ironed washed white linen sheets with deep soft creases that catch directional light in fine shadow lines. | item |
 | Échelle de bibliothèque | 도서관 사다리; 롤링 래더; sliding library ladder; 슬라이딩 사다리; velvet armchair | FR | 서재; 호두나무; 벨벳; 램프; 따뜻한; 다크 아카데미아; Dark Academia | A walnut wall of shelves with a brass-wheeled ladder, a deep-green velvet wing chair and a brass reading lamp casting a warm circle. | item |
-| Foxed Antique Mirror | 낡은 거울; 水银镜; 구리 거울; 앤티크 거울; gilded mirror | FR | 앤티크; 거울; 얼룩; 이중 반사 | Old mirror with spotted silvering and ornate gold frame, doubling the room in soft hazy layers. | item |
-| Gilded Window Lettering | 금박 글씨 유리문; 金箔字; 유리문 금색 글자 | FR | 금박; 유리문; 고풍; 레터링 | Hand-painted gold letters on a glass door glinting softly against the street reflection. | item |
 | Point de Hongrie | 헤링본 마루; 파르케 헤링본; parquet; Hungarian point; 헝가리 포인트; herringbone parquet; 밀랍 마루 | FR | 헤링본; 바닥; 먼지; 아침빛 | A waxed herringbone oak parquet with a soft matte sheen and gold dust motes drifting in a low sun beam above it. | item |
-| Tourne-disque | 턴테이블; LP 플레이어; 바이닐; vinyl turntable; 레코드 플레이어; teak credenza; enfilade | FR | 바이닐; 턴테이블; 티크; 따뜻한; 재즈 | An open turntable on a teak sideboard with the needle in a spinning jazz record, a brass wall lamp pooling warm gold light and concentric reflections. | item |
 | Voilage | 시어 커튼; 보일 커튼; sheer curtain; voile; 얇은 커튼; 바람결 커튼 | FR | 얇은; 커튼; 바람; 발코니; 아침; 역광 | A sheer white curtain billowing into the room through a half-open balcony door, backlit so the fabric glows translucent. | item |
 | rotin | rattan; 라탄; cane chair; 등나무 | FR | 카페; 내추럴; 의자; 따뜻함 | Woven cane texture with a honey-brown sheen and a diamond pattern that throws small crisscross shadows on clothing. | item |
 | fleuriste | flower shop; 꽃집; 플뢰리스트; florist | FR | 꽃집; 거리; 봄; 파리; Parisian Chic; 파리지앵 시크 | A corner florist with buckets of fresh stems at the kerb and wet green leaves that darken the pavement. | place |
