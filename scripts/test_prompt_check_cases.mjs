@@ -11,11 +11,7 @@ const scripts = dirname(fileURLToPath(import.meta.url));
 const fixtureRoot = resolve(scripts, "fixtures/prompt-checks");
 const validator = resolve(scripts, "check_prompt.mjs");
 const cases = JSON.parse(await readFile(resolve(fixtureRoot, "cases.json"), "utf8"));
-const coverageExceptions = {
-  "length/contract": "Temporary inputs in test_surface_length_contract.mjs exercise the 2000 boundary.",
-  "length/engine": "Temporary inputs in test_surface_length_contract.mjs exercise the 32000 boundary and the Midjourney and Soul writing caps.",
-  "input/unreadable": "The CLI tests use a missing path and a directory; neither is a registered fixture.",
-};
+const coverageExceptions = {};
 const registryCodes = new Set(Object.values(CODE_REGISTRY).map((entry) => entry.code));
 assert.equal(registryCodes.size, 60);
 const validatorSource = await readFile(validator, "utf8");
@@ -77,6 +73,27 @@ const shrinkHint = [...overflow.errors, ...overflow.warnings].map((item) => item
 const shrinkTarget = /node scripts\/read_refs\.mjs "([^"]+)"/u.exec(shrinkHint)?.[1];
 assert.ok(shrinkTarget, shrinkHint);
 assert.equal(readTargets([shrinkTarget]).error, undefined, shrinkTarget);
+
+// All 12 newly-hinted diagnostics and the explicit length layers emit non-empty actionable hints.
+for (const [expectedCode, result] of [
+  ["copy/render-guard-missing", checkText('Poster headline: "Open".')],
+  ["copy/role-missing", checkText('"Open" and "Closed" are legible and appear once.')],
+  ["phrasing/quality-tag", checkText("A lake, masterpiece.", { profile: "assembled" })],
+  ["syntax/placeholder", checkText("A [SUBJECT] on a bench.")],
+  ["syntax/section-sign", checkText("Follow §3 to draw a bench.")],
+  ["syntax/weight", checkText("A (cat:1.2) on a bench.")],
+  ["length/channel", checkText("a".repeat(2001), { channel: "bounded" })],
+  ["length/contract", checkText("a".repeat(2001), { surface: "s1" })],
+  ["length/engine", checkText("a".repeat(32001), { surface: "s2" })],
+  ["length/engine-words", checkText("stone ".repeat(600), { engine: "seedream", channel: "unbounded" })],
+  ["length/ungated", checkText("A stone bench.", { profile: "assembled", surface: "s2", engine: "higgsfield" })],
+  ["input/empty", checkText("   ")],
+  ["input/engine-scope", checkText("A stone bench.", { profile: "assembled", engine: "midjourney" })],
+  ["input/structured-body", checkText('{"prompt":"A stone bench."}')],
+]) {
+  const item = [...result.errors, ...result.warnings].find((entry) => entry.code === expectedCode);
+  assert.ok(item && typeof item.hint === "string" && item.hint.trim().length > 10, `Missing hint for ${expectedCode}`);
+}
 
 let scenarios = 0;
 const temp = await mkdtemp(resolve(tmpdir(), "mpw-prompt-cases-"));

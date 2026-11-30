@@ -6,11 +6,52 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { BUNDLES, PART_LIMIT_BYTES, cutParts, expandBundles, extractSection, parseHeadings, parsePart, partitionChunks, readTargets } from "./read_refs.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const readRefsScript = path.join(root, "scripts", "read_refs.mjs");
+const CONCURRENCY = Math.min(12, Math.max(8, typeof os.availableParallelism === "function" ? os.availableParallelism() : os.cpus().length));
+
+async function runPool(items, concurrency = CONCURRENCY) {
+  const errors = new Array(items.length);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (true) {
+      const idx = cursor;
+      cursor += 1;
+      if (idx >= items.length) return;
+      try {
+        await items[idx]();
+      } catch (err) {
+        errors[idx] = err;
+      }
+    }
+  }));
+  for (const err of errors) if (err) throw err;
+}
+
+function runCli(args, file = readRefsScript, opts = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [file, ...args], { stdio: ["ignore", "pipe", "pipe"], ...opts });
+    const out = [];
+    const err = [];
+    child.stdout.on("data", (chunk) => out.push(chunk));
+    child.stderr.on("data", (chunk) => err.push(chunk));
+    child.on("error", reject);
+    child.on("close", (status) => {
+      resolve({
+        status,
+        stdout: Buffer.concat(out).toString("utf8"),
+        stderr: Buffer.concat(err).toString("utf8"),
+      });
+    });
+  });
+}
+
+const cliTasks = [];
+const enqueueCli = (fn) => { cliTasks.push(fn); };
 
 const sample = [
   "# Title",
@@ -122,50 +163,66 @@ for (const names of [["gpt-image-portrait", "gpt-image-portrait"], ["gpt-image-n
   assert.ok(Buffer.byteLength(result.text) < Buffer.byteLength(separate), "overlapping bundles emit fewer bytes");
   assert.equal(reads, new Set(targets.map((target) => target.split("#")[0])).size);
   assert.ok(reads < targets.length, "overlapping bundles read fewer files");
-  const cliResult = spawnSync(process.execPath, [path.join(root, "scripts/read_refs.mjs"), ...names.map((name) => `--bundle=${name}`)], { encoding: "utf8" });
-  assert.equal(cliResult.status, 0, cliResult.stderr);
-  assert.equal(cliResult.stdout, result.text + "\n", "CLI and API share exact deduplication");
+  enqueueCli(async () => {
+    const cliResult = await runCli(names.map((name) => `--bundle=${name}`));
+    assert.equal(cliResult.status, 0, cliResult.stderr);
+    assert.equal(cliResult.stdout, result.text + "\n", "CLI and API share exact deduplication");
+  });
 }
 
-const cli = spawnSync(process.execPath, [
-  path.join(root, "scripts", "read_refs.mjs"),
-  "references/image/surfaces.md#0",
-  "references/image/surface-contracts.md#3.2,3.3",
-], { cwd: "/", encoding: "utf8" });
-assert.equal(cli.status, 0, cli.stderr);
-assert.deepEqual(cli.stdout.match(/^==> .*$/gm).map((line) => line.split(" (L")[0]), [
-  "==> references/image/surfaces.md §0",
-  "==> references/image/surface-contracts.md §3.2",
-  "==> references/image/surface-contracts.md §3.3",
-]);
-const missing = spawnSync(process.execPath, [path.join(root, "scripts", "read_refs.mjs"), "references/image/surfaces.md#no-such-section"], { encoding: "utf8" });
-assert.equal(missing.status, 1);
+enqueueCli(async () => {
+  const cli = await runCli([
+    "references/image/surfaces.md#0",
+    "references/image/surface-contracts.md#3.2,3.3",
+  ], readRefsScript, { cwd: "/" });
+  assert.equal(cli.status, 0, cli.stderr);
+  assert.deepEqual(cli.stdout.match(/^==> .*$/gm).map((line) => line.split(" (L")[0]), [
+    "==> references/image/surfaces.md §0",
+    "==> references/image/surface-contracts.md §3.2",
+    "==> references/image/surface-contracts.md §3.3",
+  ]);
+});
+enqueueCli(async () => {
+  const missing = await runCli(["references/image/surfaces.md#no-such-section"]);
+  assert.equal(missing.status, 1);
+});
 
 // Installs can sit behind symlinks (macOS /tmp, linked skill dirs); the CLI
 // must still run instead of exiting 0 with no output.
-const linkDir = fs.mkdtempSync(path.join(os.tmpdir(), "mpw-read-refs-"));
-const linkPath = path.join(linkDir, "read_refs.mjs");
-fs.symlinkSync(path.join(root, "scripts", "read_refs.mjs"), linkPath);
-const viaLink = spawnSync(process.execPath, [linkPath, "references/image/surfaces.md#0"], { encoding: "utf8" });
-fs.rmSync(linkDir, { recursive: true, force: true });
-assert.equal(viaLink.status, 0, viaLink.stderr);
-assert.match(viaLink.stdout, /^==> references\/image\/surfaces\.md §0/m, "symlinked CLI printed nothing");
+enqueueCli(async () => {
+  const linkDir = fs.mkdtempSync(path.join(os.tmpdir(), "mpw-read-refs-"));
+  const linkPath = path.join(linkDir, "read_refs.mjs");
+  try {
+    fs.symlinkSync(readRefsScript, linkPath);
+    const viaLink = await runCli(["references/image/surfaces.md#0"], linkPath);
+    assert.equal(viaLink.status, 0, viaLink.stderr);
+    assert.match(viaLink.stdout, /^==> references\/image\/surfaces\.md §0/m, "symlinked CLI printed nothing");
+  } finally {
+    fs.rmSync(linkDir, { recursive: true, force: true });
+  }
+});
 
 // Alias paths share the real source; TOC ignores selectors and remains usable.
 const sourcePath = "references/image/surfaces.md";
 const aliasResult = readTargets([`${sourcePath}#0`, `${path.join(root, sourcePath)}#0`]);
 assert.equal(aliasResult.text, readTargets([`${sourcePath}#0`]).text);
-const tocResult = spawnSync(process.execPath, [path.join(root, "scripts/read_refs.mjs"), "--toc", `${sourcePath}#missing`, `${sourcePath}#0`], { encoding: "utf8" });
-assert.equal(tocResult.status, 0, tocResult.stderr);
-assert.equal((tocResult.stdout.match(/\(toc\)/g) ?? []).length, 1);
-assert.match(tocResult.stdout, /\(L\d+, \d+ lines\)/);
-const mixedErrors = spawnSync(process.execPath, [path.join(root, "scripts/read_refs.mjs"), `${sourcePath}#missing,0`, "no-such-file.md", `${sourcePath}#0`], { encoding: "utf8" });
-assert.equal(mixedErrors.status, 1);
-assert.match(mixedErrors.stderr, /section not found/);
-assert.match(mixedErrors.stderr, /cannot read/);
-assert.equal(mixedErrors.stdout, readTargets([`${sourcePath}#0`]).text + "\n", "CLI continues after errors without repeating valid content");
-const noArgs = spawnSync(process.execPath, [path.join(root, "scripts/read_refs.mjs")], { encoding: "utf8" });
-assert.equal(noArgs.status, 2);
+enqueueCli(async () => {
+  const tocResult = await runCli(["--toc", `${sourcePath}#missing`, `${sourcePath}#0`]);
+  assert.equal(tocResult.status, 0, tocResult.stderr);
+  assert.equal((tocResult.stdout.match(/\(toc\)/g) ?? []).length, 1);
+  assert.match(tocResult.stdout, /\(L\d+, \d+ lines\)/);
+});
+enqueueCli(async () => {
+  const mixedErrors = await runCli([`${sourcePath}#missing,0`, "no-such-file.md", `${sourcePath}#0`]);
+  assert.equal(mixedErrors.status, 1);
+  assert.match(mixedErrors.stderr, /section not found/);
+  assert.match(mixedErrors.stderr, /cannot read/);
+  assert.equal(mixedErrors.stdout, readTargets([`${sourcePath}#0`]).text + "\n", "CLI continues after errors without repeating valid content");
+});
+enqueueCli(async () => {
+  const noArgs = await runCli([]);
+  assert.equal(noArgs.status, 2);
+});
 
 // SKILL.md and reading-map.md pointers: the text after "§" must start with a
 // heading's number (e.g. "3.2", "0-1") or its full title.
@@ -294,27 +351,26 @@ for (const line of skill.split("\n")) {
 assert.deepEqual(bundleFailures, [], "unresolved read_refs bundles or arguments in SKILL.md");
 assert.deepEqual([...namedInSkill].sort(), Object.keys(BUNDLES).sort(), "SKILL.md must name every bundle exactly");
 
-const viaBundle = spawnSync(process.execPath, [path.join(root, "scripts", "read_refs.mjs"), "--bundle", "gpt-image-edit", "references/image/from-image.md#1"], { encoding: "utf8" });
-assert.equal(viaBundle.status, 0, viaBundle.stderr);
-assert.deepEqual(viaBundle.stdout.match(/^==> .*$/gm).map((line) => line.split(" (L")[0]), [
-  "==> references/image/surfaces.md §0",
-  "==> references/image/image-brief.md §1",
-  "==> references/image/image-brief.md §2.1",
-  "==> references/image/image-brief.md §6",
-  "==> references/image/image-brief.md §7",
-  "==> references/image/image-brief.md §8",
-  "==> references/image/image-brief.md §9",
-  "==> references/image/surface-contracts.md §3.3",
-  "==> references/image/from-image.md §1",
-]);
-const unknownBundle = spawnSync(process.execPath, [path.join(root, "scripts", "read_refs.mjs"), "--bundle", "nope"], { encoding: "utf8" });
-assert.equal(unknownBundle.status, 2);
-assert.match(unknownBundle.stderr, /unknown bundle: nope/);
-const listing = spawnSync(process.execPath, [path.join(root, "scripts", "read_refs.mjs"), "--bundles"], { encoding: "utf8" });
-assert.equal(listing.status, 0, listing.stderr);
-for (const name of Object.keys(BUNDLES)) assert.match(listing.stdout, new RegExp("^" + name + "  \\(\\d+ chars, \\d+ bytes(?:, read in \\d+ parts: --part 1/\\d+ to \\d+/\\d+[^)]*)?\\)$", "m"));
-// The photo-extraction bundle (the main use) stays within five 24,000-byte parts.
-assert.ok(Number(listing.stdout.match(/^gpt-image-extract .*read in (\d+) parts/m)?.[1] ?? 1) <= 5, "gpt-image-extract reads in at most 5 parts");
+enqueueCli(async () => {
+  const viaBundle = await runCli(["--bundle", "gpt-image-edit", "references/image/from-image.md#1"]);
+  assert.equal(viaBundle.status, 0, viaBundle.stderr);
+  assert.deepEqual(viaBundle.stdout.match(/^==> .*$/gm).map((line) => line.split(" (L")[0]), [
+    "==> references/image/surfaces.md §0",
+    "==> references/image/image-brief.md §1",
+    "==> references/image/image-brief.md §2.1",
+    "==> references/image/image-brief.md §6",
+    "==> references/image/image-brief.md §7",
+    "==> references/image/image-brief.md §8",
+    "==> references/image/image-brief.md §9",
+    "==> references/image/surface-contracts.md §3.3",
+    "==> references/image/from-image.md §1",
+  ]);
+});
+enqueueCli(async () => {
+  const unknownBundle = await runCli(["--bundle", "nope"]);
+  assert.equal(unknownBundle.status, 2);
+  assert.match(unknownBundle.stderr, /unknown bundle: nope/);
+});
 // --part n/m: the parts together are the whole output, cut at section boundaries, in order, about equal in size, each with a first line that names the next command.
 assert.deepEqual(parsePart(["--bundle", "x", "--part", "2/3"]), { rest: ["--bundle", "x"], part: { n: 2, m: 3 } });
 assert.deepEqual(parsePart(["--part=1/4", "a.md"]), { rest: ["a.md"], part: { n: 1, m: 4 } });
@@ -329,15 +385,51 @@ assert.deepEqual(partitionChunks(["one chunk"], 3), [1], "a single chunk lands i
   assert.deepEqual(cutParts([result], 2), [["==> a.md §A (L1-2)\n# A\none\n"], ["==> a.md §A (L3-4)\n## B\ntwo\n"]], "two parts cut at the inner heading");
 }
 {
-  const read = (...args) => spawnSync(process.execPath, [path.join(root, "scripts", "read_refs.mjs"), ...args], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
-  const whole = read("--bundle", "gpt-image-portrait");
-  assert.equal(whole.status, 0, whole.stderr);
+  let wholeOut;
+  const partOuts = new Array(3);
+  enqueueCli(async () => { wholeOut = await runCli(["--bundle", "gpt-image-portrait"]); });
+  for (let n = 1; n <= 3; n += 1) {
+    enqueueCli(async () => { partOuts[n - 1] = await runCli(["--bundle", "gpt-image-portrait", "--part", `${n}/3`]); });
+  }
+  enqueueCli(async () => {
+    assert.equal((await runCli(["--bundle", "gpt-image-portrait", "--part", "4/3"])).status, 2, "n above m exits 2");
+  });
+  enqueueCli(async () => {
+    const small = await runCli(["--bundle", "batch", "--part", "3/3"]);
+    assert.equal(small.status, 0, small.stderr);
+    assert.match(small.stdout, /^part 3 of 3, last part/);
+  });
+
+  // 90 bytes of Hangul then three 30-byte Latin chunks: by bytes the Hangul chunk fills part 1 alone (by characters it would take a Latin chunk with it).
+  assert.deepEqual(partitionChunks(["가".repeat(30), "a".repeat(30), "a".repeat(30), "a".repeat(30)], 2), [0, 1, 1, 1], "chunks are balanced by bytes");
+
+  const listing = await runCli(["--bundles"]);
+  assert.equal(listing.status, 0, listing.stderr);
+  for (const name of Object.keys(BUNDLES)) assert.match(listing.stdout, new RegExp("^" + name + "  \\(\\d+ chars, \\d+ bytes(?:, read in \\d+ parts: --part 1/\\d+ to \\d+/\\d+[^)]*)?\\)$", "m"));
+  // The photo-extraction bundle (the main use) stays within five 24,000-byte parts.
+  assert.ok(Number(listing.stdout.match(/^gpt-image-extract .*read in (\d+) parts/m)?.[1] ?? 1) <= 5, "gpt-image-extract reads in at most 5 parts");
+  // Every bundle read in the parts --bundles names keeps each part at least 5% under the byte limit (the limit is bytes, so parts are balanced by bytes).
+  for (const name of Object.keys(BUNDLES)) {
+    const m = Number(new RegExp(`^${name}  \\(.*read in (\\d+) parts`, "m").exec(listing.stdout)?.[1] ?? 1);
+    for (let n = 1; n <= m; n += 1) {
+      enqueueCli(async () => {
+        const out = m === 1 ? await runCli(["--bundle", name]) : await runCli(["--bundle", name, "--part", `${n}/${m}`]);
+        assert.equal(out.status, 0, out.stderr);
+        const bytes = Buffer.byteLength(out.stdout);
+        assert.ok(bytes <= 0.95 * PART_LIMIT_BYTES, `${name} part ${n}/${m} is ${bytes} bytes, over 95% of ${PART_LIMIT_BYTES}`);
+      });
+    }
+  }
+
+  await runPool(cliTasks);
+
+  assert.equal(wholeOut.status, 0, wholeOut.stderr);
   // Parts may cut a section between its subsections, so compare the body lines and check that every piece starts at a heading.
   const bodyLines = (text) => text.split("\n").filter((line) => line.trim() && !line.startsWith("==> "));
   const gathered = [];
   const sizes = [];
   for (let n = 1; n <= 3; n += 1) {
-    const out = read("--bundle", "gpt-image-portrait", "--part", `${n}/3`);
+    const out = partOuts[n - 1];
     assert.equal(out.status, 0, out.stderr);
     const [first, ...body] = out.stdout.split("\n\n");
     assert.match(first, n < 3 ? new RegExp(`^part ${n} of 3, next: node scripts/read_refs\\.mjs --bundle gpt-image-portrait --part ${n + 1}/3(?: \\(.*\\))?$`) : /^part 3 of 3, last part$/, `part ${n} first line`);
@@ -348,29 +440,8 @@ assert.deepEqual(partitionChunks(["one chunk"], 3), [1], "a single chunk lands i
     gathered.push(...bodyLines(text));
     sizes.push(Buffer.byteLength(text));
   }
-  assert.deepEqual(gathered, bodyLines(whole.stdout), "the three parts hold every line once, in order");
+  assert.deepEqual(gathered, bodyLines(wholeOut.stdout), "the three parts hold every line once, in order");
   // Parts are cut by bytes: measured max share 0.3414 (30625/29560/29517 bytes); the old 0.45 was 1.216x its code-point share 0.3699, so 0.3414 * 1.216 = 0.4153, rounded up to 0.42.
   assert.ok(Math.max(...sizes) < 0.42 * sizes.reduce((a, b) => a + b, 0), `parts are about equal (bytes): ${sizes}`);
-  assert.equal(read("--bundle", "gpt-image-portrait", "--part", "4/3").status, 2, "n above m exits 2");
-  const small = read("--bundle", "batch", "--part", "3/3");
-  assert.equal(small.status, 0, small.stderr);
-  assert.match(small.stdout, /^part 3 of 3, last part/);
-}
-// Every bundle read in the parts --bundles names keeps each part at least 5% under the byte limit (the limit is bytes, so parts are balanced by bytes).
-{
-  const read = (...args) => spawnSync(process.execPath, [path.join(root, "scripts", "read_refs.mjs"), ...args], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
-  // 90 bytes of Hangul then three 30-byte Latin chunks: by bytes the Hangul chunk fills part 1 alone (by characters it would take a Latin chunk with it).
-  assert.deepEqual(partitionChunks(["가".repeat(30), "a".repeat(30), "a".repeat(30), "a".repeat(30)], 2), [0, 1, 1, 1], "chunks are balanced by bytes");
-  const listing = read("--bundles");
-  assert.equal(listing.status, 0, listing.stderr);
-  for (const name of Object.keys(BUNDLES)) {
-    const m = Number(new RegExp(`^${name}  \\(.*read in (\\d+) parts`, "m").exec(listing.stdout)?.[1] ?? 1);
-    for (let n = 1; n <= m; n += 1) {
-      const out = m === 1 ? read("--bundle", name) : read("--bundle", name, "--part", `${n}/${m}`);
-      assert.equal(out.status, 0, out.stderr);
-      const bytes = Buffer.byteLength(out.stdout);
-      assert.ok(bytes <= 0.95 * PART_LIMIT_BYTES, `${name} part ${n}/${m} is ${bytes} bytes, over 95% of ${PART_LIMIT_BYTES}`);
-    }
-  }
 }
 console.log("read_refs: section extraction ok; " + checked + " section pointers and " + Object.keys(BUNDLES).length + " named bundles resolve");

@@ -191,5 +191,8 @@
   {"case":"the line-head word used again in another line","input":"pass/mix-renamed-particle-ok.txt","args":[],"expect":{"ok":true,"warnings_exclude":["mix/renamed"]}},
   {"case":"an A4 bracket is not a slot","input":"pass/syntax-placeholder-digit-ok.txt","args":[],"expect":{"ok":true,"warnings_exclude":["syntax/placeholder"]}},
   {"case":"fullwidth-colon leading ratio bracket","input":"fail/syntax-beach-metadata-fullwidth.txt","args":[],"expect":{"ok":false,"errors":["syntax/leading-meta"]}},
-  {"case":"slot with a digit","input":"fail/syntax-property-slot-digit.txt","args":[],"expect":{"ok":false,"errors":["syntax/placeholder"]}}
+  {"case":"slot with a digit","input":"fail/syntax-property-slot-digit.txt","args":[],"expect":{"ok":false,"errors":["syntax/placeholder"]}},
+  {"case":"s1 machine contract length ceiling","input":"fail/length-over-2000.txt","args":["--surface","s1"],"expect":{"ok":false,"errors":["length/contract"]}},
+  {"case":"midjourney engine writing cap","input":"fail/length-over-2000.txt","args":["--engine","midjourney"],"expect":{"ok":false,"errors":["length/engine"]}},
+  {"case":"missing input file","input":"absent/unreadable.txt","args":[],"expect":{"ok":false,"errors":["input/unreadable"]}}
 ]

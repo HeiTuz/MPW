@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { buildPlugin, listFiles, validatePlugin } from "./build_plugin.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "mpw-distribution-boundary-"));
-const env = { ...process.env, npm_config_cache: path.join(temporary, "npm-cache") };
+const env = { PYTHONDONTWRITEBYTECODE: "1", ...process.env, npm_config_cache: path.join(temporary, "npm-cache") };
 for (const name of [
   "IMAGE_REFERENCE_ADAPTER_ROOT", "DESIGN_REFERENCE_ADAPTER_ROOT",
   "HIGGSFIELD_BRIDGE_ROOT", "PROMPT_KNOWLEDGE_ADAPTER_ROOT",
@@ -18,10 +18,38 @@ for (const name of [
   "MPW_ALLOW_MISSING_EXTERNAL_INTEGRATION",
 ]) delete env[name];
 
-function run(command, args, cwd = root) {
-  const result = spawnSync(command, args, { cwd, env, encoding: "utf8", timeout: 120000 });
-  assert.equal(result.status, 0, `${command} ${args.join(" ")}\n${result.stdout}\n${result.stderr}`);
-  return result.stdout;
+function runAsync(command, args, cwd = root) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+    const finish = (value, isError = false) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (isError) reject(value);
+      else resolve(value);
+    };
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      finish(new Error(`${command} ${args.join(" ")} timed out\n${stdout}\n${stderr}`), true);
+    }, 120000);
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    child.on("error", (error) => finish(error, true));
+    child.on("close", (status, signal) => {
+      try {
+        assert.equal(signal, null, `${command} ${args.join(" ")} killed by ${signal}\n${stdout}\n${stderr}`);
+        assert.equal(status, 0, `${command} ${args.join(" ")}\n${stdout}\n${stderr}`);
+        finish(stdout);
+      } catch (error) {
+        finish(error, true);
+      }
+    });
+  });
 }
 
 function assertNoLegacy(files, label) {
@@ -30,10 +58,10 @@ function assertNoLegacy(files, label) {
 }
 
 try {
-  const packed = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", temporary]));
+  const packed = JSON.parse(await runAsync("npm", ["pack", "--json", "--pack-destination", temporary]));
   const manifest = Array.isArray(packed) ? packed[0] : Object.values(packed)[0]; // npm 12 keys the object by package name
   assertNoLegacy(manifest.files.map((file) => file.path), "npm archive");
-  run("tar", ["-xzf", path.join(temporary, manifest.filename), "-C", temporary]);
+  await runAsync("tar", ["-xzf", path.join(temporary, manifest.filename), "-C", temporary]);
   const packedRoot = path.join(temporary, "package");
   const plugin = buildPlugin(path.join(temporary, "build"), { sourceRoot: packedRoot });
   const validation = validatePlugin(plugin, { sourceRoot: packedRoot });
@@ -56,10 +84,10 @@ try {
   for (const name of compilers) {
     assert.deepEqual(fs.readFileSync(path.join(payload, "scripts", name)), fs.readFileSync(path.join(root, "scripts", name)));
   }
-  for (const name of coreTests) {
-    run("python3", [path.join("scripts", name)], payload);
-  }
-  run(process.execPath, ["scripts/check_prompt.mjs", "--test"], payload);
+  await Promise.all([
+    ...coreTests.map((name) => runAsync("python3", [path.join("scripts", name)], payload)),
+    runAsync(process.execPath, ["scripts/check_prompt.mjs", "--test"], payload),
+  ]);
   console.log(`distribution boundary: npm/plugin exclude legacy tools; ${contractFiles.length} contract files and ${coreTests.length} real core suites OK`);
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });

@@ -402,23 +402,26 @@ await Promise.all([
   candidateSlugs('네온사인').then((cands) => assert.ok(cands.includes('rainy-night-shinjuku'))),
   candidateSlugs('no Kodak Gold, clean digital color').then((cands) => assert.ok(!cands.includes('kodak-gold-200'))),
 
-  // The candidate block repeats the two conditions image-brief's '룩 카드' subsection opens with.
+  // The candidate block repeats the two conditions image-brief's '룩 카드' subsection opens with; when a Look card is explicitly matched, the redundant candidate block is suppressed in text output (while JSON keeps candidates).
   run(['--q', '필카 감성', '--limit', '2']).then((aloneOut) =>
     assert.ok(aloneOut.stdout.includes('no card was named') && aloneOut.stdout.includes('a place name alone'), 'the candidate block alone says no card was named and that a place name names no look'),
   ),
   run(['--q', '왕가위, 폴라로이드', '--limit', '2']).then((bothOut) => {
     const both = bothOut.stdout;
-    assert.ok(both.startsWith('## Look card\n') && both.includes('## Look card candidates'), 'the query names a card and has candidates');
-    assert.ok(both.includes('read a candidate only as its second card') && !both.includes('no card was named'), 'beside a called card the candidates are the second card only');
+    assert.ok(both.startsWith('## Look card\n') && !both.includes('## Look card candidates'), 'an explicit Look card suppresses the redundant Look card candidates block');
+  }),
+  runJson(['--q', '왕가위, 폴라로이드', '--json']).then((bothJson) => {
+    assert.deepEqual(bothJson.looks.map((l) => l.slug), ['wong-kar-wai']);
+    assert.ok(bothJson.candidates.length > 0, 'JSON still returns candidates alongside matched looks');
   }),
 
   // Output size ceilings
   ...[
-    [['--q', '비 오는 밤 신주쿠,투명 우산,여자', '--limit', '3'], 5680],
-    [['--q', '툇마루,낮잠,고양이,한옥,오후 햇살,KR', '--limit', '4'], 7410],
-    [['--q', '雨夜新宿,透明傘,女性,ネオン', '--limit', '6'], 8700],
-    [['--q', '필카 감성', '--limit', '2'], 2680],
-    [['--q', '왕가위 느낌, 필카 감성, 비 오는 밤', '--limit', '2'], 6220],
+    [['--q', '비 오는 밤 신주쿠,투명 우산,여자', '--limit', '3'], 5420],
+    [['--q', '툇마루,낮잠,고양이,한옥,오후 햇살,KR', '--limit', '4'], 7210],
+    [['--q', '雨夜新宿,透明傘,女性,ネオン', '--limit', '6'], 8560],
+    [['--q', '필카 감성', '--limit', '2'], 2450],
+    [['--q', '왕가위 느낌, 필카 감성, 비 오는 밤', '--limit', '2'], 4300],
   ].map(([args, limit]) =>
     run(args).then((out) => {
       const sz = Buffer.byteLength(out.stdout);

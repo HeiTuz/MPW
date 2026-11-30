@@ -201,6 +201,13 @@ export function parseFlags(args) {
 
 // Writing caps the user set for an engine, in UTF-8 bytes (surfaces.md §0-1). Neither is a published engine limit, so the layer is `assumed`.
 const ENGINE_BYTE_CAPS = { midjourney: 1500, soul: 2000 };
+const LENGTH_HINTS = {
+  contract: "Shrink in image-brief.md §1 order: drop ## Finish and fixed lines first, trim Legwear/Props/Style to 1 line, then trim later lines without truncating.",
+  channelExplicit: "Shrink as image-brief.md §1 says (original-language words: node scripts/read_refs.mjs \"references/image/fixed-lines.md#압축 낱말\"), or split independent shots across separate blocks.",
+  channelAssumed: "Shrink as image-brief.md §1 says (original-language words: node scripts/read_refs.mjs \"references/image/fixed-lines.md#압축 낱말\"), or use --channel unbounded for an unlimited channel, or --channel-limit for its actual limit in bytes.",
+  engineExplicit: "Shrink as image-brief.md §1 says (original-language words: node scripts/read_refs.mjs \"references/image/fixed-lines.md#압축 낱말\") to fit the 32,000-codepoint engine ceiling.",
+  engineAssumed: "Shrink as image-brief.md §1 says (original-language words: node scripts/read_refs.mjs \"references/image/fixed-lines.md#압축 낱말\"). This cap is a user-designated writing limit, not a number the engine publishes (surfaces.md §0-1).",
+};
 
 function measure(text, result, options) {
   const layers = [];
@@ -223,7 +230,9 @@ function measure(text, result, options) {
   const bytes = Buffer.byteLength(text);
   result.length = { codepoints, bytes, layers, binding: binding?.kind ?? null };
   if (binding === null) {
-    emit(result, CODE_REGISTRY.ungated, "No numeric length layer applies; manage signal density as described in surfaces.md §0-1.");
+    emit(result, CODE_REGISTRY.ungated, "No numeric length layer applies; manage signal density as described in surfaces.md §0-1.", {
+      hint: "Keep only visible details and pass --channel bounded or --channel-limit <bytes> if delivering through a capped channel.",
+    });
     return;
   }
   const sizeOf = (layer) => layer.unit === "bytes" ? bytes : codepoints;
@@ -234,11 +243,14 @@ function measure(text, result, options) {
   for (const layer of layers) {
     if (!exceeds(layer) || (layer !== binding && layer.kind !== "contract" && exceeds(binding) && covers(binding, layer))) continue;
     const assumption = !layer.assumed ? "" : layer.kind === "engine" ? " 사용자 지정 작성 상한 — 엔진의 공식 수치 아님." : " 채널 미지정 — 보수적 가정값.";
+    const hint = layer.kind === "contract"
+      ? LENGTH_HINTS.contract
+      : layer.kind === "engine"
+        ? (layer.assumed ? LENGTH_HINTS.engineAssumed : LENGTH_HINTS.engineExplicit)
+        : (layer.assumed ? LENGTH_HINTS.channelAssumed : LENGTH_HINTS.channelExplicit);
     emit(result, CODE_REGISTRY[layer.kind],
       `${names[layer.kind]}: ${sizeOf(layer)} ${layer.unit} exceeds ${layer.limit}; surface=${result.surface}, engine=${result.engine}.${assumption}`,
-      !layer.assumed ? {} : layer.kind === "engine"
-        ? { hint: "Shrink as image-brief.md §1 says (original-language words: node scripts/read_refs.mjs \"references/image/fixed-lines.md#압축 낱말\"). This cap is a user-designated writing limit, not a number the engine publishes (surfaces.md §0-1)." }
-        : { hint: "Shrink as image-brief.md §1 says (original-language words: node scripts/read_refs.mjs \"references/image/fixed-lines.md#압축 낱말\"), or use --channel unbounded for an unlimited channel, or --channel-limit for its actual limit in bytes." });
+      { hint });
   }
 }
 
@@ -341,8 +353,8 @@ function inspectCopy(result, quotes, instruction) {
       });
     }
   }
-  if (byValue.size > 1 && !COPY_ROLES_RE.test(instruction)) emit(result, CODE_REGISTRY.roleMissing, "Distinct copy strings have no stated role or placement.");
-  if ((labeled || quotes.length > 0) && !COPY_GUARD_RE.test(instruction)) emit(result, CODE_REGISTRY.guardMissing, "Rendered text has no legibility or single-render instruction.");
+  if (byValue.size > 1 && !COPY_ROLES_RE.test(instruction)) emit(result, CODE_REGISTRY.roleMissing, "Distinct copy strings have no stated role or placement.", { hint: "Assign each distinct copy string a role or placement such as headline, caption, top, or bottom." });
+  if ((labeled || quotes.length > 0) && !COPY_GUARD_RE.test(instruction)) emit(result, CODE_REGISTRY.guardMissing, "Rendered text has no legibility or single-render instruction.", { hint: "State that the rendered text is legible and appears once, e.g. 'legible and appears once'." });
 }
 
 function snippets(pattern, text) {
@@ -370,19 +382,21 @@ function inspectSyntax(result, instruction) {
     emit(result, CODE_REGISTRY.leadingMeta, "Leading brackets contain execution size or ratio metadata.", { hint: "Put size and ratio in settings outside the prompt body." });
   }
   evidence(result, CODE_REGISTRY.placeholder, snippets(SYNTAX_PLACEHOLDER_RE, instruction),
-    "Unresolved substitutions");
+    "Unresolved substitutions",
+    "Replace unresolved template placeholders with concrete visual text or values.");
   // An integer weight counts only as SD syntax ("(cat:2)": lowercase-initial label, colon, one digit 0-3); "(Time 12:30)", "(Day:2)", "(Seed:42)" and "(fig:2)" are ordinary parentheses.
   const weights = [...instruction.matchAll(SYNTAX_WEIGHT_RE)]
     .filter((match) => SYNTAX_WEIGHT_LETTER_RE.test(match[1] ?? match[2] ?? match[3] ?? match[4])
       && !SYNTAX_WEIGHT_FIG_RE.test(match[3] ?? match[4] ?? ""))
     .map((match) => match[0]);
-  evidence(result, CODE_REGISTRY.weight, weights, "Numeric emphasis notation is not image prose");
+  evidence(result, CODE_REGISTRY.weight, weights, "Numeric emphasis notation is not image prose",
+    "Remove numeric weight notation and express emphasis through size, placement, light, or focus.");
   const flags = result.profile === "native"
     ? snippets(SYNTAX_FLAGS_NATIVE_RE, instruction)
     : snippets(BANNED_MJ_FLAGS_RE, instruction);
   evidence(result, CODE_REGISTRY.foreignFlag, flags, "Unsupported flags in instructions",
     "Pass supported parameters separately, outside the image prompt.");
-  if (instruction.includes("§")) emit(result, CODE_REGISTRY.sectionSign, "A document section sign is present; describe the instruction directly instead.");
+  if (instruction.includes("§")) emit(result, CODE_REGISTRY.sectionSign, "A document section sign is present; describe the instruction directly instead.", { hint: "Remove the '§' doc reference and write the visual instruction directly in the prompt." });
   // S3 has no evidence that the requested ratio was delivered via a UI setting.
   // Keep natural-language ratio labels there; only legacy AR tokens are suspect.
   const ratioToken = result.profile === "native" && result.surface === "s3" ? SYNTAX_RATIO_S3_RE : SYNTAX_RATIO_OTHER_RE;
@@ -441,7 +455,8 @@ function inspectPhrasing(result, instruction) {
       snippets(PHRASING_KO_NEGATION_RE, remaining).slice(0, 3),
       "Korean directive negation", "State the visible result positively, for example 책상 위에는 책 한 권만 놓인다.");
     const tags = snippets(PHRASING_QUALITY_TAG_RE, instruction);
-    evidence(result, CODE_REGISTRY.quality, tags.map((tag) => tag.toLowerCase()), "Generic quality tags");
+    evidence(result, CODE_REGISTRY.quality, tags.map((tag) => tag.toLowerCase()), "Generic quality tags",
+      "Replace generic quality tags with visible light, lens, material, or surface detail; keep 8K at most once inside ## Finish.");
   }
   evidence(result, CODE_REGISTRY.vague,
     [...instruction.matchAll(VAGUE_WORDS)].filter((match) => !factualOrName(instruction, match)).map((match) => match[0].trim()),
@@ -1490,12 +1505,16 @@ export function checkText(input, options = {}) {
   const instruction = withoutFinishEightK(views.instruction);
   const structured = result.profile === "native" && structuredBody(text);
   if (isEmpty(text, quotes) && !structured) {
-    emit(result, CODE_REGISTRY.empty, "The prompt has no depictable content or nonempty quoted copy.");
+    emit(result, CODE_REGISTRY.empty, "The prompt has no depictable content or nonempty quoted copy.", {
+      hint: "Provide non-empty visual content or quoted copy to render.",
+    });
     return result;
   }
   const words = text.trim().split(/\s+/u).length;
   if (result.engine === "seedream" && words >= 600) {
-    emit(result, CODE_REGISTRY.engineWords, `Seedream: ${words} words; the published guidance is under 600 English words (surfaces.md §0-1).`);
+    emit(result, CODE_REGISTRY.engineWords, `Seedream: ${words} words; the published guidance is under 600 English words (surfaces.md §0-1).`, {
+      hint: "Trim secondary modifiers and second sentences per layer while keeping Optics, Light, and requested props (engine-levers.md §3).",
+    });
   }
   // Seedream headings organize the prompt. Original-language names belong in its body.
   const mixBody = result.engine === "seedream" ? instruction.replace(/^##[^\S\r\n]+[^\r\n]+$/gmu, "") : instruction;
@@ -1507,12 +1526,16 @@ export function checkText(input, options = {}) {
     return result;
   }
   if (result.profile === "assembled" && result.engine === "midjourney") {
-    emit(result, CODE_REGISTRY.engineScope, `단어 수: ${words}. This checker does not judge Midjourney syntax; the length limits (channel, machine contract, engine writing cap) still apply. See surfaces.md §0-1.`);
+    emit(result, CODE_REGISTRY.engineScope, `단어 수: ${words}. This checker does not judge Midjourney syntax; the length limits (channel, machine contract, engine writing cap) still apply. See surfaces.md §0-1.`, {
+      hint: "Use --profile native --engine midjourney for Midjourney prose, or use --engine gpt-image for assembled checks.",
+    });
     inspectCoherence(result, text, instruction);
     return result;
   }
   if (structured) {
-    emit(result, CODE_REGISTRY.structured, "A structured request body is not a natural-language image prompt.");
+    emit(result, CODE_REGISTRY.structured, "A structured request body is not a natural-language image prompt.", {
+      hint: "Provide natural-language prompt text here, or use --manifest for JSONL rows or contracts/validate.py for S1 bundles.",
+    });
     return result;
   }
   inspectCopy(result, quotes, instruction);
@@ -1589,7 +1612,9 @@ async function execute(args) {
     const result = options.manifest !== undefined
       ? { ok: false, mode: "manifest", profile: options.profile, scope: scope(), errors: [], warnings: [], rows: [], summary: { total: 0, passed: 0, failed: 0 } }
       : textResult(options);
-    emit(result, CODE_REGISTRY.unreadable, `Cannot read input: ${error.message}`);
+    emit(result, CODE_REGISTRY.unreadable, `Cannot read input: ${error.message}`, {
+      hint: "Check that the input path exists and points to a regular readable file.",
+    });
     return result;
   }
   if (options.source !== undefined) {
@@ -1597,7 +1622,9 @@ async function execute(args) {
       options.sourceText = await fileText(options.source);
     } catch (error) {
       const result = textResult(options);
-      emit(result, CODE_REGISTRY.unreadable, `Cannot read the source layer prompt: ${error.message}`);
+      emit(result, CODE_REGISTRY.unreadable, `Cannot read the source layer prompt: ${error.message}`, {
+        hint: "Check that the --source path exists and points to a regular readable file.",
+      });
       return result;
     }
   }
