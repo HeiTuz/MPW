@@ -1,0 +1,16 @@
+A studio headshot of a woman.
+
+## Identity Reference
+If an attached image is provided, keep her own skin tone. If none is provided, she is a 22-year-old East Asian woman.
+
+## Pose
+standing — A 22-year-old woman with 8등신 proportions standing straight.
+
+## Light
+key — Soft window light.
+
+## Camera
+framing — 50mm lens waist-up.
+
+## Finish
+실사 — A real photograph.

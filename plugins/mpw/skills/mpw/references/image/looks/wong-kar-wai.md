@@ -20,7 +20,7 @@
 | figure | 한 사람이 멈춰 있고 주변이 번지거나, 한 사람이 빠르게 지나간다. 정면 증명사진 자세 없음 |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A 重庆森林 (기본) | 네온, 밤거리, 편의점·스낵바, 커피·테이크아웃, 비, 도시, 스쳐 가는 사람들, 90년대, 1990s, 가게 앞, 식당 앞, 밤 골목 | 세상은 번지고 사람은 멈춰 있다. 형광등과 네온, 스텝 프린팅 잔상 | 滤镜 #042 #045 #059, 风格 #087 |
 | B 花样年华 | 치파오, 계단, 골목, 국수, 보온 도시락, 식당 칸막이, 기다림, 60년대, 1960s, 화양연화 | 좁은 공간, 위에서 떨어지는 낮은 텅스텐 가로등, 느린 정지 | 滤镜 #044 #056, 风格 #091 |
@@ -30,9 +30,9 @@
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
-| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | Iris 꼬리의 얼굴 입체광이 네온 분할광을 덮었다 |
-| base, lip | 카드 줄이 이긴다 | Iris 메이크업 고정문이 저자 입술색에 둘째 입술색을 얹었다 |
-| face-clear | 켠다. A·C는 카메라 쪽만 귀 뒤로 넘기고 먼 쪽 머리는 흘러내려도 된다. S3(바람에 흐트러져 얼굴을 가리는 생머리)과 S5(이마 앞에 흩어진 단발)는 세트의 Hair가 얼굴을 가리는 머리라 끈다. 쌍의 Pose는 머리를 건드리지 않으니 쌍 때문에 끄지 않는다. B는 켠다. D는 Hair 줄이 이미 머리를 귀 옆으로 넘겼으니 다시 붙이지 않는다 | 滤镜 #045의 얼굴 가리는 머리가 이 룩의 특징인데 Iris가 금지문으로 지웠다 |
+| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | 기본 꼬리의 얼굴 입체광이 네온 분할광을 덮었다 |
+| base, lip | 카드 줄이 이긴다 | 기본 메이크업 고정문이 저자 입술색에 둘째 입술색을 얹었다 |
+| face-clear | 켠다. A·C는 카메라 쪽만 귀 뒤로 넘기고 먼 쪽 머리는 흘러내려도 된다. S3(바람에 흐트러져 얼굴을 가리는 생머리)과 S5(이마 앞에 흩어진 단발)는 세트의 Hair가 얼굴을 가리는 머리라 끈다. 쌍의 Pose는 머리를 건드리지 않으니 쌍 때문에 끄지 않는다. B는 켠다. D는 Hair 줄이 이미 머리를 귀 옆으로 넘겼으니 다시 붙이지 않는다 | 滤镜 #045의 얼굴 가리는 머리가 이 룩의 특징인데 기본 고정문이 금지문으로 지웠다 |
 | lens | 켠다(아래 그 밖의 경우). 렌즈 줄 — 세트 S5: Optics의 `超广角畸变` 한 줄(렌즈가 얼굴에서 약 30cm를 합친 줄)이고 쌍 8의 Camera 줄은 쓰지 않는다(S1~S4·S6은 렌즈를 말하지 않아 아래 경우를 따른다). 쌍 1: Camera의 `长焦压缩` 줄. S5 없음+쌍 8: Camera의 `超广角畸变` 줄(C의 Optics `超广角畸变` 줄은 뺀다). C 갈래+쌍 9: C의 Optics `超广角畸变` 줄. 그 밖(쌍 2~7, 10, A 갈래의 쌍 9): 고정 몫 `自然透视` 줄. | 쌍마다 lens 줄의 출처를 몰라 추론이 갈렸고, 세트와 쌍이 함께 걸리면 렌즈 줄이 둘이 되었다 |
 | under-eye, liner | 켠다. 줄 하나로 합쳐 `卧蚕` 토큰에 쓴다 | 한 슬롯 줄이 둘이면 줄 수만 늘어난다 |
 | blush | 끈다. 뺨 색은 Light 줄의 네온·텅스텐 빛이 정한다 | 이 룩의 줄에 블러셔가 없다 |
@@ -158,7 +158,7 @@
 | A, B, D | grain | 胶片颗粒 — Fine, even 35mm 颗粒 sits across the whole frame, slightly heavier in the 暗部. |
 | C | grain | 胶片颗粒 — Coarse, visible 颗粒 across the whole frame, heaviest in the dark window. (패스트푸드점 창가 장면일 때) |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 세트를 고르면 갈래는 그 세트의 갈래 열이다. 단서는 네 칸으로 판정하고 찾기용 낱말이 아니라 장소·소품·시간대·의상이 맞는지로 본다. 묶음 속 K 숫자는 Iris 프리셋의 연출 값이고 프롬프트 문장에는 색으로 옮긴다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 세트를 고르면 갈래는 그 세트의 갈래 열이다. 단서는 네 칸으로 판정하고 찾기용 낱말이 아니라 장소·소품·시간대·의상이 맞는지로 본다. 묶음 속 K 숫자는 원본 프리셋의 연출 값이고 프롬프트 문장에는 색으로 옮긴다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 公寓客厅 (滤镜 #041) | B | 단서: 장소 아파트 거실·녹색 가죽 소파 / 소품 위스키 잔·탁상 램프 / 시간대 밤 실내 / 의상 와인색 치파오 / Hair 港风大波浪, 짙고 풍성한 검은 곱슬이 한쪽 어깨로 / Lip 丝绒唇 / Outfit 改良旗袍(와인색 실크 벨벳) / Props whisky glass / Scene 녹색 가죽 소파 옆 오래된 홍콩 아파트 거실 / Light 탁상 텅스텐 등이 옆얼굴을, 그림자는 녹색 쪽으로 / Optics Kodak Vision3 500T, 胶片颗粒 / Expression 렌즈 밖을 보는 깊은 시선 |
@@ -178,7 +178,7 @@
 | 5 | A | 托腮 — She props her chin on one hand at a counter or table by the window, any cup she holds in the other hand. | 玻璃窗倒影 — Shot through window glass, the view outside reflected over her face. |
 | 6 | B | 下楼梯 — She walks down a narrow stair carrying something in one hand (a requested cup or bag goes in that hand), eyes lowered. | 俯拍 — From the top of the stair looking down, the steps leading the eye to her. |
 | 7 | B | 二郎腿 — Seated in a booth, one leg crossed over the other, one hand resting on the knee and any glass or cup she holds in the other. | 过肩镜头 — Over the blurred shoulder of an unseen companion across the table, the frame running from her head down to the knees so the crossed leg shows. |
-| 8 | C | close lean — She leans toward the lens, chin up, one hand near the face with a lighter (any other held prop takes that hand). | 超广角畸变 — The lens is about 30 cm from her face; the background bends away behind her. |
+| 8 | C | close lean — She leans toward the lens, chin up, one hand near the face with a lighter (any other held prop takes that hand). | 超广角近拍 — The lens is about 30 cm from her face; the background bends away behind her. |
 | 9 | A, C | 叮叮车窗边 — She sits by the window of a moving 叮叮车 or bus with her head against the glass, any cup she holds resting in one hand in her lap. | reflection frame — The passing view slides by in the glass beside her, doubling her outline. |
 | 10 | D | standing at louvres — She stands beside half-closed louvres, looking out at the foliage outside, any glass or cup she holds in the hand away from the window. | 留白 — She fills one third of a vertical frame; the wall and louvres fill the rest. |
 

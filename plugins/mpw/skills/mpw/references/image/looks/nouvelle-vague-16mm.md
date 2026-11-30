@@ -20,7 +20,7 @@
 | figure | 한 사람이 걷기, 앉아 읽기, 기대기 같은 일상 동작 중에 잡힌다. 렌즈를 슬쩍 보거나 먼 곳을 본다(D와 S1은 렌즈를 곧게 본다) |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A Rive Gauche (기본) | 좌안, 생제르맹, 카페, 마리니에르, 트렌치, 지하철, 고다르, 흐린 날, 비 오는 밤, 벽난로, 거리, 걷는 | 흐린 하늘과 텅스텐 실내, 굵은 입자, 어깨에 멘 카메라 | 滤镜 #001 #006 #007 #009 #011 #012 #015~#017 #019, 风格 #021~#023 |
 | B Noir et Blanc | 흑백(카페 장면의 흑백도 B), 은염, 센강, 다리 아래, 헤링본 코트, 트뤼포, 400번의 구타, 카르티에 브레송, 흑백 영화 | 16mm 흑백 반전 필름, 깊은 검정과 회색 계조 | 滤镜 #003, 风格 #006 #031 |
@@ -32,11 +32,11 @@
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
-| face-light | 모든 갈래에서 끈다. 얼굴 빛은 Light 줄이 정한다 | Iris 꼬리의 위·옆 입체광이 #014 역광, #012 불빛, #017 추적광과 부딪혔다 |
+| face-light | 모든 갈래에서 끈다. 얼굴 빛은 Light 줄이 정한다 | 기본 꼬리의 위·옆 입체광이 #014 역광, #012 불빛, #017 추적광과 부딪혔다 |
 | face-clear | 켠다. 켬: A·B·C의 `hair`(`Coiffure effet saut du lit`)와 `bangs`의 `Frange rideau`, 세트 S1·S3·S5. 끔: D의 `Coiffé-décoiffé`, 세트 S4·S6. 다시 붙이지 않음: S2(hair 줄이 머리를 귀 뒤로 넘긴다). 끄는 경우에도 눈썹과 눈은 드러난다(`bangs` 줄이 그렇게 쓴다) | #001 #003의 헝클어진 머리·八字刘海가 귀 뒤로 넘긴 머리 줄과 공존했다 |
-| base, lip | 카드 줄이 이긴다(base 줄은 기본 인물 공식과 겹치지 않는다) | Iris 고정문의 浆果玫瑰唇가 #006 #011 #013의 입술색 위에 둘째 입술색을 얹었다 |
+| base, lip | 카드 줄이 이긴다(base 줄은 기본 인물 공식과 겹치지 않는다) | 기본 고정문의 浆果玫瑰唇가 #006 #011 #013의 입술색 위에 둘째 입술색을 얹었다 |
 | catchlight | 카드 줄이 이긴다 | #012의 불꽃 두 점이 고정 줄의 점 하나와 어긋난다 |
-| grain | 카드 줄이 이긴다(Optics의 `16mm` 줄은 입자를 말하지 않고 갈래별 grain 줄이 입자를 정한다) | 고정 줄의 고운 입자와 Iris의 굵은 16mm 입자(#001 #006 #017)가 어긋난다 |
+| grain | 카드 줄이 이긴다(Optics의 `16mm` 줄은 입자를 말하지 않고 갈래별 grain 줄이 입자를 정한다) | 고정 줄의 고운 입자와 원본의 굵은 16mm 입자(#001 #006 #017)가 어긋난다 |
 | realism | 모든 갈래에서 바꾼다. `8K`·땀구멍 줄 대신 `native resolution` 줄을 쓴다. 매체 구절은 `16mm cinema negative frame`(B 갈래는 `black-and-white reversal 16mm film frame`), 질감은 `visible 16mm grain, softened highlights and skin that shows no individual pores` | 16mm 필름의 입자와 해상도에 8K 모공 묘사를 얹으면 룩의 정체와 반대다 |
 | lens | 켠다. 렌즈 줄 — S6: D의 Optics `Zeiss Super Speed T1.3` 줄 그대로. 쌍 10(S4·S5와 함께여도): Camera `telephoto compression`. D(쌍 11·12 포함): Optics `Zeiss Super Speed T1.3` 줄. 그 밖(쌍 1~9, 쌍 10이 아닌 C, S1~S5의 A·B·C): 고정 몫 lens 줄 | #010(T1.3 근접)과 `뒤로 물러선 표준~중망원` 문장이 공존했다. 세트·쌍·갈래가 함께 걸릴 때 어느 줄이 렌즈 줄인지 한 가지로 정했다 |
 | framing | 켠다. 쌍 3·5·8·11·12는 범위를 직접 말하니 그때는 3:4만 쓴다. 나머지 쌍은 고정 몫 기준이다(범위는 fixed-lines.md의 중심 층) | 나머지 쌍은 범위를 말하지 않는다 |
@@ -148,7 +148,7 @@
 | C | flare | Lens Flare — The low sun spreads soft veils and a faint rainbow streak across the frame and lowers its contrast. |
 | C | stock | ETERNA 250D — A flat motion-picture negative with low saturation, lifted shadows and soft highlight roll-off, the colors reading as muted macaron pastels. (S5 전용) |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 세트를 고르면 갈래는 그 세트의 갈래 열이다. 단서는 네 칸으로 판정한다. 묶음 속 K 숫자는 Iris 프리셋의 연출 값이라 문장에는 색으로 옮긴다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 세트를 고르면 갈래는 그 세트의 갈래 열이다. 단서는 네 칸으로 판정한다. 묶음 속 K 숫자는 원본 프리셋의 연출 값이라 문장에는 색으로 옮긴다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 생제르맹 카페 모퉁이 (滤镜 #001) | A | 단서: 장소 생제르맹 카페 테라스·등나무 의자 / 소품 - / 시간대 오후 / 의상 줄무늬 상의 / Hair Coiffure effet saut du lit(깊은 갈색 곱슬 장발, 부스스) + Frange rideau / Base Teint nu / Lip 베리 로즈 / Outfit Marinière classique bretonne / Scene Terrasse de Café, 모퉁이 등나무 의자에 앉는다 / Light Paris Overcast Light(오후) / Optics ARRI 16SR3, Kodak Vision3 500T, Gros grain, 암부는 따뜻한 청회색, 절제된 하이라이트 번짐 / Expression Nonchalance parisienne, 자신 있게 렌즈를 본다 |

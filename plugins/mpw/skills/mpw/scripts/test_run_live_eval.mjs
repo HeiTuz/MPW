@@ -238,6 +238,24 @@ try {
       }
       assert.deepEqual(JSON.parse(fs.readFileSync(path.join(probeOut, "summary.json"), "utf8")).results[0].criteria_access_suspected, ["peek"]);
     },
+    // Auto-pass cases pass without --reviews, and prompt_check failures surface in summary.json.
+    async () => {
+      const dir = path.join(temporary, "autopass-case");
+      fs.mkdirSync(dir);
+      const autoCases = path.join(dir, "auto-cases.json");
+      fs.writeFileSync(autoCases, JSON.stringify({ cases: [
+        { id: "exact", request: "EXACT", expected: "answer", format: { kind: "plain" }, auto_pass: true },
+      ] }));
+      const autoOut = path.join(dir, "out");
+      const autoRun = await spawnAsync(
+        [script, "--models", "test-model", "--cases", autoCases, "--out", autoOut, "--runner-command", runner],
+        { env: { ...process.env, MPW_FAKE_CALLS: path.join(dir, "calls.txt") } },
+      );
+      assert.equal(autoRun.status, 0, autoRun.stderr + autoRun.stdout);
+      const summary = JSON.parse(fs.readFileSync(path.join(autoOut, "summary.json"), "utf8"));
+      assert.equal(summary.results[0].counts.passed, 1);
+      assert.equal(summary.results[0].counts.needs_review, 0);
+    },
   ];
 
   await runPool(tasks, CONCURRENCY);

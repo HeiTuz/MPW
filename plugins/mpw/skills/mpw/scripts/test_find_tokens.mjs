@@ -154,11 +154,11 @@ assert.ok(search({ terms: ['长焦压缩'], layers: ['optics'] })[0].matches.len
 {
   const hk = tokensOf(['90년대 홍콩영화(왕가위 감성)']);
   assert.ok(hk.includes('王家卫'), 'bracketed phrase reaches 왕가위 rows');
-  const withFiller = search({ terms: ['왕가위 감성'], layers: ['hair-makeup'] })[0].matches.map((m) => m.token);
-  const without = search({ terms: ['왕가위'], layers: ['hair-makeup'] })[0].matches.map((m) => m.token);
+  const withFiller = search({ terms: ['왕가위 감성'], layers: ['optics'] })[0].matches.map((m) => m.token);
+  const without = search({ terms: ['왕가위'], layers: ['optics'] })[0].matches.map((m) => m.token);
   assert.deepEqual(withFiller, without, 'a filler word does not change the rows');
   assert.ok(tokensOf(['Nouvelle Vague']).every((t) => t !== 'Vaguelettes de la Seine'), 'a split Latin word does not match inside another word');
-  assert.deepEqual(tokensOf(['홍콩/왕가위'], { layers: ['hair-makeup'] }).slice(0, 1), tokensOf(['왕가위'], { layers: ['hair-makeup'] }).slice(0, 1), 'a slash splits a phrase');
+  assert.deepEqual(tokensOf(['홍콩/왕가위'], { layers: ['optics'] }).slice(0, 1), tokensOf(['왕가위'], { layers: ['optics'] }).slice(0, 1), 'a slash splits a phrase');
 }
 
 // A tag that is a look card's calling name matches only a term equal to it: the medium word "폴라로이드" does not pull the swimsuit rows the Polaroid cards use,

@@ -54,6 +54,21 @@ class ImageVariationCompilerTests(unittest.TestCase):
                 report = json.loads(result.stdout)
                 self.assertNotIn("phrasing/exclusion-list", [error["code"] for error in report["errors"]], report)
                 self.assertNotIn("phrasing/negation", [warning["code"] for warning in report["warnings"]], report)
+                self.assertNotIn("phrasing/noise-trigger", [warning["code"] for warning in report["warnings"]], report)
+
+    def test_s1_validation_gate_passes_clean_and_blocks_unsafe_or_contradictory_prompts(self):
+        clean_rows = MODULE.compile_variations(self.request(), 3, 9)
+        report = MODULE.validate_variations(clean_rows)
+        self.assertTrue(report["ok"])
+        bad_request = {
+            "concept": "a high school girl (여고생) in a sensual boudoir portrait",
+            "style": "",
+            "locks": {},
+            "output_prefix": "images",
+        }
+        bad_rows = MODULE.compile_variations(bad_request, 1, 1)
+        with self.assertRaisesRegex(ValueError, "portrait/minor-safety"):
+            MODULE.validate_variations(bad_rows)
 
     def test_known_axis_locks_replace_random_axis_instructions(self):
         request = self.request()

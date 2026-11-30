@@ -19,11 +19,10 @@
 |---|---|
 | `[실측]` | 이 레포가 생성해서 잰 결과다. Soul 2는 [soul-v2-director.md](soul-v2-director.md)의 유료 스모크 라운드를 쓴다(2026-07 실측) |
 | `[공식]` | 엔진 공식 문서가 권하는 방식이다. 근거와 확인일은 [surface-evidence.md](surface-evidence.md) §7에 있다(Seedream 5 Pro 2026-08-02 확인, Nano Banana 2026-10-02 확인) |
-| `[Iris]` | Iris 프리셋·문서·컴파일러에서 가져온 방식이다. MPW의 생성 대조는 없다 |
 | `[문서]` | 그 엔진의 MPW 문서가 정한 문법이다. 값과 근거는 그 문서에 있다 |
-| `[미검증]` | 칸을 채우려고 정한 문구다. 근거가 없다 |
+| `[미검증]` | MPW의 생성 대조가 아직 없는 문구·방식이다 |
 
-`[Iris]`와 `[미검증]` 칸은 틀릴 수 있다. 그래도 쓰는 이유는, 비워 두면 그 효과가 엔진 기본값에 맡겨지기 때문이다. 생성으로 쌍 비교를 한 뒤 등급을 바꾼다(§7).
+`[미검증]` 칸은 틀릴 수 있다. 그래도 쓰는 이유는, 비워 두면 그 효과가 엔진 기본값에 맡겨지기 때문이다. 생성으로 쌍 비교를 한 뒤 등급을 바꾼다(§7).
 
 ## 3. 층 → 엔진 배열표
 
@@ -46,7 +45,7 @@
 | Midjourney | 짧은 서술 + 파라미터 | 매체, 피사체와 행동, 의상, 장소와 빛, 색·필름, 파라미터(`--ar` `--oref` `--no` `--raw`) | 파라미터 | 위 규칙대로 짧은 원어 이름을 구절 안에 남긴다(구절은 영어 뼈대). 한 구절이 짧아도 층마다 원어 이름을 하나 이상 남긴다. 필름 이름(`Kodak Vision3 500T`)도 남긴다 | 층마다 한 구절, 룩을 정하는 층(Optics·Light)만 두 구절. 단어 수 경계는 없고 바이트 작성 상한은 surfaces.md §0-1이 정한다 |
 | Soul 2 | 용어 스택 | 구도 관용어, 피사체, 의상, 장소, 빛 관용어, 발색 | `soul_id`, 비율 | 위 규칙대로 짧은 원어 이름을 용어 안에 남긴다(용어 스택은 영어 뼈대). 층마다 원어 이름을 하나 이상 남긴다. 필름 이름은 Soul만 뺀다(발색으로 푼다) | 금지 문장 없음. 바이트 작성 상한은 surfaces.md §0-1이 정한다 |
 
-- 요청이 "Seedream"이라고만 하면 `Seedream ModelArk(영어)` 행이 기본이다(영어 문안, 비율은 `size`). 가정한 표면은 블록 밖에 한 줄로 밝힌다. Seedream 5.5를 지정했을 때도 이 행을 쓴다([seedream-5-5.md](seedream-5-5.md)도 층 문안을 이 표로 펴라고 한다). Higgsfield `seedream_v5_pro`는 별도 표면이라 문장 형식만 이 행을 쓰고 모델 id·파라미터는 런타임 정의로 확인한다([seedream-5-pro.md](seedream-5-pro.md) 적용 경계). 豆包·即梦의 중문 한 문단은 `[Iris]`에서 왔다. 영어 길이 권장은 적용하지 않는다. 그 행의 장치 문구는 §5.1의 중문 칸이고, 5.5에서 그 효과는 확인되지 않았다.
+- 요청이 "Seedream"이라고만 하면 `Seedream ModelArk(영어)` 행이 기본이다(영어 문안, 비율은 `size`). 가정한 표면은 블록 밖에 한 줄로 밝힌다. Seedream 5.5를 지정했을 때도 이 행을 쓴다([seedream-5-5.md](seedream-5-5.md)도 층 문안을 이 표로 펴라고 한다). Higgsfield `seedream_v5_pro`는 별도 표면이라 문장 형식만 이 행을 쓰고 모델 id·파라미터는 런타임 정의로 확인한다([seedream-5-pro.md](seedream-5-pro.md) 적용 경계). 豆包·即梦의 중문 한 문단에는 영어 길이 권장을 적용하지 않는다. 그 행의 장치 문구는 §5.1의 중문 칸이고, 5.5에서 그 효과는 확인되지 않았다.
 - **Seedream 첫 줄.** 새 이미지는 한 문단이든 섹션형이든 매체를 설명하는 자연어 문장으로 시작한다. 변환 원문 첫머리에 `## Medium`이 있으면 제목을 떼고 그 아래의 매체 설명을 첫 문장에 담는다. 섹션형은 첫 문장 뒤에 `## Identity Reference`, `## Scene`처럼 필요한 제목을 둔다. 원본 편집은 대상과 변경을 설명하는 문장으로 시작한다. 원어 이름은 해당 대상을 설명하는 문장에 둔다.
 - Soul 2는 Higgsfield의 `soul_2`다. 모델 id가 요청에 이미 있으면 그 id가 라우팅이고, 이 표는 문장 쪽만 맡는다([model-routing.md](model-routing.md) §4).
 - 이 표에 없는 엔진(Flux·Grok Imagine·Higgsfield의 다른 모델 등)은 그 엔진 문서의 형식이 먼저이고, §5의 칸을 가까운 열에서 빌려 쓰지 않는다. 층 문안의 Finish 세 줄과 Identity 조건문(기본 인물 공식 포함)은 빼지 않고 그 엔진 문서의 형식 안에서 자연어 문장으로 남긴다.
@@ -78,20 +77,20 @@
 
 | 효과 | GPT Image | Seedream | Nano Banana | Midjourney | Soul 2 |
 |---|---|---|---|---|---|
-| 매체 고정 | 첫 줄 맨 앞에 매체 이름, 끝 Finish `closer` 줄이 같은 이름을 한 번 더 부른다 · 처음과 끝 · `[문서]`, 효과는 `[Iris]` | 첫 문장이 매체, 끝 문장이 `…as a still from <매체>` · 처음과 끝 · 중요한 것을 앞에 두는 것은 `[공식]`, 끝 반복은 `[문서]` | 첫 문장을 동사로 `Create a <매체> of …`, 필름·카메라 이름도 쓸 수 있다 · 처음 · `[공식]` | 첫 구절 `<매체>,`. `--raw`는 매체 이름만으로 스타일이 흐를 때만 · 처음과 파라미터 · 구절은 `[미검증]`, `--raw`는 `[문서]` | 용어 스택의 첫 항은 §3의 구도 관용어(`A medium shot of a woman …`)이고 매체는 발색 항 끝에 `a real photograph`로 한 번 쓴다. 필름 상표명은 쓰지 않고 발색으로 쓴다 · 구도 항과 끝 · 상표명이 필름 테두리를 그렸다 `[실측]` |
-| 얼굴 고정 | `## Identity Reference` 조건 문단(`the attached image` + `If none is provided`, `keep her own skin tone`) · 첫 층 · `[문서]` image-brief §5 | `Primary rule (when an image is attached): lock her exact 얼굴형, 이목구비 (eyes, nose and lips), and natural skin tone from the attached image, and completely ignore the fallback description below.` + `Fallback (only if no image is attached): <인물 설정>.` (2장 이상만 `Image <번호>`) · 매체 문장 뒤 · `[Iris]`, [seedream-5-pro.md](seedream-5-pro.md) §인물 참조 배정 | `Use the attached photo for her face; everything else comes from this description.` · 첫 문장 뒤 · 참조 역할은 `[공식]` | `--oref <url>`(V7, `--ow`는 필요할 때만), V8은 Edit Model(웹은 Attach to prompt, Discord는 파라미터 구간의 `--edit URL1 URL2`) · 파라미터 · `[문서]` midjourney-identity §2 | `soul_id` · 파라미터 · `[문서]` |
-| 몸 비율 | Identity 문단의 마지막 문장(fixed-lines.md의 `<비율 문장>`, 여성 기본 `8등신, 小头 over 直角肩 and 天鹅颈.`, 남성은 남성용 문장) · 첫 층 · `[Iris]` | 인물과 참조 역할을 설명한 뒤 같은 문장 · 인물 설명 뒤 · `[Iris]` | 인물 문장 안에 같은 구절 · 인물 문장 · `[미검증]` | `tall slender figure, small head` · 피사체 구절 · `[미검증]` | 구도 관용어(전신이면 `A full-body shot`, 허리 위면 `A medium shot`)와 `statuesque proportions` · 구도 항 · 수치보다 관용 명칭이 통했다 `[실측]`, 이 구절 자체는 `[미검증]` |
-| 미화 메이크업 | Hair and makeup 슬롯 줄(fixed-lines.md) · 헤어 층 · `[Iris]` | 한 문장으로 압축한 메이크업(`Matte base, …, a muted rosy-brown matte lip.`) · 헤어 문장 뒤 · `[Iris]` | 같은 내용의 서술 문장 · 인물 문장 뒤 · `[미검증]` | 낱말 3~4개 · 피사체 구절 · `[미검증]` | 메이크업 용어와 결 토큰. `flawless`·`porcelain`·`glass skin` 같은 미화어는 쓰지 않는다 · 용어 스택 · realism.md §1 `[문서]` |
-| 피부 실사감 | Finish realism 줄 `<realism 토큰> — Ultra-realistic 8K photographic detail: real pores on the skin, …` · 끝 · 꼬리는 `[Iris]`, `8K`는 `[미검증]` | 끝 앞 문장 `Ultra-realistic photographic detail with real skin pores, <옷감> weave and <표면> …` · 끝 앞 · `[Iris]` | `Photorealistic, with natural skin texture and visible pores.` · 끝 · `[미검증]` | 품질은 `--q` 설정이고 `--raw`는 매체 고정 칸의 조건일 때만 · 파라미터 · `[문서]` | 결 토큰 `natural skin texture, visible pores` · 용어 스택 · `[미검증]` |
-| 필름·입자 | Optics `<필름 입자 토큰> — Fine, even film grain … across the whole frame` 한 번(카드·사용자 줄이 굵기를 말했으면 그 줄. 디지털 매체는 fixed-lines.md의 디지털 노이즈 토큰) · Optics · `[Iris]`. GPT의 화면 노이즈 위험은 커뮤니티 보고(surface-contracts.md §3.2.4) | 원문의 입자 줄이 말한 굵기와 규격(`coarse 16mm grain`, 중간 입자 등)을 그대로 옮긴 `<굵기·규격> film grain across the whole frame.` 한 번 · Camera 앞 · `[Iris]` | 스톡 이름과 원문의 굵기를 그대로 옮긴 `with <굵기> film grain` · Optics 문장 · 필름 질감은 `[공식]` | 스톡 이름과 원문의 굵기를 그대로 옮긴 `<굵기> grain` · 색·필름 구절 · `[미검증]` | 상표 없이 원문의 굵기를 그대로 옮긴 `<굵기> grain`. 검정은 층 문안의 palette 사실을 따라 눌린 검정이면 `deep pressed blacks`, 사실이 없을 때만 `softly lifted blacks` · 용어 스택 끝 · `[실측]` |
+| 매체 고정 | 첫 줄 맨 앞에 매체 이름, 끝 Finish `closer` 줄이 같은 이름을 한 번 더 부른다 · 처음과 끝 · `[문서]`, 효과는 `[미검증]` | 첫 문장이 매체, 끝 문장이 `…as a still from <매체>` · 처음과 끝 · 중요한 것을 앞에 두는 것은 `[공식]`, 끝 반복은 `[문서]` | 첫 문장을 동사로 `Create a <매체> of …`, 필름·카메라 이름도 쓸 수 있다 · 처음 · `[공식]` | 첫 구절 `<매체>,`. `--raw`는 매체 이름만으로 스타일이 흐를 때만 · 처음과 파라미터 · 구절은 `[미검증]`, `--raw`는 `[문서]` | 용어 스택의 첫 항은 §3의 구도 관용어(`A medium shot of a woman …`)이고 매체는 발색 항 끝에 `a real photograph`로 한 번 쓴다. 필름 상표명은 쓰지 않고 발색으로 쓴다 · 구도 항과 끝 · 상표명이 필름 테두리를 그렸다 `[실측]` |
+| 얼굴 고정 | `## Identity Reference` 조건 문단(`the attached image` + `If none is provided`, `keep her own skin tone`) · 첫 층 · `[문서]` image-brief §5 | `Primary rule (when an image is attached): lock her exact 얼굴형, 이목구비 (eyes, nose and lips), and natural skin tone from the attached image, and completely ignore the fallback description below.` + `Fallback (only if no image is attached): <인물 설정>.` (2장 이상만 `Image <번호>`) · 매체 문장 뒤 · `[미검증]`, [seedream-5-pro.md](seedream-5-pro.md) §인물 참조 배정 | `Use the attached photo for her face; everything else comes from this description.` · 첫 문장 뒤 · 참조 역할은 `[공식]` | `--oref <url>`(V7, `--ow`는 필요할 때만), V8은 Edit Model(웹은 Attach to prompt, Discord는 파라미터 구간의 `--edit URL1 URL2`) · 파라미터 · `[문서]` midjourney-identity §2 | `soul_id` · 파라미터 · `[문서]` |
+| 몸 비율 | Identity 문단의 마지막 문장(fixed-lines.md의 `<비율 문장>`, 여성 기본 `8등신, 小头 over 直角肩 and 天鹅颈.`, 남성은 남성용 문장) · 첫 층 · `[미검증]` | 인물과 참조 역할을 설명한 뒤 같은 문장 · 인물 설명 뒤 · `[미검증]` | 인물 문장 안에 같은 구절 · 인물 문장 · `[미검증]` | `tall slender figure, small head` · 피사체 구절 · `[미검증]` | 구도 관용어(전신이면 `A full-body shot`, 허리 위면 `A medium shot`)와 `statuesque proportions` · 구도 항 · 수치보다 관용 명칭이 통했다 `[실측]`, 이 구절 자체는 `[미검증]` |
+| 미화 메이크업 | Hair and makeup 슬롯 줄(fixed-lines.md) · 헤어 층 · `[미검증]` | 한 문장으로 압축한 메이크업(`Matte base, …, a muted rosy-brown matte lip.`) · 헤어 문장 뒤 · `[미검증]` | 같은 내용의 서술 문장 · 인물 문장 뒤 · `[미검증]` | 낱말 3~4개 · 피사체 구절 · `[미검증]` | 메이크업 용어와 결 토큰. `flawless`·`porcelain`·`glass skin` 같은 미화어는 쓰지 않는다 · 용어 스택 · realism.md §1 `[문서]` |
+| 피부 실사감 | Finish realism 줄 `<realism 토큰> — Ultra-realistic 8K photographic detail: real pores on the skin, …` · 끝 · `[미검증]` | 끝 앞 문장 `Ultra-realistic photographic detail with real skin pores, <옷감> weave and <표면> …` · 끝 앞 · `[미검증]` | `Photorealistic, with natural skin texture and visible pores.` · 끝 · `[미검증]` | 품질은 `--q` 설정이고 `--raw`는 매체 고정 칸의 조건일 때만 · 파라미터 · `[문서]` | 결 토큰 `natural skin texture, visible pores` · 용어 스택 · `[미검증]` |
+| 필름·입자 | Optics `<필름 입자 토큰> — Fine, even film grain … across the whole frame` 한 번(카드·사용자 줄이 굵기를 말했으면 그 줄. 디지털 매체는 fixed-lines.md의 디지털 노이즈 토큰) · Optics · `[미검증]`. GPT의 화면 노이즈 위험은 커뮤니티 보고(surface-contracts.md §3.2.4) | 원문의 입자 줄이 말한 굵기와 규격(`coarse 16mm grain`, 중간 입자 등)을 그대로 옮긴 `<굵기·규격> film grain across the whole frame.` 한 번 · Camera 앞 · `[미검증]` | 스톡 이름과 원문의 굵기를 그대로 옮긴 `with <굵기> film grain` · Optics 문장 · 필름 질감은 `[공식]` | 스톡 이름과 원문의 굵기를 그대로 옮긴 `<굵기> grain` · 색·필름 구절 · `[미검증]` | 상표 없이 원문의 굵기를 그대로 옮긴 `<굵기> grain`. 검정은 층 문안의 palette 사실을 따라 눌린 검정이면 `deep pressed blacks`, 사실이 없을 때만 `softly lifted blacks` · 용어 스택 끝 · `[실측]` |
 | 빛 | Light 층: 광원 위치와 결과. 카드가 빛을 정하면 고정 얼굴 빛은 끈다 · Light · `[문서]` | 장면 문장 뒤 한 문장: 광원, 방향, 눈빛 · 장면 뒤 · 조명으로 미학을 보강하는 것은 `[공식]` | 배경, 중간, 전경 순서 안의 빛 문장 · 중간 · `[공식]` | 짧은 구절 `red and green neon split light` · 장소·빛 구절 · `[미검증]` | 조명 패턴(`Paramount lighting`). 미지정 장비·세팅 이름은 빛의 모습으로 쓴다 · 빛 관용어 항 · `[실측]` |
-| 화면비 | 웹: Camera 줄 한 번(인물 기본 3:4). API: `size`, 본문에 쓰지 않는다 · Camera 또는 설정 · `[문서]` | ModelArk: `size` 파라미터. 설정이 없는 채팅 표면만 끝에 `3:4 vertical` 한 번 · 설정 또는 끝 · 파라미터는 `[공식]`. Iris는 본문에 두 번 썼지만 이득 근거가 없다 | 호출 설정. 본문에 `--ar`을 쓰지 않는다 · 설정 · `[문서]` | `--ar 3:4` · 파라미터 · `[공식]` 문법 | 파라미터 · 설정 · `[문서]` |
-| 렌즈 왜곡 | Camera `lens` 줄(fixed-lines.md). 카드가 광각·셀카면 끈다 · Camera · `[Iris]` | 구도 문장에 `standard-to-moderate telephoto lens`(원문 렌즈 줄이 값을 정했으면 그 값) · Camera 문장 · `[Iris]` | 원문이 렌즈·카메라 높이를 정했으면 그 값을 옮기고, 정하지 않았을 때만 `85mm portrait lens, eye level` · Camera 문장 · 렌즈 용어 허용은 `[공식]` | 원문이 렌즈를 정했으면 그 값, 아니면 `85mm portrait` · 구절 · `[미검증]` | `A medium shot`, `eye level` · 구도 항 · 관용 명칭 `[실측]` |
-| 애니·CG 방지 | Finish anti-cg 줄 `<anti-cg 토큰> — …never an illustration, anime frame, 3D render or plastic-skinned CGI.` · 끝 · `[Iris]` | 끝 문장 `…not an illustration, anime, 3D render or plastic CGI` · 끝 · `[Iris]` | 부정 없이 `a real photograph of a real person` · 끝의 실사 문장 안 · 원하는 상태로 쓰는 것은 `[공식]` | `--no illustration, anime, cgi` · 파라미터 · 문법은 `[공식]`(단어마다 따로 읽힌다), 효과는 `[미검증]` | **쓰지 않는다.** `a real photograph`만 쓴다 · 발색 항 끝 · 언급하면 그린다 `[실측]` |
-| 글자·로고·워터마크 | 간판은 Scene에 `blurred past reading` 상태로 · Scene · `[문서]` | 끝 문장 `…with no on-screen text, watermark or collage border` · 끝 · `[Iris]` | `the signs glow as unreadable color` · Scene 문장 · 원하는 상태로 쓰는 것은 `[공식]` | `--no text, watermark` · 파라미터 · `[공식]` 문법 | `every surface plain and unlettered` · 용어 스택 · `[실측]` |
-| 손·손가락 | 손이 물건을 쥐면 Props·Pose에 접촉 상태 한 구절(`her fingers wrap around the sleeve`) · 해당 층 · `[미검증]` | 끝 문장에 `…or extra fingers` · 끝 · `[Iris]` | `five fingers wrapped around the cup` · 인물 문장 · `[미검증]` | 없음 | 없음 |
-| 의상 정확도 | Outfit의 원단과 빛 반응 · Outfit · `[문서]` | 원단 이름과 `real fabric drape and weave` · 의상 문장 · `[Iris]` | 원단 이름과 빛 반응 · 의상 문장 · `[미검증]` | 원단 이름 낱말 · 의상 구절 · `[미검증]` | 의상 정확도가 우선한다 · soul-v2-director 지시 우선순위 `[문서]` |
-| 언어 | 영어 뼈대와 원어 이름·낱말(image-brief §2) · `[문서]` | ModelArk는 영어 뼈대에 원어 이름·낱말(§3 규칙), 영어 600단어 미만(원어도 단어로 센다). 권장은 `[공식]`(2026-08-02 확인)이고 원어를 남기는 쪽은 `[문서]`다. 중국 표면은 중문 `[Iris]`, 그 권장은 `[미검증]` | 영어 또는 한국어 · `[공식]` 권장 언어 목록 | 영어 뼈대에 짧은 원어 이름(§3 규칙) · `[문서]` | 영어 뼈대에 짧은 원어 이름(§3 규칙) · `[문서]` |
+| 화면비 | 웹: Camera 줄 한 번(인물 기본 3:4). API: `size`, 본문에 쓰지 않는다 · Camera 또는 설정 · `[문서]` | ModelArk: `size` 파라미터. 설정이 없는 채팅 표면만 끝에 `3:4 vertical` 한 번 · 설정 또는 끝 · 파라미터는 `[공식]` | 호출 설정. 본문에 `--ar`을 쓰지 않는다 · 설정 · `[문서]` | `--ar 3:4` · 파라미터 · `[공식]` 문법 | 파라미터 · 설정 · `[문서]` |
+| 렌즈 왜곡 | Camera `lens` 줄(fixed-lines.md). 카드가 광각·셀카면 끈다 · Camera · `[미검증]` | 구도 문장에 `standard-to-moderate telephoto lens`(원문 렌즈 줄이 값을 정했으면 그 값) · Camera 문장 · `[미검증]` | 원문이 렌즈·카메라 높이를 정했으면 그 값을 옮기고, 정하지 않았을 때만 `85mm portrait lens, eye level` · Camera 문장 · 렌즈 용어 허용은 `[공식]` | 원문이 렌즈를 정했으면 그 값, 아니면 `85mm portrait` · 구절 · `[미검증]` | `A medium shot`, `eye level` · 구도 항 · 관용 명칭 `[실측]` |
+| 애니·CG 방지 | Finish anti-cg 줄 `<anti-cg 토큰> — …never an illustration, anime frame, 3D render or plastic-skinned CGI.` · 끝 · `[미검증]` | 끝 문장 `…not an illustration, anime, 3D render or plastic CGI` · 끝 · `[미검증]` | 부정 없이 `a real photograph of a real person` · 끝의 실사 문장 안 · 원하는 상태로 쓰는 것은 `[공식]` | `--no illustration, anime, cgi` · 파라미터 · 문법은 `[공식]`(단어마다 따로 읽힌다), 효과는 `[미검증]` | **쓰지 않는다.** `a real photograph`만 쓴다 · 발색 항 끝 · 언급하면 그린다 `[실측]` |
+| 글자·로고·워터마크 | 간판은 Scene에 `blurred past reading` 상태로 · Scene · `[문서]` | 끝 문장 `…with no on-screen text, watermark or collage border` · 끝 · `[미검증]` | `the signs glow as unreadable color` · Scene 문장 · 원하는 상태로 쓰는 것은 `[공식]` | `--no text, watermark` · 파라미터 · `[공식]` 문법 | `every surface plain and unlettered` · 용어 스택 · `[실측]` |
+| 손·손가락 | 손이 물건을 쥐면 Props·Pose에 접촉 상태 한 구절(`her fingers wrap around the sleeve`) · 해당 층 · `[미검증]` | 끝 문장에 `…or extra fingers` · 끝 · `[미검증]` | `five fingers wrapped around the cup` · 인물 문장 · `[미검증]` | 없음 | 없음 |
+| 의상 정확도 | Outfit의 원단과 빛 반응 · Outfit · `[문서]` | 원단 이름과 `real fabric drape and weave` · 의상 문장 · `[미검증]` | 원단 이름과 빛 반응 · 의상 문장 · `[미검증]` | 원단 이름 낱말 · 의상 구절 · `[미검증]` | 의상 정확도가 우선한다 · soul-v2-director 지시 우선순위 `[문서]` |
+| 언어 | 영어 뼈대와 원어 이름·낱말(image-brief §2) · `[문서]` | ModelArk는 영어 뼈대에 원어 이름·낱말(§3 규칙), 영어 600단어 미만(원어도 단어로 센다). 권장은 `[공식]`(2026-08-02 확인)이고 원어를 남기는 쪽은 `[문서]`다. 중국 표면은 중문 `[미검증]` | 영어 또는 한국어 · `[공식]` 권장 언어 목록 | 영어 뼈대에 짧은 원어 이름(§3 규칙) · `[문서]` | 영어 뼈대에 짧은 원어 이름(§3 규칙) · `[문서]` |
 
 표 밖 규칙 여섯.
 
@@ -109,15 +108,15 @@
 | 효과 | 쓰는 문구 · 자리 · 근거 등급 |
 |---|---|
 | 매체 고정 | 첫 문장이 매체(`一张1990年代香港电影剧照，用钨丝灯电影负片拍摄。`), 끝 문장이 `像一部…里的一帧`으로 같은 매체를 한 번 더 부른다 · 처음과 끝 · `[문서]` |
-| 얼굴 고정 | `主规则（附有人物参考图时）：严格锁定所附图片中人物的脸型、五官与自然肤色，完全忽略下方的备用外貌描写。` + `备用规则（仅在未附图时生效）：<人物设定>。` (2장 이상만 `图<编号>`) · 매체 문장 뒤 · `[Iris]` |
-| 몸 비율 | fixed-lines.md 기본 인물 공식의 `<비율 문장>`을 중문으로(여성은 `她有8头身的比例，小头配直角肩和天鹅颈。`, 남성은 `他有自然的8头身比例，小头与宽阔平直的肩膀。`) · 얼굴 문장 바로 뒤 · `[Iris]` |
-| 미화 메이크업 | 한 문장으로 압축한 메이크업(`无粉感底妆，哑光不泛油光，自然的野生眉，柔和的豆沙唇。`) · 헤어 문장 뒤 · `[Iris]` |
-| 피부 실사감 | `真实的摄影细节：真实的皮肤毛孔、羊毛的织纹和湿漉漉的瓷砖。`처럼 옷감·표면을 장면의 것으로 바꾼다(저해상 매체는 §5 표 밖 마지막 규칙대로 모공 구절을 빼고 그 해상도를 쓴다) · 끝 앞 문장 · `[Iris]` |
-| 필름·입자 | 원문 입자 줄의 굵기·규격을 옮긴 `整个画面是细腻均匀的35mm胶片颗粒。` 한 번 · Camera 앞 · `[Iris]` |
-| 렌즈 왜곡 | `用标准至中长焦镜头拍摄，让她的脸保持自然透视，没有广角拉伸。`(원문 렌즈 줄이 값을 정했으면 그 값, 카드가 광각·셀카면 쓰지 않는다) · Camera 문장 · `[Iris]` |
-| 애니·CG·글자·손가락 | 끝 문장 `…不是插画、动漫、3D渲染或塑料感CGI，画面中没有文字、水印、拼贴边框，也没有多余的手指。` 화면에 글자가 필요하면 글자 금지는 뺀다 · 끝 · `[Iris]` |
-| 화면비 | UI의 비율. 설정이 없는 채팅 표면만 끝에 `3:4竖版`을 한 번 · 설정 또는 끝 · `[Iris]` |
-| 언어 | 중문 문장이 뼈대다. 중문 토큰과 CN 칸 낱말은 문장의 말이다. KR·JP 원어(사전 토큰, 표정·질감 낱말)는 번역하지 않고 그 글자로 중문 문장 안에 둔다(`坐在한옥 카페的窗边`, `手里的文庫本`). 영어로 남는 것은 상표·필름·렌즈 이름(`Kodak Vision3 500T`)이다. 원어를 `中文（原語）`로 병기하지 않는다(image-brief.md §2.1 5항) · 문안 전체 · 중문 뼈대는 `[Iris]`, 원어를 남기는 쪽은 `[문서]` |
+| 얼굴 고정 | `主规则（附有人物参考图时）：严格锁定所附图片中人物的脸型、五官与自然肤色，完全忽略下方的备用外貌描写。` + `备用规则（仅在未附图时生效）：<人物设定>。` (2장 이상만 `图<编号>`) · 매체 문장 뒤 · `[미검증]` |
+| 몸 비율 | fixed-lines.md 기본 인물 공식의 `<비율 문장>`을 중문으로(여성은 `她有8头身的比例，小头配直角肩和天鹅颈。`, 남성은 `他有自然的8头身比例，小头与宽阔平直的肩膀。`) · 얼굴 문장 바로 뒤 · `[미검증]` |
+| 미화 메이크업 | 한 문장으로 압축한 메이크업(`无粉感底妆，哑光不泛油光，自然的野生眉，柔和的豆沙唇。`) · 헤어 문장 뒤 · `[미검증]` |
+| 피부 실사감 | `真实的摄影细节：真实的皮肤毛孔、羊毛的织纹和湿漉漉的瓷砖。`처럼 옷감·표면을 장면의 것으로 바꾼다(저해상 매체는 §5 표 밖 마지막 규칙대로 모공 구절을 빼고 그 해상도를 쓴다) · 끝 앞 문장 · `[미검증]` |
+| 필름·입자 | 원문 입자 줄의 굵기·규격을 옮긴 `整个画面是细腻均匀的35mm胶片颗粒。` 한 번 · Camera 앞 · `[미검증]` |
+| 렌즈 왜곡 | `用标准至中长焦镜头拍摄，让她的脸保持自然透视，没有广角拉伸。`(원문 렌즈 줄이 값을 정했으면 그 값, 카드가 광각·셀카면 쓰지 않는다) · Camera 문장 · `[미검증]` |
+| 애니·CG·글자·손가락 | 끝 문장 `…不是插画、动漫、3D渲染或塑料感CGI，画面中没有文字、水印、拼贴边框，也没有多余的手指。` 화면에 글자가 필요하면 글자 금지는 뺀다 · 끝 · `[미검증]` |
+| 화면비 | UI의 비율. 설정이 없는 채팅 표면만 끝에 `3:4竖版`을 한 번 · 설정 또는 끝 · `[미검증]` |
+| 언어 | 중문 문장이 뼈대다. 중문 토큰과 CN 칸 낱말은 문장의 말이다. KR·JP 원어(사전 토큰, 표정·질감 낱말)는 번역하지 않고 그 글자로 중문 문장 안에 둔다(`坐在한옥 카페的窗边`, `手里的文庫本`). 영어로 남는 것은 상표·필름·렌즈 이름(`Kodak Vision3 500T`)이다. 원어를 `中文（原語）`로 병기하지 않는다(image-brief.md §2.1 5항) · 문안 전체 · 중문 뼈대는 `[미검증]`, 원어를 남기는 쪽은 `[문서]` |
 
 ## 6. 원문에서 효과 장치 찾기 (변환할 때)
 
@@ -139,7 +138,7 @@
 
 ## 7. 이 표를 검증하려면
 
-`[Iris]`와 `[미검증]` 칸은 한 축만 바꾼 쌍(장치 있음과 없음, 같은 엔진, 같은 장면, 장당 4장 이상)으로 생성해 보고 등급을 바꾼다. 축마다 판정을 하나씩 둔다. 얼굴 동일성(참조 대비), 몸 비율(머리 길이 대 키), 애니·3D 판정, 글자·워터마크 유무, 입자 분포(배경 균일 밴드 밝기 폭)다. 생성은 사용자 승인이 있어야 하고 이 파일의 칸은 결과가 나오기 전에는 등급을 올리지 않는다.
+`[미검증]` 칸은 한 축만 바꾼 쌍(장치 있음과 없음, 같은 엔진, 같은 장면, 장당 4장 이상)으로 생성해 보고 등급을 바꾼다. 축마다 판정을 하나씩 둔다. 얼굴 동일성(참조 대비), 몸 비율(머리 길이 대 키), 애니·3D 판정, 글자·워터마크 유무, 입자 분포(배경 균일 밴드 밝기 폭)다. 생성은 사용자 승인이 있어야 하고 이 파일의 칸은 결과가 나오기 전에는 등급을 올리지 않는다.
 
 ## 8. 본보기: 홍콩 장면을 다섯 엔진으로
 

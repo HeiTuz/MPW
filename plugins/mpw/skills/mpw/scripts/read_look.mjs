@@ -20,7 +20,7 @@
 //            --no-pairs leaves out the pair table (a set's named pair lines still come out).
 // --only     with --set (and --pair): after the branch was read, add only the chosen set's bundle, the lines it names
 //            that the branch read did not print, and the chosen pair. The fixed-slot table and branch rows are not repeated.
-// Printed output leaves out the 이유 column of 끄는 고정 몫, the Iris 근거 column of 갈래 고르기 and the source marks
+// Printed output leaves out the 이유 column of 끄는 고정 몫, the 근거 column of 갈래 고르기 and the source marks
 // like (滤镜 #091); --full prints the card text as written.
 // A bare slug resolves to references/image/looks/<slug>.md under the skill root.
 import fs from "node:fs";
@@ -37,12 +37,12 @@ const tokenOf = (cell) => cell.match(/^(.+?) — /)?.[1] ?? cell.split(/ — |\.
 // Does a 갈래 cell ("A", "A, C", "전부") include this branch?
 const covers = (cell, letter) => /전부|모든 갈래/.test(cell) || (cell.match(/[A-Z]/g) ?? []).includes(letter);
 
-// Maintenance notes that do not help write a prompt: the 이유 column of 끄는 고정 몫, the Iris 근거 column of 갈래 고르기 and source marks
+// Maintenance notes that do not help write a prompt: the 이유 column of 끄는 고정 몫, the 근거 column of 갈래 고르기 and source marks
 // like (滤镜 #091), (神态 #048 #079) or (风格/01 #004). A bracket with Latin or Hangul text, such as (S2 전용), is not a source mark.
 const SOURCE_MARK = / ?\((?=[^()]*#)[\u4e00-\u9fff/\d#,~–\s-]+\)/g;
 // A mark that opens a longer bracket, "(滤镜 #061. 단서: …)" or "(KR 滤镜 #101. 쌍 1과 짝이다)": only the mark goes, the rest stays.
 const SOURCE_LEAD = /\((?:[A-Z]{2} )?(?:[\u4e00-\u9fff]+[/\d]* ?#\d[\d #~–]*(?:, )?)+\. /g;
-const DROP_COLUMNS = ["이유", "Iris 근거"];
+const DROP_COLUMNS = ["이유", "근거"];
 const dropMarks = (line) => line.replace(SOURCE_MARK, "").replace(SOURCE_LEAD, "(");
 export function slim(text) {
   let drop = false;

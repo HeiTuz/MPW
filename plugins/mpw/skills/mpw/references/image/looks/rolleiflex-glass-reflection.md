@@ -21,10 +21,10 @@
 | format | A·B는 1:1 정방형(6x6)이다. C는 3:4 세로(35mm)다 |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A Reflet de vitrine (기본) | 카페 창가, 쇼윈도, 유리에 비친, 이중 반사, 서점, 갤러리, 온실, 빵집, 향수 가게, 팔레 루아얄, 센강, 정사각, 6x6, 중형 필름, 흐린 낮, 하셀블라드 | 흐린 하늘 아래 정사각 프레임. 유리 안의 얼굴과 바깥 거리가 한 면에 투명하게 겹친다. camera 줄은 하나다: 기본은 `Rolleiflex 2.8F`이고 요청이 하셀블라드를 말하면 `Hasselblad 500C/M` 줄이 대신한다 | 滤镜 #061 #062 #063 #065 #067 #069 #071 #073, 风格 #021 #022 #026, 神态 #043 |
-| B Heure bleue | 황혼, 해 질 녘, 비 오는 밤, 빗방울 맺힌 창, 가로등, 실내 불빛, 비스트로, 와인, 낡은 거울, 포트라 800, 저녁, 비 오는 저녁 | 따뜻한 실내광과 푸른 저녁 거리. 물방울과 불빛이 얼굴 위에 겹친다. 같은 6x6 정방형. stock 줄은 하나로 `Kodak Portra 800`이고, 실내 램프·비 오는 밤 창가는 그 위에 `Vision3 500T-inspired grade` 색 줄이 더해진다(Iris 원문은 `Kodak Vision3 500T`이지만 6x6에는 쓸 수 있는 120 규격이 없어 시네 네거티브의 색을 연출 값으로 옮긴다) | 滤镜 #066 #070 #075, 神态 #049 |
+| B Heure bleue | 황혼, 해 질 녘, 비 오는 밤, 빗방울 맺힌 창, 가로등, 실내 불빛, 비스트로, 와인, 낡은 거울, 포트라 800, 저녁, 비 오는 저녁 | 따뜻한 실내광과 푸른 저녁 거리. 물방울과 불빛이 얼굴 위에 겹친다. 같은 6x6 정방형. stock 줄은 하나로 `Kodak Portra 800`이고, 실내 램프·비 오는 밤 창가는 그 위에 `Vision3 500T-inspired grade` 색 줄이 더해진다(원본은 `Kodak Vision3 500T`이지만 6x6에는 쓸 수 있는 120 규격이 없어 시네 네거티브의 색을 연출 값으로 옮긴다) | 滤镜 #066 #070 #075, 神态 #049 |
 | C Miroirs de rue | 백미러, 자동차 거울, 지하철 창, 유람선, 곡면 유리, 보석상 유리, 35mm, 라이카, 흑백, 3:4, 거리 | 곡면 거울과 움직이는 유리에 비친 얼굴. 35mm 레인지파인더와 3:4 세로 | 滤镜 #064 #068 #072 #074 |
 
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
@@ -32,7 +32,7 @@
 |---|---|---|
 | face-light | 모든 갈래에서 끈다. 얼굴 빛은 Light 줄이 정한다 | #061 #062의 흐린 하늘 확산광과 #066 #070의 실내 램프·거리 불빛은 방향이 제각각이라 위·옆 입체광 한 줄과 겹친다 |
 | face-clear | 켠다. 켬: `hair`의 `Coiffure effet saut du lit`·`French Bob`과 `bangs`의 `Frange rideau`(A·B·C 기본, 세트 S1·S3·S4). 다시 붙이지 않음: `hair-up`의 `Chignon bas`. 끔: 세트 S2·S5·S6. 끄는 경우에도 눈썹과 눈은 드러난다 | #061 #063 #067 #075의 八字刘海와 #064 #066의 흩어진 잔머리가 귀 뒤로 넘긴 머리 줄과 공존했다 |
-| base, lip | 카드 줄이 이긴다(base 줄은 기본 인물 공식과 겹치지 않는다) | #061 #066 #074에서 Iris 고정문의 浆果玫瑰唇妆와 프리셋 입술색(豆沙·酒红·深梅子)이 한 프롬프트에 둘 다 적혔다 |
+| base, lip | 카드 줄이 이긴다(base 줄은 기본 인물 공식과 겹치지 않는다) | #061 #066 #074에서 기본 고정문의 浆果玫瑰唇妆와 프리셋 입술색(豆沙·酒红·深梅子)이 한 프롬프트에 둘 다 적혔다 |
 | catchlight | 카드 줄이 이긴다 | 고정문의 清澈单点眼神光이 유리창의 이중 반사(#061)·빗물 다중 반사(#066)와 어긋난다 |
 | grain | 카드 줄이 이긴다 | 고정 줄의 고운 입자가 B의 증감 현상의 거친 입자(#066 #075)와 어긋난다 |
 | lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 렌즈 줄(쌍 1~12 어느 쌍이든 같다) — S1~S3: A의 Optics `Zeiss Planar 80mm f/2.8` 줄. S6: C의 Optics `Summicron 35mm f/2` 줄. S4·S5와 세트 없음: 갈래의 Optics `lens` 줄(A·B Zeiss Planar 80mm, C Summicron 35mm) | #061 등은 Planar 80mm와 `50mm黄金人像定焦镜头平视无畸变视角`를 한 프롬프트에 함께 적었고, 허리 높이 파인더의 낮은 시점은 눈높이 줄과 맞지 않는다. C도 Optics에 Summicron 35mm 줄이 있어 고정 몫 lens 줄을 같이 붙이면 렌즈 줄이 둘이 된다 |
@@ -178,7 +178,7 @@
 | B | grain | Pellicule poussée — Pushed film with stronger grain and harder contrast, where lamps glow and spill softly into the dark. |
 | B | bloom | Halation — Lamps and street lights bleed a faint red-orange glow around their edges through the wet glass. |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 카페 드 플로르 창가 (滤镜 #061) | A | 단서: 장소 카페 드 플로르 길가 큰 유리창, 유리에 비친 오스만 건물 / 소품 - / 시간대 흐린 낮 / 의상 줄무늬 상의 / Hair Coiffure effet saut du lit, 어깨 길이 짙은 갈색 머리가 약간 흐트러진다 + Frange rideau / Base Teint nu / Lip Beige rosé(`lip-satin` 줄, 물기 있는 천연 더스티 로즈색) / Outfit Marinière classique bretonne / Scene Café de Flore 길가 큰 유리창 안쪽에 앉는다, 유리에 Haussmannien 석조 건물·가로수·행인이 비친다 / Light Paris Overcast Light(5000K)가 안쪽 얼굴을 비춘다 / Optics Rolleiflex 2.8F, Zeiss Planar 80mm f/2.8, Kodak Portra 400, 6x6 Square Frame, 유리에 옅은 김 / Expression 창밖을 보는 사색, Regard dans le vague / Camera Reflets superposés |
@@ -212,5 +212,5 @@
 ## 출처
 Iris (noahvisualsx/Iris b83de4c, MIT, © 2026 noahvisuals): 法国/滤镜/04 #061–075, 风格/02 #021 #022 #026, 神态与微表情/05 #043 #049, 穿搭/01 #014, 拍照姿势/01 #001 #010. 낱말과 구성은 참고했고 문장은 MPW용으로 새로 썼다. 라이선스 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
 
-Iris 원문 값 기록(렌더링에는 쓰지 않는다):
-- S5 Optics: Iris 원본은 Contax RTS III와 Planar 50mm f/1.4, Kodak Vision3 500T, 3:4다. 이 카드의 B는 Rolleiflex 6x6 정방형으로 쓰고 6x6에는 Vision3 500T의 120 규격이 없어 그 색만 연출 값으로 옮긴다.
+원본 값 기록(렌더링에는 쓰지 않는다):
+- S5 Optics: 원본은 Contax RTS III와 Planar 50mm f/1.4, Kodak Vision3 500T, 3:4다. 이 카드의 B는 Rolleiflex 6x6 정방형으로 쓰고 6x6에는 Vision3 500T의 120 규격이 없어 그 색만 연출 값으로 옮긴다.

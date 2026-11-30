@@ -421,6 +421,31 @@ assert.deepEqual(partitionChunks(["one chunk"], 3), [1], "a single chunk lands i
     }
   }
 
+  // Per-bundle total UTF-8 byte ceiling regression gate covering every named bundle in BUNDLES.
+  const BUNDLE_BYTE_CEILINGS = {
+    "gpt-image-new": 16000,
+    "gpt-image-new-structured": 18000,
+    "gpt-image-portrait": 18000,
+    "gpt-image-edit": 21400,
+    "gpt-image-edit-structured": 18000,
+    "gpt-image-extract": 48000,
+    video: 22000,
+    delegation: 4000,
+    team: 14000,
+    map: 4000,
+    research: 7500,
+    extraction: 3000,
+    batch: 1500,
+    "text-model-adapt": 4000,
+    "image-prompt-conversion": 18000,
+    "image-other-engine": 20000,
+  };
+  assert.deepEqual(Object.keys(BUNDLE_BYTE_CEILINGS).sort(), Object.keys(BUNDLES).sort(), "BUNDLE_BYTE_CEILINGS covers every bundle");
+  for (const [name, ceiling] of Object.entries(BUNDLE_BYTE_CEILINGS)) {
+    const totalBytes = Buffer.byteLength(readTargets(BUNDLES[name]).text);
+    assert.ok(totalBytes <= ceiling, `bundle ${name} grew to ${totalBytes} bytes (ceiling ${ceiling})`);
+  }
+
   await runPool(cliTasks);
 
   assert.equal(wholeOut.status, 0, wholeOut.stderr);

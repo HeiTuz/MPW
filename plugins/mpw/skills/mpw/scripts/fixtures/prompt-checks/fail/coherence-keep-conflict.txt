@@ -1,0 +1,7 @@
+Edit the attached photo of a woman in a cafe.
+
+## Hair
+blonde bob — Change only her hair to a short platinum blonde bob.
+
+## Keep
+unchanged — Keep her face, her long dark brown hair, and the cafe background unchanged.

@@ -50,26 +50,11 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 클루리스 핑크 | 클루리스; Clueless; 클루리스 룩; 핑크 프레피 | KR | 사랑스러움; 봄; 디저트 카페; Y2K 계열 | Candy-pink and pastel coordinated sets with fluffy trims and small plaid accents, bright 1990s pop-preppy styling. | look |
 | 프렌치 빈티지 | 프렌치 코티지; French vintage | KR | 서정적; 봄여름; 시골 집; 빈티지 계열 | Tiny-floral pale-yellow cotton slip dress in a sunlit white-curtain room, softly faded like a vintage find. | look |
 | 街拍 | 스트릿 스냅; 스냅 사진; street snap | KR | 자연스러움; 낮; 거리; 스냅; 계열:스트릿; 아이폰 원본 셀카; 아이폰 셀카; iPhone native selfie | Candid street frame with the subject caught mid-step against a plain urban backdrop in available light. | look |
-| 白衬衫 | 화이트 셔츠; 흰 셔츠; white shirt; 白衬衫领口 | KR | 출근룩; 미니멀; 반사광; 턱선 | A white shirt collar reflects soft light up under the chin and sharpens the jaw line. | item |
-| 浅灰羊绒 | 카시미어 니트; 그레이 니트; cashmere knit; 灰色针织 | KR | 가을; 그레이; 니트; 차분함 | A pale grey cashmere sweater blends in a fine grey scale under cool, clean light. | item |
 | 트렌치코트 | 风衣; trench coat; 트렌치; 风衣领口 | KR | 이른 봄; 바람; 한강; 아우터 | A trench coat collar lifted slightly by a cold spring wind. | item |
 | 울 숄 | 羊毛披肩; wool shawl; 울 케이프; 粗羊毛 | KR | 겨울; 따뜻함; 거친 직물; 포근함; 서울 카페 웜톤; 서울 카페 웜톤 확산광; 웜톤 확산광; 首尔咖啡馆与居家暖调漫射 | Coarse beige wool pressed to the cheek against very smooth skin. | item |
-| 아이돌 무대의상 | 무대의상; 타가복; 打歌服; idol stage costume; K-POP 스테이지 | KR | 화려함; 사계절; 음악방송; 아이돌 계열 | Sparkling rhinestone-studded matching stage outfit with pleats and sequins flashing hard in bright backlit spotlights. | look |
 | Hipjiro Retro Nostalgia | 힙지로 레트로; 을지로 노스탤지어 | KR | 복고; 산업; 따뜻함; 노포; 서울 카페 웜톤; 서울 카페 웜톤 확산광; 웜톤 확산광; 首尔咖啡馆与居家暖调漫射 | Faded signage, worn enamel, mismatched metal stools and amber bulb light that makes every surface look aged and lived in. | look |
-| Samcheong Historical Blend | 삼청 히스토리컬 블렌드 | KR | 고즈넉; 절충; 가을; 전통 | Traditional tiled roofs next to modern glass cafes, with muted earth tones and a slow, unhurried quality of light. | look |
-| Futuristic Metallic Architecture | 퓨처리즘; 퓨처리스틱 메탈릭 | KR | 미래적; 은색; 차가움; 건축 | Brushed silver surfaces, smooth curved walls and cool blue-white light with sharp mirror-like highlights. | look |
-| Sunset Overlook Romantic | 선셋 오버룩; 노을 로맨틱 | KR | 로맨틱; 주황빛; 저녁; 전망 | Warm orange backlight, glowing hair edges and long soft shadows over a hazy city skyline. | look |
-| Hanok Cozy Fusion | 한옥 퓨전; 한옥 카페 퓨전 | KR | 아늑; 절충; 따뜻함; 목재 | Dark timber beams, modern glass counters and warm lantern light, creating a snug blend of old and new. | look |
 | Nordic Warm Wood | 노르딕 우드; 북유럽 원목; Scandinavian wood | KR | 따뜻함; 원목; 아늑; 북유럽; 서울 카페 웜톤; 서울 카페 웜톤 확산광; 웜톤 확산광; 首尔咖啡馆与居家暖调漫射 | Light birch and oak with oatmeal wool, soft matte surfaces and gentle even daylight. | look |
-| Speakeasy | 스피크이지; Low-Key Speakeasy; 로우키 스피크이지 | KR | 어두움; 밤; 은밀; 바 | Deep shadows, brass fittings and amber point lights with a hidden-bar mood and dark velvet and wood surfaces. | look |
-| Red Brick Loft | 레드브릭 로프트; 붉은벽돌 로프트 | KR | 벽돌; 따뜻함; 작업실 | Exposed red brick, wood beams and worn rugs lit warmly from a skylight above. | look |
-| Shipping Container Industrial | 컨테이너 인더스트리얼 | KR | 산업; 어두움; 금속 | Corrugated black steel, stenciled numbers and exposed bulbs with dull metal highlights. | look |
-| Hanok Courtyard Open Sky | 한옥 코트야드 | KR | 전통; 열린하늘; 고요 | Dark timber eaves framing a patch of sky, with pale gravel and clay-toned walls glowing under diffuse light. | look |
-| Botanical Greenhouse | 보타니컬 그린하우스; 보태니컬 | KR | 초록; 싱그러움; 식물 | Dense tropical foliage, damp air and green-filtered light, with linen and cotton in leaf tones. | look |
-| White Cube | 화이트 큐브; 화이트큐브 갤러리 | KR | 미니멀; 흰색; 전시; 고요 | Bare white walls, polished floors and precise spotlights, with all objects isolated in empty space. | look |
 | 앤티크 서재 | 앤티크 라이터 스터디; Antique Writer's Study; 고풍스러운 서재 | KR | 복고; 서재; 짙은 갈색; 서울 카페 웜톤; 서울 카페 웜톤 확산광; 웜톤 확산광; 首尔咖啡馆与居家暖调漫射 | Dark walnut, brass fittings and yellowed paper under a single warm desk lamp. | look |
-| Han River Golden Reed Grass | 한강 골든 리드 | KR | 가을; 황금빛; 저녁 | Golden-hour backlight, glowing seed heads and a warm amber-toned haze over water. | look |
-| 인생네컷 | 인생4컷; 네컷사진; photo booth; 人生四格 | KR | 복고; 스티커; 귀여움; 실내 | A flash-lit photo-booth strip with a flat solid-colored backdrop, direct front flash and four quick frames with white borders. | look |
 | 핫걸 클럽 룩 | 클럽 파티 룩; 辣妹; spicy girl; hot girl club look | KR | 클럽; 파티; 블랙; 미니; 대담한 | A night-out look of short black leather or lamé pieces, thigh-high boots and strong eyeliner, lit by colored club light. | look |
 | 아방가르드 컨셉 화보 | 아방가르드 화보; 先锋概念时尚画报摄影; avant-garde editorial | KR | 아방가르드; 화보; 컨셉; 패션; 실험적 | A fashion editorial look built on unusual silhouettes, strong graphic lines and stark, deliberate light. | look |
 | 여고생 | 여고생 룩; 女高; 女高中生; JK; 女子高生; 女高生 | KR | 여고생; 교복; 하교; 청춘; 학교; 아동·학생 | A schoolgirl look: pleated skirt, short-sleeve or blazer uniform, school socks and plain shoes, seen in school or street settings. | person-style |
@@ -170,7 +155,6 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 春光乍泄 | 춘광사설; Happy Together; 해피 투게더 | CN | 영화; 필름; 향수; 노을 | Yellowed nostalgic film color with burnt-gold highlights and brown shadows, cutting between saturated color and rough monochrome. | look |
 | 堕落天使 | 타락천사; 타락천사 감성; Fallen Angels | CN | 영화; 홍콩; 밤; 왜곡 | Ultra-wide lens close to faces, stretched edges, motion smear and high-contrast neon night color. | look |
 | 阿飞正传 | 아비정전; 아비정전 감성; Days of Being Wild | CN | 영화; 홍콩; 60년대; 녹색 | Muted green-tinted interiors, humid low light and 1960s Hong Kong styling with soft waved hair and slim tailored shapes. | look |
-| 王家卫 | 왕가위; 王家衛; Wong Kar-wai; Wong Kar Wai; 왕가위 감성; 왕가위 스타일; WKW look | CN | 홍콩; 영화; 감성; 네온 | Saturated neon and green-tinted light, slow-shutter motion smear and tight frames through doorways, with a lone still figure amid the blur. | person-style |
 | 传统彩画 | 채화; 선자채화; 전통 채색 문양; painted beams | CN | 궁궐; 채색; 청록; 금; 석양; 섬세 | Blue, green, red and gold mineral paint on beams that glows faintly in shadow with fine detail. | look |
 | 后工业 | 후기산업; post-industrial; 포스트 인더스트리얼 | CN | 산업; 콘크리트; 철; 거침 | Bare concrete, rusted steel and exposed pipes dominate, with raw surfaces catching hard light and leaving the shadows dense. | look |
 | 复古 | 복고; 레트로; vintage; retro | CN | 복고; 클래식; 따뜻한 톤; 저녁; 빈티지 | Period-styled garments in deep saturated colour with soft aged contrast and tailored shapes from past decades. | look |
@@ -189,13 +173,11 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 韩剧名场面 | 한드 명장면; K-드라마 감성; K-drama scene | KR, CN | 로맨틱; 겨울; 거리; 드라마; 한드 | A romantic K-drama frame with warm backlight, close two-person framing and soft cinematic colour. | look |
 | 首尔时装周 | 서울패션위크; Seoul Fashion Week street | KR, CN | 세련됨; 낮; 서울; 패션; 런웨이 스냅 | Sharp, confident street-style outfits caught outside fashion-week venues against plain urban backdrops. | look |
 | 高岭之花 | 고령지화; 손댈 수 없는 꽃; untouchable beauty | CN | 고고함; 차가움; 미술관; 사계절; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀 | Cool, untouchable elegance with a lifted chin, pale even styling and a distant gaze that keeps the viewer at arm's length. | look |
-| 晨曦竹雾 | 새벽 대숲 안개; bamboo morning mist; misty bamboo dawn | CN | 새벽; 안개; 대숲; 연녹; 신비 | Gold-green early light through thin bamboo mist, faint beams cutting the air and highlights softened to near white. | look |
 | 安藤忠雄 | 안도 다다오; Tadao Ando; 안도 건축; 안도 타다오; Ando | CN | 콘크리트; 건축; 빛; 미니멀; 차분; 건축가; 명상; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀 | Ando-style rooms pair smooth concrete planes with a single controlled opening so light and shadow form the main composition. | person-style |
 | 邬达克 | 우달크; 후다커; László Hudec; Hudec | CN | 상하이; 1930년대; 건축가; 장식주의 | Hudec's buildings show sharp brick and stone volumes with Art Deco ornament and strong vertical lines in warm tones. | person-style |
 | 让·努维尔 | 장 누벨; Jean Nouvel; 努维尔 | CN | 건축가; 반사; 프레임; 현대 | Nouvel-style interiors use mirrored and glazed surfaces that stretch the view and bring the outside light deep into the room. | person-style |
 | 矶崎新 | 이소자키 아라타; Arata Isozaki; Isozaki | CN | 건축가; 곡선; 석재; 전시 | Isozaki-style galleries use long sweeping curves in pale stone, with smooth surfaces guiding the eye along the walls. | person-style |
 | 隈研吾 | 구마 겐고; Kengo Kuma; Kuma; 隈研吾建筑; 隈研吾 풍 | CN | 건축가; 목재; 기와; 경량; 건축; 부드러운 선; 현대; 투명 | Kuma-style architecture uses fine repeated slats or hanging tiles so surfaces look lightweight and let broken light through. | person-style |
-| 徽派 | 휘파; Huizhou style; 徽州; 徽派建筑 | CN | 안후이; 흰 벽; 검은 기와; 목조 | White walls with stepped gable tops and dark grey roofs surround a courtyard with fine wood, brick and stone carving. | look |
 | 优雅抓拍 | 우아한 스냅샷; 자연스러운 캔디드 컷 | CN | 캔디드; 스냅; 우아함; 무연출 | A candid-looking frame caught mid-movement, with an elegant unposed moment and a soft off-camera glance. | look |
 | 名媛私语 | 사교계 속삭임 무드; 친밀한 대화 분위기 | CN | 분위기; 친밀감; 사교계; 스냅 | Two heads close together in a relaxed pose, a confidential-conversation mood with soft smiles. | look |
 | 순욕 | 纯欲; 청순 섹시; 청순 관능; pure desire; 純欲; 퓨어 앤 섹시; 순수한 관능; 纯欲风 | CN | 순욕; 청순; 발레코어; 분홍; 관능; 순수; 시네마틱; 글로우; 클로즈업 | A look pairing innocent pastel items such as ballet wraps and white tulle with a soft, slightly smoldering gaze and close dewy skin. | look |
@@ -266,10 +248,6 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | ゴスロリ | 고스로리; 고딕 로리타; gothic lolita; gosu rori; ゴシックロリータ | JP | 고딕; 클래식; 블랙; 인형 | Porcelain-doll gothic styling with black spiral-rolled hair under a lace headdress, a deathly pale matte base and a deep berry lip. | look |
 | Gothic & Lolita Bible | 고딕 앤 로리타 바이블; Gothic and Lolita Bible; 고스로리 바이블; GLB | JP | 고딕; 잡지; 로리타; 클래식 | The doll-like Gothic-Lolita magazine style of corseted dark romantic looks with ringlet hair. | brand |
 | 成人式 | 세이진시키; 성인식; coming of age day; seijin shiki; 成人式アップ | JP | 일본; 축제; 겨울; 기모노 | Festive formal styling in multi-layered braided updos dressed with dried flowers and gold ears of wheat, bright apricot makeup. | place |
-| 塩顔 | 시오가오; 솔트 페이스; salt face; salt girl cool | JP | 담백; 쿨; 미니멀; 도시 | A clean, understated look: minimal makeup, even skin, cool unsmiling expression and a slightly off-camera gaze. | look |
-| ペーソス | 페이소스; pathos; sunset melancholy | JP | 황혼; 쓸쓸함; 노을; 여운 | Low golden light, tired relaxed face and a faint closed-mouth smile. | look |
-| 浴衣 | 유카타; yukata; summer kimono | JP | 여름; 축제; 전통; 저녁 | A light cotton summer kimono tied with a sash, loose sleeves and a crisp printed pattern. | look |
-| 古着 | 후루기; 구제; 빈티지 고착; Shimokitazawa Vintage; Vintage; 古着风; ふるぎ | JP | 빈티지; 중고; 믹스; 캐주얼; 가을 | Secondhand style: slightly faded knits, worn denim and leather in mixed decades, with pilling and worn edges that show age. | look |
 | 透け感 | 스케감; 시스루; sheer; Translucent Minimal; Translucent Salt; 透明感 | JP | 여름; 투명감; 린넨; 시폰; 가벼움 | Fabrics thin enough to show the faint outline of a layer or limb behind them while staying matte, never wet-looking. | look |
 | 日規定番 | 日本規定; 정석 교복 규격; 일본 규정 길이; regulation school spec; standard Japanese school spec | JP | 교복; 규정; 정석; 길이; 학교; 아동·학생 | Conventional school-spec pieces in standard lengths and colours: navy, black and white socks and uniform items with a neat, uniform look. | look |
 | 英伦学院 | ブリティッシュ学院風; 영국 학원룩; 브리티시 스쿨; British collegiate look | JP | 영국풍; 학원룩; 트래드; 블레이저; 체크; 아동·학생 | Preppy British school look: dark blazer, plaid pleated skirt, knee socks and tasselled loafers. | look |
@@ -360,7 +338,6 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Quiet Luxury | 콰이어트 럭셔리; 콰이어트럭셔리; 조용한 럭셔리; stealth wealth; 스텔스 웰스; クワイエットラグジュアリー; Parisian Quiet Luxury; 파리지앵 콰이어트 럭셔리 | US | 절제; 고급; 무로고; 뉴트럴 | Logo-free cashmere, fine wool and silk in camel, cream and charcoal, with precise tailoring and a soft fabric sheen that reads as expensive. | look |
 | Country Club | 컨트리클럽; 컨트리 클럽; 컨트리클럽 룩; 컨트리클럽룩; country club aesthetic; country club core; 컨트리클럽 코어; Country Club Preppy; 컨트리클럽 프레피 | US | 프레피; 여름; 스포티; 고급 | Crisp white and pastel sportswear, pleated tennis skirts, polos and cable knits with a tailored, sun-bright clubhouse polish. | look |
 | Tennis Core | 테니스코어; 테니스 코어; 테니스룩; 테니스 룩; tenniscore | US | 스포티; 여름; 프레피; 흰색 | White pleated skirts or dresses with fitted polos, knit wristbands and clean white sneakers, the crisp fabric bright in hard sun. | look |
-| Hamptons | 햄튼스; 햄튼; 햄튼 룩; 햄튼 스타일; Hamptons style; Hamptons Chic; 햄튼 시크; Hamptons Oceanfront Luxe; 햄튼스 오션프런트 | US | 여름; 해안; 프레피; 흰색 | Cream linen, white trousers and a sweater slung over the shoulders, crisp pale fabric glowing in bright seaside light. | look |
 | Nautical | 노티컬; 마린룩; 마린 룩; 네이비 마린룩; nautical style; Nautical Yachting Chic; 노티컬 요팅 시크; Newport Maritime Luxe; 뉴포트 마리타임 럭스 | US | 네이비; 해안; 클래식; 여름 | Navy and white stripes, double-breasted blazers with gold buttons and crisp ivory trousers with a polished yacht-club finish. | look |
 | Equestrian | 이퀘스트리언; 승마룩; 승마 룩; 승마 프레피; equestrian style; 승마풍 프레피; Equestrian Americana; 이퀘스트리언 아메리카나; Equestrian Chic; 이퀘스트리언 시크 | US | 승마; 클래식; 트위드; 가을 | Tweed riding jackets with nipped waists, tall leather boots and cream breeches or chinos in warm brown and olive. | look |
 | Après-ski | 아프레스키; 애프터 스키; 스키 리조트 룩; Aspen chic; 애스펜 시크 | US | 겨울; 스키 리조트; 포근함; 고급 | Shearling, fleece, chunky knits and snow boots in cream and brown, the plush textures catching bright snow-reflected light. | look |
@@ -460,7 +437,6 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | NYC minimalist | New York minimalist; 뉴욕 미니멀; 뉴욕 미니멀리즘; 소호 미니멀; SoHo minimalist; 소호 미니멀리스트 | US | 미니멀; 도시; 정제; 맨해튼; 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰 | Clean black-on-black tailoring in a bare city setting, with no pattern or ornament drawing the eye. | look |
 | NYC Street Style | New York street style; Manhattan street; 뉴욕 스트리트; 뉴욕 거리 스타일; 맨해튼 룩 | US | 도시; 출근; 스타일; 거리; 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰 | Tailored coats, sunglasses and quick walking in crisp daylight between stone buildings. | look |
 | Outdoor Fitness Grit | 아웃도어 피트니스; 야외 운동 룩 | US | 운동; 땀; 아침 | Flushed skin with real sweat sheen, tied-back hair and compact technical sportswear in dull colors. | look |
-| Pacific Northwest | 퍼시픽 노스웨스트; 태평양 북서부룩; PNW; pnw style; Pacific Northwest Moody; 퍼시픽 노스웨스트 무디 | US | 흐림; 비; 숲; 아웃도어; 가을 | A water-repellent parka in light khaki with leggings, under grey overcast light and wet green foliage. | look |
 | Pacific Northwest Hipster | 퍼시픽 노스웨스트 힙스터; PNW 힙스터 | US | 인디; 비; 서점 | Waxed jackets, wool beanies and well-read paperbacks in cozy dim light. | look |
 | Paparazzi Candid | 파파라치 스타일; 파파라치 캔디드; 狗仔抓拍; Paparazzi; Celebrity Snapshot; Paparazzi Realism; 파파라치 리얼리즘 | US | 스냅; 야간; 플래시; 연예인; 千禧CCD直闪; 밀레니엄 CCD 직광 플래시 | A candid mid-stride look at the lens, caught off guard by a flash with a casual, composed cool. | look |
 | Parisian Chic Infused Americana | 파리지앵 아메리카나; 캘리포니아 파리지앵 | US | 카페; 브런치; 오전 | Buttery croissants on marble café tables, striped awnings and relaxed tailoring beside California palms. | look |
@@ -500,46 +476,28 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Naomi Campbell | 나오미 캠벨; 나오미 캠벨 스타일; Naomi Campbell 90s | US | 90년대; 슈퍼모델; 런웨이; 브론즈; 글램 | 1990s runway-supermodel styling with a full, sculpted blowout, contoured bronze-toned makeup and confident high-fashion lighting. | person-style |
 | Bella Hadid Y2K | 벨라 하디드; 벨라 하디드 Y2K; 벨라 하디드 스타일; Bella Hadid Y2K chic | US | Y2K; 슈퍼모델; 사이버; 패션위크; 미니멀 | Y2K-inspired model styling with sleek pulled-back hair, frosty makeup and a futuristic runway feel. | person-style |
 | Britney 2000s Pop | 브리트니; 2000s 팝; 브리트니 스피어스 스타일; Britney 2000s; 2000s pop star | US | 2000년대; 팝; Y2K; 글리터; 무대 | Late-1990s and 2000s pop-stage styling with glossy straight or high-tied hair, shimmering makeup and bright stage lighting. | person-style |
-| Americana Radiance | 아메리카나 래디언스; Genuine Joy; 미국식 환한 무드; Sunny Girl; California Pop; 캘리포니아 팝 | US | 밝음; 활기; 낮; 미국; 명랑 | Open, high-energy joy that reads in the whole face: bright eyes, lifted cheeks, warm daylight color on the cheeks under direct sun. | look |
 | Coachella Sass | 코첼라 새스; Festival Rocker; 페스티벌 록커; Rock-and-Roll Rebellious; 록앤롤 반항 | US | 페스티벌; 록; 반항; 여름; 장난 | Festival-field rebel attitude: playful dare in the eyes, dusty afternoon sun, loose messy hair. | look |
 | Speakeasy Noir | 스피크이지 누아르; Speakeasy Glamour; 스피크이지; Cocktail Glass Shielding Lips; Modern Noir | US | 밤; 바; 누아르; 글래머; 실내 | Dim bar with warm tungsten pools, a glass held in front of the lips and eyes lit from below. | look |
-| Athleisure Morning Run | 애슬레저 모닝런; 晨跑中途稍歇; Morning Run Respite; Crisp Vitality; Morning Discipline | US | 아침; 운동; 클린; 야외; 활기 | Pausing after a run, breathing visibly in cool morning air, flushed cheeks and a focused clear gaze. | look |
 | Princess Diana | 다이애나비 룩; 다이애나 룩; 다이애나 스포티; Princess Di; Diana style | US | 90년대; 스포티; 스웻셔츠; 바이크 쇼츠; 캐주얼 | A 1990s off-duty sporty look of an oversized crewneck sweatshirt over black bike shorts with white sneakers. | person-style |
 | Hailey Bieber | 헤일리 비버 룩; 헤일리 스타일; 헤일리 비버; hailey bieber style | US | 모델 데일리; 미니멀; 꾸안꾸; 스트리트; 2020년대 | An oversized poplin shirt or blazer with short tailored shorts, slim sunglasses and sleek minimal accessories. | person-style |
 | Kendall Jenner | 켄달 제너 룩; 켄달 스타일; 켄달 제너; kendall jenner style | US | 모델 데일리; 테일러링; 스트리트; 시크; 초콜릿 브라운 | A chocolate-brown oversized blazer over a white tank and straight jeans in a clean, understated model-off-duty look. | person-style |
-| Erewhon | 에레원; Erewhon Tonic Bar; 에레원 토닉바 | US | 웰니스; 아침; LA; 스무디 | A bright organic market juice bar with pale stone counters, cold-pressed glass bottles and kale stacked in clean rows. | brand |
-| Malibu Coastline Modern | 말리부 코스트라인 모던; 말리부 모던 | US | 해변; 모던; 아침; 캘리포니아 | Clean-lined white house on a cliff, raw linen and glass, soft pacific dawn light on pale decking. | look |
-| Rooftop Luxe | 루프탑 럭스; 루프탑 럭셔리 | US | 럭셔리; 수영장; 새벽; 도시 | An infinity-edge pool at the lip of a high rooftop, a city skyline in cool blue haze and glittering water. | look |
-| Mountain Sunrise Zen | 마운틴 선라이즈 젠; 산 일출 명상 | US | 요가; 새벽; 산; 명상 | A quiet figure silhouetted on a ridge with a pale peach sky and cool fog filling the lower valley. | look |
-| South Bay Coastal | 사우스베이 코스탈; 맨해튼 비치 | US | 해변; 맨발; 아침 | Wet pale sand, low foam lines and soft lilac-blue early light with a long empty horizon. | look |
 | Spanish Colonial Revival | 스패니시 콜로니얼 리바이벌; 스페니시 콜로니얼; 스패니시 리바이벌 | US | 지중해; 정원; 오전; 산타바바라 | White plaster walls, red clay roof tiles, wrought-iron and a citrus tree casting hard-edged sun shadows on a tiled patio. | look |
 | American Riviera | 아메리칸 리비에라; 산타바바라 리비에라 | US | 해안; 지중해; 오전 | Sun-bleached stucco, terracotta and deep blue sky over a calm coastline. | look |
 | Century City Modernism | 센추리 시티 모더니즘; 센추리 시티 | US | 모던; 유리; 스파; 낮 | Steel-framed glass walls, planted terraces and shimmering water in bright, cool light. | look |
 | Palm Springs Modernism | 팜스프링스 모더니즘; 팜 스프링스 모던 | US | 휴양; 복고; 수영장; 파스텔 | Flat-roof houses, breeze-block screens, a still turquoise pool and strong sun under dry mountains. | look |
-| Montana Big Sky | 몬태나 빅스카이; 빅 스카이 | US | 목장; 카우보이; 서부; 낮 | Huge cloud-filled sky over rolling grassland with a rider and horse small in the frame. | look |
-| Navajo Sandstone | 나바호 샌드스톤; 나바호 사암 | US | 사암; 사막; 곡선 | Smooth swirling red-orange rock with sculpted curves and warm bounce light. | look |
 | Pueblo Revival | 푸에블로 리바이벌; 푸에블로 리바이벌 모던 | US | 토담; 남서부; 따뜻한; 산타페 | Rounded adobe walls in ochre, wood beam ends and turquoise doors under strong dry sun. | look |
 | Collegiate Gothic | 콜리지에이트 고딕; 대학 고딕 | US | 대학; 석조; 안개; 가을 | Pointed stone arches, leaded windows and ivy on grey masonry in cool, soft light. | look |
 | Beaux-Arts | 보자르; 보자르 양식; Beaux-Arts Grandeur | US | 클래식; 웅장; 금장 | Carved stone, marble stairs, gilded detail and high painted ceilings in warm, glittering light. | look |
-| Private Social Club | 프라이빗 소셜 클럽; 프라이빗 클럽 | US | 클래식; 가죽; 서재; 밤 | Dark wood shelves, buttoned leather chairs and low amber lamps in a hushed room. | look |
 | Edwardian High Tea | 에드워디안 하이티; 하이티; Afternoon Tea | US | 티타임; 오후; 클래식 | Tiered stands, porcelain cups and white-gloved ease under a glittering chandelier. | look |
 | Hollywood Regency | 할리우드 리젠시; 핑크 팰리스 | US | 호텔; 열대; 복고; 핑크 | Glossy pink walls, banana-leaf wallpaper and white trim with a glamorous tropical sheen. | look |
-| Industrial Waterfront | 인더스트리얼 워터프론트; 워터프런트 인더스트리얼 | US | 항구; 벽돌; 낮 | Brick warehouses, steel girders and the river edge in clear cold light. | look |
-| Detroit Industrial Ruins | 디트로이트 폐허; 러스트 벨트; Rust Belt | US | 폐허; 녹; 콘크리트 | A rusted, cracked factory interior with peeling paint, weeds and shafts of grey light. | look |
-| Bushwick Street Art | 부시윅 스트리트 아트; 부시윅 스트리트아트 | US | 그래피티; 힙스터; 낮 | Layered bright spray murals behind the subject, loose vintage clothes and daytime city light. | look |
 | Piet Oudolf | 피트 오두프; 피에트 우돌프 | US | 정원; 식물; 가을 | A loose naturalistic planting of tall grasses and seedheads in soft, painterly colors. | person-style |
 | Windy City Heritage | 윈디 시티; 시카고 헤리티지 | US | 시카고; 강철; 겨울 | Dark steel, grey stone and cold wind-whipped light along an industrial street. | look |
 | Richardsonian Romanesque | 리처드슨 로마네스크; 로마네스크 리바이벌 | US | 건축; 벽돌; 아치 | Massive round stone arches and rough-cut brick in dark, rain-darkened tones. | look |
 | Colonial Craftsmanship | 콜로니얼 크래프트; 식민지 공예 | US | 수공; 가죽; 공방 | Hand-stitched leather, hammered iron and worn wooden benches in warm lamp light. | look |
 | Bob Dylan | 밥 딜런; 밥 딜런 룩 | US | 포크; 60년대; 음악 | 1960s folk look: rumpled jacket, sunglasses, tousled hair and a black-and-white street photo feel. | person-style |
-| Chelsea Industrial | 첼시 인더스트리얼; 첼시 갤러리 | US | 갤러리; 철강; 뉴욕 | Raw steel, concrete and a cage-like freight elevator in cool contrasty light. | look |
-| Converted Warehouse | 컨버티드 웨어하우스; 창고 개조 | US | 로프트; 벽돌; 조용한 | Tall arched windows, exposed brick and sparse expensive furniture in even soft light. | look |
-| Miami Beach Art Deco | 마이애미 비치 아르데코; 마이애미 아르데코; Art Deco Miami | US | 파스텔; 네온; 열대; 복고 | Pastel-painted curved facades with neon trim and sharp-edged geometric ornament. | look |
-| Wynwood Street Art | 윈우드 스트리트 아트; 윈우드 팝아트 | US | 팝아트; 그래피티; 색채 | A backdrop of loud overlapping murals in neon colors behind the subject. | look |
 | Addison Mizner | 애디슨 미즈너; 애디슨 미즈너 건축 | US | 건축; 지중해; 열대 | Mediterranean Revival arches, carved stone, tile roofs and shaded courtyards. | person-style |
 | Morris Lapidus | 모리스 라피더스; 모리스 래피더스 | US | 건축; 마이애미; 곡선; 복고 | Curving white forms, bowties, holes in walls and playful mid-century glamour. | person-style |
 | Buckminster Fuller | 버크민스터 풀러; 벅민스터 풀러; Fuller Dome | US | 돔; 건축; 모던 | A lightweight triangulated geodesic dome casting a mesh of shadows. | person-style |
-| Coquina | 코키나; 코키나 석재 | US | 석재; 역사; 요새 | Pale rough shell-stone walls full of small bright fossil flecks. | look |
 | Gulf Coast Serenity | 걸프 코스트 세레니티; 걸프 코스트 | US | 명상; 일몰; 해변 | Pastel pink and blue dusk over a flat calm sea with a quiet figure on the sand. | look |
 | Bowtie Motif | 보타이 모티프; 보우타이 모티프 | US | 건축; 복고; 마이애미 | A curving, symmetric bowtie shape repeated in floor and ceiling pattern, glossy and playful. | look |
 | California Golden Hour | 加州 골든아워; 加州黄金时刻; 加州落日; 캘리포니아 골든아워; 캘리 골든아워; Cali golden hour; 캘리포니아 낙조 | US | 加州 골든아워; 캘리포니아 골든아워; California golden hour; 포트라; 역광; 낙조; 해안 | Low Pacific sun behind the figure, gold-edged hair, warm haze, sun-warmed skin and loose natural movement in the wind. | look |
@@ -668,11 +626,6 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Winter Parisian Casual | 겨울 파리지앵 캐주얼; 윈터 파리지앵; 겨울 파리 룩 | FR | 겨울; 캐주얼; 좌안; 코지 | A shearling jacket over a heavy striped knit with suede boots and a wool scarf, breath visible in the cold. | look |
 | Winter Parisian Opulence | 겨울 파리지앵 오펄런스; 겨울 풍요 룩; 플라뇌르 겨울 | FR | 겨울; 좌안; 초콜릿; 플라뇌르 | Big chocolate tweed coats over cashmere jumpers and check trousers with wool scarves. | look |
 | Camus | 카뮈; 알베르 카뮈; Camusian | FR | 부조리; 센강; 우울; 실존; 파리 소프트 그레이; 巴黎午后柔灰漫射; Lumière grise de Paris; Photographie humaniste; 휴머니스트 사진; Tri-X; 트라이엑스; 柯达Tri-X; 흑백 인문 사진 | Muted grey-blue wet streets, a rain-soaked trench coat and a calm, wry resignation in the framing. | person-style |
-| Nymphéas | 님페아; 모네 수련; Monet water lilies; 모네 수련 색감 | FR | 인상주의; 몽환; 봄; 예술 | Soft blurred colour like Monet's water lily paintings, with violet, grey and green mixing at the edges and no hard outline. | person-style |
-| Café littéraire | literary cafe; 문학 카페; 카페 리테레르; 책 읽는 카페 | FR | 지적; 카페; 독서; 파리 | A reading-café mood with an open book beside a small cup, quiet posture and soft grey window light on the pages. | look |
-| Chambre bohème | bohemian bedroom; 보헤미안 방; bohemian room | FR | 실내; 보헤미안; 따뜻함; 마루 | A cozy bedroom corner with vintage rugs, books and an instrument on the floor in warm light. | look |
-| Odalisque | 오달리스크; reclining odalisque | FR | 눕기; 빈티지; 회화; 나른함 | A reclined pose with one elbow bent, head in hand and hips turned, as in classical paintings. | look |
-| haussmannien | haussmann; 오스만; 오스만 양식; haussmannian | FR | 파리; 건축; 크림색; 실내 | Cream limestone facades, wrought iron balconies, tall windows and herringbone floors. | look |
 | Coquetterie | 코케트리; 프렌치 코케트리; French Coquetry; 애교 있는 파리지엔 | FR | 파리; 애교; 리본; 로맨틱; 스타일 | A playful French styling mood built from small bows, dots and neat details, charming rather than flashy. | look |
 | Preppy Rive Gauche | 프레피 좌안; 좌안 프레피; left bank preppy; 리브고슈 프레피 | FR | 프레피; 학생룩; 리브고슈; 파리; 스타일; 아동·학생 | A Left Bank preppy look of knit vest, oxford shirt, pleated skirt and loafers. | look |
 | Baiser écarlate | 스칼렛 키스; 붉은 입맞춤; scarlet kiss; 금기의 로맨스 | FR | 붉은색; 디테일; 로맨틱; 백심; 스타일 | A restrained styling mood where a thin scarlet seam is only visible when the legs move or cross. | look |

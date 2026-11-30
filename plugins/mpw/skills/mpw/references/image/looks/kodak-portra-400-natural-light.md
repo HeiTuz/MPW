@@ -20,7 +20,7 @@
 | figure | 한 사람이 빛 속에서 멈추거나 천천히 움직인다. 고개를 빛 쪽이나 렌즈 쪽으로 돌린다. 정면 증명사진 자세 없음. 모든 인물은 성인 |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A City Daylight Candid (기본) | 거리, 인도, 카페 야외 좌석, 소호, 웨스트할리우드, 흰 셔츠, 청바지, 블레이저, 운동 후, 아이스커피, 열린 그늘, 흐린 날, 워킹, street, sidewalk, 길거리, 스냅, 낮, 산책 | 열린 그늘과 흐린 하늘, 인도 반사가 얼굴을 채우는 낮 스냅. 흰 천의 하이라이트가 날아가지 않는다 | 滤镜 05 #072 #073 #076 #078, 拍照姿势 02 #022 #030 |
 | B Window Light Morning | 창가, 아침, 맨해튼 로프트, 침실, 아파트, 시어 커튼, 블라인드, 흰 잠옷, 실크 슬립, window light, 근접 실내, 방, 집 | 창 하나가 만드는 부드러운 빛과 흰 천이 있는 느린 오전. 고요하고 낮은 대비 | 滤镜 05 #071 #079 |
@@ -30,14 +30,14 @@
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
-| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | Iris 꼬리의 위·옆 입체광이 #073의 아래서 올라오는 인도 반사, #079의 블라인드 줄무늬, #085의 청·금 이중 색온도와 부딪혔다 |
+| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | 기본 꼬리의 위·옆 입체광이 #073의 아래서 올라오는 인도 반사, #079의 블라인드 줄무늬, #085의 청·금 이중 색온도와 부딪혔다 |
 | face-clear | D의 `hair` 줄(`Windblown Hair`)과 쌍 12의 Pose(`Windblown Hair`)를 쓸 때 끈다(쌍 12의 Camera 줄만 빌린 경우는 켠다). D의 `hair-curl`·세트 S6과 A·B·C는 켠다. A의 `hair-short`는 헤어 줄이 이미 귀 뒤로 넘겼으니 face-clear 줄을 다시 붙이지 않는다 | `Windblown Hair`와 쌍 12는 바람에 날린 가닥이 볼과 이마를 가로지르는 것이 #083 #084의 특징이고 눈과 눈썹은 열린 채라 face-clear의 `tucked behind one ear`와 부딪힌다. 곱슬(`hair-curl`)은 어깨에서 흔들릴 뿐 얼굴을 가로지르지 않는다 |
-| base, blush | 카드 줄이 이긴다. 전부 `Skin Tint`와 `Peach Blush`, A의 운동 장면만 `Post-Workout Flush` | #072의 땀 광택과 #083의 거의 맨 피부가 Iris 고정 메이크업문과 겹쳤다 |
+| base, blush | 카드 줄이 이긴다. 전부 `Skin Tint`와 `Peach Blush`, A의 운동 장면만 `Post-Workout Flush` | #072의 땀 광택과 #083의 거의 맨 피부가 기본 고정 메이크업문과 겹쳤다 |
 | lip | D에서 카드 줄(`ChapStick`)이 이긴다. A·B·C는 켠다 | #083은 맨 입술에 가까운데 고정문은 과즙 젤리 입술을 얹었다 |
-| grain | 카드의 `Fine Portra Grain` 줄이 이긴다 | Iris 꼬리가 35mm와 6x7 중형(#071 #073 #075 #081 #083 #084 #085)에 같은 입자 문구를 넣었다 |
+| grain | 카드의 `Fine Portra Grain` 줄이 이긴다 | 기본 꼬리가 35mm와 6x7 중형(#071 #073 #075 #081 #083 #084 #085)에 같은 입자 문구를 넣었다 |
 | lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 렌즈 줄 — 세트: 세트 렌즈를 Optics 렌즈 줄 하나에 쓴다. S1 Planar 80mm f/2·S2 Planar 80mm f/2.8·S5 Mamiya N 80mm f/4·S6 Takumar 105mm f/2.4는 `lens-medium`, S4 Summicron 35mm f/2는 `lens-wide`, S3 Sonnar 38mm f/2.8은 카드에 줄이 없어 그 렌즈 이름으로 한 줄. 세트+쌍 1: Camera `telephoto compression`에서 `with a long lens`를 빼고 거리와 층쌓임만. 세트 없음+쌍 1: Camera `telephoto compression`. 그 밖(쌍 2~12): 본체와 마운트가 맞는 갈래 Optics 렌즈 줄 하나 — A Leica M6 + `Summicron 50mm f/2` 또는 `Summicron 35mm f/2`, B Contax 645 + `Zeiss Planar 80mm f/2`, C Mamiya 7 II + `Mamiya N 80mm f/4` 또는 Leica M6 + `Summicron 35mm f/2`, D Pentax 67 + `SMC Takumar 105mm f/2.4` 또는 Rolleiflex 2.8F + `Zeiss Planar 80mm f/2.8`. | #076(38mm) #077 #078 #082(35mm)에 50mm 무왜곡 꼬리가 같이 있어 렌즈가 둘이었다. 렌즈 줄의 출처를 쌍마다 정한다 |
 | framing | 켠다. 범위 — 쌍 10·11·12: 쌍 Camera가 말한 범위. 쌍 1·3·5·6·8·9: 머리부터 발끝. 그 밖 쌍: 중심 층(고정 몫). | 나머지 쌍은 범위를 말하지 않고 Pose가 허리 위에서 보인다 |
-| ratio | 켠다. 6x6·6x7 바디(D의 `Rolleiflex 2.8F`·`Pentax 67`, S2의 Hasselblad 500C/M)도 이 카드는 3:4 세로 프린트로 쓴다. | 쌍은 비율을 정하지 않는다. Iris 원본이 6x6 바디(#084)에도 3:4를 걸었다 |
+| ratio | 켠다. 6x6·6x7 바디(D의 `Rolleiflex 2.8F`·`Pentax 67`, S2의 Hasselblad 500C/M)도 이 카드는 3:4 세로 프린트로 쓴다. | 쌍은 비율을 정하지 않는다. 원본이 6x6 바디(#084)에도 3:4를 걸었다 |
 
 ## Hair and makeup
 **하나만 고르는 슬롯:** `hair`·`hair-short`·`hair-loose`·`hair-tied`·`hair-curl`(머리 모양 후보, 머리는 한 줄이다), `blush`·`blush-sport`(운동 직후 장면은 `blush-sport`, 그 밖은 `blush`)
@@ -184,7 +184,7 @@ S6(블루아워)는 `style-look` 줄 대신 D의 `style-look-dusk` 줄을 쓰고
 | D | gradation-rollei | Fine Tonal Steps — Fine tonal steps run from the skin into the brightest areas of the frame. |
 | D | cast-p67 | Takumar — A faint warm cast from the vintage lens glass lies over the strong subject separation of the shallow focus. |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 
 묶음 끝의 `쌍` 값이 있는 세트는 그 번호의 쌍하고만 짝이고 같은 갈래의 다른 쌍 Pose를 붙이지 않는다.
 

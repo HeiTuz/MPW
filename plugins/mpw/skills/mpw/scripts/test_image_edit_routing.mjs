@@ -42,7 +42,7 @@ const brief = (id) => {
 for (const name of ['gpt-image-edit', 'gpt-image-edit-structured']) {
   const result = readTargets(BUNDLES[name]);
   assert.equal(result.error, undefined, name);
-  for (const required of [brief('1'), brief('8'), edit]) assert.ok(result.text.includes(required), `${name} drops a common/edit section`);
+  for (const required of [brief('8'), edit]) assert.ok(result.text.includes(required), `${name} drops an edit section`);
   for (const absent of [brief('3'), brief('4'), brief('10'), generation]) assert.ok(!result.text.includes(absent), `${name} loads a generation-only section`);
   assert.doesNotMatch(result.text, /Create a vertical editorial fashion photo|\*\*구조 선택 —/);
   assert.equal(result.text.includes(section('3.4')), name.endsWith('-structured'), `${name} purpose-specific routing`);
@@ -50,7 +50,7 @@ for (const name of ['gpt-image-edit', 'gpt-image-edit-structured']) {
 for (const name of ['gpt-image-new', 'gpt-image-new-structured']) {
   const result = readTargets(BUNDLES[name]);
   assert.equal(result.error, undefined, name);
-  for (const required of [brief('3'), brief('토큰 찾기'), brief('문장 쓰는 법')]) assert.ok(result.text.includes(required), `${name} drops a generation section`);
+  assert.ok(result.text.includes('4-매크로 지도') && result.text.includes('find_tokens.mjs'), `${name} carries compact generation contract`);
   assert.ok(!result.text.includes(brief('룩 카드')), `${name} reads the look-card subsection only when a card is called`);
   assert.ok(!result.text.includes(brief('8')), `${name} loads the edit-only section`);
   assert.ok(!result.text.includes(section('3.2.4')), `${name} loads the noise detail section`);

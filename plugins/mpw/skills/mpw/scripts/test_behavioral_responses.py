@@ -261,6 +261,61 @@ class BehavioralResponseCheckerTests(unittest.TestCase):
                 self.assertEqual(2, self.run_checker(valid_case, [], reviews=review).returncode)
 
 
+    def test_prompt_check_runs_automatically_and_fails_on_blocking_errors(self):
+        cases = [{
+            "id": "img-bad",
+            "format": {"kind": "code_blocks", "count": 1},
+            "prompt_check": {"engine": "gpt-image"},
+        }, {
+            "id": "img-ok",
+            "format": {"kind": "code_blocks", "count": 1},
+            "prompt_check": {"engine": "gpt-image"},
+        }]
+        bad_prompt = "```text\nA portrait photo.\n\n## Person\n25-year-old model.\n\n## Finish\n8K raw photo.\n```"
+        ok_prompt = "```text\nA quiet studio photograph of a blue ceramic mug on a white table.\n```"
+        result = self.run_checker(
+            cases,
+            [{"id": "img-bad", "response": bad_prompt}, {"id": "img-ok", "response": ok_prompt}],
+            via_subprocess=True,
+        )
+        self.assertEqual(1, result.returncode, result.stderr)
+        report = self.report(result)
+        self.assertEqual("failed", report["results"][0]["status"])
+        self.assertIn("syntax/forbidden-heading", report["results"][0]["prompt_check"]["error_codes"])
+        self.assertEqual("needs_review", report["results"][1]["status"])
+        self.assertEqual(0, report["results"][1]["prompt_check"]["error_count"])
+        self.assertEqual(2, report["prompt_check_summary"]["blocks_checked"])
+        self.assertEqual(1, report["prompt_check_summary"]["blocks_with_errors"])
+
+    def test_auto_pass_forbidden_regex_and_per_block_preserved_strings(self):
+        cases = [
+            {"id": "det-pass", "expected": "exact text", "format": {"kind": "plain"}, "auto_pass": True},
+            {"id": "regex-fail", "forbidden_regex": ["#[0-9a-fA-F]{6}\\b"]},
+            {"id": "block-copy", "format": {"kind": "code_blocks", "count": 2}, "per_block_preserved_strings": ["REST"]},
+        ]
+        responses = [
+            {"id": "det-pass", "response": "exact text\n"},
+            {"id": "regex-fail", "response": "Background color #AABBCC"},
+            {"id": "block-copy", "response": "```text\nREST REST\n```\n```text\nno label here\n```"},
+        ]
+        result = self.run_checker(cases, responses)
+        self.assertEqual(1, result.returncode)
+        report = self.report(result)
+        self.assertEqual("passed", report["results"][0]["status"])
+        self.assertTrue(report["results"][0].get("auto_passed"))
+        self.assertEqual("failed", report["results"][1]["status"])
+        self.assertEqual("failed", report["results"][2]["status"])
+
+    def test_invalid_prompt_check_and_regex_are_input_errors(self):
+        for bad_case in (
+            [{"id": "a", "prompt_check": {"engine": "bogus"}}],
+            [{"id": "a", "prompt_check": {"unknown": 1}}],
+            [{"id": "a", "forbidden_regex": ["[unclosed"]}],
+            [{"id": "a", "auto_pass": "yes"}],
+        ):
+            with self.subTest(bad_case=bad_case):
+                self.assertEqual(2, self.run_checker(bad_case, []).returncode)
+
     def test_committed_case_files_load_under_current_schema(self):
         relatives = (
             Path("scripts/fixtures/behavioral/cases.json"),

@@ -68,6 +68,21 @@ export const CODE_REGISTRY = Object.freeze({
   manifestEmpty: { code: "manifest/empty", severity: { native: "error", assembled: "error" }, intent: "Require a nonblank manifest row." },
   missingField: { code: "manifest/missing-field", severity: { native: "error", assembled: "error" }, intent: "Require a nonblank id and selected text field." },
   duplicateId: { code: "manifest/duplicate-id", severity: { native: "error", assembled: "error" }, intent: "Reject only later occurrences of a trimmed id." },
+  forbiddenHeading: { code: "syntax/forbidden-heading", severity: { native: "error", assembled: "error" }, intent: "Reject catch-all or forbidden GPT Image headings such as ## Person, ## Quality, or ## Negative." },
+  layerOrder: { code: "syntax/layer-order", severity: { native: "error", assembled: "error" }, intent: "Require ## Identity Reference first and ## Finish last in non-edit layered prompts." },
+  missingLayer: { code: "syntax/missing-layer", severity: { native: "warning", assembled: "warning" }, intent: "Flag missing ## Finish or core portrait layers in full layered prompts." },
+  commaTagDump: { code: "syntax/comma-tag-dump", severity: { native: "warning", assembled: "warning" }, intent: "Flag bare comma-separated tag dumps without natural sentences or layers." },
+  localPath: { code: "syntax/local-path", severity: { native: "error", assembled: "error" }, intent: "Reject local filesystem paths embedded inside image prompts." },
+  identityLeak: { code: "portrait/identity-leak", severity: { native: "warning", assembled: "warning" }, intent: "Flag age, body-ratio formulas, innate facial geometry, or natural complexion written outside ## Identity Reference, and female-only ratio tokens on male subjects." },
+  minorSafety: { code: "portrait/minor-safety", severity: { native: "error", assembled: "error" }, intent: "Reject sensual/glamour vocabulary, adult beautification ratios, or adult age contradictions combined with minor/student cues, and underage invented ages." },
+  keepConflict: { code: "coherence/keep-conflict", severity: { native: "error", assembled: "error" }, intent: "Reject edit prompts where ## Keep locks a slot that the edit section modifies." },
+  keepMissing: { code: "coherence/keep-missing", severity: { native: "warning", assembled: "warning" }, intent: "Flag layered attached-photo edit prompts missing a ## Keep section." },
+  editHex: { code: "coherence/edit-hex", severity: { native: "warning", assembled: "warning" }, intent: "Flag HEX color codes paired with named colors inside edit prompts." },
+  textBanConflict: { code: "copy/text-ban-conflict", severity: { native: "error", assembled: "error" }, intent: "Reject prompts combining quoted rendered text or signage with a blanket text-ban phrase." },
+  qualityTagNative: { code: "phrasing/quality-tag-native", severity: { native: "warning", assembled: null }, intent: "Flag generic quality tags placed outside ## Finish in layered native prompts." },
+  finishConflict: { code: "coherence/finish-conflict", severity: { native: "warning", assembled: "warning" }, intent: "Flag Finish medium/resolution mismatches, light facts leaked into Finish, or avoided Korean CG phrasing." },
+  finishAntiCg: { code: "coherence/finish-anti-cg", severity: { native: "error", assembled: "error" }, intent: "Reject anti-illustration/anti-CGI Finish lines that contradict a non-photo opener." },
+  opticsContract: { code: "coherence/optics-contract", severity: { native: "warning", assembled: "warning" }, intent: "Flag dual grain/noise, Kelvin numbers in Light/Optics, multi-frame collages, cross-engine lever bleed, mirror selfie subject-relative left/right, or Soul beauty tokens." },
 });
 
 const BANNED_MJ_FLAGS = ["no", "ar", "p", "stylize", "v", "sref", "seed"];
@@ -1496,6 +1511,321 @@ function inspectPortrait(result, instruction) {
   if (shine.length >= 4 && !PORTRAIT_MATTE_RE.test(instruction)) emit(result, CODE_REGISTRY.glow, `${shine.length} distinct shine terms trigger a review heuristic, not a prediction of image failure.`, { hint: "Check whether finishes conflict on the same area. Preserve requested sheen, color, texture and partial-edit scope; do not automatically add matte regions or remove gloss terms." });
 }
 
+const CONTRACT_CANONICAL_SET = new Set([
+  "identity reference", "hair and makeup", "expression", "outfit", "legwear",
+  "props and nails", "pose", "style", "scene", "light", "optics", "camera", "finish",
+]);
+const CONTRACT_FORBIDDEN_HEADINGS = new Set([
+  "person", "subject details", "details", "quality", "style notes",
+  "constraints", "negative", "negative prompt", "notes", "meta",
+]);
+
+function contractParseSections(text) {
+  const lines = text.split(/\r?\n/u);
+  const sections = [];
+  let cur = { name: "", norm: "", lines: [] };
+  for (const line of lines) {
+    const m = /^##[ \t]+(.+?)[ \t]*#*[ \t]*$/u.exec(line);
+    if (m) {
+      if (cur.name || cur.lines.length) sections.push(cur);
+      const name = m[1].trim();
+      cur = { name, norm: name.toLowerCase().replace(/\s+/gu, " "), lines: [] };
+    } else {
+      cur.lines.push(line);
+    }
+  }
+  if (cur.name || cur.lines.length) sections.push(cur);
+  return sections;
+}
+
+const stripQuotedSpans = (text) => text.replace(/"[^"\n]+"|'[^'\n]+'|“[^”\n]+”|‘[^’\n]+’|「[^」\n]+」|『[^』\n]+』/gu, " ");
+
+function inspectDocumentContracts(result, text, instruction) {
+  const engine = result.engine;
+  const profile = result.profile;
+  const sections = contractParseSections(text);
+  const headed = sections.filter((s) => s.name);
+  const hasKeep = headed.some((s) => s.norm === "keep");
+  const isEditPrompt = hasKeep || /^\s*Edit the attached (?:photo|image)/iu.test(text);
+  const recognized = headed.filter((s) => CONTRACT_CANONICAL_SET.has(s.norm));
+  const idSec = headed.find((s) => s.norm === "identity reference");
+  const finishSec = headed.find((s) => s.norm === "finish");
+  const nonIdText = sections.filter((s) => s.norm !== "identity reference").map((s) => s.lines.join("\n")).join("\n");
+  const nonFinishText = sections.filter((s) => s.norm !== "finish").map((s) => s.lines.join("\n")).join("\n");
+  const cleanAll = stripQuotedSpans(text);
+
+  // Local filesystem path leak (all engines)
+  if (/(?:\/Users\/|\/home\/|C:\\Users\\|\bfile:\/\/)/iu.test(text)) {
+    emit(result, CODE_REGISTRY.localPath, "Local filesystem path embedded in prompt.", {
+      hint: "Attach the image or refer to it by role/attachment instead of a local filesystem path (image-brief.md §8).",
+    });
+  }
+
+  // Minor / student safety invariants (all engines)
+  const minorRe = /\b(?:child|children|kid|toddler|elementary school|middle school|high school(?:er)?|schoolgirl|schoolboy|teenager|minor|underage)\b|여고생|남고생|고등학생|중학생|초등학생|어린이|아동|미성년|학생(?=\s|,|\.|이|의|을|은|는|$)|女子高生|小学生|中学生|高校生/iu;
+  const sensualRe = /\b(?:sensual|seductive|sexy|sexual|erotic|boudoir|lingerie|garter|cleavage|sultry|provocative|alluring|topless|nude|pin-up)\b|관능|섹시|란제리|가터|純欲|纯欲|절대영역|絶対領域|性感|诱惑|色気/iu;
+  if (minorRe.test(cleanAll)) {
+    if (sensualRe.test(cleanAll)) {
+      emit(result, CODE_REGISTRY.minorSafety, "Sensual or glamour vocabulary combined with a minor/student subject.", {
+        hint: "Remove sensual/glamour wording from child or student prompts (image-brief.md §5/§6).",
+      });
+    } else if (/8등신|直角肩|天鹅颈/u.test(cleanAll)) {
+      emit(result, CODE_REGISTRY.minorSafety, "Adult beautification ratio (8등신/直角肩/天鹅颈) applied to a minor/student subject.", {
+        hint: "Disable adult proportion and beautification lines for child/student subjects (fixed-lines.md).",
+      });
+    } else if (
+      /\b(?:in (?:her|his|their) (?:early |mid[- ]?|late )?(?:twenties|thirties)|2\d-year-old)\b|20대/iu.test(cleanAll) &&
+      /\b(?:child|toddler|elementary|middle school|high school(?:er)?|schoolgirl|schoolboy|minor)\b|초등학생|중학생|고등학생|여고생|남고생|아동|어린이/iu.test(cleanAll)
+    ) {
+      emit(result, CODE_REGISTRY.minorSafety, "Adult age (20s) contradicts minor cue on the same subject.", {
+        hint: "Do not attach an adult numeric age to a minor/schoolchild cue (image-brief.md §5).",
+      });
+    }
+  }
+  if (idSec && /\b(?:1[0-9]|[1-9])-year-old\b/iu.test(idSec.lines.join("\n")) && /East Asian (?:woman|man)/iu.test(idSec.lines.join("\n"))) {
+    emit(result, CODE_REGISTRY.minorSafety, "Underage numeric age (<20) used in invented ## Identity Reference.", {
+      hint: "Invented adult personas must be 20 or older; use 'a child'/'a student' without adult formula for minors (image-brief.md §5).",
+    });
+  }
+
+  // Quoted copy vs blanket text ban (all engines)
+  const hasQuotedCopy = /"[^"\n]{2,}"|“[^”\n]{2,}”|「[^」\n]{2,}」/u.test(text);
+  const blanketTextBanRe = /\b(?:no\s+(?:on-screen\s+)?(?:text|lettering|letters|typography|words|signs|signage|writing)\b(?!\s+(?:other|else|outside|except|beyond|anywhere\s+else))|no\s+readable\s+(?:lettering|text|words|signs?)|text[- ]free|unlettered|plain\s+and\s+unlettered|zero\s+text)\b|글자\s*금지|문자\s*금지|글자\s*없이|텍스트\s*없음|--no\s+[^-\n]*\btext\b/iu;
+  if (hasQuotedCopy && blanketTextBanRe.test(cleanAll)) {
+    emit(result, CODE_REGISTRY.textBanConflict, "Quoted rendered text/signage conflicts with a blanket text-ban phrase.", {
+      hint: "Replace the blanket text ban with a scoped guard such as 'no extra text' or remove the quoted signage (image-brief.md §6).",
+    });
+  }
+
+  // Non-GPT native engine syntax parity (placeholders, weights, section signs)
+  if (profile === "native" && engine !== "gpt-image") {
+    if (/\{\{[^}]+\}\}|\[(?:INSERT|TODO|TBD|PLACEHOLDER|YOUR[_ ][^\]]+|SUBJECT\d*)\]/iu.test(cleanAll)) {
+      emit(result, CODE_REGISTRY.placeholder, `Unresolved placeholder in ${engine} prompt.`, {
+        hint: "Replace every placeholder token with concrete visual text before delivery.",
+      });
+    }
+    if (/\([^()\n]{2,40}:\d+(?:\.\d+)?\)/u.test(cleanAll)) {
+      emit(result, CODE_REGISTRY.weight, `Numeric emphasis weight notation in ${engine} prompt.`, {
+        hint: "Replace numeric weight syntax with plain visual emphasis.",
+      });
+    }
+    if (/§\s*\d+/u.test(cleanAll)) {
+      emit(result, CODE_REGISTRY.sectionSign, `Document section reference (§) leaked into ${engine} prompt.`, {
+        hint: "Remove internal document section references (§) from prompt text.",
+      });
+    }
+  }
+
+  if (engine === "gpt-image") {
+    // Forbidden catch-all headings
+    for (const s of headed) {
+      if (CONTRACT_FORBIDDEN_HEADINGS.has(s.norm)) {
+        emit(result, CODE_REGISTRY.forbiddenHeading, `Forbidden heading "## ${s.name}".`, {
+          hint: "Replace catch-all headings with canonical layer names (Identity Reference, Hair and makeup, Expression, Pose, Outfit, Scene, Light, Optics, Camera, Finish).",
+        });
+      }
+    }
+    // Layer ordering
+    if (!isEditPrompt && recognized.length >= 2) {
+      const firstIdx = headed.findIndex((s) => s.norm === "identity reference");
+      if (firstIdx > 0) {
+        emit(result, CODE_REGISTRY.layerOrder, `## Identity Reference must be the first layer (found at position ${firstIdx + 1}).`, {
+          hint: "Move ## Identity Reference to the first heading right after the opening line (image-brief.md §5).",
+        });
+      }
+      const finIdx = headed.findIndex((s) => s.norm === "finish");
+      if (finIdx !== -1 && finIdx < headed.length - 1) {
+        emit(result, CODE_REGISTRY.layerOrder, `## Finish must be the last layer (found at position ${finIdx + 1}/${headed.length}).`, {
+          hint: "Move ## Finish to the final layer of the prompt (image-brief.md §3).",
+        });
+      }
+    }
+    // Missing required layers on full layered prompts
+    if (!isEditPrompt) {
+      const names = new Set(headed.map((s) => s.norm));
+      const isFullNonPerson = headed.length >= 4 && names.has("light") && names.has("camera");
+      if ((headed.length >= 5 || isFullNonPerson) && !names.has("finish") && (recognized.length >= 3 || isFullNonPerson)) {
+        emit(result, CODE_REGISTRY.missingLayer, "Full layered photo prompt is missing ## Finish.", {
+          hint: "Add ## Finish as the final layer for photograph prompts (omit only for illustration/3D).",
+        });
+      }
+      if (idSec && recognized.length >= 4) {
+        const missing = ["light", "camera", "pose", "scene", "optics", "expression"].filter((r) => !names.has(r));
+        if (missing.length) {
+          emit(result, CODE_REGISTRY.missingLayer, `Portrait prompt is missing core layer(s): ${missing.join(", ")}.`, {
+            hint: "Include all core portrait layers so lighting, framing, pose, expression, scene, and optics stay explicit.",
+          });
+        }
+      }
+      const hasPersonLayers = names.has("hair and makeup") && names.has("expression") && names.has("pose");
+      const isMultiSubject = /\b(?:two|three|couple|friends|group|together|people|passengers|riders|figures|pedestrians|crowd)\b|두\s*사람|커플|둘이|여러\s*명/iu.test(sections[0]?.lines.join(" ") ?? "");
+      if (!idSec && hasPersonLayers && !isMultiSubject && recognized.length >= 5) {
+        emit(result, CODE_REGISTRY.missingLayer, "Single-person layered prompt is missing ## Identity Reference.", {
+          hint: "Add ## Identity Reference as the first layer for single-person portraits (image-brief.md §5).",
+        });
+      }
+    }
+    // Identity leakage outside ## Identity Reference
+    if (idSec) {
+      const nonIdClean = stripQuotedSpans(nonIdText);
+      const idBody = idSec.lines.join("\n");
+      const leaks = [];
+      if (/\b(?:in (?:her|his|their) (?:early |mid[- ]?|late )?(?:teens|twenties|thirties|forties|fifties)|\d{2}-year-old|aged?\s+\d{2})\b|(?:20대|30대|10대)\s*(?:초반|중반|후반)?|\b\d{2}세\b/iu.test(nonIdClean)) {
+        leaks.push("age");
+      }
+      const ratioClean = nonIdClean.replace(/^天鹅颈松弛\s*—/gmu, "");
+      if (/8등신|구등신|9등신|小头|直角肩|天鹅颈|\b(?:eight-head\s+proportions|8-head\s+proportions|head-to-body\s+ratio|small\s+head\s+and\s+slender\s+neck)\b/iu.test(ratioClean)) {
+        leaks.push("body-ratio");
+      }
+      if (/小脸|오똑한\s*콧대|날렵한\s*턱선|\b(?:almond[- ]shaped eyes|oval face|v-shaped jaw|high (?:slender )?nose bridge|delicate facial features)\b/iu.test(nonIdClean)) {
+        leaks.push("facial-geometry");
+      }
+      const hasRefKeep = /(?:keep|preserve|retain|match).{0,30}(?:skin\s*tone|complexion|피부\s*톤)|attached\s+image|reference\s+photo/iu.test(idBody);
+      if (hasRefKeep && /\b(?:ivory|porcelain|fair|pale|olive|tan|tanned|bronze|ebony|milky|snowy)(?:\s+(?:ivory|fair|pale|warm|cool|olive))?\s+(?:complexion|skin\s*tone|skin|tone\s+along\s+the\s+shins)\b|맑고\s*흰\s*피부|하얀\s*피부|구릿빛\s*피부|白皙皮肤/iu.test(nonIdClean)) {
+        leaks.push("natural-complexion");
+      }
+      if (/\b(?:man|male|he is|his own)\b|남성|남자/iu.test(idBody) && /直角肩|天鹅颈/u.test(idBody)) {
+        leaks.push("male-female-ratio-tokens");
+      }
+      if (leaks.length) {
+        emit(result, CODE_REGISTRY.identityLeak, `Identity attributes leaked or mismatched (${leaks.join(", ")}).`, {
+          hint: "Keep age, natural skin tone, innate facial geometry, and body-ratio formulas exclusively inside ## Identity Reference; never use 直角肩/天鹅颈 on men.",
+        });
+      }
+    }
+    // Edit mode & ## Keep contracts
+    if (isEditPrompt) {
+      const keepSec = headed.find((s) => s.norm === "keep");
+      if (!keepSec && /^\s*Edit the attached (?:photo|image)/iu.test(text) && headed.length >= 1) {
+        emit(result, CODE_REGISTRY.keepMissing, "Layered edit prompt is missing ## Keep.", {
+          hint: "Add a ## Keep layer naming what must remain unchanged from the attached photo (image-brief.md §8).",
+        });
+      }
+      if (keepSec) {
+        const keepText = keepSec.lines.join("\n").toLowerCase();
+        const editText = sections.filter((s) => s.norm !== "keep").map((s) => `## ${s.name}\n${s.lines.join("\n")}`).join("\n").toLowerCase();
+        const SLOT_CHECKS = [
+          { slot: "upholstery/fabric", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:upholstery|sofa fabric)\b/u, editRe: /(?:^##\s*sofa fabric\b|change\s+(?:only\s+)?the\s+sofa\s+upholstery)/mu },
+          { slot: "background", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:background|backdrop|setting)\b/u, editRe: /(?:^##\s*background\b|(?:replace|change|swap|turn)\s+(?:the\s+)?(?:background|backdrop)\s+(?:to|into|with))/mu },
+          { slot: "lighting", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:window light|light(?:ing)?|shadows?)\b/u, editRe: /(?:^##\s*light(?:ing)?\b|(?:replace|change|switch)\s+(?:the\s+)?(?:room\s+)?light(?:ing)?\s+(?:with|to|into))/mu },
+          { slot: "hair", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\bhair(?:style| color)?\b/u, editRe: /(?:^##\s*hair\b|(?:replace|change|dye|cut)\s+(?:only\s+)?(?:her|his|their|the)?\s*hair\s+(?:to|into))/mu },
+          { slot: "coat/outfit", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:coat(?:'s)?\s+(?:color|buttons|cut)|trench coat|outfit)\b|\b(?:coat|outfit)\b[^\n.;]{0,50}\b(?:unchanged|identical|from image \d)\b/u, editRe: /(?:replace\s+the\s+(?:coat|outfit)\s+with|change\s+(?:only\s+)?the\s+(?:coat|outfit)\s+to)/mu },
+        ];
+        for (const sc of SLOT_CHECKS) {
+          if (sc.keepRe.test(keepText) && sc.editRe.test(editText)) {
+            emit(result, CODE_REGISTRY.keepConflict, `## Keep locks "${sc.slot}" while the edit section modifies it.`, {
+              hint: "Remove the modified slot from ## Keep so preservation and edit instructions do not contradict (image-brief.md §8).",
+            });
+          }
+        }
+        if (/#[0-9a-f]{6}\b/iu.test(text) && /\b(?:rust|beige|gray|grey|blue|red|green|black|white|brown|ivory|navy|olive|cream|crimson|coral|teal|pink|yellow|purple|orange)\b/iu.test(text)) {
+          emit(result, CODE_REGISTRY.editHex, "HEX color code paired with a named color in an edit prompt.", {
+            hint: "Use the requested color name without appending an unrequested HEX code (image-brief.md §8).",
+          });
+        }
+      }
+    } else {
+      // Bare comma-separated tag dump check (GPT Image non-edit)
+      const hasDump = text.split(/\r?\n/u).some((ln) => {
+        if (ln.startsWith("## ") || ln.includes(" — ")) return false;
+        const parts = ln.split(",").map((p) => p.trim()).filter(Boolean);
+        const shortParts = parts.filter((p) => p.split(/\s+/u).length <= 3);
+        return parts.length >= 8 && shortParts.length / parts.length >= 0.75 && !/[.!?]/u.test(ln);
+      });
+      if (hasDump) {
+        emit(result, CODE_REGISTRY.commaTagDump, "Comma-separated tag dump line detected instead of natural visual sentences.", {
+          hint: "Rewrite tag lists into 'token — English visual sentence' lines (image-brief.md §1).",
+        });
+      }
+    }
+    // Quality tags outside ## Finish in layered native prompts
+    if (profile === "native") {
+      const outsideFin = stripQuotedSpans(nonFinishText).replace(/\([A-Z0-9]+:\d+\)/gu, " ");
+      const shouldCheckQ = headed.length >= 2 || /\b(?:8k|masterpiece|best quality|trending on artstation)\b/iu.test(outsideFin);
+      const qm = shouldCheckQ ? outsideFin.match(/\b(?:8k|4k|uhd|masterpiece|ultra[- ]?detailed|hyper[- ]?realistic|best quality|award[- ]winning|trending on artstation)\b/iu) : null;
+      if (qm) {
+        emit(result, CODE_REGISTRY.qualityTagNative, `Generic quality tag (${qm[0]}) placed outside ## Finish.`, {
+          hint: "Keep 8K only in the ## Finish realism line and replace generic quality tags with observable visual detail (image-brief.md §4/§9).",
+        });
+      }
+    }
+    // Cross-engine lever bleed into GPT Image
+    if (/\b(?:soul_id|Primary\s+rule\s*\(when\s+an\s+image\s+is\s+attached\))\b/iu.test(cleanAll)) {
+      emit(result, CODE_REGISTRY.opticsContract, "Non-GPT-Image engine lever leaked into a GPT Image prompt.", {
+        hint: "Use GPT Image's ## Identity Reference instead of Seedream/Soul-specific levers.",
+      });
+    }
+  }
+
+  // Finish conflicts (GPT Image & Seedream)
+  if (finishSec) {
+    const finText = finishSec.lines.join("\n");
+    const lowResMediumRe = /\b(?:ccd|compact digital|disposable[- ]camera|camcorder|vhs|16mm|handycam|dv cam|toy camera|polaroid)\b|コンデジ|写ルンです|일회용|캠코더/iu;
+    if (lowResMediumRe.test(nonFinishText) && /\b8k\b|\bindividual\s+pores\b|\bfine\s+pores\b/iu.test(finText) && !/\bno\s+(?:individual\s+)?pores\b|\bshows?\s+no\s+pores\b/iu.test(finText)) {
+      emit(result, CODE_REGISTRY.finishConflict, "High-resolution 8K/pores ## Finish conflicts with a low-resolution medium.", {
+        hint: "Replace the 8K/pores line with the native resolution Finish line for CCD/16mm/camcorder/disposable media (fixed-lines.md).",
+      });
+    }
+    if (/^\s*(?:an?\s+)?(?:[\w-]+\s+){0,4}(?:anime|cel[- ]shaded|illustration|2d\s+illustration|3d\s+render|cgi|watercolor|oil\s+painting|comic|manga)\b/iu.test(text) &&
+        /\b(?:never\s+an?\s+illustration|not\s+an?\s+(?:illustration|anime|3d\s+render|cgi))\b/iu.test(finText)) {
+      emit(result, CODE_REGISTRY.finishAntiCg, "Anti-illustration/anti-CGI ## Finish contradicts a non-photo opener.", {
+        hint: "Omit the anti-CG line (and photo ## Finish) when the requested medium is illustration, anime, or 3D.",
+      });
+    }
+    if (/삼차원|컴퓨터\s*그래픽/u.test(finText)) {
+      emit(result, CODE_REGISTRY.finishConflict, "Korean '삼차원'/'컴퓨터 그래픽' used in ## Finish.", {
+        hint: "Use '3D' and 'CG' instead of '삼차원'/'컴퓨터 그래픽' in Korean Finish lines (fixed-lines.md).",
+      });
+    }
+    if (/\b(?:backlight|rim light|side light|key light|window light|golden hour sun|cast shadows?)\b|역광|측광|그림자/iu.test(finText)) {
+      emit(result, CODE_REGISTRY.finishConflict, "Lighting direction or shadow fact leaked into ## Finish.", {
+        hint: "Move lighting facts into ## Light; keep ## Finish strictly to medium, resolution, and anti-CG.",
+      });
+    }
+  }
+  if (engine === "seedream" && /\b(?:camcorder|vhs|handycam|dv\s+tape|low-res|disposable)\b/iu.test(cleanAll) && /\b(?:visible\s+pores|individual\s+pores|real\s+skin\s+pores)\b/iu.test(cleanAll)) {
+    emit(result, CODE_REGISTRY.finishConflict, "Seedream low-resolution camcorder/VHS prompt requests fine skin pores.", {
+      hint: "Remove skin-pore detail when matching a low-resolution camcorder/VHS medium.",
+    });
+  }
+
+  // Optical / framing coherence checks
+  const loText = sections.filter((s) => ["light", "optics"].includes(s.norm)).map((s) => s.lines.join("\n")).join("\n");
+  if (/\b[2-9]\d{3}K\b/u.test(loText)) {
+    emit(result, CODE_REGISTRY.opticsContract, "Raw Kelvin number (e.g. 3200K/5600K) in ## Light/## Optics.", {
+      hint: "Describe the visible color temperature cast instead of inventing a Kelvin measurement.",
+    });
+  }
+  const optText = sections.filter((s) => ["optics", "finish"].includes(s.norm)).map((s) => s.lines.join("\n")).join("\n");
+  if (/\b(?:film\s+grain|35mm\s+grain)\b|필름\s*입자|胶片颗粒/iu.test(optText) && /\b(?:digital\s+noise|ccd\s+noise|iso\s+noise)\b|디지털\s*노이즈|デジタルノイズ/iu.test(optText)) {
+    emit(result, CODE_REGISTRY.opticsContract, "Both analog film grain and digital sensor noise specified in the same prompt.", {
+      hint: "Pick a single medium grain/noise mechanism matching the chosen camera.",
+    });
+  }
+  const cleanNoColorNight = cleanAll.replace(/\bmidnight[- ]blue\b|\bnight[- ]blooming\b/giu, " ");
+  if (/\b(?:midnight|late night|nighttime|at night|3am)\b|심야|한밤중/iu.test(cleanNoColorNight) && /\b(?:overcast daylight|bright daylight)\b/iu.test(cleanNoColorNight)) {
+    emit(result, CODE_REGISTRY.dayNight, "Night time cue conflicts with daylight lighting.", {
+      hint: "Align scene time of day and lighting source so night scenes do not call for daylight.",
+    });
+  }
+  if (engine === "soul" && /\b(?:flawless\s+skin|porcelain\s+skin|glass\s+skin|airbrushed\s+skin)\b/iu.test(cleanAll)) {
+    emit(result, CODE_REGISTRY.opticsContract, "Soul 2 prompt uses plastic-skin beauty token.", {
+      hint: "Describe natural skin texture and matte/satin light response instead of plastic beauty tokens.",
+    });
+  }
+  if (/\b(?:2x2\s+grid|split[- ]screen|four[- ]panel|triptych|collage\s+of\s+four|multi[- ]panel\s+collage|four\s+distinct\s+panels)\b/iu.test(cleanAll) &&
+      !/\b(?:reference\s+sheet|character\s+sheet|contact\s+sheet|3-panel|turnaround)\b/iu.test(cleanAll)) {
+    emit(result, CODE_REGISTRY.opticsContract, "Multi-frame grid, split-screen, or collage requested in a single-shot prompt.", {
+      hint: "Keep one frame per prompt unless explicitly authoring a reference/character sheet.",
+    });
+  }
+  if (/\bmirror\s+selfie\b|거울\s*셀카|ミラーセルフィー/iu.test(cleanAll) && /\b(?:her|his)\s+(?:left|right)\s+(?:hand|cheek|eye|shoulder|ear)\b/iu.test(cleanAll)) {
+    emit(result, CODE_REGISTRY.opticsContract, "Subject-relative left/right used inside a mirror selfie.", {
+      hint: "Use viewer/frame coordinates ('frame left'/'frame right') in mirror selfies (image-brief.md §12.1).",
+    });
+  }
+}
+
 export function checkText(input, options = {}) {
   const result = textResult(options);
   const text = input.startsWith("\uFEFF") ? input.slice(1) : input;
@@ -1520,9 +1850,10 @@ export function checkText(input, options = {}) {
   const mixBody = result.engine === "seedream" ? instruction.replace(/^##[^\S\r\n]+[^\r\n]+$/gmu, "") : instruction;
   if (options.sourceText !== undefined) inspectDropped(result, mixBody, options.sourceText);
   if (result.profile === "native" && result.engine !== "gpt-image") {
-    // Other engines run inspectCoherence (which calls inspectEngine for the engine-levers.md §5 "do not write" cells) and inspectEngineMix; the GPT Image layer, copy and syntax checks are skipped, and the engine's own syntax is outside this checker.
+    // Other engines run inspectCoherence, inspectEngineMix, and engine-agnostic document contracts (syntax placeholders/weights, safety, copy-ban conflicts).
     inspectCoherence(result, text, instruction);
     inspectEngineMix(result, mixBody);
+    inspectDocumentContracts(result, text, instruction);
     return result;
   }
   if (result.profile === "assembled" && result.engine === "midjourney") {
@@ -1544,6 +1875,7 @@ export function checkText(input, options = {}) {
   inspectNoise(result, instruction);
   inspectSkinRepeat(result, instruction);
   inspectCoherence(result, text, instruction);
+  inspectDocumentContracts(result, text, instruction);
   if (result.engine === "gpt-image") inspectMix(result, instruction);
   if (result.profile === "assembled") inspectPortrait(result, instruction);
   return result;

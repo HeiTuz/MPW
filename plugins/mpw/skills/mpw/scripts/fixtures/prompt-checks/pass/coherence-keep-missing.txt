@@ -1,0 +1,4 @@
+Edit the attached photo of a living room.
+
+## Sofa fabric
+corduroy — Change only the sofa upholstery to rust corduroy.

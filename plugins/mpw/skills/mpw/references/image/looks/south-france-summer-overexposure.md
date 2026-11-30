@@ -16,11 +16,11 @@
 | light-key | 직사 태양 하나. 흰 석회암·바다·흰 천이 되튀겨 그림자를 채운다. 플래시·인공 조명 없음. 얼굴 빛은 서로 대신하는 세 경로 가운데 하나만 쓴다: 노출된 직사광(`Plein soleil`), 닫힌 덧창을 지난 빛줄기(B 덧창 방, `face-light-beam`), 올리브 잎을 지난 얼룩빛(C 올리브 숲, `face-light-dapple`). 뒤의 둘을 고르면 `Plein soleil`을 쓰지 않고, 덧창 방에서는 B의 `Lumière réfléchie`(그늘도 검어지지 않는다는 보강 문장)도 쓰지 않는다 |
 | palette | 금빛 노랑, 오커, 석회암 흰색, 지중해 코발트와 터키옥, 올리브 회녹. 그림자는 옅은 라벤더 회색. 네온·차가운 흐린 날 회청색 없음(`Kodak Ektachrome E100`을 고르면 짙은 포화와 깊은 그림자) |
 | grain | 고운 네거티브 입자가 화면 전체에, 그림자에서 조금 더. `Kodak Ektachrome E100`을 고르면(슬라이드 세트 S2 포함) 입자가 거의 안 보인다 |
-| lens | 35~50mm 표준 렌즈, 얼굴 비례 자연(카메라 높이는 쌍이 정한다). 환경 광각(28mm)은 A 갑판 장면만, 6x6 정방형은 C 일부만. 심도는 인물 면이 또렷하고 먼 배경만 부드러운 얕은~중간 정도다(Iris 원문은 모든 프리셋에 얕은 심도 문구가 있는데 정오 직사광에서는 조리개를 조여 쓴 그림이 자연스럽다) |
+| lens | 35~50mm 표준 렌즈, 얼굴 비례 자연(카메라 높이는 쌍이 정한다). 환경 광각(28mm)은 A 갑판 장면만, 6x6 정방형은 C 일부만. 심도는 인물 면이 또렷하고 먼 배경만 부드러운 얕은~중간 정도다(원본은 모든 프리셋에 얕은 심도 문구가 있는데 정오 직사광에서는 조리개를 조여 쓴 그림이 자연스럽다) |
 | figure | 한 사람이 햇빛 속에서 쉬거나 느리게 걷는다. 바람이 머리카락과 천을 한 방향으로 날린다. 눈은 해를 향해 가늘게 뜨거나 렌즈·먼 곳을 본다. 정면 증명사진 자세 없음 |
 
 ## 갈래 고르기
-| 갈래 | 요청에 이 말이 있으면 | 성격 | Iris 근거 |
+| 갈래 | 요청에 이 말이 있으면 | 성격 | 근거 |
 |---|---|---|---|
 | A Côte d'Azur (기본) | 니스, 칸, 천사의 만, 자갈 해변, 해변, 바다, 요트, 갑판, 수영복, 비키니, 선베드, 프롬나드, 해안 도로, 카시스, 칼랑크, 슬라이드 필름, 엑타크롬, 바닷가, 여름 휴양 | 자갈·물결·흰 천이 한낮 해를 되튀겨 하이라이트가 하얗게 번지고 그림자는 얕고 서늘하다. stock 줄은 하나다: 슬라이드 필름·엑타크롬 요청이면 `Kodak Ektachrome E100` 줄이 Portra 400 줄을 대신한다 | 滤镜 #092 #094 #097, 风格 #078 #085 #090, 穿搭 #068 #070, 丝袜 #046 |
 | B Pierre et volets | 고르드, 석회암, 흰 돌, 돌 골목, 돌담, 덧창, 농가, 바스티드, 낮잠, 시에스타, 생폴드방스, 망통, 밀짚모자, 시골 마을 | 흰 돌벽이 빛을 되쏘아 돌 하이라이트가 날아가고, 실내는 덧창 틈의 거의 흰 빛줄기와 서늘한 어둠 | 滤镜 #093 #099, 风格 #076 #080 #084, 穿搭 #066 |
@@ -30,14 +30,14 @@
 ## 끄는 고정 몫 (fixed-lines.md의 슬롯)
 | 슬롯 | 처리 | 이유 |
 |---|---|---|
-| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | Iris 꼬리의 위·옆 입체광이 #098 #100의 금빛 역광(얼굴은 한 톤 어두움)과 #099의 덧창 빛줄기와 부딪혔다 |
-| face-clear | A·D에서 끈다(A의 세트 S1·S2, D의 세트 S6, 두 갈래의 쌍 전부). 바람에 날린 머리가 이마와 뺨 옆을 지나가도 눈썹과 눈은 열려 있고 hair 줄이 방향을 정한다. B·C는 켠다 | #092 #094 #097 #100의 바람머리가 이 룩의 특징인데 Iris 금지문(머리가 눈썹·눈을 가림)이 같은 프롬프트에 있었다 |
-| base | 카드 줄이 이긴다(전 갈래 `Teint nu`. A는 땀 광, B·C·D는 맨 베이스이며 기본 인물 공식과 겹치지 않는다) | #094의 땀 광이 Iris 메이크업 고정문의 깨끗한 베이스와 겹쳤다 |
+| face-light | 모든 갈래에서 끈다. 얼굴 빛은 이 카드의 Light 줄이 정한다 | 기본 꼬리의 위·옆 입체광이 #098 #100의 금빛 역광(얼굴은 한 톤 어두움)과 #099의 덧창 빛줄기와 부딪혔다 |
+| face-clear | A·D에서 끈다(A의 세트 S1·S2, D의 세트 S6, 두 갈래의 쌍 전부). 바람에 날린 머리가 이마와 뺨 옆을 지나가도 눈썹과 눈은 열려 있고 hair 줄이 방향을 정한다. B·C는 켠다 | #092 #094 #097 #100의 바람머리가 이 룩의 특징인데 기본 금지문(머리가 눈썹·눈을 가림)이 같은 프롬프트에 있었다 |
+| base | 카드 줄이 이긴다(전 갈래 `Teint nu`. A는 땀 광, B·C·D는 맨 베이스이며 기본 인물 공식과 겹치지 않는다) | #094의 땀 광이 기본 메이크업 고정문의 깨끗한 베이스와 겹쳤다 |
 | blush | A·C에서 카드 줄(`Fard à joues crème`)이 이긴다. B·D는 켠다 | #034의 살구빛 크림 블러셔와 고정 `Rougeur naturelle`이 뺨에 둘이 된다 |
-| lip | 카드 줄이 이긴다(A·D `Lèvres corail`, B·C `Gloss transparent`) | Iris 고정문의 浆果玫瑰唇 위에 프리셋마다 다른 입술색(산호, 복숭아, 체리)이 얹혀 입술색이 둘이었다 |
+| lip | 카드 줄이 이긴다(A·D `Lèvres corail`, B·C `Gloss transparent`) | 기본 고정문의 浆果玫瑰唇 위에 프리셋마다 다른 입술색(산호, 복숭아, 체리)이 얹혀 입술색이 둘이었다 |
 | catchlight | D에서 카드 줄(`Iris d'ambre`)이 이긴다. 눈을 감거나 가늘게 뜬 쌍(`Sun-Worshipping Bliss`, `Squint`)이면 붙이지 않는다. 나머지는 켠다 | 석양빛이 홍채에 비치는 값(#100)과 고정 단일 점 줄이 어긋난다 |
 | grain | 켠다. `Kodak Ektachrome E100` 줄이 있으면 끈다 | 슬라이드 필름은 입자가 거의 없어(#092 극세 입자) 고정 몫 grain(필름 입자) 줄과 어긋난다 |
-| lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 렌즈 줄 — 세트: 세트 렌즈를 말하는 Optics `lens` 줄 하나. S1 Planar 45mm는 A `Zeiss Planar 45mm f/2`, S3·S4 Summicron 35mm는 B `Summicron 35mm f/2`, S5 Canon FD 50mm는 C `Canon FD 50mm f/1.4`, S6 Summilux 50mm는 D `Summilux 50mm f/1.4`. S2 Canon FD 50mm는 A 갈래에 줄이 없어 C `lens`의 `Canon FD 50mm f/1.4` 줄을 가져오고 A의 `Zeiss Planar 45mm f/2` 줄은 붙이지 않는다. 세트(S3·S4)+쌍 5: 쌍 5 Camera 줄에서 `A long lens` 같은 렌즈 구절을 빼고 돌집들이 한 장의 벽으로 겹친다는 구도만 쓴다. 세트 없음+쌍 5: Camera `telephoto compression` 줄 하나(B의 Summicron 줄은 쓰지 않는다). 그 밖(세트 없음): 갈래 Optics lens 줄 — A Planar 45mm(갑판 장면은 `lens-wide` Biogon 28mm), B Summicron 35mm, C Canon FD 50mm, D Summilux 50mm. C에서 `Rolleiflex 2.8F`·`6x6 Square Frame` 줄(올리브 숲)을 쓰면 `lens-mf`의 Zeiss Planar 80mm가 렌즈 줄이고 Canon FD 줄은 붙이지 않는다. | Iris 꼬리의 `50mm 黄金人像` 문장과 프리셋의 35mm(#091 #093 #099)·28mm(#097)·6x6 80mm(#096)가 한 프롬프트에 둘이었다 |
+| lens | 끈다(고정 몫 lens 줄은 어느 경우에도 없음). 렌즈 줄 — 세트: 세트 렌즈를 말하는 Optics `lens` 줄 하나. S1 Planar 45mm는 A `Zeiss Planar 45mm f/2`, S3·S4 Summicron 35mm는 B `Summicron 35mm f/2`, S5 Canon FD 50mm는 C `Canon FD 50mm f/1.4`, S6 Summilux 50mm는 D `Summilux 50mm f/1.4`. S2 Canon FD 50mm는 A 갈래에 줄이 없어 C `lens`의 `Canon FD 50mm f/1.4` 줄을 가져오고 A의 `Zeiss Planar 45mm f/2` 줄은 붙이지 않는다. 세트(S3·S4)+쌍 5: 쌍 5 Camera 줄에서 `A long lens` 같은 렌즈 구절을 빼고 돌집들이 한 장의 벽으로 겹친다는 구도만 쓴다. 세트 없음+쌍 5: Camera `telephoto compression` 줄 하나(B의 Summicron 줄은 쓰지 않는다). 그 밖(세트 없음): 갈래 Optics lens 줄 — A Planar 45mm(갑판 장면은 `lens-wide` Biogon 28mm), B Summicron 35mm, C Canon FD 50mm, D Summilux 50mm. C에서 `Rolleiflex 2.8F`·`6x6 Square Frame` 줄(올리브 숲)을 쓰면 `lens-mf`의 Zeiss Planar 80mm가 렌즈 줄이고 Canon FD 줄은 붙이지 않는다. | 기본 꼬리의 `50mm 黄金人像` 문장과 프리셋의 35mm(#091 #093 #099)·28mm(#097)·6x6 80mm(#096)가 한 프롬프트에 둘이었다 |
 | framing | 켠다. 쌍 1(Plongée)·3(Plan d'ensemble)·4(Règle des tiers)·6(Cadre dans le cadre)·8(Plan rapproché)·9(Plan américain)·12(Gros plan)는 프레임 범위를 직접 말하니 그 말과 부딪치지 않게 쓴다. 나머지 쌍은 고정 몫 기준이다(범위는 fixed-lines.md의 중심 층) | 나머지 쌍은 범위를 말하지 않는다 |
 | ratio | 켠다. 사용자 비율이 없으면 3:4 세로. `6x6 Square Frame` 줄을 쓰면 1:1 | #096 원문에 1:1과 3:4가 함께 적혀 있었다 |
 | identity | 참조 얼굴이 없을 때만, 인물 문장 끝에 `with a light summer tan from weeks in the sun`을 덧붙인다. 참조가 있으면 붙이지 않는다(그 사람의 피부색을 지킨다) | 한여름 지중해 볕에 그을린 피부가 이 룩의 일부인데, 피부색 표현을 카드 줄에 두면 참조 얼굴의 피부색과 부딪히고 검사기가 경고한다 |
@@ -185,7 +185,7 @@
 | A, D | flare | Lens Flare — The high or low sun sends soft veils and a faint colour streak across one corner of the frame and lowers contrast near it. |
 | C | format | 6x6 Square Frame — A square 6x6 composition with the subject centered or lightly offset and calm, balanced margins. (滤镜 #096) |
 
-## 장면 세트 (Iris 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
+## 장면 세트 (원본 프리셋 한 편의 동반값을 그대로 옮긴 묶음. 세트를 쓰는 조건은 규칙 4항이 정하고, 세트 값은 고정 사실보다 먼저다. 규칙은 image-brief.md §4 '룩 카드' 4항과 '비워 둔 층')
 | 세트 | 갈래 | 묶음 |
 |---|---|---|
 | S1 자갈 해변 땀 광 (滤镜 #094) | A | 단서: 장소 자갈 해변, 니스 해안 / 소품 - / 시간대 한낮 / 의상 흰 캐미솔, 데님 컷오프 반바지 / Hair Effet mouillé, 깊은 갈색 장발이 바닷바람과 물기로 쇄골·어깨에 흩어짐 + Frange rideau / Base Teint nu, 꾸밈 없는 맨 피부에 코끝·이마·쇄골의 얇은 땀 광 / Lip 산호빛 분홍 촉촉한 입술(Lèvres corail) / Outfit Caraco côtelé(흰 가는 골지 면 캐미솔) + denim cutoff shorts / Scene Baie des Anges 회색 자갈 해변, 뒤로 부서지는 흰 파도와 파란 바다 / Light Plein soleil 5900K, 이마·쇄골에 금빛 하이라이트 / Optics Contax G2 + Zeiss Planar 45mm f/2, Kodak Portra 400, 고운 입자 / Expression 눈웃음, 시원한 바닷바람 쪽으로 얼굴을 살짝 든다 / Pose 자갈 위에 두 손을 짚고 뒤로 기대 앉는다(lean back on hands) |
@@ -219,5 +219,5 @@
 ## 출처
 Iris (noahvisualsx/Iris b83de4c, MIT, © 2026 noahvisuals): 法国/滤镜/06 #091–100, 风格/05 #076–090(#078 #079 #080 #081 #084 #085 #090를 주로), 穿搭/05 #066–080(#066 #067 #068 #070 #072 #075를 주로), 丝袜/05 #046, 发型与妆容/04 #031 #034 #037, 道具与美甲/03 #031. 낱말과 구성은 참고했고 문장은 MPW용으로 새로 썼다. 라이선스 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
 
-Iris 원문 값 기록(렌더링에는 쓰지 않는다):
-- Optics lens-wide(滤镜 #097): Iris 원문은 Planar 50mm 꼬리와 함께 적혀 있었다.
+원본 값 기록(렌더링에는 쓰지 않는다):
+- Optics lens-wide(滤镜 #097): 원본은 Planar 50mm 꼬리와 함께 적혀 있었다.
