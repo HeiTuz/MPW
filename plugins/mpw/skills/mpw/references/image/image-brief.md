@@ -584,11 +584,12 @@ After:
    - 카드 줄은 베끼지 않고 사진의 자리·방향·색에 맞게 다시 쓰며, 사진과 안 맞는 줄은 쓰지 않는다. 값이 둘 이상인 슬롯은 §4 '비워 둔 층'의 한 줄 순서다.
 5. 인물이 아이·학생이거나 남성이면 카드의 메이크업·네일 색·Legwear 줄은 [fixed-lines.md](fixed-lines.md) 'Identity Reference'의 아이·학생·남성 처리를 따른다.
 
-**3. 3상태 가시성 게이트 (`observed` / `degraded` / `out-of-frame`, from-image.md §3.2 정렬).**
+**3. 가시성 4분기 & 필수 레이어 보충 규칙 (from-image.md §3.2 정렬).**
 
-- **`observed` (화면에 선명히 보임)**: 픽셀에서 직접 읽은 값만 쓰고 각 색·재질을 해당 사물에 묶는다. 선명히 보이는 전경 표지(헤어 길이·실루엣·묶음, 두드러진 반지·펜던트, 다인 컷의 인물별 상의 색)는 Pass 1에서 압축 생략하지 않는다.
-- **`out-of-frame` (화면 밖 / `not_visible`)**: 크롭 아래 잘린 다리·신발, 프레임 밖 손, 뒤판·안감은 완전 생략한다(`SKIP`). 하위 슬롯이 전부 `out-of-frame`인 층(`## Legwear` 등)은 빈 설명을 쓰지 말고 헤딩 자체를 빼고, `Camera`에 어디서 잘렸는지만 쓴다.
-- **`degraded` (화면 안이지만 가림·모션블러·극소 크기로 판독 불가 / `unreadable`)**: **눈·시선·입술·메이크업·손톱·글자를 절대 추측하거나 카드·고정 몫으로 지어 채우지 않는다.** 폰·손에 가린 얼굴이나 강한 모션블러는 `Expression`·`Hair and makeup`에 가림·블러 상태만 짧게 적고(예: `expression unreadable behind the phone`, `makeup indistinct in the flare`), 옷·소품은 확실한 상위어(`a dark jacket`)까지만 쓰며, 읽히지 않는 글자는 `illegible lettering`으로 남긴다. 매체 쪽 마감(`native resolution`, 모션블러 셔터 마감)만 관찰된 매체 표지에 맞춰 고정 몫이나 카드에서 고르되 원본 픽셀 치수(`900 × 1200`)를 Finish에 쓰지 않는다.
+- **`observed` (선명히 보임)**: 픽셀 근거 그대로 바인딩한다. 선명히 보이는 전경 표지(헤어 길이·실루엣·묶음, 두드러진 반지·펜던트, 다인 컷의 인물별 상의 색)는 Pass 1에서 압축 생략하지 않는다.
+- **`low-detail visible` (화면 안에 존재하고 보이지만 거리·광량·저해상으로 세부가 약한 필수 레이어)**: **비워 두지 않는다.** 전신·원경·플래시·역광 컷에서 얼굴이 보이는데 화장·입술·헤어 마감이 흐리거나, 필수 층(`Style`·`Light`·`Optics`·`Camera`·`Pose`·`Finish`·얼굴 노출 시 `Hair and makeup`/`Expression`)의 근거가 약하면 보이는 상위 인상 + [fixed-lines.md](fixed-lines.md) 고정 몫 + `Look-After` 룩 카드의 매체 줄로 반드시 채워 생성기의 무난한 기본값 덮어쓰기를 막는다. 단, 사진에 없는 장소명·필름 브랜드·소품·브랜드 글자는 카드에서 들이지 않는다.
+- **`occluded / blurred / illegible` (물리적 가림·심한 모션블러·극소 글자 / `unreadable`)**: 폰·손에 가린 눈·입술, 블러에 뭉개진 얼굴, 읽히지 않는 글자는 절대 추측해 창작하지 않는다. 대신 `Expression`·`Hair and makeup` 같은 필수 층 자체를 비우지 말고 **가림·블러 상태 자체로 채우고**(`expression unreadable behind the phone`, `faces smeared into horizontal streaks`), 판독 불가 글자는 `illegible lettering`으로 남긴다.
+- **`out-of-frame` (화면 밖 / `not_visible`)**: 크롭 아래 잘린 다리·신발, 프레임 밖 손, 뒤판·안감은 완전 생략(`SKIP`)한다. 하위 슬롯이 전부 `out-of-frame`인 조건부 층(`## Legwear` 등)은 헤딩 자체를 빼고, `Camera`에 어디서 잘렸는지만 쓴다. 매체 Finish에 원본 픽셀 치수(`900 × 1200`)는 쓰지 않는다.
 
 ### 12.1 보는 순서
 
@@ -679,7 +680,7 @@ After:
 
 §9 1~8·10·11(다인·블러는 §12.1 예외)과 함께 다음을 점검한 뒤 `node scripts/check_prompt.mjs`로 검사해 에러·경고를 제거한다(타 엔진은 `--engine <대상>`):
 - 첫 줄이 §12.0 매체 이름과 대조적 핵심 3축으로 시작하고, 근거 없는 장소·필름 낱말이 없는가?
-- 토큰 자리에 칸 이름(§12.2 3)이 없고, `out-of-frame` 층은 생략했으며 `degraded` 슬롯(가린 얼굴·블러·극소 글자)에 추측한 눈·입술·메이크업·손톱·글자가 없는가?
+- 토큰 자리에 칸 이름(§12.2 3)이 없고, `out-of-frame` 조건부 층은 생략했으며 `low-detail visible` 필수 레이어는 상위 인상·고정 몫·`Look-After` 매체 줄로 채웠는가? 반면 물리적 가림·심한 블러·극소 글자(`occluded / blurred / illegible`)에는 추측한 눈·입술·글자 대신 가림·블러 상태만 적었는가?
 - 고유색과 광원 캐스트를 분리했고, 덧씌운 워터마크·날짜 스탬프·원본 픽셀 치수가 없으며, 변경 요청 시 물리 반사광·그림자 변화를 `Light`·`Optics`에 반영했는가?
 
 ### 12.8 재현 확인: 어긋나면 무엇부터 보나

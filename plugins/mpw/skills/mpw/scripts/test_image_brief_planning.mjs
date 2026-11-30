@@ -51,8 +51,10 @@ const expectedCompact = {
   'image-other-engine': [c0, c1, c2, c3, c4, c6],
 };
 assert.match(c7, /2-Pass|Look-After|Lock \/ Replace \/ Drop/u, 'bundle-compact §7 holds 2-Pass extraction contract');
+assert.match(c7, /low-detail visible/u, 'bundle-compact §7 separates low-detail visible required-layer fill from occlusion');
 assert.match(sec('12'), /Look-After/u, 'image-brief §12 enforces Look-After card lookup');
-assert.match(sec('12'), /out-of-frame/u, 'image-brief §12 uses 3-state visibility gate');
+assert.match(sec('12'), /low-detail visible/u, 'image-brief §12 fills low-detail visible required layers');
+assert.match(sec('12'), /out-of-frame/u, 'image-brief §12 omits out-of-frame layers');
 assert.match(sec('12'), /Intrinsic Albedo/u, 'image-brief §12 separates intrinsic albedo from light');
 
 for (const [name, targets] of Object.entries(BUNDLES)) {
