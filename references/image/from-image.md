@@ -106,7 +106,7 @@ ref-01 | I8 렌더 텍스트 | unreadable 0.9 | 좌상단에 4~6글자 상당 �
 | `not_visible` | 프레임 밖(`out-of-frame`)·완전 가림 때문에 안 보임 | 실리지 않는다. 해당 층/슬롯은 생략한다 |
 | `not_applicable` | 그 축이 이 이미지에 없음 | 실리지 않는다 |
 
-**보이지 않는 것을 발명하지 않는다.** 뒤판·안감·잠금장치·브랜드·소재 혼용률·정확 치수는 안 보이면 안 보이는 것이다. 화면 밖(`not_visible` / `out-of-frame`)과 가림·모션블러로 판독 불가한 `unreadable`(`degraded`) 슬롯(폰에 가린 눈·입술·표정, 블러에 뭉개진 메이크업·손톱, 읽히지 않는 간판 글자)은 어느 경로에서도 추측해 채우지 않는다(image-brief.md §12.0). `unreadable`/`not_visible`을 `observed`로 올리는 순간 그 값은 근거 없는 지시가 되고, 모델은 그것을 사실로 렌더한다. 색·재질을 확정할 수 없을 때 확실한 범위까지의 상위어(예: `metallic`, `a dark jacket`)로 `observed`를 적는 것은 승격이 아니다. 그보다 좁은 값(`gold`, `silver`)을 고르는 것이 추측이다.
+**보이지 않는 것을 발명하지 않는다.** 뒤판·안감·잠금장치·브랜드·소재 혼용률·정확 치수는 안 보이면 안 보이는 것이다. 화면 밖(`not_visible` / `out-of-frame`)은 생략하고, 물리적 가림·심한 모션블러·극소 글자처럼 판독 불가한 `unreadable`(`occluded / blurred / illegible`) 슬롯은 추측해 채우지 않고 필수 층에 가림·블러·판독 불가 상태만 남긴다(image-brief.md §12.0). 반면 대상이 화면에 존재하고 보이지만 거리·광량 때문에 세부가 약한 필수 레이어(`low-detail visible`: 전신 컷의 베이스·입술 마감, 매체 입자·Finish 등)는 사진 추출에서 비워 두지 않고 관찰 상위 인상 + 고정 몫/`Look-After` 카드의 매체 줄로 보충한다. `unreadable`/`not_visible`을 `observed`로 승격하는 것만 금지한다. 색·재질을 확정할 수 없을 때 확실한 범위까지의 상위어(예: `metallic`, `a dark jacket`)로 `observed`를 적는 것은 승격이 아니다. 그보다 좁은 값(`gold`, `silver`)을 고르는 것이 추측이다.
 
 ### 3.3 축 목록 — 필요한 관찰만 고른다
 
