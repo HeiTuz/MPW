@@ -19,9 +19,9 @@
 
 ## 인물 생성
 
-인물이 나오는 새 이미지는 층 문안으로 먼저 쓰고([image-brief.md](image-brief.md), 룩 카드가 있으면 카드와 [fixed-lines.md](fixed-lines.md)), [engine-levers.md](engine-levers.md) §3의 Seedream 행에 맞춰 한 문단이나 자연어 섹션으로 펴서 §5의 Seedream 칸 문구를 붙인다. 장면의 문장 순서는 엔진 표가, 입력 사진에서 가져올 요소는 아래 §인물 참조 배정이 정한다.
+인물이 나오는 새 이미지는 층 문안으로 먼저 쓰고([image-brief.md](image-brief.md), 룩 카드가 있으면 카드와 [fixed-lines.md](fixed-lines.md)), [engine-levers.md](engine-levers.md) §3의 Seedream 행에 맞춰 기본인 자연어 섹션으로(사용자가 한 문단을 요청했을 때만 한 문단으로) 펴서 §5의 Seedream 칸 문구를 붙인다. 장면의 문장 순서는 엔진 표가, 입력 사진에서 가져올 요소는 아래 §인물 참조 배정이 정한다.
 
-- 층 문안의 Identity 조건은 단일 인물 새 사진일 때 `Image 1` 대신 `the attached image`로 뭉개고, Seedream이 참조 얼굴과 기본 인물 묘사를 섞지 않도록 **`Primary rule (when an image is attached):`**(원어 `얼굴형`, `이목구비` 잠금 + `completely ignore the fallback description below`)와 **`Fallback (only if no image is attached):`** 줄로 나눠 쓴다. 섹션형이면 `## Identity Reference`에, 장면은 `## Scene`에 묶는다. 섹션 수와 이름은 장면에 맞춘다. 2장 이상의 참조를 구분해야 할 때만 아래 §인물 참조 배정대로 `Image 1`, `Image 2`를 쓴다.
+- 층 문안의 Identity 조건은 단일 인물 새 사진일 때 `Image 1` 대신 `the attached image`로 뭉개고, Seedream이 참조 얼굴과 기본 인물 묘사를 섞지 않도록 **`Primary rule (when an image is attached):`**(원어 `얼굴형`, `이목구비` 잠금 + `completely ignore the fallback description below`)와 **`Fallback (only if no image is attached):`** 줄로 나눠 쓴다. 기본 섹션형은 `## Identity Reference`에, 장면은 `## Scene`에 묶는다(한 문단 요청이면 제목 없이 잇는다). 섹션 수와 이름은 장면에 맞춘다. 2장 이상의 참조를 구분해야 할 때만 아래 §인물 참조 배정대로 `Image 1`, `Image 2`를 쓴다.
 - 몸 비율은 머리·어깨·목의 관계로 쓴다. 등신 숫자만 단독으로 쓰지 않는다.
 - 비율은 `size` 파라미터로 넘긴다. 설정이 없는 채팅 표면에서만 끝에 한 번 쓴다.
 - 영어 600단어 미만으로 줄인다. 줄이는 순서는 engine-levers.md §3이다. 원어 이름·낱말은 같은 곳의 원어 규칙대로 영어 문장 안에 남기고 단어로 센다.

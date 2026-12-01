@@ -101,7 +101,7 @@ blocks.forEach((block, index) => {
 });
 assert.ok(blocks[0].split(/\s+/u).length < 600, "seedream example under 600 words");
 assert.match(blocks[2], / --ar 3:4 .*--no /u, "midjourney example keeps its flags");
-assert.ok(/^\p{sc=Han}/u.test(blocks[4]) && !/\n/u.test(blocks[4]), "豆包·即梦 example is one Chinese paragraph");
+assert.ok(/^\p{sc=Han}/u.test(blocks[4]), "豆包·即梦 example opens with a Chinese medium sentence");
 const soul = new Set([...checkText(blocks[0], { engine: "soul" }).warnings].map((item) => item.code));
 assert.ok(soul.has("coherence/engine-ban") && soul.has("coherence/engine-brand"), "seedream text under soul");
 
