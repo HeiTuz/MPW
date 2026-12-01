@@ -74,7 +74,7 @@ python3 scripts/prompt_writing_doctrine_check.py --state "$doctrine_audit_dir/ba
    curl -s https://raw.githubusercontent.com/HeiTuz/MPW/main/package.json | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])"
    ```
    값이 다르면 미배포 상태이며 배포 완료로 보고하지 않는다.
-3. **승인된 릴리스 절차**: 이 저장소의 변경을 검토하고 `agents/plugin/SKILL.md` 본문과 frontmatter를 정본에 동기화 → 위 지원 범위의 필수 검증 → 영어 커밋 → `v<버전>` 태그 → 승인받은 범위의 `main` push → `node scripts/release_plugin.mjs --push`(`dist` 커밋과 `mpw-plugin-v<버전>` 태그) → 카탈로그 저장소에서 `node scripts/bump.mjs mpw mpw-plugin-v<버전>` 후 push → CI·원격 버전·설치 캐시 확인. 설치본의 예상 밖 변경이 발견되면 먼저 출처와 의도를 확인하며, 설치본을 통째로 역복사하지 않는다. 버전 범프·push 권한은 위 운영 소유권 규칙을 따른다.
+3. **승인된 릴리스 절차**: 이 저장소의 변경을 검토하고 `agents/plugin/SKILL.md` 본문과 frontmatter를 정본에 동기화 → 위 지원 범위의 필수 검증 → 영어 커밋 → `v<버전>` 태그 → 승인받은 범위의 `main` push → `node scripts/release_plugin.mjs --push`(`dist` 커밋과 `mpw-plugin-v<버전>` 태그) → 카탈로그 저장소에서 `node scripts/bump.mjs mpw mpw-plugin-v<버전>` 후 push → `gh release create v<버전> --verify-tag --title "MPW <버전>" --notes-file <노트> --latest`로 GitHub Release 생성(노트는 직전 Release의 형식을 따르고 실제로 돌린 검증만 적는다) → CI·원격 버전·설치 캐시·`gh release list`의 Latest 확인. 태그만 있고 GitHub Release가 없으면 Release를 보고 갱신하는 소비자의 자동 업데이트가 돌지 않는다(2026-12-01 4.5.2에서 누락됐다가 뒤늦게 만들었다). 설치본의 예상 밖 변경이 발견되면 먼저 출처와 의도를 확인하며, 설치본을 통째로 역복사하지 않는다. 버전 범프·push 권한은 위 운영 소유권 규칙을 따른다.
 
    **버전 번호 규칙(2026-11-22 사용자 지시).** 버전의 세 칸은 각각 0~9 한 자리만 쓴다. 끝자리가 9면 다음 릴리스는 가운데 자리를 올리고 끝자리를 0으로 한다(4.1.9 다음은 4.2.0, 4.9.9 다음은 5.0.0이고 4.1.10은 쓰지 않는다). 이미 나간 4.0.10과 4.0.11은 이 규칙 이전에 나간 번호라 그대로 두고(태그를 바꾸지 않는다) 각각 4.1.0·4.1.1에 해당하는 것으로 읽어, 그 다음 릴리스가 4.1.2다. `scripts/lint.py`가 현재 버전의 각 칸이 한 자리인지 검사한다(과거 태그는 검사하지 않는다).
 
