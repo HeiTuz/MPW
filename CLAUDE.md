@@ -18,7 +18,7 @@ MPW(프롬프트 작성 스킬)의 **정본이자 유일한 실제 트리**다. 
 - `scripts/read_look.mjs` — 룩 카드를 두 단계로 읽는 도구(`<slug> --outline`은 머리 표·고정 사실·갈래 고르기·세트와 쌍 목차, `<slug> --branch A [--set S1] [--pair 2]`는 그 갈래의 줄과 고른 세트·쌍, `--set`이 이름으로 부른 다른 갈래 줄 포함). 그 밖에 `--list`(카드 목록), `<slug> --facts`(사진 추출용), `--no-pairs`, `--set S1 --only`(갈래를 읽은 뒤 세트만), `--full`(카드 원문 그대로). `find_tokens.mjs`가 이 호출 모양을 안내하고 스킬 런타임도 쓴다.
 - `docs-internal/` — 운영자 전용, gitignore 대상(배포 안 됨).
 
-빌드 흐름: `scripts/build_plugin.mjs`가 정본 allowlist 트리에 `agents/plugin/` 오버레이를 덮어 `plugins/mpw/`를 만든다. 이 산출물은 `main`에 커밋하지 않고, `scripts/release_plugin.mjs`가 `dist` 브랜치에 커밋하고 `mpw-plugin-v<버전>` 태그를 단다. 공개 카탈로그는 별도 저장소 `HeiTuz/heituz-plugins`다.
+빌드 흐름: `scripts/build_plugin.mjs`가 정본 allowlist 트리에 `agents/plugin/` 오버레이를 덮어 `plugins/mpw/`를 만든다. 이 산출물은 `main`에 커밋하지 않고, `scripts/release_plugin.mjs`가 `dist` 브랜치에 커밋하고 `mpw-plugin-v<버전>` 태그를 단다(`--push`면 GitHub Release도 만든다). 공개 카탈로그는 별도 저장소 `HeiTuz/heituz-plugins`다.
 
 **레포 루트를 스킬 검색 경로에 심링크하지 마라.** 루트와 `agents/plugin/`에 `SKILL.md`가 둘 있어 인덱서가 MPW를 중복으로 잡는다. 로컬 확인은 빌드 산출물이나 플러그인 캐시로 한다.
 
