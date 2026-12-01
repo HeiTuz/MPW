@@ -67,6 +67,43 @@ const aliasCases = [
   ['프리쿠라', 'プリクラ'], ['유카타', '浴衣'], ['한복', '한복'], ['냉백피', '쿨톤 새틴 베이스'], ['투명감', '透明感'], ['시오케이', '塩系'], ['고다르', 'Jean-Luc Godard'], ['치파오', '旗袍'],
 ];
 for (const [query, token] of aliasCases) assert.ok(tokensOf([query]).includes(token), `${query} -> ${token}`);
+
+// The first candidate for a placement, coverage or finish must not impose a hue or a whole look.
+for (const [query, token] of [
+  ['헤일로 아이', 'Halo Eye'], ['버건디 헤일로 아이', 'Burgundy Halo Eye'],
+  ['가로 볼터치', '横長チーク'], ['드레이핑 치크', '블러셔 드레이핑'],
+  ['숙취 메이크업', 'イガリ風おフェロメイク'], ['숙취 홍조', '취한 듯한 블러셔'],
+  ['크림 블러셔', '크림 블러셔'], ['글로우 블러셔', '듀이 블러셔'],
+  ['무광 립', '매트 립'], ['립 경계 흐리게', '블러 립'],
+  ['낮은 커버력', 'Sheer Coverage'], ['중간 커버력', 'Medium Coverage'],
+  ['베이스 매트하게', 'Soft Matte Finish'], ['눈썹 앞머리 빈 곳', '눈썹앞머리 결채우기'],
+  ['강아지상 아이라인', '퍼피 아이라인'], ['아래에서 올리는 캣아이', 'Reverse Cat Eye'],
+  ['귀 앞쪽에 블러셔', '外側チーク'], ['볼터치 세로로', '縦長チーク'],
+  ['윗입술 아랫입술 다른 색', 'Two-Tone Lips'], ['입술 가운데 밝게', 'Reverse Ombre Lips'],
+  ['이마랑 코만 보송하게', 'T존 파우더링'], ['잡티만 점으로 가리기', '핀포인트 컨실링'],
+  ['눈썹 끝만 길게', '눈썹꼬리 연장'], ['눈썹꼬리 가늘게', 'Tapered Brow Tail'],
+  ['끝만 가늘게', 'Tapered Brow Tail'], ['바깥볼 볼터치', '外側チーク'],
+  ['이마 가운데 코 번들거림', 'T존 파우더링'], ['눈 볼 입술 한 계열', '모노크롬 메이크업'],
+  ['자두색', 'Deep Plum Lip'], ['앞볼 삼각존 하이라이터', '面中提亮'],
+  ['씨존 하이라이터', 'Cゾーンハイライト'], ['눈동자 아래 글리터', '涙袋中央ラメ'],
+  ['눈동자 위만 두꺼운 아이라인', '黒目上ライン'], ['눈동자 위아래 마스카라', '黒目上下まつげ'],
+  ['컬러 브로우 마스카라', '眉マスカラ'], ['입꼬리 쪽만 더 짙게', 'Corner-Shaded Lips'],
+  ['모공 프라이머', 'Pore-Blur Primer'], ['눈꼬리 절반 속눈썹', '눈꼬리 하프래시'],
+]) {
+  assert.deepEqual(tokensOf([query], { layers: ['hair-makeup'] }, 1), [token], query);
+}
+for (const [terms, token] of [
+  [['눈썹꼬리', '길게'], '눈썹꼬리 연장'],
+  [['눈썹꼬리', '가늘게'], 'Tapered Brow Tail'],
+  [['눈꼬리', '속눈썹'], '눈꼬리 하프래시'],
+  [['귀 앞', '바깥볼', '볼터치'], '外側チーク'],
+  [['윗입술 산', '홈'], '립산 메우기'],
+  [['이마', '코', '번들거림'], 'T존 파우더링'],
+  [['한 계열', '메이크업'], '모노크롬 메이크업'],
+]) {
+  assert.deepEqual(tokensOf(terms, { layers: ['hair-makeup'] }, 1), [token], terms.join(','));
+}
+
 // Spacing, hyphen and middle-dot variants match: the spaced query finds the unspaced token, and an unspaced query finds the hyphenated alias.
 for (const [query, token] of [['시스루 뱅', '시스루뱅'], ['시스루뱅', 'see-through bangs'], ['seethroughbangs', 'see-through bangs']]) {
   const found = search({ terms: [query] }).flatMap((l) => l.matches.flatMap((m) => [m.token, ...m.aliases]));

@@ -20,6 +20,7 @@ GPT Image 새 이미지·인물·추출 문안은 **첫 줄 1문장(매체 이�
 - 슬롯·범주 이름(`hair color`, `lighting`, `background`, `road surface`, `passersby`)은 토큰으로 쓰지 않는다. 같은 대상을 별칭으로 두 번 부르지 않는다.
 - **CLI 호출 문법(추측 금지)**:
   - 사전 검색: `node scripts/find_tokens.mjs --q "단어1,단어2,단어3" --layers outfit,pose,scene --limit 5`
+  - 메이크업은 `--layers hair-makeup`으로 찾아 부분 보정은 기존 줄에 합치고 전체 룩은 겹치는 `blush`·`lip` 고정 몫을 끈다. 한 부위 수정은 [image-brief.md](image-brief.md) §7.
   - 정확한 11개 슬러그: `optics, light, pose, outfit, legwear, style, hair-makeup, expression, props-nails, scene, camera`
   - 룩 카드: `find_tokens`가 `## Look card`를 출력하면 `node scripts/read_look.mjs <slug> --outline` → `--branch <X>` 순으로 읽는다(요청이 카드보다 우선, 카드 규칙이 필요하면 `references/image/image-brief.md#룩 카드`).
   - **필수 검증**: 산출 전 `node scripts/check_prompt.mjs`(비-GPT 엔진은 `--engine <대상>`)로 후보를 검사해 모든 에러와 경고를 제거한다.
