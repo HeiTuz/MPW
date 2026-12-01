@@ -23,7 +23,9 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 더치 브레이드 | 더치 브레이드 헤어; 복서 브레이드; Dutch braid; 荷兰辫 | KR | 스포티; 활동적; 정돈; 땋은머리 | Two tight braids sitting raised on top of the scalp from the hairline to the nape, the plaits standing out in relief. | look |
 | 도자기 피부 | 도자기 메이크업; 포슬린 스킨; porcelain skin; 瓷肌 | KR | 매트; 쿨톤; 베이스; 클래식; 쿨톤 도자기 피부; 블루 그레이 미니멀; 냉백 도자기 피부; 회청색 미니멀; 清冷瓷肌; 极简灰蓝 | Even, full-coverage base with a soft matte finish and a faint cool sheen on the high points, so no pores or texture show. | look |
 | 촉촉피부 | 촉촉 피부; 촉촉한 피부; 촉촉 메이크업; 수분 피부; dewy skin; Morning Dew Skin; 아침 이슬 피부; 모닝 듀 스킨 | KR | 촉촉; 글로우; 베이스; 데일리; 사계절; 서울 카페 웜톤; 서울 카페 웜톤 확산광; 웜톤 확산광; 首尔咖啡馆与居家暖调漫射 | Dewy base finish with a thin moist sheen over the cheeks and nose that catches soft highlights without looking oily. | look |
-| 듀이 블러셔 | 물광 블러셔; 글로우 블러셔; 크림 블러셔; dewy blush; 水光腮红 | KR | 촉촉; 글로우; 블러셔; 데일리 | Cream blush swept across the middle of the cheeks that sits translucent and reflects light like a thin gloss film. | look |
+| 듀이 블러셔 | 물광 블러셔; 글로우 블러셔; dewy blush; 水光腮红 | KR | 촉촉; 글로우; 블러셔; 데일리 | A translucent sheen catches the light across the blushed area of each cheek. | look |
+| 크림 블러셔 | 크림 치크; 크림 타입 블러셔; cream blush | KR | 크림; 블러셔; 제형 | Cream pigment blends into the cheek in a continuous layer, with softly tapped edges and no loose powder grains. | look |
+| 블러셔 드레이핑 | 드레이핑 블러셔; 드레이핑 치크; 드레이핑; 광대 따라 관자놀이; 관자놀이 쪽으로 올려; 광대 사선 블러셔; blush draping; 치크 드레이핑; 볼터치 관자놀이까지 사선으로 | KR | 볼; 광대; 배치; 사선 | Blush traces an upward diagonal along the cheekbone, narrowing as it reaches the temple. | look |
 | 딸기우유 블러셔 | 딸기 우유 블러셔; 딸기우유 볼터치; 딸기우유 메이크업; strawberry milk blush; 草莓牛奶腮红 | KR | 러블리; 파스텔; 달콤; 봄 | Soft milky pink blush blown out wide across the cheeks and nose, fading into the base with no hard edge. | look |
 | 똥머리 | 탑 번; 정수리 번; 하이 번; top knot bun; 高花苞头 | KR | 활동적; 클린; 운동; 청량 | Soft round bun piled high at the crown, leaving the jaw and neck exposed with a few wisps at the nape. | look |
 | 라벤더 애쉬 | 라벤더 헤어; 라벤더 애쉬 헤어; 애쉬 라벤더; lavender ash; 薰衣草灰紫发 | KR | 몽환; 파스텔; 염색; 쿨톤 | Pale grey-violet hair colour with a lavender cast that keeps a soft, cool sheen in the light. | look |
@@ -52,12 +54,15 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 실버 아이섀도 | 실버 크롬 아이; 실버 메이크업; 은색 아이섀도; silver eyeshadow; 银色眼妆 | KR | Y2K; 사이버; 메탈릭; 개성 | Silver metallic pigment on the inner eye corner and lid that reflects light as a smooth mirror-like chip. | look |
 | 쌩얼 | 생얼; 민낯; 노메이크업; bare face; 素颜 | KR | 자연스러움; 노메이크업; 데일리; 청초; Gorpcore; 고프코어; 山系 | Face with no foundation or colour, so fine pores, natural texture and the lips' own colour stay visible. | look |
 | 아이돌 속눈썹 | 아이돌 래쉬; 무대 속눈썹; idol lashes; 女团睫毛 | KR | 무대; 아이돌; 또렷; 글램 | Strongly curled lashes in separated, defined clusters that stay crisp and readable under bright stage light. | look |
-| 애교살 | 애교살 메이크업; 눈밑 애교살; 눈밑 볼륨; aegyo-sal; 卧蚕 | KR | 눈화장; 글로우; 청순; 데일리; 하이라이트 | Soft pearly shimmer and a faint shadow line on the band under the lower lashes that make it look full and the eyes look wide. | look |
+| 애교살 | 애교살 메이크업; 눈밑 애교살; 눈밑 볼륨; aegyo-sal; 卧蚕; 卧蚕妆 | KR | 눈화장; 글로우; 청순; 데일리; 하이라이트 | Soft pearly shimmer and a faint shadow line on the band under the lower lashes that make it look full and the eyes look wide. | look |
 | 애쉬 브라운 | 애쉬브라운; 쿨 브라운; ash brown; 灰棕发; 亚麻灰棕 | KR | 쿨톤; 시크; 미니멀; 염색 | Cool grey-brown hair with a matte, smoky tone and no warm or red reflection. | look |
 | 애쉬 블루 | 애쉬블루; 스모키 블루; 블루 애쉬; ash blue; 蓝灰发 | KR | 쿨톤; 몽환; 염색; 청량 | Blue-grey hair with a hazy cool tone, darker toward the roots and softer toward the tips. | look |
 | 여신 웨이브 | 여신머리; 여신 머리; 빌드펌; S컬 웨이브; ヨシンモリ; 요신모리; goddess waves; 女神卷; 大S卷 | KR | 우아; 고급; 롱헤어; 웨이브 | Long, deep S-shaped waves starting low from the cheekbone that frame the face and fall in large, glossy soft folds. | look |
 | 애교머리 | 에교머리; 앞머리 컬; エギョモリ; face-framing curls | KR | 발랄; 페이스라인; 컬; 앞머리 | Short face-framing pieces at the front curled outward along the cheekbones while the rest of the hair falls straight. | look |
-| 오버립 | 오버 립; 립 오버라인; 오버라인 립; overlined lip; 丰唇 | KR | 풍성; 내추럴; 데일리; 립 | Lip colour drawn slightly past the natural lip edge so the lips look fuller. | look |
+| 오버립 | 오버 립; 립 오버라인; 오버라인 립; 입술선 밖으로; overlined lip; 丰唇; 오버라인; 입술선 살짝 넘겨 | KR | 풍성; 내추럴; 데일리; 립 | Lip colour drawn slightly past the natural lip edge so the lips look fuller. | look |
+| 매트 립 | 무광 립; 광 없는 립; 립 광만 빼기; matte lip; matte lips | KR | 립; 마감; 무광 | The lip colour has a flat, light-absorbing surface without a glossy highlight. | look |
+| 블러 립 | 립 블러링; 립 경계 흐리게; 번진 듯한 립; blurred lip; diffused lip edge; 입술 테두리만 흐리게 | KR | 립; 경계; 블렌딩 | Lip pigment fades through a narrow band at the outline so the boundary is soft. | look |
+| 립라인 정리 | 립 라인 정리; 립 테두리 또렷하게; 립 테두리만 또렷하게; 선명한 립 경계; 또렷한 립 라인; crisp lip edge | KR | 립; 경계; 윤곽 | The lip pigment stops at a crisp, continuous contour, with an even edge at the corners. | look |
 | 웻 올백 | 웨트 백; 젖은 올백; 웨트룩 올백; wet slicked-back hair; 湿发大背头; 微湿大背头; wet-look brushed-back | KR | 시크; 시네마틱; 강렬; 젖은머리 | Hair slicked straight back with gel so the strands look wet and each comb line carries a sharp highlight. | look |
 | 이어링 염색 | 이어링 컬러; 이어링 칼라; 귀걸이 염색; earring color; 挂耳染 | KR | 개성; 힙; 스트리트; 염색 | A hidden band of contrasting colour dyed at ear level that shows as a streak when the hair moves or is tucked behind the ear. | look |
 | 일자 풀뱅 | 일자 앞머리; 풀뱅; 일자뱅; full blunt bangs; 一刀切齐刘海 | KR | 클래식; 레트로; 시크; 앞머리 | Full-width fringe cut dead straight across the brows in a heavy, unbroken line. | look |
@@ -74,6 +79,7 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 태슬컷 | 태슬 컷; 턱선 단발; tassel cut; 流苏短发 | KR | 시크; 쿨톤; 단발; 미니멀; 쿨톤 도자기 피부; 블루 그레이 미니멀; 냉백 도자기 피부; 회청색 미니멀; 清冷瓷肌; 极简灰蓝 | Chin-length cut with thin feathered ends that flick outward slightly, giving the edge of the hair a light, airy outline. | look |
 | 디핑 염색 | 투톤 옴브레; 딥 다이; 끝 염색; dip-dye; 发尾双色染 | KR | 아방가르드; 힙; 개성; 염색 | Hair ends dyed a second colour with a clear line at mid-length while the top keeps its natural colour. | look |
 | 페더 브로우 | 깃털 눈썹; 결눈썹; 결 눈썹; feathery brows | KR | 또렷; 시크; 보이시; 클린; 눈썹 | Brows brushed upward and outward in fine separate hairs, forming a straight feathered line over the eyes. | look |
+| 눈썹앞머리 결채우기 | 눈썹 앞머리 결 채우기; 눈썹 앞머리; 눈썹 앞머리 빈 곳; 브로우 앞머리 스트로크; hair strokes at the inner brow | KR | 눈썹; 앞머리; 결; 빈 곳 | Fine, individually spaced marks fill gaps at the inner end of the brow, following the direction of the neighbouring hairs. | look |
 | 프렌치 뱅 | 프렌치 앞머리; 프렌치뱅; French bangs; 法式刘海 | KR | 지적; 내추럴; 부드러움; 앞머리 | Short, thin, uneven fringe that sits wispy across the forehead and parts slightly in the middle. | look |
 | 프렌치 펌 | 프렌치 웨이브; 레트로 웨이브; 나른한 웨이브; French perm; 法式卷发 | KR | 레트로; 나른; 우아; 웨이브 | Loose, lazy waves with soft, uneven curls that fall without a set pattern around the face. | look |
 | 피치 메이크업 | 피치 누드; 복숭아 메이크업; 피치 톤 메이크업; peach makeup; 蜜桃裸妆 | KR | 따뜻함; 내추럴; 데일리; 봄 | Warm peach tones on the cheeks, lids and lips with a clear base finish that reads soft and slightly golden. | look |
@@ -94,7 +100,7 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 딸기 볼터치 | 볼터치 듬뿍; Strawberry Blush; 草莓牛奶腮红; 딸기우유 볼 | KR | 블러셔; 핑크; 귀여움; 봄; 발랄 | A broad pink blush that spreads across the cheeks and across the bridge of the nose. | look |
 | 공주 하프업 | 공주 반묶음; Half Up Romantic; 半扎公主头; 하프업 웨이브; 로맨틱 하프업 | KR | 로맨틱; 웨이브; 청순; 헤어; 봄 | Top section of the hair gathered high at the crown with soft waves falling from the back. | look |
 | 복숭아 우롱 메이크업 | 피치 우롱; Peach Oolong; 蜜桃乌龙; 복숭아 누드; 웜톤 누드 | KR | 웜톤; 피치; 누드; 봄; 데일리 | Warm peach and tea-brown tones across eyes, cheeks, and lips with a soft satin finish. | look |
-| 취한 듯한 블러셔 | 취중 메이크업; Tipsy Blush; 微醺妆; 홍조 메이크업; 미흡 블러셔 | KR | 홍조; 블러셔; 밤; 글로우; 분위기; 千禧CCD直闪; 밀레니엄 CCD 직광 플래시 | Warm pink blush spread widely across the cheekbones and bridge of the nose like a flush. | look |
+| 취한 듯한 블러셔 | 숙취 홍조; 숙취 블러셔; 눈 밑 숙취 홍조; 취중 메이크업; Tipsy Blush; 微醺妆; 홍조 메이크업; 미흡 블러셔 | KR | 홍조; 블러셔; 밤; 글로우; 분위기; 千禧CCD直闪; 밀레니엄 CCD 직광 플래시 | Warm pink blush spread widely across the cheekbones and bridge of the nose like a flush. | look |
 | 샤워 직후 헤어 | 출욕 헤어; Just Out of Shower Hair; 刚出浴发; 젖은 머릿결 무드; 샤워 후 무드 | KR | 젖은 머리; 글로우; 자연스러움; 분위기; 밤 | Long hair in damp, clumped strands lying over the shoulders and collarbone with a wet gloss. | look |
 | 로즈 블러셔 | 로즈 핑크 블러셔; 장미빛 블러셔; rose blush; 玫瑰粉腮红; 清透玫瑰腮红 | KR | 쿨톤 도자기 피부; 블루 그레이 미니멀; 냉백 도자기 피부; 회청색 미니멀; 清冷瓷肌; 极简灰蓝; 쿨톤; 냉백 | A thin cool rose-pink wash sits high on the cheekbones and melts into the base with no visible edge, adding color without any warmth. | look |
 | 긴 생머리 | 긴 스트레이트; 생머리; 롱 스트레이트; long straight hair; long hair | KR | 생머리; 긴 머리; 청순; 일상 | Long hair hangs straight past the shoulders with a smooth surface, a faint natural sheen and almost no curl at the ends. | look |
@@ -104,12 +110,47 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 5:5 가르마 | 오대오 가르마; 센터 파트 | KR | 가르마; 센터; 대칭; 얼굴선 | A straight center part splits the hair evenly, with both sides falling symmetrically along the face. | look |
 | 쿨톤 새틴 베이스 | 냉백피; 냉백 피부; 쿨톤 하얀 피부; cool satin base; satin base | KR | 쿨톤; 투명; 베이스; 청량; 쿨톤 도자기 피부; 블루 그레이 미니멀; 냉백 도자기 피부; 회청색 미니멀; 清冷瓷肌; 极简灰蓝 | A cool pink-neutral base with a soft satin finish and a soft highlight on the cheekbones that takes the colour of the nearest light, so the complexion reads bright and cool. | look |
 | 쿨톤 무광 베이스 | cool matte base; 쿨톤 매트 베이스 | KR | 쿨톤; 투명; 베이스; 청량; 쿨톤 도자기 피부; 블루 그레이 미니멀; 냉백 도자기 피부; 회청색 미니멀; 清冷瓷肌; 极简灰蓝 | A cool pink-neutral base with a flat matte finish and no sheen on the cheekbones, so the skin reads clean and oil-free in diffuse gray light. | look |
-| 결을 살린 일자 눈썹 | 야생 눈썹; 일자 눈썹; 내추럴 브로우; wild brows | KR | 내추럴; 시크; 미니멀; 눈썹; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀; 쿨톤 도자기 피부; 블루 그레이 미니멀; 냉백 도자기 피부; 회청색 미니멀; 清冷瓷肌; 极简灰蓝 | Flat, straight brows left unshaped with visible individual hairs and a faintly extended tail. | look |
+| 결을 살린 일자 눈썹 | 야생 눈썹; 일자 눈썹; 내추럴 브로우; wild brows; 평행 눈썹; 平行眉 | KR | 내추럴; 시크; 미니멀; 눈썹; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀; 쿨톤 도자기 피부; 블루 그레이 미니멀; 냉백 도자기 피부; 회청색 미니멀; 清冷瓷肌; 极简灰蓝 | Flat, straight brows left unshaped with visible individual hairs and a faintly extended tail. | look |
 | 운동 후 땀 광택 | 운동 후 땀; 땀 광택; 운동 후 물광 | KR | 운동; 땀; 광택; 건강; 필라테스; 아이폰 원본 셀카; 아이폰 셀카; iPhone native selfie | A thin film of sweat beads on the forehead and cheekbones after exercise while the pores stay visible. | look |
 | 자다 일어난 머리 | 베드헤어; 눌린 머리; 잠자리 머리 | KR | 나른; 내추럴; 아침; 침대; 아이폰 원본 셀카; 아이폰 셀카; iPhone native selfie | Hair flattened on one side and puffed on the other as if just slept on, a few strands lying loose across the face or bedding. | look |
 | 점막 아이라인 | 점막 라인 | KR | 아이; 미니멀; 또렷; 데일리 | A hair-thin dark line along the upper lash roots defines the eye with no visible wing. | look |
 | 댕기 | 한복 댕기; 제비부리댕기; braid ribbon | KR | 한복; 부분; 머리; 장식 | A long narrow silk ribbon braided into or tied at the end of a plait, its two tails hanging down the back. | item |
 | 뒤꽂이 | 한복 뒤꽂이; 쪽머리 뒤꽂이; hanbok hair pin | KR | 한복; 부분; 머리; 쪽머리; 장식 | A slim decorated pin pushed into the hair at a low chignon, its ornamented head showing above the bun. | item |
+| 매트 아이섀도 | 무펄 섀도; 펄 없는 섀도; matte eyeshadow | KR | 아이섀도; 매트 | The eyeshadow has a flat, diffuse finish across the area where it is worn. | look |
+| 새틴 아이섀도 | 새틴 섀도; 은은한 윤기 섀도; satin eyeshadow | KR | 아이섀도; 새틴 | The shadow catches light in a soft, even sheen with no distinct glitter points. | look |
+| 눈앞머리 하이라이트 | 눈 안쪽 밝히기; inner corner highlight; 눈머리 하이라이터; 앞트임 하이라이트; 눈 안쪽 하이라이터 | KR | 눈앞머리; 하이라이트 | A small patch of light sits at the inner corner where the upper and lower lids meet. | look |
+| 눈썹뼈 하이라이트 | 브로우 본 하이라이트; 눈썹 아래 밝히기; brow bone highlight | KR | 눈썹뼈; 하이라이트 | A narrow lift in brightness follows the brow bone directly beneath the arch. | look |
+| 섀도 라이너 | 속눈썹 라인 섀도; 섀도로 그린 아이라인; 속눈썹 뿌리 섀도; eyeshadow as eyeliner | KR | 아이섀도; 윗속눈썹 | A narrow, softly edged band of shadow hugs the upper lash roots and fades into the lid. | look |
+| 퍼피 아이라인 | 강아지 아이라인; 눈꼬리 내린 아이라인; puppy eyeliner; 강아지상 아이라인 | KR | 아이라인; 눈꼬리; 하향 | The upper liner follows the outer lid downward and ends in a short descending tail. | look |
+| 눈꼬리 하프래시 | 바깥 하프 래시; 눈꼬리 하프 속눈썹; 눈꼬리 반쪽 속눈썹; outer-corner half lashes; 하프 래시; 부분 속눈썹 눈꼬리; 눈꼬리 절반 속눈썹 | KR | 속눈썹; 바깥 절반 | A short section of added lashes sits only on the outer half of the upper lash line, concentrating extra length and density near the corner. | look |
+| 언더래시 분리 | 아래 속눈썹 한 올씩 분리; 언더래쉬 한 올씩; 아래 마스카라 뭉침 없이; separated lower lashes; 세퍼레이트 언더래시 | KR | 속눈썹; 언더; 분리 | The lower lashes read as individually defined strands with fine gaps between adjacent tips. | look |
+| 은은한 볼터치 | 블러셔 옅게; 볼에 혈색만 살짝; sheer wash of blush | KR | 볼; 강약; 투명 | The blush adds a faint tint that remains close to the surrounding cheek colour. | look |
+| 진한 볼터치 | 볼터치 진하게; 블러셔 발색 올리기; bold blush | KR | 볼; 강약; 고발색 | The blush colour stands out strongly against the surrounding cheek, even at a distance. | look |
+| 립산 메우기 | 큐피드 보우 메우기; 윗입술 가운데 파인 데 채우기; 립산 사이 홈만 메우기; filled cupid's bow; fill the cupid's bow dip | KR | 립; 경계; 윗입술 | Colour fills the dip between the two peaks of the upper lip, joining the existing border on each side of the dip. | look |
+| 풀립 | 입술 전체 채우기; full-coverage lip application | KR | 립; 도포 면적; 전체 | Lip color covers both lips from their inner seam out to the natural boundary and reaches all the way into both corners. | look |
+| 핀포인트 컨실링 | 잡티만 점으로 가리기; 스팟 컨실링; 점잡티 커버; pinpoint concealing; spot concealing | KR | 베이스; 국소 커버; 잡티 | Tiny points of skin-matched pigment cover individual marks, with bare skin visible between them. | look |
+| 그린 코렉터 | 초록 코렉터; 붉은기 중화; 붉은 부위만 보정; green color corrector | KR | 베이스; 색 보정; 붉은기 | Red patches blend back toward the surrounding complexion without a visible green edge. | look |
+| 라벤더 코렉터 | 보라 메이크업 베이스; 노란기 중화; 라벤더 베이스; lavender color corrector | KR | 베이스; 색 보정; 노란기 | A sheer lavender correction softens a local yellow cast until it meets the surrounding tone. | look |
+| 피치 코렉터 | 살구빛 코렉터; 다크서클 색 보정; 눈 밑 피치 보정; peach under-eye corrector | KR | 베이스; 눈 밑; 색 보정 | Peach pigment softens the discoloured band beneath the eye, blending to skin colour at its edges. | look |
+| 눈물고랑 밝히기 | 눈 밑 고랑만 밝게; 눈물고랑 컨실러; tear trough brightening | KR | 베이스; 눈 밑; 밝기 | A fine band of concealer lifts the shadow in the under-eye hollow and fades before it reaches the upper cheek. | look |
+| 입가 컨실링 | 입꼬리 주변 칙칙함 커버; 입가 그늘만 정리; concealing around the mouth | KR | 베이스; 입가; 국소 커버 | The discoloured skin immediately outside the mouth corners blends into the surrounding base; pigment stops at the mouth edge. | look |
+| T존 파우더링 | 티존만 파우더; 이마랑 코만 보송하게; T존 유분광 잡기; T-zone powdering; 이마 코 번들거림; 이마 가운데 코 번들거림; T존 번들거림; 번들거림 잡기 | KR | 베이스; 티존; 부분 마감 | Powder softens reflections across the middle of the forehead and down the nose while the cheeks retain their original finish. | look |
+| 중앙집중 베이스 | 중앙 집중 베이스; 얼굴 중앙만 커버; 바깥쪽은 얇게; center-out foundation | KR | 베이스; 커버력; 배치 | Coverage is most even through the centre of the face and gradually sheers out toward the jaw and hairline. | look |
+| 콧대 셰이딩 | 콧대 쉐딩; 코 양옆만 음영; nose bridge contour; ノーズシャドウ | KR | 베이스; 코; 윤곽 | Shallow bands of shading run down the sides of the bridge and dissolve into the surrounding base. | look |
+| 콧망울 셰이딩 | 콧방울 쉐딩; 콧볼만 음영; nostril contour | KR | 베이스; 콧볼; 윤곽 | Short, diffused shadows follow the outer curves of the nostrils without extending up the bridge. | look |
+| 턱선 셰이딩 | 턱선 쉐딩; 턱 밑 음영; jawline contour | KR | 베이스; 턱; 윤곽 | A narrow shadow follows the underside of the jaw and fades downward toward the neck. | look |
+| 헤어라인 셰이딩 | 헤어라인 쉐딩; 이마 가장자리 음영; hairline contour | KR | 베이스; 이마; 윤곽 | A band of shading hugs the skin at the hairline and fades inward across the forehead. | look |
+| 옴브레 브로우 | 그라데이션 눈썹; 눈썹 앞은 연하고 꼬리는 진하게; ombré brows; ombre brows | KR | 눈썹; 농담; 그라데이션 | Brow pigment is lightest at the inner ends and deepens gradually from the arch into the tail. | look |
+| 아치형 눈썹 | 둥근 아치 눈썹; 둥글게 휜 눈썹; rounded arch brows; アーチ眉 | KR | 눈썹; 곡선; 모양 | The upper edge rises and falls in a continuous curve, with no sharp corner at the apex. | look |
+| 각진 눈썹 | 각진 눈썹산; 눈썹산을 각지게; angled brows; angular brow arch | KR | 눈썹; 눈썹산; 윤곽 | The two strokes of the brow outline meet at a distinct angle at the arch before the tail descends. | look |
+| 눈썹꼬리 연장 | 눈썹 끝만 길게; 눈썹꼬리 길게; extend the brow tail; 眉尻を長めに | KR | 눈썹; 꼬리; 길이 | A fine extension continues past the last natural brow hairs in the direction of the tail. | look |
+| 눈썹꼬리 올리기 | 상승형 눈썹꼬리; 눈썹 끝을 위로; lifted brow tail | KR | 눈썹; 꼬리; 방향 | The outer tail angles slightly upward along its final stretch. | look |
+| 파우더 브로우 | 눈썹을 파우더로; 눈썹 사이 보송하게 채우기; powder-filled brows; パウダー眉 | KR | 눈썹; 질감; 채움 | A soft powder haze fills the spaces between the brow hairs, leaving the outline diffuse. | look |
+| 브로우 카빙 | 눈썹 밑선 컨실러; 눈썹 아랫선 또렷하게; carved brow edge; concealer-carved brows | KR | 눈썹; 밑선; 경계 | A thin strip of skin-matched concealer defines the underside of the brow, blending away beneath the crisp edge. | look |
+| 파이버 브로우 | 섬유 브로우 젤; 눈썹모에 섬유로 볼륨; volumizing fiber brow gel | KR | 눈썹; 눈썹모; 볼륨 | Fine fibres cling to the brow hairs, adding visible thickness along each strand. | look |
+| 모노크롬 메이크업 | 원톤 메이크업; 눈 볼 입 한 색조로; 톤온톤 메이크업; monochromatic makeup; monochrome makeup; 눈 볼 입술 한 계열; 한 계열 메이크업; 같은 계열 메이크업; 한 색조 계열 | KR | 완성 룩; 색조; 톤온톤 | One hue repeats on the lids, cheeks and lips in different depths so the three areas belong to the same colour family. | look |
+| 안쪽볼 하이라이트 | 볼 안쪽 하이라이트; 볼터치 안쪽에 하이라이터; 코 옆 볼만 밝게; inner-cheek highlight | KR | 볼; 하이라이트; 안쪽 | A soft patch of light sits on the inner cheek between the side of the nose and the inner edge of the blush. | look |
+| 둥근 립산 | 둥근 큐피드 보우; 입술산 둥글게; rounded cupid's bow | KR | 립; 경계; 윗입술 | The two peaks of the upper lip are drawn as rounded shoulders with a shallow dip between them. | look |
 
 ## CN
 
@@ -136,7 +177,7 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 侧马尾 | 侧扎高马尾; 사이드 포니테일; 옆 포니테일; side ponytail | CN | 스포티; 발랄; 데일리; 포니테일 | A ponytail tied to one side of the head, the tail resting across a shoulder. | look |
 | 麻花辫 | 侧编麻花辫; 땋은 머리; 세 갈래 땋기; 사이드 브레이드; braid | CN | 전원; 내추럴; 봄; 땋은머리; 森ガール; 모리걸; おさげ; Western; 웨스턴; 카우걸; 사이드 브레이드 | Hair woven into a three-strand braid worn over one shoulder or down the back, soft and slightly loosened. | look |
 | 冲天高马尾 | 超高马尾; 스카이하이 포니테일; 초고 포니테일; sky-high ponytail | CN | 아방가르드; 시크; 강렬; 포니테일 | An extremely taut ponytail anchored at the very top of the crown and rising straight up with no slack. | look |
-| 冻伤妆 | 동상 메이크업; 콧잔등 홍조; 冷红鼻尖; frostbite makeup | CN | 겨울; 홍조; 블러셔; 첫눈; 千禧CCD直闪; 밀레니엄 CCD 직광 플래시 | A cold pink flush on the nose tip and cheeks as if just out of winter air. | look |
+| 冻伤妆 | 동상 메이크업; 콧잔등 홍조; 冷红鼻尖; frostbite makeup; 볼과 코끝 홍조; 볼과 코끝에 찬바람 홍조 | CN | 겨울; 홍조; 블러셔; 첫눈; 千禧CCD直闪; 밀레니엄 CCD 직광 플래시 | A cold pink flush on the nose tip and cheeks as if just out of winter air. | look |
 | 几何发髻 | 几何盘发; 기하학 번; geometric chignon; sculptural chignon | CN | 아방가르드; 미니멀; 조각적; 현대 | A bun shaped into a clean geometric form, pressed tight to the scalp with crisp edges that read as a sculpture. | look |
 | 高马尾 | 利落高马尾; 하이 포니테일; 하이포니; high ponytail | CN | 시크; 스포티; 깔끔; 강렬; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀 | Hair pulled taut into a high ponytail with a straight, blunt end swinging crisply behind the head. | look |
 | 半扎半披 | 半扎长发; 하프업 다운; 반묶음; half-up long hair | CN | 로맨틱; 데일리; 봄; 부드러움; 新中式水墨; 신중식 수묵; 水墨影调; 수묵 톤 | Top section tied back with the rest of the long hair falling loose and slightly full. | look |
@@ -175,7 +216,7 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 泡泡马尾 | 灯笼高马尾; 竹节泡泡发; 버블 포니테일; 랜턴 포니테일; bubble ponytail | CN | 발랄; 개성; 포니테일; 도시 | A ponytail tied off at intervals so each section puffs into a rounded bubble like bamboo joints. | look |
 | 琉璃唇 | 微光琉璃唇; 유리 립; 글래스 립; glass shimmer lip | CN | 투명; 글로스; 청량; 립; 서울 밤 시네마; 서울 나이트 시네마; 차창 불빛 시네마; Seoul night cinema; 首尔夜生活电影感; 车内流光 | Glassy, translucent lip with a fine pearl shimmer. | look |
 | 砖红唇 | 砖红哑光唇; 벽돌색 립; 브릭 레드 립; brick-red lip | CN | 복고; 매트; 가을; 립; 홍콩; 港风 | Earthy orange-brown red, flat matte like fired brick, set with a crisp outline. | look |
-| 毛流眉 | 自然毛流眉; 결 눈썹; 결눈썹; feathery brows | CN | 내추럴; 데일리; 봄; 눈썹 | Soft brushed brows with hair-by-hair strokes lying in the natural direction of growth. | look |
+| 毛流眉 | 自然毛流眉; 결 눈썹; 결눈썹; feathery brows; 눈썹 결; 브로우 스트로크; 한 올씩 채운 눈썹; hair-like brow strokes | CN | 내추럴; 데일리; 봄; 눈썹 | Soft brushed brows with hair-by-hair strokes lying in the natural direction of growth. | look |
 | 贴头皮盘发 | 贴头皮中分盘发; 中分低发髻; 중분 올백 로우번; 슬릭 로우번; sleek low bun | CN | 절제; 미니멀; 클래식; 단정; 新中式; 신중식; 老钱风; 라오첸펑; 올드머니; 江南烟雨柔焦; 강남 연우 소프트 포커스; 烟雨柔焦; 연우 소프트 포커스; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀; 新中式水墨; 신중식 수묵; 水墨影调; 수묵 톤 | Hair parted in a ruler-straight centre line and pressed flat to the skull, gathered into a small low bun at the nape with no stray hairs and a satin sheen. | look |
 | 车厘子红 | 车厘子红唇; 체리 레드 립; 체리 립; cherry red lip | CN | 로맨틱; 복고; 강렬; 립; 홍콩; 港风; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀 | Deep cherry-red lip, slightly cool and juicy-dark, with a defined but soft edge. | look |
 | 远山眉 | 远山黛; 远山黛青眼妆; 원산미; 먼 산 눈썹; distant-mountain brows | CN | 고전; 산수; 청아; 국풍; 新中式; 신중식; 江南烟雨柔焦; 강남 연우 소프트 포커스; 烟雨柔焦; 연우 소프트 포커스 | Long, gently curved brows in a soft pale grey that fade at the ends like distant hills in mist. | look |
@@ -237,13 +278,17 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 风吹发 | 펑추이파; 바람 맞은 머리; hair blown by the wind | CN | 바람; 머리; 흩날림; 야외 | Long hair is lifted by the wind and streams across the face and shoulder in uneven strands. | look |
 | 港风蓬松卷发 | 港风复古卷发; 王家卫卷发; 港风卷发; Hong Kong perm; 홍콩풍 볼륨 웨이브 | CN | 王家卫; 왕가위; 港风; 홍콩; 90년대; 파마; 웨이브 | A loose, voluminous 1990s Hong Kong perm grazing the collarbones, airy and slightly undone, with a few strands lifting off the crown. | look |
 | 松散低髻 | 松散发髻; 느슨한 로우번; 느슨한 낮은 쪽; loose low bun | CN | 송나라; 차분; 고전; 국풍; 이완; 新中式水墨; 신중식 수묵; 水墨影调; 수묵 톤 | A loosely pinned low bun with a few soft strands left by the ears, relaxed and quietly plain. | look |
+| 平涂眼影 | 眼影平涂法; 원 컬러 섀도; 눈두덩 한 색으로; single-shade lid wash | CN | 아이섀도; 균일 배치 | One shade covers the mobile lid evenly from inner to outer corner, with a softly diffused perimeter. | look |
+| 渐层眼影 | 眼影渐层法; 세로 그러데이션 섀도; 속눈썹 쪽부터 옅어지는 섀도; vertical eyeshadow gradient; 세로 그라데이션 섀도; 속눈썹 뿌리에서 위로 옅게 | CN | 아이섀도; 명암 | Shadow is deepest along the upper lash roots and gradually lightens upward across the lid. | look |
+| 眼睑下至 | 下至眼妆; 밑트임 메이크업; 아래 눈꼬리 선 내려 그리기; lowered outer lower-lid contour; 眼瞼下至メイク; 언더라인 낮추기 | CN | 언더; 눈꼬리; 밑트임 | A shadow line diverges slightly below the outer lower lash roots, leaving a lighter wedge between the line and the lashes. | look |
+| 面中提亮 | 눈 밑 삼각 하이라이트; 앞볼 삼각존 하이라이터; 눈 밑에서 앞볼로 삼각형; under-eye triangle highlight; 目の下三角ハイライト | CN | 앞볼; 하이라이트; 삼각 | A soft area of brightness spans the upper inner cheek beneath the eye and tapers to a point lower on the cheek. | look |
 
 ## JP
 
 | 토큰 | 별칭 | 문화권 | 태그 | 화면에 보이는 모습 | 종류 |
 |---|---|---|---|---|---|
 | 透明感 | 토메이칸; 투명감; 투명감 메이크업; 透明感メイク; translucent makeup | JP | 투명; 청량; 베이스; 내추럴 | Sheer, low-coverage base with a faint lavender or blue correcting tint and no matte powder layer, so light seems to pass through the makeup and the face reads clear and luminous. | look |
-| アップルチーク | 애플 치크; 사과 블러셔; 볼 중앙 블러셔; apple cheek | JP | 발랄; 혈색; 봄; 블러셔 | Blush pooled high on the apples of the cheeks with a soft finish between matte and satin. | look |
+| アップルチーク | 애플 치크; 사과 블러셔; 볼 중앙 블러셔; apple cheek; 애플 블러셔; 웃을 때 올라오는 볼에 블러셔 | JP | 발랄; 혈색; 봄; 블러셔 | Blush pooled high on the apples of the cheeks with a soft finish between matte and satin. | look |
 | アホ毛 | 아호게; 삐죽 머리; 바보털; ahoge; cowlick | JP | 헤어; 일상; 귀여움; 애니 | A single strand of hair standing up from the crown and swaying slightly. | look |
 | うさぎメイク | うさぎちゃんピンクメイク; 토끼 메이크업; 우사기 메이크; bunny makeup | JP | 핑크; 귀여움; 봄; 걸리시 | Pink shadow around the eyes and a pink flush on the nose tip and lower lids, with glossy pink lips. | look |
 | おくれ毛 | 오쿠레게; 잔머리 연출; おくれ毛ローポニー; face-framing tendrils | JP | 내추럴; 일상; 편안; 잔머리; 森ガール; 모리걸 | Fine loose strands deliberately left out at the temples and nape of tied-up hair, curling softly around the face. | look |
@@ -315,11 +360,12 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 純欲すっぴん水光メイク | 준요쿠 쌩얼 수광 메이크업; 쌩얼풍 수광; bare-faced dewy makeup; 민낯 수광 메이크업 | JP | 쌩얼; 수광; 청순; 투명감 | A minimal bare-looking base with a wet-glass sheen on cheeks and lips and almost no colour on the eyes. | look |
 | 水光メイク | 수광 메이크업; 스이코 메이크업; dewy glow makeup; 물광 메이크업 | JP | 물광; 촉촉; 투명감; 메이크업 | A moist, high-gloss skin finish with a wet-looking highlight on cheekbones, nose bridge and lips. | look |
 | おフェロメイク | 오페로 메이크업; 페로몬 메이크업; フェロモンメイク; wine-flush makeup; 색기 메이크업 | JP | 페로몬; 관능; 살구핑크; 볼터치; 메이크업 | A warm apricot-pink flush spread around the eyes and cheeks with softly glossy lips, giving a slightly sultry, just-flushed look. | look |
-| イガリ風おフェロメイク | 이가리풍 오페로; 이가리 시노부 메이크업; Igari-style flushed makeup; 이가리 메이크업 | JP | 이가리; 페로몬; 관능; 살구핑크 | Orange-pink blush swept across the eye area and cheeks like a warm flush, with a rounded glossy lip. | look |
+| イガリ風おフェロメイク | 이가리풍 오페로; 이가리 시노부 메이크업; Igari-style flushed makeup; 이가리 메이크업; 숙취 메이크업; 숙취 메이크업 룩; hangover makeup | JP | 이가리; 페로몬; 관능; 살구핑크 | A high orange-pink flush fans out below the eyes on the upper cheeks; the lips have a rounded wash of gloss. | look |
+| 横長チーク | 가로 치크; 가로 블러셔; 가로 볼터치; 눈 밑 가로 치크; 볼에 가로로; 볼터치 옆으로 길게; horizontal blush; 볼터치 일자로 | JP | 눈 밑; 볼; 가로; 배치 | Blush spreads horizontally from below the pupil toward the outer cheek, staying at the same height as the colour fades. | look |
 | 赤みメイク | 붉은기 메이크업; 빨간 눈가 메이크업; reddish blush eye makeup; 눈가 붉은 메이크업 | JP | 붉은기; 눈가; 지뢰계; 메이크업 | Red-pink shading blended under and around the eyes and across the nose bridge so the face looks slightly flushed or teary. | look |
 | 透明感モテショート | 투명감 모테 숏; 호감 숏헤어; clear-look cute short; 투명감 숏컷 | JP | 숏헤어; 투명감; 모테; 페미닌 | A light feathered short cut with peachy, pale-toned makeup that looks clear and soft. | look |
 | サンシャインオレンジメイク | 선샤인 오렌지 메이크업; 오렌지 팝 메이크업; sunshine orange makeup; 오렌지 메이크업 | JP | 오렌지; 발랄; 볼터치; 메이크업 | Orange-tinted eyeshadow and blush with a juicy orange lip, giving a sun-warmed colourful finish. | look |
-| サテンツヤ肌 | 새틴 광택 피부; 새틴 글로우; satin glow skin; 새틴 광 피부 | JP | 광택; 새틴; 럭셔리; 피부 | A smooth satin-finish skin with a soft sheen on the cheekbones, polished rather than wet. | look |
+| サテンツヤ肌 | 새틴 광택 피부; 새틴 글로우; satin glow skin; 새틴 광 피부; 새틴 베이스; 새틴 마감 | JP | 광택; 새틴; 럭셔리; 피부 | A smooth satin-finish skin with a soft sheen on the cheekbones, polished rather than wet. | look |
 | うなじ | 목덜미; 颈后; nape | JP | 목선; 올림머리; 뒷모습; 라인 | Bare nape with hair gathered up, fine hairs at the hairline and a slight turn of the head. | look |
 | もち肌 | 찹쌀떡 피부; 软嫩肌肤; mochi skin | JP | 피부; 뺨; 투명감; 보송 | Smooth plump-looking cheeks with a soft matte sheen and faint pink flush. | look |
 | 頬染め | 볼 홍조; 脸颊泛红; blushing cheeks | JP | 홍조; 블러셔; 수줍음; 핑크; 森ガール; 모리걸; 日系Provia; 高保真Provia; Provia; 프로비아; プロビア; Astia; 아스티아; アスティア; リバーサルフィルム | Light pink color across the cheeks and nose bridge, soft and natural. | look |
@@ -352,6 +398,17 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | シアーリップ | 시어 립; sheer lip; シアーコーラルリップ; 시어 코랄 립; 투명 립 | JP | 립; 투명감; 코랄; 일본; 데일리 | A thin, translucent coral-red lip colour that lets the natural lip show through, soft at the edge and slightly sheer. | look |
 | 素の唇 | 스노 쿠치비루; 맨입술; 맨 입술; 민낯 입술; bare lips; 素唇; 水润素唇; すっぴんの唇 | JP | 립; 맨얼굴; 촉촉; 일본; 데일리; 日系Provia; 高保真Provia; Provia; 프로비아; プロビア; 写ルンです; 일회용 카메라 | Bare lips in their own natural colour with a faint moist sheen, the lip line left plain. | look |
 | インライン | インラインを引く; 粘膜ライン; 인라인 | JP | アイメイク; ナチュラル; 目力; 日常 | A hair-thin dark line along the upper lash roots defines the eye with no visible wing. | look |
+| 下まぶた三角ゾーンの影 | 下まぶた三角ゾーン; 언더 삼각존 음영; 눈꼬리 밑 삼각형 채우기; outer lower-lid triangle shading | JP | 언더; 눈꼬리; 음영 | Soft shading fills the small triangular wedge under the outer corner and tapers inward along the lower lash line. | look |
+| 描きまつ毛 | 描き下まつ毛; 그려 넣은 아래 속눈썹; 아이라이너로 그린 언더래쉬; drawn-on lower lashes | JP | 속눈썹; 언더; 개별 획 | Small, tapered strokes between the real lower lashes read as separate hairs drawn on the skin. | look |
+| 外側チーク | 외측 치크; 귀 앞 볼터치; 볼 바깥쪽만; outer-cheek blush; 귀 앞쪽에 블러셔; 바깥볼 볼터치; 귀 바로 앞 바깥볼; 바깥볼 블러셔 | JP | 볼; 외측; 배치 | Blush stays on the outer third of each cheek near the ear and fades before it reaches the apple. | look |
+| ビーンズ形チーク | 볼터치 콩 모양; 콩 모양 치크; 볼에 강낭콩 모양; bean-shaped blush; ビーンズ形 | JP | 볼; 곡선; 모양 | A low, horizontally elongated patch of blush follows a gentle bean-shaped curve on the upper cheek. | look |
+| Cゾーンハイライト | 광대 C존 하이라이트; C존 하이라이터; 씨존 하이라이터; 광대에서 관자까지 반달 광; C-zone cheek highlight | JP | 광대; 하이라이트; 곡선 | The highlight curves from the outer cheekbone up around the temple beside the outer eye. | look |
+| 平行アーチ眉 | 세미 아치 눈썹; 일자 아치 눈썹; 앞은 일자 뒤는 아치; straight-to-arched brows | JP | 눈썹; 일자; 곡선 | The inner two thirds follow a near-horizontal line before the tail bends into a gentle arch. | look |
+| 涙袋中央ラメ | 애교살 중앙 글리터; 눈동자 아래 글리터; 애교살 가운데 반짝이; center under-eye glitter accent | JP | 언더; 애교살; 글리터 | Distinct glitter points gather on the lower-lid roll directly beneath the iris, with a softer finish to either side. | look |
+| 黒目上ライン | 중앙을 두껍게 그린 아이라인; 눈동자 위만 두꺼운 아이라인; 黒目の上を太めに引く; center-thick upper eyeliner; 동공 위 아이라인 | JP | 아이라인; 중앙 강조 | The upper lash line is widest above the iris and tapers toward both corners. | look |
+| 黒目上下まつげ | 위아래 중앙 속눈썹 강조; 눈동자 위아래 마스카라; 黒目の上下のまつげ; upper and lower center lash emphasis | JP | 속눈썹; 위아래; 중앙 강조 | The lashes directly above and below the iris stand out in length against the shorter hairs to either side. | look |
+| 縦長チーク | 볼터치 세로 타원; 세로 치크; 볼터치 위아래로 길게; vertical oval blush; 세로 블러셔; 볼터치 세로로 | JP | 볼; 세로; 모양 | Each cheek has an upright oval of blush with a visibly longer vertical axis and softly rounded ends. | look |
+| 眉マスカラ | 틴티드 브로우 젤; 컬러 브로우 마스카라; 눈썹모만 색 입히기; tinted brow gel; 브로우 마스카라 | JP | 눈썹; 눈썹모; 발색 | Brow hairs carry an even tint from root to tip, with the skin between them showing through. | look |
 
 ## US
 
@@ -361,16 +418,21 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | Air-Dried Texture | 에어드라이 텍스처; 자연건조 머리; 자연 건조; air-dried hair | US | 자연스러운; 웨이브; 캐주얼; 여름 | Hair left to dry on its own with uneven bends, some frizz at the crown and loose strands crossing the face. | look |
 | Amber Eye Makeup | 앰버 아이 메이크업; 호박색 아이섀도; 앰버 아이섀도; amber eyeshadow | US | 앰버; 가을; 저녁; 글램 | Lids washed in warm amber-gold with a metallic foil shine in the centre and deeper brown in the outer corner. | look |
 | Apricot Glow | 애프리콧 글로우; 살구빛 메이크업; 살구 메이크업; apricot makeup | US | 살구; 따뜻한; 저녁; 메이크업 | Apricot-orange colour blended through the lids and cheeks, warmer toward the outer eye corners. | look |
-| Skin Tint | 스킨 틴트; 베어리 데어 스킨; 쉬어 베이스; barely-there skin tint; sheer base | US | 투명; 내추럴; 미니멀; 베이스; Preppy; 프레피; 프레피룩; Gorpcore; 고프코어; 山系 | A sheer layer of tint that evens colour but leaves freckles, pores and fine texture visible, with no powdery finish. | look |
+| Skin Tint | 스킨 틴트; 베어리 데어 스킨; barely-there skin tint | US | 투명; 내추럴; 미니멀; 베이스; Preppy; 프레피; 프레피룩; Gorpcore; 고프코어; 山系 | A sheer layer of tint that evens colour but leaves freckles, pores and fine texture visible, with no powdery finish. | look |
+| Sheer Coverage | 쉬어 베이스; 쉬어 커버; 낮은 커버력; 주근깨가 비치는 베이스; sheer base; light coverage | US | 베이스; 커버력; 얇은 베이스 | The thin veil of base lets freckles and variations in skin colour show clearly. | look |
+| Medium Coverage | 미디엄 커버; 중간 커버력; 미디엄 커버 베이스; medium-coverage base | US | 베이스; 커버력 | The base evens out patches of colour while deeper freckles remain faintly visible. | look |
+| Full Coverage | 풀 커버; 풀커버 베이스; 높은 커버력; full-coverage base | US | 베이스; 커버력 | Pigment masks differences in skin colour across the covered area while the surface contours remain visible. | look |
+| Soft Matte Finish | 소프트 매트 베이스; 소프트 매트 피니시; 보송한 베이스; 베이스 매트하게; 피부 광만 빼기; soft matte base | US | 베이스; 마감; 광택 | Light spreads softly over the skin with subdued highlights and no wet-looking reflection. | look |
 | Blackberry Lip | 블랙베리 립; 검은 베리 립; 다크 베리 립; blackberry lipstick | US | 어두운; 가을; 립; 펑크; 다크 아카데미아; Dark Academia | A very dark purple-black berry lip with a glossy-matte finish and deep saturation. | look |
-| Bleached Brows | 블리치 브로우; 탈색 눈썹; 눈썹 탈색; 화이트 브로우; bleached eyebrows; 漂白眉 | US | 아방가르드; 펑크; 눈썹; 하이패션 | Eyebrows lightened almost to the colour of the skin so they nearly disappear and the eyes and lips stand out. | look |
+| Bleached Brows | 블리치 브로우; 탈색 눈썹; 눈썹 탈색; 화이트 브로우; bleached eyebrows; 漂白眉; 눈썹 색만 탈색한 듯 연하게 | US | 아방가르드; 펑크; 눈썹; 하이패션 | Eyebrows lightened almost to the colour of the skin so they nearly disappear and the eyes and lips stand out. | look |
 | Boxer Braids | 복서 브레이드; 복서 땋기; 더치 브레이드; Dutch braids | US | 땋은머리; 스포티; Y2K; 시크 | Two tight Dutch braids lying flat along the scalp and ending in long tails, with crisp raised plaits. | look |
 | Braided Topknot | 브레이디드 탑놋; 땋은 탑노트; 땋은 번; braided top bun | US | 땋은머리; 올림머리; 스포티; 시크 | A tight braid wrapped into a firm bun on top of the head, the plait pattern crisp and glossy along its ridges. | look |
 | Brick Red Lipstick | 브릭 레드 립; 벽돌색 립; 브릭 립; brick lipstick | US | 90년대; 매트; 가을; 립 | A matte red-brown lip like fired clay, deep and even with a defined edge that absorbs light. | look |
 | Bronze Goddess | 브론즈 고데스; 브론즈 메이크업; 브론즈 글로우; bronzed glow | US | 구릿빛; 여름; 글램; 광채; Western; 웨스턴; 서부; 사막 | Warm copper-bronze colour on the cheeks and lids with a metallic satin shine that catches side light. | look |
 | Brow Lamination | 브로우 라미네이션; 눈썹 라미네이션; 눈썹 펌; laminated brows | US | 눈썹; 자연; 풍성; 클린; Kodak Gold 200; 코닥 골드 200; 柯达Gold 200 | Brow hairs brushed straight up and slightly outward in glossy fluffy rows, each hair visible and the edge soft instead of drawn. | look |
 | Brown Lip Liner | 브라운 립라이너; 갈색 립라이너; 립라이너; 90s lip liner | US | 90년대; 레트로; 립; 브라운 | A visible brown outline drawn around the lips, darker than the soft lipstick filling it and slightly overdrawn at the edges. | look |
-| Burgundy Halo Eye | 버건디 헤일로 아이; 헤일로 아이; 버건디 아이; halo eye | US | 버건디; 로맨스; 아이; 밤; 다크 아카데미아; Dark Academia | Wine-red shadow smudged in a ring around the eye, deepest at the outer corners and lower lash line, with a lighter centre on the lid. | look |
+| Burgundy Halo Eye | 버건디 헤일로 아이; 버건디 아이; wine-red halo eye | US | 버건디; 로맨스; 아이; 밤; 다크 아카데미아; Dark Academia | Wine-red shadow smudged in a ring around the eye, deeper at the inner and outer corners, with a lighter centre on the lid. | look |
+| Halo Eye | 헤일로 아이; 헤일로 아이 메이크업; 스포트라이트 아이; 눈두덩 가운데만 밝게; 눈두덩 중앙만 밝게; spotlight eye | US | 아이섀도; 배치; 중앙 하이라이트 | The centre of the lid is the lightest area; deeper shadow at both the inner and outer corners frames it. | look |
 | California Beach Waves | 캘리포니아 비치 웨이브; 캘리포니아 웨이브; 캘리 웨이브; California waves | US | 해변; 여름; 웨이브; 건강 | Long hair with relaxed, uneven waves and sun-lightened ends that move loosely. | look |
 | Caramel Balayage | 카라멜 발라야주; 캐러멜 발레아쥬; 카라멜 하이라이트; caramel highlights | US | 염색; 캐러멜; 가을; 그라데이션 | Brown hair with soft caramel strands blended in a gradient, richer at the root and brighter toward the tips. | look |
 | Strobing | 스트로빙; 샴페인 스트로브; 액체 하이라이터; 샴페인 하이라이터; champagne strobe | US | 하이라이트; 글램; 광채; 메이크업 | A pale gold liquid highlight along the tops of the cheekbones that throws a bright wet streak when the light hits and fades smoothly into the base. | look |
@@ -380,8 +442,8 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | Classic Red Lip | 클래식 레드 립; 레드 립; 블루 레드 립; 크림슨 레드 립; red lipstick | US | 빨강; 클래식; 저녁; 립 | A saturated cool-leaning red lip with a crisp clean outline, glossy-satin where the light hits the centre. | look |
 | Glazed Lips | 글레이즈드 립; 코코넛 글레이즈 립; 글로시 누드 립; glazed nude lip; Coconut Glaze Lips; glossy nude lip | US | 글로시; 누드; 촉촉; 립 | Soft peach-beige lips under a milky gloss, shiny in the centre with a faint translucent look. | look |
 | Coral Blush | 코랄 블러셔; 코랄 선키스드; 산호빛 블러셔; coral cheeks; Coral Sun-Kissed; 코랄 블러시 | US | 코랄; 여름; 홍조; 블러셔; Preppy; 프레피; 프레피룩 | Coral-pink colour on the cheeks and lids with a slight shimmer that reads fresh and warm. | look |
-| Cut Crease Eyeshadow | 컷 크리즈; 컷크리즈 아이섀도; 컷 크리스; cut crease | US | 아이; 90년대; 글램; 에디토리얼 | A sharp line drawn along the eye crease dividing a pale lid from darker shadow above, giving the eye a carved depth. | look |
-| Deep Plum Lip | 딥 플럼 립; 플럼 립; 뱀피 립; plum lipstick; vampy lip | US | 플럼; 가을; 그런지; 매트; 다크 아카데미아; Dark Academia | A dark purple-red lip, matte and slightly stained. | look |
+| Cut Crease Eyeshadow | 컷 크리즈; 컷크리즈 아이섀도; 컷 크리스; cut crease; 截断式眼影 | US | 아이; 90년대; 글램; 에디토리얼 | A sharp line drawn along the eye crease dividing a pale lid from darker shadow above, giving the eye a carved depth. | look |
+| Deep Plum Lip | 딥 플럼 립; 플럼 립; 뱀피 립; plum lipstick; vampy lip; 자두색; 자두빛; 자두 립 | US | 플럼; 가을; 그런지; 매트; 다크 아카데미아; Dark Academia | A dark purple-red lip, matte and slightly stained. | look |
 | Sleek Low Ponytail | 딥 사이드파트 로우포니; 사이드파트 포니테일; 로우 포니테일; side-part ponytail; Deep Side-Part Sleek Low Ponytail; low pony | US | 단정; 모던; 오피스; 미니멀; Preppy; 프레피; 프레피룩; 리본 | Hair combed smooth and tied low at the nape in a straight, glossy tail hanging down the back. | look |
 | Dewy Makeup | 듀이 메이크업; 듀이 미니멀; 촉촉 미니멀; 촉촉 메이크업; dewy minimal makeup; Dewy Minimalism; Dewy Minimalist; 듀이 미니멀리즘 | US | 촉촉; 미니멀; 내추럴; 데일리 | Almost no visible colour, only a damp sheen on the base and a clear gloss on the lips so the face looks freshly washed. | look |
 | Double Low Chignon | 더블 로우 시뇽; 트위스트 더블 번; 투 로우번; twisted double chignon | US | 미니멀; 건축적; 모던; 단정 | Hair divided and twisted into two tight low coils at the nape, stacked closely, with a clean parting down the back of the head. | look |
@@ -404,7 +466,7 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | Half Bun | 하프번; 하프 번; 반묶음 번; half-up bun; Half-Bun Beach Hair; 반 묶음 번 | US | 반묶음; 여름; 캐주얼; 웨이브 | The top section knotted loosely on the crown with the rest of the hair falling free and a few strands escaping at the temples. | look |
 | Half-Up Claw Clip | 하프업 집게핀; 반묶음 집게핀; half up clip | US | 반묶음; 캐주얼; 데일리; 모던 | The top half of the hair twisted up and clipped at the crown while the rest falls loose over the shoulders. | look |
 | Holographic Highlighter | 홀로그램 하이라이터; 홀로그래픽 스트로브; 프리즘 하이라이터; 무지개 하이라이터; iridescent highlight; Holographic Strobe; 홀로 하이라이터 | US | Y2K; 홀로그램; 광채; 메이크업 | A highlighter that shifts between pink, violet and green as the angle changes, bright on the cheekbones and eye corners. | look |
-| Tightline | 타이트라인; 타이트라이닝; inner rim liner; 隐形眼线; Inner Corner Tightline; 눈 안쪽 라인 | US | 아이; 미니멀; 또렷; 데일리 | Black liner pressed into the waterline and between the lash roots so the lash line looks denser without a visible line on the lid. | look |
+| Tightline | 타이트라인; 타이트라이닝; 윗속눈썹 뿌리만; 윗점막 채우기; inner rim liner; 隐形眼线; Inner Corner Tightline; 눈 안쪽 라인 | US | 아이; 미니멀; 또렷; 데일리 | Liner pressed into the upper waterline and between the upper lash roots so the lash line looks denser without a visible line on the lid. | look |
 | Jelly Lips | 젤리 립; 젤리 글로스; 크리스탈 젤리 립; jelly gloss | US | Y2K; 글로시; 젤리; 립 | Plump lips in a translucent coloured gel gloss, rounded and shiny like glass candy. | look |
 | Kitten Eye | 키튼 아이; 고양이 눈 메이크업; 스머지 키튼; smudged kitten eye | US | 아이; 스모키; 그런지; 밤 | A smudged liner flicked slightly upward at the outer corner with soft edges, giving the eye a small catlike lift. | look |
 | Kohl Eyeliner | 콜 아이라이너; 콜 라이너; 검은 아이라이너; kohl liner | US | 아이; 스모키; 저녁; 클래식; 다크 아카데미아; Dark Academia | Thick soft black liner on the lash lines of both lids, slightly smudged and darkening the frame of the eye. | look |
@@ -469,6 +531,25 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | Tousled Waves | 자연스러운 웨이브; 흐트러진 컬; casual loose waves | US | 웨이브; 흐트러짐; 캐주얼; 볼륨 | Medium to long hair falls in loose uneven waves with a light messy texture and no neat set. | look |
 | Side Braid | 옆으로 땋은 머리; 한쪽 땋기; single side plait | US | 땋은 머리; 캐주얼; 어깨; 일상 | All the hair is gathered over one shoulder into a single loose braid tied with a plain elastic, a few strands loosened at the face. | look |
 | Matte Nude Lip | 매트 누드 립; 벨벳 누드 립; velvet nude lip; 裸色丝绒唇 | US | 누드; 매트; 밤; 플래시; 직부 플래시; Y2K; 千禧CCD直闪; 밀레니엄 CCD 직광 플래시 | A beige-nude lip in a flat velvet matte with a softly pressed edge and no gloss. | look |
+| Reverse Cat Eye | 리버스 캣아이; 리버스 아이라인; 아래에서 올리는 캣아이; reverse cat-eye liner | US | 아이라인; 언더; 윙 | A line along the lower lashes turns upward beyond the outer corner into a pointed flick. | look |
+| Floating Eyeliner | 플로팅 아이라인; 플로팅 라이너; 눈두덩 위에 띄운 라인 | US | 아이라인; 눈두덩; 분리 | An isolated liner arc sits above the mobile lid with a visible strip of lid between it and the lash line. | look |
+| Double-Winged Eyeliner | 더블 윙 아이라인; 두 갈래 눈꼬리 라인; 눈꼬리 두 줄; double-wing eyeliner | US | 아이라인; 눈꼬리; 두 갈래 | Two separate liner tips extend beyond the outer corner with a narrow gap visible between them. | look |
+| Doll-Eye Lashes | 돌 아이 속눈썹; 돌 아이 래쉬; 가운데가 가장 긴 속눈썹; doll-eye lash map | US | 속눈썹; 중앙 강조 | The upper lashes peak in length directly above the iris and shorten toward both corners. | look |
+| Low Blush | 낮은 볼터치; 로우 치크; 볼 아래쪽에; 광대 밑 블러셔; low cheek blush | US | 볼; 하단; 배치 | The blush sits below the cheekbone on the lower cheek, with its strongest color clearly below the apple. | look |
+| Sunset Blush | 선셋 블러셔; 선셋 치크; 분홍 주황 그라데이션 볼터치 | US | 볼; 투톤; 배색 | Pink and orange meet in a blended gradient across each cheek, with both hues still visible. | look |
+| Reverse Ombre Lips | 리버스 그라데이션 립; 입술 가운데 밝게; 립 테두리에서 중앙으로 밝아지게; dark-to-light ombre lips; reverse gradient lips | US | 립; 밝은 중심; 그라데이션 | A deeper band of lip color melts inward into a lighter center with a continuous transition across both lips. | look |
+| Corner-Shaded Lips | 입술 양끝 음영; 입꼬리 쪽만 더 짙게; 립 양끝 어둡게; dark-corner lip contour; 입꼬리만 짙게; 입꼬리 음영; 입술 양끝만 짙게; darken lip corners; lip corner shading | US | 립; 배색; 입꼬리 | The lip color deepens at the left and right corners while the upper and lower edges near the middle retain the fill color. | look |
+| Two-Tone Lips | 위아래 투톤 립; 윗입술 아랫입술 다른 색; 윗입술과 아랫입술 따로 배색; upper-and-lower two-tone lips | US | 립; 투톤; 위아래 | The upper and lower lips each carry a different even color, with the change falling at the mouth opening. | look |
+| Center-Only Overlining | 센터 오버립; 중앙 오버라인; 입술 가운데만 살짝 넘겨 | US | 립; 경계; 중앙 | The color extends just beyond the natural outline at the middle of each lip and rejoins it before reaching the corners. | look |
+| Underdrawn Lips | 언더드로잉 립; 원래 입술선보다 안쪽에; 입술선 안쪽 립; 입술선 안으로 그리기 | US | 립; 경계; 안쪽 | The colored outline sits just inside the natural lip boundary, leaving a slim margin of the original lip visible around it. | look |
+| Satin Lips | 새틴 립; 은은한 윤기 립; 입술에 부드러운 윤기; satin lip finish | US | 립; 마감; 새틴 | A broad soft reflection lies across the lip surface and merges gradually into the surrounding pigment. | look |
+| Frosted Lips | 프로스트 립; 프로스티드 립; 입술에 서리 같은 펄광; 프로스트 립스틱 | US | 립; 마감; 펄 | Fine pearl catches across the lip surface as an even pale shimmer with a frosted cast. | look |
+| Metallic Lips | 메탈릭 립; 금속광 립; 입술에 금속 박막 같은 광 | US | 립; 마감; 금속광 | The lip surface reflects in dense, bright bands that give the pigment the look of thin colored metal. | look |
+| Glitter Lips | 글리터 립; 입술에 반짝이 알갱이; 입술 글리터 | US | 립; 마감; 입자 | Individual reflective flecks remain visible across the lips and flash as separate points when they catch the light. | look |
+| Underpainting | 언더페인팅; 파운데이션 아래 윤곽; 베이스 밑에 비치는 음영; contour under foundation | US | 베이스; 레이어링; 윤곽 | Beneath a sheer veil of base, the edges of applied contour, highlight or blush appear muted and blended into the skin. | look |
+| Latte Makeup | 라테 메이크업; 라떼 메이크업; 커피 브라운 메이크업; latte look | US | 완성 룩; 브론즈; 브라운 | Coffee-brown shading warms the lids, bronzer adds warmth to the cheeks and a milky cocoa tint finishes the lips. | look |
+| Pore-Blur Primer | 모공 블러 프라이머; 모공 프라이머; 코 옆 모공 블러; 모공만 흐리게; pore-blurring primer | US | 베이스; 모공; 질감 | Pore openings catch less shadow in the primed area while surrounding skin stays unretouched. | look |
+| Tapered Brow Tail | 테이퍼드 브로우 테일; 눈썹꼬리 가늘게; 눈썹 끝 뾰족하게; 끝만 가늘게; tapered brow tail; brow tail taper | US | 눈썹; 꼬리; 폭 | The tail narrows smoothly to a fine point at its existing endpoint. | look |
 
 ## FR
 
@@ -492,7 +573,7 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | Dégradé mi-long | 데그라데; 쇄골 레이어드컷; 중단발 레이어드; collarbone layered cut | FR | 지적; 가을; 헤어; 미니멀 | Collarbone-length layered cut with feathered ends that hug the jawline and a fringe thin enough for light to pass through its tips. | look |
 | Demi-queue torsadée | twisted half-up; 트위스트 하프업; 반묶음 트위스트; 꼬아 묶은 반묶음 | FR | 미니멀; 모던; 헤어; 쿨 | Two narrow sections twisted inward and joined at the back of the head with a slim barrette, the lower hair falling straight. | look |
 | Effet mouillé | wet look hair; 웻 헤어; 젖은 머리; 에페 무예; 微湿发 | FR | 여름; 밤; 헤어; 젖은머리; 남프랑스 한여름 과노출; 南法盛夏过曝; Soleil du Midi | Half-dry waves finished with hair oil so the strands clump into glossy separate locks, a few damp wisps clinging at the temples. | look |
-| Fard à joues crème | cream blush; 크림 블러셔; 살구 블러셔; 손가락 블러셔; 杏桃色腮红 | FR | 여름; 남프랑스; 건강; 블러셔; 남프랑스 한여름 과노출; 南法盛夏过曝; Soleil du Midi | Warm apricot cream blush patted on with fingertips across the apples of the cheeks and over the nose bridge like a first summer flush. | look |
+| Fard à joues crème | apricot cream blush; 살구빛 크림 블러셔; 살구 블러셔; 손가락 블러셔; 杏桃色腮红 | FR | 여름; 남프랑스; 건강; 블러셔; 남프랑스 한여름 과노출; 南法盛夏过曝; Soleil du Midi | Warm apricot cream blush patted on with fingertips across the apples of the cheeks and over the nose bridge like a first summer flush. | look |
 | Framboise | raspberry tint; 라즈베리 틴트; 프람보아즈; raspberry lip; 覆盆子粉红 | FR | 봄; 립; 데일리; 발랄; 파리 소프트 그레이; 巴黎午后柔灰漫射; Lumière grise de Paris | Fresh raspberry-pink translucent lip tint with a dewy, watery shine thinly stained across the lips. | look |
 | Frange rideau | curtain bangs; 커튼뱅; 커튼 앞머리; 팡주 리도; 八字刘海 | FR | 내추럴; 데일리; 파리; 앞머리; Parisian Chic; 파리지앵 시크; 파리 소프트 그레이; 巴黎午后柔灰漫射; Lumière grise de Paris; 남프랑스 한여름 과노출; 南法盛夏过曝; Soleil du Midi | Fringe parted at the centre of the forehead that sweeps in soft arcs past the cheekbones, letting the brows show through its thin ends. | look |
 | French Bob | 프렌치 밥; 프렌치 단발; 턱선 단발; 法式短Bob | FR | 클래식; 봄; 헤어; 발랄; Parisian Chic; 파리지앵 시크 | Chin-length bob cut level with the jaw, ends turning slightly inward and feathered at the edges, with a short straight fringe above the brows. | look |
@@ -505,7 +586,7 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | Rouge brique | brick red lip; 브릭 레드 립; 벽돌색 립; 루즈 브리크; autumn brick lip | FR | 가을; 립; 따뜻한; 매트; 파리 소프트 그레이; 巴黎午后柔灰漫射; Lumière grise de Paris | A matte brick-red lip, deep red with an orange cast, that warms the whole face. | look |
 | Rouge mat | matte red lip; 매트 레드 립; 프렌치 레드 립; 빨간 립스틱; 哑光正红唇 | FR | 클래식; 파리; 립; 시크; Parisian Chic; 파리지앵 시크 | A cool, fully saturated matte true-red lip with a clear cupid's bow and a velvety finish, worn with no eyeshadow. | look |
 | Rougeur naturelle | natural flush; 내추럴 플러시; 홍조 메이크업; 자연 홍조; 自然红晕 | FR | 내추럴; 생기; 메이크업; 블러셔 | A soft pink flush on the cheeks and tops of the ears that melts into the base with no powder edge. | look |
-| Sourcils sauvages | soap brows; 소프 브로우; 비누 눈썹; fluffy brows; 肥皂眉; 野生眉 | FR | 내추럴; 도시; 미니멀; 눈썹; Parisian Chic; 파리지앵 시크; 파리 소프트 그레이; 巴黎午后柔灰漫射; Lumière grise de Paris | Thick brows brushed straight up and slightly outward with clear soap so every hair stands separate, a few strays left uncut. | look |
+| Sourcils sauvages | soap brows; 소프 브로우; 비누 눈썹; fluffy brows; 肥皂眉; 野生眉; 솝 브로우 | FR | 내추럴; 도시; 미니멀; 눈썹; Parisian Chic; 파리지앵 시크; 파리 소프트 그레이; 巴黎午后柔灰漫射; Lumière grise de Paris | Thick brows brushed straight up and slightly outward with clear soap so every hair stands separate, a few strays left uncut. | look |
 | Taches de rousseur | freckles; 주근깨; 프레클; 노 파운데이션 주근깨; 雀斑 | FR | 내추럴; 데일리; 봄; 노메이크업 | Light base that leaves freckles across the nose and cheeks uncovered, with concealer only under the eyes and a faint dewy finish. | look |
 | Teint nu | nude skin; 누드 스킨; 오일 광택 피부; 파운데이션 프리; foundation-free; 润肤油光泽肌 | FR | 내추럴; 아침; 메이크업; 글로우; Parisian Chic; 파리지앵 시크; 파리 소프트 그레이; 巴黎午后柔灰漫射; Lumière grise de Paris | Bare skin pressed with a few drops of facial oil, with a plump natural sheen on the forehead, cheekbones and chin and no foundation coverage. | look |
 | Tresse épi de blé | fishtail braid; 피쉬테일 브레이드; 물고기 땋기; 사이드 피쉬테일; 鱼骨辫 | FR | 해변; 여름; 헤어; 로맨틱 | Hair swept to one side and woven into a finely layered loose fishtail braid, with strands deliberately pulled free. | look |

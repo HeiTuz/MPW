@@ -555,6 +555,8 @@ const COH_KEEPS_TONE_RE = /\bkeeps?\s+(?:her|his|their)\s+own\s+skin\s+tone\b/iu
 const COH_SKIN_COLOR_RE = /\b(?:fair|pale|porcelain|ivory|olive|tan(?:ned)?|golden|bronzed?|deep|dark|brown|cool|warm|milky)\b[ -]?(?:[\w-]+[ -]){0,1}skin\b|冷白皮|白皙|瓷肌|흰 피부|하얀 피부|色白|白い肌/giu;
 const COH_KNOWN_RATIOS_RE = new RegExp(`(?<![\\d:：.])${KNOWN_RATIOS}(?![\\d:：])${NOT_TIME_OR_MIX}`, "gu");
 const COH_LIP_LINE_RE = /\b(?:lips?|lipstick)\b|唇|립|입술/iu;
+const COH_NON_LIP_MAKEUP_HEAD_RE = /^(?:Base|Eyes|Cheeks|Brows|입가 컨실링|핀포인트 컨실링|눈물고랑 밝히기|그린 코렉터|라벤더 코렉터|피치 코렉터|T존 파우더링|Pore-Blur Primer|콧대 셰이딩|콧망울 셰이딩|턱선 셰이딩|헤어라인 셰이딩)\s+—/iu;
+const COH_LIP_BOUNDARY_ONLY_RE = /\b(?:at|to|along|before|near)\s+the\s+lip\s+(?:edge|border|line)\b/giu;
 const COH_CATCH_LINE_RE = /catch[- ]?lights?|eye[- ]?lights?|眼神光|캐치라이트|キャッチライト|\bglints?\s+in\s+(?:each|both|her|his)\s+eyes?|point of light sits in each eye/iu;
 const COH_NIGHT_RE = /\b(?:night(?:time)?\b(?![- ]blooming)|midnight\b(?![- ]blue)|after dark\b)|深夜|夜晚|の夜|한밤|심야|야경|야간|夜景(?!モード)|夜空(?![色蓝藍])|真夜中|夜間|夜间|夜里|夜の街|(?<!\p{sc=Hangul})(?:밤(?:하늘|거리|중)(?:에서|에는|에도|에|으로|이|가|은|는|을|를|의|도|만|과|와|로)?|밤(?:에(?:는|도|만)?|의)|오늘밤(?:에|은|는|의)?)(?!\p{sc=Hangul})/iu;
 const COH_MIDDAY_RE = /\b(?:noon|midday|mid-day|noonday)\b|正午|中午|真昼|한낮|대낮|정오(?!각)/iu;
@@ -587,7 +589,10 @@ function inspectCoherence(result, text, instruction) {
   const ratios = instruction.match(COH_KNOWN_RATIOS_RE) ?? [];
   if (ratios.length >= 2) emit(result, CODE_REGISTRY.ratioDup, `An aspect ratio is written ${ratios.length} times: ${[...new Set(ratios)].join(" | ")}`, { hint: "Write the ratio once, in the Camera layer." });
   const makeup = sections.find((section) => COH_MAKEUP_NAME_RE.test(section.name ?? ""));
-  const lipLines = (makeup?.lines ?? []).filter((line) => COH_LIP_LINE_RE.test(line));
+  const lipLines = (makeup?.lines ?? []).filter((line) => {
+    const body = COH_NON_LIP_MAKEUP_HEAD_RE.test(line) ? line.replace(COH_LIP_BOUNDARY_ONLY_RE, "") : line;
+    return COH_LIP_LINE_RE.test(body);
+  });
   const catchLines = instruction.split(/\r?\n/u).filter((line) => COH_CATCH_LINE_RE.test(line));
   if (lipLines.length >= 2 || catchLines.length >= 2) {
     emit(result, CODE_REGISTRY.slotDup, lipLines.length >= 2 ? `Hair and makeup has ${lipLines.length} lip lines.` : `The catchlight is written on ${catchLines.length} lines.`, { hint: "A slot is filled once: remove the later line." });
@@ -777,7 +782,7 @@ function inspectSlotNames(result, sections) {
 // Only the `token — sentence` lines of layers with English names are read, so a prompt the user asked for in Korean (Korean headings) is skipped. Text matching only: no image output is judged.
 const NATIVE_CHAR = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u;
 // A chunk is a run of original-language characters; Hangul words written with spaces between them count as one chunk.
-const NATIVE_CHUNK = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}][\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}ー〜・]*(?:[ ]+\p{sc=Hangul}+)*/gu;
+const NATIVE_CHUNK = /(?:(?<![A-Za-z0-9])[A-Za-z](?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]))?[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}][\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}ー〜・]*(?:[ ]+(?:[A-Za-z](?=\p{sc=Hangul}))?\p{sc=Hangul}+)*/gu;
 const LAYER_LINE = /^([^—\n]{1,60}?)\s+—\s+(\S.*)$/u;
 const KOREAN_PARTICLES = ["에서는", "에서도", "에서", "으로는", "으로도", "으로", "에는", "에도", "에게", "한테", "로는", "처럼", "까지", "부터", "보다", "마다", "만큼", "조차", "밖에", "이랑", "하고", "이나", "은", "는", "이", "가", "을", "를", "에", "의", "로", "과", "와", "도", "만", "랑", "나"];
 const KOREAN_PARTICLES_SORTED_ALT = [...KOREAN_PARTICLES].sort((a, b) => b.length - a.length).join("|");
@@ -785,6 +790,7 @@ const KOREAN_PARTICLES_SORTED_ALT = [...KOREAN_PARTICLES].sort((a, b) => b.lengt
 const NATIVE_PARTICLES = ["から", "まで", "より", "など", "だけ", "の", "に", "を", "は", "が", "で", "と", "も", "へ", "や", "的"];
 const NATIVE_PARTICLE_SET = new Set(NATIVE_PARTICLES);
 const HANGUL_ONLY_RE = /^\p{sc=Hangul}+$/u;
+const HANGUL_STEM_RE = /^[a-z]?\p{sc=Hangul}+$/u;
 const HANGUL_ANY_RE = /\p{sc=Hangul}/u;
 const mixKey = (text) => text.normalize("NFKC").toLowerCase().replace(/[\s\-\u00b7\u30fb]+/gu, "");
 const chunksOf = (text) => text.match(NATIVE_CHUNK) ?? [];
@@ -792,7 +798,7 @@ const chunksOf = (text) => text.match(NATIVE_CHUNK) ?? [];
 // A one-syllable stem takes only the original tails: with 나·랑·처럼 and the rest it would split 사랑 into 사+랑 and 도랑 into 도+랑, and pass them as listed words.
 const SHORT_STEM_TAILS = new Set(["에서", "으로", "에는", "은", "는", "이", "가", "을", "를", "에", "의", "로", "과", "와", "도", "만"]);
 function particleStems(key) {
-  const list = HANGUL_ONLY_RE.test(key) ? KOREAN_PARTICLES : NATIVE_PARTICLES;
+  const list = HANGUL_STEM_RE.test(key) ? KOREAN_PARTICLES : NATIVE_PARTICLES;
   const out = [];
   for (let i = 0; i < list.length; i += 1) {
     const tail = list[i];

@@ -153,4 +153,14 @@ assert.ok(noEngine.errors.some((item) => item.code === "input/flag" && /--engine
 const missing = JSON.parse(cli("--engine", "seedream", "--source", "/nonexistent/layers.txt").stdout);
 assert.ok(missing.errors.some((item) => item.code === "input/unreadable"));
 
+// Single-letter ASCII prefixes on CJK lexicon tokens (T존 파우더링, Cゾーンハイライト) stay intact in sentences instead of triggering mix/unlisted.
+lacks("A natural-light portrait photograph of a woman by a window.\n\n## Hair and makeup\n물광 피부 — A thin glossy base with T존 파우더링 across the forehead and nose and Cゾーンハイライト on the outer cheekbone.", "mix/unlisted");
+// Non-lip base concealing lines (입가 컨실링) and Pore-Blur Primer do not false-trigger slot-dup or skin-repeat.
+const baseConcealCheck = checkText(
+  "A natural-light portrait photograph of a woman by a window.\n\n## Hair and makeup\n물광 피부 — A thin glossy base leaves a soft wet sheen.\n입가 컨실링 — The discoloured skin immediately outside the mouth corners blends into the surrounding base; pigment stops at the lip edge.\nPore-Blur Primer — Pore openings catch less shadow in the primed area while surrounding skin stays unretouched.\n그라데이션 립 — Lip color is pressed into the center of the lips and blurred outward.\n\n## Finish\n극사실 — 8K ultra-detailed photographic realism: real skin pores, real fabric weave, real surface wear.",
+  { profile: "native", surface: "s3", engine: "gpt-image" },
+);
+assert.equal(baseConcealCheck.warnings.filter((w) => w.code === "coherence/slot-dup").length, 0, "입가 컨실링 must not trigger coherence/slot-dup");
+assert.equal(baseConcealCheck.warnings.filter((w) => w.code === "portrait/skin-repeat").length, 0, "Pore-Blur Primer must not trigger portrait/skin-repeat");
+
 console.log("mix checks: one-name skips (heading, medium phrase, closer, Identity), spaced-phrase places, Expression phrases, quoted copy, photo-term columns and the --source flattening check pass; image output NOT RUN.");
