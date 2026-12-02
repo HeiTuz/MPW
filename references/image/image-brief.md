@@ -41,7 +41,7 @@
 | 표정의 기색, 사진 용어(Optics·Camera), 질감·마감·빛의 느낌, Identity 문단 | 한·중·일 가운데 가장 정확한 원어([fixed-lines.md](fixed-lines.md) §문장 속 낱말). 시선이 닿는 곳은 영어 |
 
 1. **가져다 쓴다.** 문장 안의 원어는 사전 토큰, 쓰기로 한 룩 카드의 줄, fixed-lines.md의 고정 문장과 낱말 표, 사용자 말에서만 가져오고, 그 밖은 즉석에서 번역하지 않고 영어로 쓴다. 줄 머리는 사전에 행이 없어도 그 뜻으로 널리 쓰이는 한·중·일 이름이면 원어로 쓴다(`マウンテンパーカー`, `ネオン街`). 뜻이나 쓰임을 모르면 지어내지 않고 영어다. 프랑스어 등 그 밖의 언어는 사전 토큰만.
-2. **이름은 문화권 없이 가장 정확한 한·중·일 원어로.** 장면의 지역·문화권(KR/CN/JP/US/FR)에 얽매이지 않고, 장소·옷·소품·머리·화장·포즈·표정·빛·광학·카메라의 **섹션 핵심 키워드(줄 머리)와 문장 속 낱말**을 한·중·일 가운데 이미지 모델이 그 뉘앙스를 가장 정확하게 알아보는 원어로 자유롭게 혼용한다. 영어는 문장 뼈대와 곁들이는 재료·색·일반 사물(velvet, marble, a water glass)에만 두고, 새 인물 사진은 원어 줄 머리 **50% 이상**, **`—` 뒤 문장 본문도 1/3 이상**에 한·중·일 원어(질감·빛·표정·사진 용어·대상 이름)를 섞으며, **한·중·일 스크립트 중 최소 2종 이상(한글·한자·가나)** 혼용을 기본으로 한다.
+2. **이름은 문화권 없이 가장 정확한 한·중·일 원어로.** 장면의 지역·문화권(KR/CN/JP/US/FR)에 얽매이지 않고, 장소·옷·소품·머리·화장·포즈·표정·빛·광학·카메라의 **섹션 핵심 키워드(줄 머리)와 문장 속 낱말**을 한·중·일 가운데 이미지 모델이 그 뉘앙스를 가장 정확하게 알아보는 원어로 자유롭게 혼용한다. 영어는 문장 뼈대와 곁들이는 재료·색·일반 사물(velvet, marble, a water glass)에만 두고, 새 인물 사진은 원어 줄 머리 **65% 이상**, **`—` 뒤 문장 본문도 50% 이상**에 한·중·일 원어(질감·빛·표정·사진 용어·대상 이름)를 섞으며, **한·중·일 3종(한글·한자·가나) 모두** 혼용을 기본으로 한다.
 3. **한 물건 한 이름.** 원어로 부른 것은 첫 줄부터 Finish까지 그 이름으로 부르고 영어 일반명사(`the book`)나 다른 원어(`茶碗`)로 바꾸지 않는다. 꾸밈말이 붙은 토큰(`紫砂盖碗`)은 물건 이름(`盖碗`)으로 불러도 되고, 그 토큰 줄의 문장은 모습을 풀어 써도 된다. 이름은 §4 슬롯 표에서 정한다.
 4. **양.** 원어는 세지 않고 길이(§1)만 본다. 넘치면 영어 구절을 1항의 출처와 `references/image/fixed-lines.md#압축 낱말`의 같은 뜻 원어로 바이트가 줄 때만 바꾼다. 문화색이 뚜렷한 원어(이름, 표정 구절, 空気感·물광·やわらかい影 류)는 바이트가 늘어도 두고 문화색 없는 자리에서 줄인다. 영어 자리와 2항의 재료·색·사물은 영어로 두고 장면 사실은 빼지 않는다. 문장마다 영어 뼈대를 남기고 첫 줄은 층에서 쓴 이름만 쓴다. 띄어 쓴 원어 구절(낱말 셋 이상)은 Expression(표정 구절)과 Style(줄 머리 룩을 푼 구절)에만, 줄마다 하나까지다.
 5. **겹쳐 쓰지 않는다.** 줄 머리가 물건·질감·빛의 원어 이름이면 뒤 문장은 위치나 물리적 모습부터 쓴다. 예: `留白 — A small cup sits at lower left; bare paper fills the upper two thirds.` 영어 별칭은 검색에만 쓴다.
@@ -327,7 +327,7 @@ A clean digital street-style photograph: a woman pausing outside a converted red
 If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 8등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
-시스루뱅 — A thin fringe of separated strands falls just above the brows, and the forehead shows between the strands.
+시스루뱅 — A thin 시스루뱅 fringe of separated strands falls just above the brows, and the forehead shows between the strands.
 long hair — Dark brown hair with healthy 윤기 falls straight past the shoulders, tucked behind the left ear so the jawline shows, with a few fine strands lifting in the breeze.
 촉촉피부 — A thin base leaves 은은한 광택 on the cheekbones and bridge of the nose, keeping the skin 맑고 촉촉하다 with fine pores visible.
 애교살 — A soft pearly band under the lower lashes with a やわらかい影 line beneath it.
@@ -341,7 +341,7 @@ lips and cheeks — A sheer coral-pink lip tint with a little gloss at the cente
 ## Outfit
 트렌치 코트 — Stone-beige cotton gabardine cut wide through the shoulders, worn open, the belt hanging loose at both sides and the hem swinging just below the knee.
 미디 스커트 — An ivory fine-gauge knit tucked into a charcoal wool skirt; the knit has a soft 무광 surface and the wool falls in straight, heavy folds.
-로퍼 — Black leather with a low heel, paired with a small black leather shoulder bag pressed under the left arm.
+로퍼 — Black leather 로퍼 with a low heel, paired with a small black leather shoulder bag pressed under the left arm.
 
 ## Legwear
 30D charcoal tights — Semi-sheer charcoal tights let the skin tone show faintly over the shins and knees, while the sides of the calves read darker where the fabric is seen at an angle.
@@ -353,21 +353,21 @@ lips and cheeks — A sheer coral-pink lip tint with a little gloss at the cente
 
 ## Pose
 짝다리 — Her weight rests on the right leg, the left knee bends slightly and the left foot turns out, so the hips tilt into a gentle S-line.
-hands — The right hand holds the cup; the left hand hooks under the bag strap at chest height.
+hands — The right hand holds the 아아 cup; the left hand hooks under the bag strap at chest height.
 반측면 — The shoulders face three-quarters to the camera's left while the head turns back toward the lens.
 
 ## Style
-꾸안꾸 — The whole look reads as put together without effort: neutral colors, clean lines, plain unbranded pieces and nothing that looks newly bought.
+꾸안꾸 — The whole look reads as put together without effort in quiet 空気感: neutral colors, clean lines, plain unbranded pieces and nothing that looks newly bought.
 低饱和 — Stone beige, ivory, charcoal and black, warmed only by the red brick behind her.
 
 ## Scene
-성수동 — A Seoul neighborhood where old red-brick factories became cafés: the wall behind her is weathered red brick with patched gray mortar, and a black steel-framed glass door sits at the right edge.
+성수동 — A 성수동 neighborhood where old red-brick factories became cafés: the wall behind her is weathered red brick with patched gray mortar, and a black steel-framed glass door sits at the right edge.
 sidewalk — Gray paving stones with a few fallen ginkgo leaves near her feet and an empty wooden bench beside the door.
 
 ## Light
-늦은 오후 빛 — Low autumn sun from camera left skims across the brick so each brick edge throws a small shadow; it lights the left side of her face and the coat, and the right side falls into soft shadow.
-brick bounce — Warm light reflected off the wall fills the shadow side of the coat with a faint orange tint.
-창문 캐치라이트 — The sun turns the ice in the cup bright and puts a small white catchlight in each eye.
+늦은 오후 빛 — Low autumn sun from camera left skims across the brick so each brick edge throws a やわらかい影; it lights the left side of her face and the coat, and the right side falls into soft shadow.
+brick bounce — Warm light reflected off the wall fills the 暗部 side of the coat with a faint orange tint.
+창문 캐치라이트 — The sun turns the ice in the cup bright and puts a small 高光 catchlight in each eye.
 
 ## Optics
 clean digital color — Natural color with gently lifted 暗部, and 高光 on the trench that roll off smoothly instead of 过曝 to white.
@@ -375,7 +375,7 @@ clean digital color — Natural color with gently lifted 暗部, and 高光 on t
 数码噪点 — Very fine 噪点 sits only in the 最暗部 of the frame.
 
 ## Camera
-full-length frame — A vertical 3:4 frame from the top of her head to her shoes, shot from chest height about four meters away with a moderate telephoto lens, so the brick wall stays flat and straight behind her.
+full-length frame — A vertical 3:4 frame from the top of her head to her shoes, shot from chest height about four meters away with a 标准至中长焦 lens, so the brick wall stays flat and straight behind her.
 focus — She is sharp from hair to loafers; the door and the bench at the frame edges soften into slight 虚化.
 
 ## Finish
@@ -393,7 +393,7 @@ If an attached image is provided, the woman in this photo is that person: take o
 
 ## Hair and makeup
 王家卫 — A loose 1990s perm grazing the collarbones, airy and slightly undone, the rain-damp ends clumping into soft ropes.
-face clear — The near side is tucked behind her right ear so the eye, brow and cheekbone stay clear, while a few damp strands fall loose on the far side of her face.
+face clear — The near side is tucked behind her right ear so the eye, brow and cheekbone stay clear, while a few damp strands fall loose with やわらかい影 on her far cheek.
 无粉感底妆 — A 哑光, shine-free base that still reads as skin, even under the colored light.
 野生眉 — Full, natural brows brushed up with the hairs left visible, slightly darker than the hair.
 卧蚕 — A soft pearly band under the lower lashes and a hair-thin dark line along the upper lash roots make the eyes look bright and defined.
@@ -404,19 +404,19 @@ face clear — The near side is tucked behind her right ear so the eye, brow and
 far gaze — Her eyes are fixed on something at the far end of the street to frame right, not on the lens, as if waiting for someone who is late.
 
 ## Outfit
-吊带裙 — A deep crimson silk slip dress with thin straps; the satin throws a long liquid highlight down the front wherever the neon reaches it.
-oversized wool coat — A man's boxy black wool coat hangs open from her shoulders, a size too big, its shoulders dark and beaded where the rain caught them.
+吊带裙 — A deep crimson silk slip dress with thin straps; the satin throws a long liquid 高光 down the front wherever the neon reaches it.
+oversized wool coat — A man's boxy black 哑光 wool coat hangs open from her shoulders, a size too big, its shoulders dark and beaded where the rain caught them.
 
 ## Props and nails
-paper coffee cup — A white paper take-out cup with a plain brown sleeve and flat lid, held in her right hand at chest height, a thin curl of steam rising and catching red light.
+paper coffee cup — A white paper take-out cup with a plain brown sleeve and flat lid, held in her right hand at chest height, a thin curl of steam rising and catching red 高光.
 红指甲 — Glossy opaque red polish on medium oval nails, each nail holding a small sharp highlight against the cup.
 
 ## Pose
 靠墙斜倚 — Her left shoulder and back rest against a tiled 骑楼 pillar, her weight sunk into the left hip.
-still body — She does not move: the coffee stays at her chest, the left hand stays deep in the coat pocket, and only the steam and the rain around her are in motion.
+still body — She does not move: the coffee stays at her chest, the left hand stays deep in the coat pocket, and only the steam and the rain around her are in motion with 空気感.
 
 ## Style
-重庆森林 — Saturated neon surrounds one still figure while the crowd streaks past her.
+重庆森林 — Saturated neon surrounds one still figure while the crowd streaks past her in a humid 空気感.
 palette — Crimson silk, black wool, wet black asphalt, with red and green neon light and nothing pastel or daylight-white anywhere in the frame.
 
 ## Scene
@@ -426,8 +426,8 @@ wet street — Rain sheets off the edge of the 骑楼 in a bright curtain, and t
 
 ## Light
 霓虹双色侧光 — A red 霓虹灯牌 at camera left lights the left side of her face and the silk, while green tube light from farther down the street edges her right cheek and shoulder, the two colors meeting along her nose.
-彩色霓虹眼神光 — Thin red and green neon strips mirror as colored streaks in her irises.
-雨夜 — Every sign and lamp wears a soft cold halo of mist, and the falling rain catches the neon as short bright streaks.
+彩色霓虹眼神光 — Thin red and green 霓虹灯牌 strips mirror as colored streaks in her irises.
+雨夜 — Every sign and lamp wears a soft cold halo of mist with やわらかい影 along the wet tiles, and the falling rain catches the neon as short bright streaks.
 
 ## Optics
 Kodak Vision3 500T — Tungsten-balanced cinema negative color: red-orange 高光 on skin and silk, 暗部 leaning teal-green, blacks pressed deep with only a little detail left in them.
@@ -438,7 +438,7 @@ Kodak Vision3 500T — Tungsten-balanced cinema negative color: red-orange 高�
 ## Camera
 前景遮挡 — Shot from across the 骑楼 with a passing black umbrella edge blurred across the lower right corner of the frame.
 自然透视 — The camera stands back with a 标准至中长焦 lens, so the face keeps natural perspective with no 广角 stretch on the nose or forehead.
-vertical frame — A vertical 3:4 frame from the top of her head to her waist, with her in the left third and the street glow filling the rest.
+vertical frame — A vertical 3:4 frame from the top of her head to her waist, with her in the left third and the street glow in soft 虚化 filling the rest.
 
 ## Finish
 港片剧照 — The whole frame reads as a still from a 1990s Hong Kong feature film, not a street snapshot or a fashion shoot.
@@ -698,7 +698,7 @@ A Japanese everyday compact digital camera snapshot shot on a small-sensor CCD c
 If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is an East Asian woman in her early twenties with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 8등신, 小头 over 直角肩 and 天鹅颈.
 
 ## Hair and makeup
-黒髪ロング — Long dark hair, black with a brown cast, falls well past the chest in loose layers with a soft center part, and turns lighter brown wherever the sun passes through its edges.
+黒髪ロング — Long dark hair, black with a brown cast, falls well past the chest in loose layers with a soft center part, and turns lighter brown wherever the 逆光 passes through its edges.
 ほつれ毛 — Fine flyaway strands lift sideways at frame left of her face and drift across her cheek, while a longer lock swings off her shoulder at frame right.
 素肌感 — A sheer, natural base that leaves the skin looking bare and evenly bright, with the eyes left almost unmade and only a thin soft pink tint on the lips.
 
@@ -716,11 +716,11 @@ If an attached image is provided, the woman in this photo is that person: take o
 素爪 — Short natural nails with a faint pink tone and no polish.
 
 ## Pose
-立ち止まり — She stands still in the street with her torso angled about 30 degrees toward frame left and her shoulders nearly level, her head turned back toward the lens.
+立ち止まり — She stands still in the 商店街 with her torso angled about 30 degrees toward frame left and her shoulders nearly level, her head turned back toward the lens.
 両手持ち — Both elbows stay bent close to her ribs and both hands hold the スマホ at waist-to-chest height at frame left, well below the chin and clear of her face.
 
 ## Style
-日常スナップ — She pauses between errands in plain clothes, her weight still on the foot that just landed.
+日常スナップ — She pauses between errands in plain clothes with natural 空気感, her weight still on the foot that just landed.
 palette — The white of the 白シャツ, the black ベスト and ショルダーバッグ, gray asphalt, yellow and green awnings, an orange, green and red striped sign and a sky washed out to white.
 
 ## Scene
@@ -734,7 +734,7 @@ palette — The white of the 白シャツ, the black ベスト and ショルダ�
 ## Light
 逆光 — The sun stands high behind her toward frame right, rimming her hair and the shoulders of her 白シャツ with a bright edge while her face stays in soft open shade, lit by the pavement and the sky.
 影 — The buildings at right throw a wide dark shadow across the sidewalk, and the 通行人 and the cyclist cast short hard-edged shadows toward the camera and frame left.
-catchlight — A faint small bright point from the open sky sits in each eye.
+catchlight — A faint small bright point from the open sky sits in each eye with やわらかい影 along the lower lid.
 
 ## Optics
 コンデジ — A pocket compact with a tiny CCD sensor: sharp from front to back, slightly strong sharpening and slightly oversaturated yellow and green awnings under clean daylight white balance.

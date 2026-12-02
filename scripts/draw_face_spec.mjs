@@ -579,13 +579,14 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
   const p = pronounsFor(t.gender.id);
   const usedMix = new Set();
   const isMale = t.gender.id === 'male' || t.gender.id === 'trans_man';
-  const FEMALE_ONLY_MIX = new Set(['直角肩', '天鹅颈']);
+  const FEMALE_ONLY_MIX = new Set(['直角肩', '天鹅颈', '풍성한 여신 웨이브', '청순 무쌍 눈매', '樱桃小口', '花瓣唇', '과즙상', '初恋脸']);
   const withMix = (trait, text) => {
     if (!mix || !trait?.mix) return text;
     let tok = trait.mix;
     if (isMale) {
       if (FEMALE_ONLY_MIX.has(tok)) return text;
       if (tok === '냉미녀') tok = '냉미남';
+      if (tok === '온미녀') tok = '온미남';
     }
     if (usedMix.has(tok)) return text;
     usedMix.add(tok);
@@ -622,14 +623,14 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
 
   const boneParts = [];
   if (include('face_shape')) boneParts.push(withMix(t.face_shape, `${articleFor(t.face_shape.en)} ${t.face_shape.en}`));
-  if (include('forehead_shape')) boneParts.push(`${articleFor(t.forehead_shape.en)} ${t.forehead_shape.en}`);
+  if (include('forehead_shape')) boneParts.push(withMix(t.forehead_shape, `${articleFor(t.forehead_shape.en)} ${t.forehead_shape.en}`));
   if (include('hairline_shape')) boneParts.push(withMix(t.hairline_shape, t.hairline_shape.en));
-  if (include('cheekbone')) boneParts.push(t.cheekbone.en);
-  if (include('cheek_volume')) boneParts.push(t.cheek_volume.en);
+  if (include('cheekbone')) boneParts.push(withMix(t.cheekbone, t.cheekbone.en));
+  if (include('cheek_volume')) boneParts.push(withMix(t.cheek_volume, t.cheek_volume.en));
   // Always anchor midface length in Identity Reference for character-sheet proportion stability.
-  if (t.midface_ratio) boneParts.push(t.midface_ratio.en);
-  if (include('lower_face_length')) boneParts.push(t.lower_face_length.en);
-  if (include('jawline')) boneParts.push(`${articleFor(t.jawline.en)} ${t.jawline.en} jawline`);
+  if (t.midface_ratio) boneParts.push(withMix(t.midface_ratio, t.midface_ratio.en));
+  if (include('lower_face_length')) boneParts.push(withMix(t.lower_face_length, t.lower_face_length.en));
+  if (include('jawline')) boneParts.push(withMix(t.jawline, `${articleFor(t.jawline.en)} ${t.jawline.en} jawline`));
   if (include('chin_shape')) boneParts.push(t.chin_shape.en);
   if (boneParts.length) {
     identityLines.push(`${p.Subj} ${p.has} ${joinList(boneParts)}.`);
@@ -641,7 +642,7 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
   if (include('skin_texture')) skinDetails.push(withMix(t.skin_texture, t.skin_texture.en));
   if (include('skin_aging')) skinDetails.push(t.skin_aging.en);
   if (include('freckles_moles')) skinDetails.push(t.freckles_moles.en);
-  if (include('skin_character')) skinDetails.push(t.skin_character.en);
+  if (include('skin_character')) skinDetails.push(withMix(t.skin_character, t.skin_character.en));
   const skinTonePhrase = withMix(t.skin_tone, t.skin_tone.en);
   const skinSentence = skinDetails.length
     ? `${p.Poss} complexion is ${skinTonePhrase}, showing ${joinList(skinDetails)}.`
@@ -652,11 +653,11 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
   const eyeAdj = [];
   if (include('eye_size')) eyeAdj.push(t.eye_size.en);
   if (include('eye_shape')) eyeAdj.push(withMix(t.eye_shape, t.eye_shape.en));
-  if (include('eye_tilt')) eyeAdj.push(t.eye_tilt.en);
+  if (include('eye_tilt')) eyeAdj.push(withMix(t.eye_tilt, t.eye_tilt.en));
   const eyeNounPhrase = eyeAdj.length ? `${eyeAdj.join(', ')} eyes` : 'eyes';
   const eyePost = [`${t.iris_color.en} irises`];
   if (include('eye_spacing')) eyePost.push(withMix(t.eye_spacing, t.eye_spacing.en));
-  if (include('eyelid_type')) eyePost.push(t.eyelid_type.en);
+  if (include('eyelid_type')) eyePost.push(withMix(t.eyelid_type, t.eyelid_type.en));
   if (include('under_eye')) eyePost.push(withMix(t.under_eye, t.under_eye.en));
   if (include('natural_lashes')) eyePost.push(t.natural_lashes.en);
   identityLines.push(`${p.Subj} ${p.has} ${eyeNounPhrase} with ${joinList(eyePost)}.`);
@@ -664,9 +665,9 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
   // 4. Eyebrows (single "eyebrows" head noun)
   const browAdj = [];
   if (include('brow_thickness')) browAdj.push(t.brow_thickness.en);
-  if (include('brow_arch')) browAdj.push(t.brow_arch.en);
+  if (include('brow_arch')) browAdj.push(withMix(t.brow_arch, t.brow_arch.en));
   const browPost = [];
-  if (include('brow_texture')) browPost.push(t.brow_texture.en);
+  if (include('brow_texture')) browPost.push(withMix(t.brow_texture, t.brow_texture.en));
   if (include('brow_eye_gap')) browPost.push(t.brow_eye_gap.en);
   if (browAdj.length || browPost.length) {
     const head = browAdj.length ? `${p.Poss} eyebrows are ${joinList(browAdj)}` : `${p.Poss} eyebrows have`;
@@ -678,7 +679,7 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
 
   // 5. Nose & philtrum (single "nose" head noun)
   const noseParts = [];
-  if (include('nose_bridge_height')) noseParts.push(t.nose_bridge_height.en);
+  if (include('nose_bridge_height')) noseParts.push(withMix(t.nose_bridge_height, t.nose_bridge_height.en));
   if (include('nose_bridge_profile')) noseParts.push(withMix(t.nose_bridge_profile, t.nose_bridge_profile.en));
   if (include('nose_tip')) noseParts.push(withMix(t.nose_tip, t.nose_tip.en));
   if (include('nostril_width')) noseParts.push(t.nostril_width.en);
@@ -690,7 +691,7 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
   // 6. Lips (single "lips" head noun)
   const lipPre = include('lip_fullness') ? `${withMix(t.lip_fullness, t.lip_fullness.en)} ` : '';
   const lipPost = [];
-  if (include('lip_width')) lipPost.push(t.lip_width.en);
+  if (include('lip_width')) lipPost.push(withMix(t.lip_width, t.lip_width.en));
   if (include('cupids_bow')) lipPost.push(withMix(t.cupids_bow, t.cupids_bow.en));
   if (include('mouth_rest')) lipPost.push(withMix(t.mouth_rest, t.mouth_rest.en));
   if (include('lip_natural_tone')) lipPost.push(t.lip_natural_tone.en);
@@ -702,7 +703,7 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
   }
 
   // 7. Hair, facial hair, ears & overall facial vibe (single "hair" head noun)
-  const hairClauses = [`${p.Poss} natural hair is ${t.hair_color_texture.en}`];
+  const hairClauses = [`${p.Poss} natural hair is ${withMix(t.hair_color_texture, t.hair_color_texture.en)}`];
   if (include('facial_hair') && t.facial_hair.id !== 'none' && t.facial_hair.en) {
     hairClauses.push(`${p.subj} ${p.isAre} ${t.facial_hair.en}`);
   }
@@ -719,7 +720,7 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
     identityLines.join(' '),
     '',
     '## Hair and makeup',
-    `face clear — The hair is ${t.hair_style_bust.en}, keeping the brows, eyes and jawline fully clear.`,
+    `face clear — The hair is ${t.hair_style_bust.en}, keeping the brows, eyes and jawline fully clear with clean 윤기.`,
     '쌩얼 — No foundation, blush, or lip color is worn, leaving the bare face and natural lip color unmasked.',
     '',
     '## Expression',
@@ -739,14 +740,14 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
     '',
     '## Light',
     '소프트박스 — A large diffused studio light from camera left models the facial planes evenly and leaves やわらかい影 along the far cheek.',
-    'catchlight — A small rectangular point of light sits in each eye.',
+    '캐치라이트 — A small rectangular 高光 point sits cleanly in each iris.',
     '',
     '## Optics',
     '高光 — Neutral color balance with smooth 高光, clean 暗部, and very fine 数码噪点 only in the 最暗部.',
     '',
     '## Camera',
-    'vertical frame — A vertical 3:4 bust frame from the top of the head to mid-chest, shot at eye level.',
-    'natural perspective — Shot with a 标准至中长焦 portrait lens so facial proportions stay undistorted and sharp across the entire face.',
+    'バストアップ — A vertical 3:4 bust frame from the top of the head to mid-chest, shot at eye level.',
+    '标准至中长焦 — Shot with a 标准至中长焦 portrait lens so facial proportions stay undistorted and sharp across the entire face.',
     '',
     '## Finish',
     '실사 — The whole frame reads as a real neutral studio casting bust-shot photograph.',

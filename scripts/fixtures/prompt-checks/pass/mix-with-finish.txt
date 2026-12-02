@@ -6,7 +6,7 @@ If a model reference is provided, the woman in this photo is that model: take on
 ## Hair and makeup
 낮은 쪽머리 — Dark brown hair is pulled back smoothly into a low, neat chignon at the nape, with the sides tucked behind the ears, a slim 뒤꽂이 pushed in above one ear and no loose lengths on the shoulders.
 댕기 — A thin white 댕기 is tied flat at the back of the chignon with no big bow, its long narrow tails floating down behind her frame-right shoulder.
-clear hanbok makeup — A soft matte base, a faint peach blush on the cheeks, straight natural brows and a muted coral lip.
+clear hanbok makeup — A soft 哑光 base, a faint peach blush on the cheeks, straight natural brows and a muted coral lip.
 
 ## Expression
 담담한 눈빛 — Her eyes look straight into the lens with a calm, level gaze, the lids relaxed, and her 표정이 담담하다 with only the faintest lift at the corners of her closed lips.
@@ -16,8 +16,8 @@ clear hanbok makeup — A soft matte base, a faint peach blush on the cheeks, st
 sheer gradient skirt — The skirt is layered sheer 노방 in warm apricot-gold, a deeper apricot orange at the waist fading to pale butter cream at the hem, ballooning out wide and falling in long soft folds all the way to the stone.
 
 ## Pose
-forehead hand — Her body turns about three-quarters toward frame left while her face turns back to the lens; she raises her right arm, elbow lifted out to frame left at head height, and rests the back of her right hand lightly against her forehead above the brow, fingers loosely curled.
-skirt hold — Her left hand rests low at her left hip, the fingers lightly pinching a fold of the skirt and drawing it slightly to the side.
+반측면 — Her body turns about three-quarters toward frame left while her face turns back to the lens; she raises her right arm, elbow lifted out to frame left at head height, and rests the back of her right hand lightly against her forehead above the brow, fingers loosely curled.
+치마 잡기 — Her left hand rests low at her left hip, the fingers lightly pinching a fold of the skirt and drawing it slightly to the side.
 
 ## Scene
 경복궁 회랑 — A long palace hall runs along the frame-right side, with tall vermilion pillars, celadon-green 창살 doors and windows, and granite blocks set along the base of the building receding into the distance.
@@ -26,14 +26,14 @@ palace courtyard — Pale grey 박석 runs under her feet beside a wide sandy gr
 
 ## Light
 서향 햇빛 — Low late-afternoon sun comes from behind her on the frame-left side, shining through the sheer skirt so the whole skirt glows bright translucent golden apricot, with a thin warm edge of sun along the frame-left side of her sleeve and hair.
-long shadows — Long soft-edged shadows slant from her and from the pillars across the pale stone paving toward the lower right, her face and the front of the jacket sit in open shade.
+긴 그림자 — やわらかい影 slants from her and from the pillars across the pale stone paving toward the lower right, her face and the front of the jacket sit in open shade.
 
 ## Optics
 85mm 인물 — A 长焦 lens compresses the long walkway and pillars into stacked layers behind her and gives the far hall a gentle 虚化.
 warm digital grade — Warm amber 高光 that roll off softly without clipping, slightly lifted blacks, faintly green-teal shadows and fine digital noise in the shaded areas.
 
 ## Camera
-full-figure walkway shot — A vertical full-length shot from about chest height roughly five meters away, her whole figure fairly small and slightly left of center: the top of her head sits about a quarter of the way down from the top edge and the hem ends a little above the bottom edge, with the walkway and its granite blocks leading back on the right; her face and outfit in sharp focus with the background softly out of focus.
+전신 샷 — A vertical full-length shot from about chest height roughly five meters away, her whole figure fairly small and slightly left of center: the top of her head sits about a quarter of the way down from the top edge and the hem ends a little above the bottom edge, with the walkway and its granite blocks leading back on the right; her face and outfit in sharp focus with the background softly out of focus.
 
 ## Finish
 실사 — The whole frame reads as a real warm telephoto photograph.

@@ -45,10 +45,10 @@ stone plaza — A pale stone plaza with a smooth honed surface stretches to the 
 cream building — A low, plain cream building with tall windows stands far back on the left and stays pale and out of focus.
 
 ## Light
-늦은 오후 빛 — Late-afternoon sun low from camera right lays long shadows on the stone and rakes across the twill so the diagonal weave shows.
-그늘 — Open shade from her own body keeps her face evenly lit and the shadow side of the coat readable.
+늦은 오후 빛 — Late-afternoon sun low from camera right lays やわらかい影 on the stone and rakes across the twill so the diagonal weave shows.
+그늘 — Open shade from her own body keeps her face evenly lit and the shadow side of the coat readable in quiet 空気感.
 bounce — Warm light bounced from the stone fills the underside of the coat and the lower edge of the belt.
-catchlight — A small point of light shaped like the low sun sits in each eye.
+catchlight — A small point of 高光 shaped like the low sun sits in each eye.
 
 ## Optics
 clean digital color — Natural color with gently lifted 暗部; the coat stays a true stone beige and 高光 on the twill roll off smoothly instead of 过曝.

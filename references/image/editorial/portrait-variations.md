@@ -61,7 +61,7 @@ lips and cheeks — A sheer coral-pink lip tint with a soft edge and a diffuse r
 hands — The left hand holds the 노트; the right hand rests on the edge of the workbench.
 
 ## Style
-꾸안꾸 — The whole look reads as calm and practical: neutral colors, clean lines and plain unbranded pieces.
+꾸안꾸 — The whole look reads as calm and practical in quiet 空気感: neutral colors, clean lines and plain unbranded pieces.
 低饱和 — Navy, white and warm gray, with the brown of the bench as the only warm color.
 
 ## Scene
@@ -69,7 +69,7 @@ hands — The left hand holds the 노트; the right hand rests on the edge of th
 floor line — The wall meets a pale concrete floor at the bottom edge of the frame.
 
 ## Light
-落地窗柔光 — Soft daylight from a tall window at the camera's left wraps the face and the jacket, so the shadows on the right fade slowly.
+落地窗柔光 — Soft daylight from a tall window at the camera's left wraps the face and the jacket, so やわらかい影 on the right fades slowly.
 wall bounce — Light reflected off the gray wall fills the shadow side of the jacket with a cool, even tone.
 창문 캐치라이트 — A small window shaped point of light sits in each eye.
 
@@ -79,7 +79,7 @@ muted color — The color is calm, with slightly lifted 暗部 and 高光 on the
 
 ## Camera
 vertical frame — A vertical 3:4 frame from the top of her head to her waist, shot from chest height about two meters away with a 标准至中长焦 lens so the face keeps natural proportions.
-focus — The face and the notebook are sharp, and the bench edge in the foreground softens slightly.
+focus — The face and the notebook are sharp, and the bench edge in the foreground softens into slight 虚化.
 
 ## Finish
 실사 — The whole frame reads as a real studio profile portrait photograph.
@@ -117,7 +117,7 @@ lips and cheeks — A sheer coral-pink lip tint with a soft edge and a diffuse r
 hands — The left hand holds the 노트; the right hand rests on the edge of the workbench.
 
 ## Style
-꾸안꾸 — The whole look reads as calm and practical: neutral colors, clean lines and plain unbranded pieces.
+꾸안꾸 — The whole look reads as calm and practical in quiet 空気感: neutral colors, clean lines and plain unbranded pieces.
 低饱和 — Navy, white and warm gray, with the brown of the bench as the only warm color.
 
 ## Scene
@@ -125,7 +125,7 @@ hands — The left hand holds the 노트; the right hand rests on the edge of th
 floor line — The wall meets a pale concrete floor at the bottom edge of the frame.
 
 ## Light
-落地窗柔光 — Soft daylight from a tall window at the camera's left wraps the face and the jacket, so the shadows on the right fade slowly.
+落地窗柔光 — Soft daylight from a tall window at the camera's left wraps the face and the jacket, so やわらかい影 on the right fades slowly.
 wall bounce — Light reflected off the gray wall fills the shadow side of the jacket with a cool, even tone.
 창문 캐치라이트 — A small window shaped point of light sits in each eye.
 
@@ -135,7 +135,7 @@ flash falloff — The background drops a stop darker into 暗部 than the face, 
 
 ## Camera
 vertical frame — A vertical 3:4 frame from the top of her head to her waist, shot from chest height about two meters away with a 标准至中长焦 lens so the face keeps natural proportions.
-focus — The face and the notebook are sharp, and the bench edge in the foreground softens slightly.
+focus — The face and the notebook are sharp, and the bench edge in the foreground softens into slight 虚化.
 
 ## Finish
 실사 — The whole frame reads as a real studio profile portrait photograph.
