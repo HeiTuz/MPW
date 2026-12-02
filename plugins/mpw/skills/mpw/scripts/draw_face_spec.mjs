@@ -5,7 +5,7 @@
 // Usage:
 //   node scripts/draw_face_spec.mjs [--count N] [--seed STR] [--lock k=v|v2,k2=v3]
 //     [--from-spec FILE|- --reroll axis_or_group,...] [--mode realistic|diverse]
-//     [--salience K] [--allow-mood] [--no-mix] [--full-traits] [--format json|summary|prompt|both]
+//     [--salience K] [--allow-mood] [--no-mix] [--full-traits] [--engine seedream|gpt-image] [--format json|summary|prompt|both]
 //     [--list-axes] [--list-options AXIS]
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -574,7 +574,10 @@ export function formatSummary(spec, catalog = loadFaceTraits()) {
   return lines.join('\n');
 }
 
-export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
+export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 'seedream' } = {}) {
+  if (engine !== 'seedream' && engine !== 'gpt-image') {
+    throw new Error(`unknown --engine "${engine}" (use seedream or gpt-image)`);
+  }
   const t = spec.traits;
   const p = pronounsFor(t.gender.id);
   const usedMix = new Set();
@@ -712,9 +715,27 @@ export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
 
   const exprHead = t.gaze_micro_mood.expr_head || '담담한 표정';
   const exprKo = t.gaze_micro_mood.expr_ko || '표정이 담담하다';
+  const openerLine = `A neutral studio casting bust-shot photograph of ${openerNoun}, framed from the chest up against a seamless studio paper backdrop.`;
+
+  if (engine === 'seedream') {
+    return [
+      openerLine,
+      identityLines.join(' '),
+      `The hair is ${t.hair_style_bust.en}, keeping the brows, eyes and jawline fully clear with clean 윤기.`,
+      'No foundation, blush, or lip color is worn, leaving the bare 쌩얼 face and natural lip color unmasked.',
+      `${p.Subj} ${p.meets} the lens with ${exprHead}, ${t.gaze_micro_mood.en}; ${exprKo}.`,
+      `A plain neutral 哑光 cotton crew-neck 흰티 sits flat against the collarbones with no print or visual distraction, while ${p.subj} ${p.holds} an upright, relaxed 3/4侧颜 bust posture turned only slightly toward the camera with both shoulders level.`,
+      'A clean casting 룩북 portrait look in 低饱和 neutral tones with natural 空気感 against a 无缝背景纸 seamless neutral mid-gray paper backdrop with no props.',
+      'A large diffused 소프트박스 studio light from camera left models the facial planes evenly and leaves やわらかい影 along the far cheek, with a small rectangular 高光 캐치라이트 point sitting cleanly in each iris.',
+      'Neutral color balance with smooth 高光, clean 暗部, and very fine 数码噪点 only in the 最暗部.',
+      'A vertical 3:4 バストアップ bust frame from the top of the head to mid-chest, shot at eye level with a 标准至中长焦 portrait lens so facial proportions stay undistorted and sharp across the entire face.',
+      'Ultra-realistic photographic detail with real skin pores, real hair strands and real cotton weave.',
+      'This is a real person photographed in a studio as a neutral casting bust-shot photograph, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.',
+    ].join(' ');
+  }
 
   return [
-    `A neutral studio casting bust-shot photograph of ${openerNoun}, framed from the chest up against a seamless studio paper backdrop.`,
+    openerLine,
     '',
     '## Identity Reference',
     identityLines.join(' '),
@@ -778,6 +799,7 @@ function parseArgs(argv) {
     allowMood: false,
     mix: true,
     fullTraits: false,
+    engine: 'seedream',
     lock: {},
     reroll: [],
   };
@@ -793,6 +815,7 @@ function parseArgs(argv) {
     else if (arg === '--allow-mood') opts.allowMood = true;
     else if (arg === '--no-mix') opts.mix = false;
     else if (arg === '--full-traits') opts.fullTraits = true;
+    else if (arg === '--engine') opts.engine = argv[++i];
     else if (arg === '--format') opts.format = argv[++i];
     else if (arg === '--list-axes') opts.listAxes = true;
     else if (arg === '--list-options') opts.listOptions = argv[++i];
@@ -806,7 +829,7 @@ function main(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   const catalog = loadFaceTraits();
   if (opts.help) {
-    console.log('Usage: node scripts/draw_face_spec.mjs [--count N] [--seed STR] [--lock k=v|v2,...] [--from-spec FILE|- --reroll axis|group,...] [--mode realistic|diverse] [--salience K] [--allow-mood] [--no-mix] [--full-traits] [--format json|summary|prompt|both] [--list-axes] [--list-options AXIS]');
+    console.log('Usage: node scripts/draw_face_spec.mjs [--count N] [--seed STR] [--lock k=v|v2,...] [--from-spec FILE|- --reroll axis|group,...] [--mode realistic|diverse] [--salience K] [--allow-mood] [--no-mix] [--full-traits] [--engine seedream|gpt-image] [--format json|summary|prompt|both] [--list-axes] [--list-options AXIS]');
     return;
   }
   if (opts.listAxes) {
@@ -852,9 +875,9 @@ function main(argv = process.argv.slice(2)) {
   } else if (opts.format === 'summary') {
     console.log(list.map((spec) => formatSummary(spec, catalog)).join('\n\n---\n\n'));
   } else if (opts.format === 'prompt') {
-    console.log(list.map((spec) => formatPrompt(spec, { fullTraits: opts.fullTraits, mix: opts.mix })).join('\n\n---\n\n'));
+    console.log(list.map((spec) => formatPrompt(spec, { fullTraits: opts.fullTraits, mix: opts.mix, engine: opts.engine })).join('\n\n---\n\n'));
   } else if (opts.format === 'both') {
-    console.log(list.map((spec) => `${formatSummary(spec, catalog)}\n\n\`\`\`text\n${formatPrompt(spec, { fullTraits: opts.fullTraits, mix: opts.mix })}\n\`\`\``).join('\n\n---\n\n'));
+    console.log(list.map((spec) => `${formatSummary(spec, catalog)}\n\n\`\`\`text\n${formatPrompt(spec, { fullTraits: opts.fullTraits, mix: opts.mix, engine: opts.engine })}\n\`\`\``).join('\n\n---\n\n'));
   } else {
     throw new Error(`unknown --format "${opts.format}" (use json, summary, prompt, or both)`);
   }

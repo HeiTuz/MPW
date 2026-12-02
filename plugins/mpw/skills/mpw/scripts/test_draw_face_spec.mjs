@@ -231,7 +231,15 @@ let defaultIdBytesSum = 0;
 let defaultMixCountSum = 0;
 for (let i = 0; i < 100; i += 1) {
   const spec = drawFaceSpec({ seed: `noun-def-${i}`, mode: 'realistic' });
-  const fullPrompt = formatPrompt(spec, { fullTraits: false, mix: true });
+  const seedreamPrompt = formatPrompt(spec, { fullTraits: false, mix: true });
+  assert.doesNotMatch(seedreamPrompt, /^## |\r?\n/mu, `default seedream-${i}: must be single paragraph with no ##`);
+  assert.ok([...seedreamPrompt].length <= 4500, `default seedream-${i}: exceeds 4500 codepoints`);
+  assert.ok(seedreamPrompt.trim().split(/\s+/u).length < 600, `default seedream-${i}: >= 600 words`);
+  assert.ok(/\p{Script=Hangul}/u.test(seedreamPrompt), `default seedream-${i}: missing Hangul`);
+  assert.ok(/\p{Script=Han}/u.test(seedreamPrompt), `default seedream-${i}: missing Han`);
+  assert.ok(/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(seedreamPrompt), `default seedream-${i}: missing Kana`);
+
+  const fullPrompt = formatPrompt(spec, { fullTraits: false, mix: true, engine: 'gpt-image' });
   const idRef = extractIdentityRef(fullPrompt);
   assertZeroDupNouns(idRef, `default-${i}`);
   assert.ok(/\bmidface\b/i.test(idRef), `default-${i}: midface length must always be anchored in Identity Reference`);
@@ -250,7 +258,7 @@ assert.ok(avgDefaultIdBytes <= 1500, `expected avg default Identity Reference <=
 
 for (let i = 0; i < 50; i += 1) {
   const spec = drawFaceSpec({ seed: `noun-full-${i}`, mode: 'realistic' });
-  const idRef = extractIdentityRef(formatPrompt(spec, { fullTraits: true }));
+  const idRef = extractIdentityRef(formatPrompt(spec, { fullTraits: true, engine: 'gpt-image' }));
   assertZeroDupNouns(idRef, `full-${i}`);
 }
 
@@ -280,11 +288,20 @@ for (let i = 0; i < coveringLocks.length; i += 1) {
   const { label, lock } = coveringLocks[i];
   const spec = drawFaceSpec({ seed: `cov-${i}`, lock, mode: 'diverse', allowMood: true });
   for (const fullTraits of [false, true]) {
-    const prompt = formatPrompt(spec, { fullTraits });
-    const report = checkText(prompt);
-    assert.equal(report.ok, true, `${label} (fullTraits=${fullTraits}) check_prompt not ok: ${JSON.stringify(report.errors)}`);
-    assert.deepEqual(report.errors, [], `${label} (fullTraits=${fullTraits}) check_prompt errors: ${JSON.stringify(report.errors)}`);
-    assert.deepEqual(report.warnings, [], `${label} (fullTraits=${fullTraits}) check_prompt warnings: ${JSON.stringify(report.warnings)}`);
+    const seedreamPrompt = formatPrompt(spec, { fullTraits });
+    assert.doesNotMatch(seedreamPrompt, /^## |\r?\n/mu, `${label} (fullTraits=${fullTraits}) default seedream must be single paragraph`);
+    assert.ok([...seedreamPrompt].length <= 4500, `${label} (fullTraits=${fullTraits}) exceeds 4500 codepoints`);
+    const seedreamReport = checkText(seedreamPrompt, { engine: 'seedream' });
+    assert.equal(seedreamReport.ok, true, `${label} (fullTraits=${fullTraits}) seedream check_prompt not ok: ${JSON.stringify(seedreamReport.errors)}`);
+    assert.deepEqual(seedreamReport.errors, [], `${label} (fullTraits=${fullTraits}) seedream check_prompt errors: ${JSON.stringify(seedreamReport.errors)}`);
+    assert.deepEqual(seedreamReport.warnings, [], `${label} (fullTraits=${fullTraits}) seedream check_prompt warnings: ${JSON.stringify(seedreamReport.warnings)}`);
+    checkedPrompts += 1;
+
+    const gptPrompt = formatPrompt(spec, { fullTraits, engine: 'gpt-image' });
+    const gptReport = checkText(gptPrompt, { engine: 'gpt-image' });
+    assert.equal(gptReport.ok, true, `${label} (fullTraits=${fullTraits}) gpt-image check_prompt not ok: ${JSON.stringify(gptReport.errors)}`);
+    assert.deepEqual(gptReport.errors, [], `${label} (fullTraits=${fullTraits}) gpt-image check_prompt errors: ${JSON.stringify(gptReport.errors)}`);
+    assert.deepEqual(gptReport.warnings, [], `${label} (fullTraits=${fullTraits}) gpt-image check_prompt warnings: ${JSON.stringify(gptReport.warnings)}`);
     checkedPrompts += 1;
   }
 }
@@ -331,8 +348,17 @@ const bothOut = execFileSync(process.execPath, [
 assert.ok(bothOut.includes('48개 요소'));
 assert.ok(bothOut.includes('완전 무표정'));
 
+const defaultPromptOut = execFileSync(process.execPath, [
+  DRAW_SCRIPT, '--seed', 'cli-smoke', '--format', 'prompt',
+], { encoding: 'utf8' }).trim();
+assert.doesNotMatch(defaultPromptOut, /^## |\r?\n/mu, 'CLI default prompt must be Seedream single paragraph');
+const defaultCliReport = checkText(defaultPromptOut, { engine: 'seedream' });
+assert.equal(defaultCliReport.ok, true);
+assert.deepEqual(defaultCliReport.errors, []);
+assert.deepEqual(defaultCliReport.warnings, []);
+
 const noMixOut = execFileSync(process.execPath, [
-  DRAW_SCRIPT, '--seed', 'cli-smoke', '--no-mix', '--format', 'prompt',
+  DRAW_SCRIPT, '--seed', 'cli-smoke', '--engine', 'gpt-image', '--no-mix', '--format', 'prompt',
 ], { encoding: 'utf8' });
 assert.ok(noMixOut.includes('## Identity Reference'));
 assert.ok(!/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u.test(extractIdentityRef(noMixOut)), '--no-mix Identity Reference must be pure ASCII English');
