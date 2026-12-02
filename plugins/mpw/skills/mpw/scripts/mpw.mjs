@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { codexPluginRoot, claudePluginRoot, MARKETPLACE } from "./check_install_parity.mjs";
+import { codexPluginRoot, claudePluginRoot, antigravityPluginRoot, MARKETPLACE } from "./check_install_parity.mjs";
 import { PLUGIN_NAME } from "./build_plugin.mjs";
 
 const PLUGIN_ID = PLUGIN_NAME + "@" + MARKETPLACE;
@@ -62,6 +62,15 @@ function installedVersion(host) {
 function version() {
   for (const [name, host] of Object.entries(HOSTS)) {
     console.log(host.label + ": " + (installedVersion(name) || "설치 안 됨"));
+  }
+  const agyRoot = antigravityPluginRoot(path.join(os.homedir(), ".gemini"));
+  if (agyRoot) {
+    try {
+      const agyVer = JSON.parse(fs.readFileSync(path.join(agyRoot, "plugin.json"), "utf8")).version;
+      console.log("Antigravity: " + (agyVer || "설치됨"));
+    } catch {
+      console.log("Antigravity: 읽기 실패");
+    }
   }
   return 0;
 }
