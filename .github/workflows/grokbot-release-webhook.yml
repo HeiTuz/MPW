@@ -1,30 +1,274 @@
 name: Notify Grok Bot on release
 
+# release.published is the historical path (manual UI, gh release create,
+# delayed draft publishes). It can be delayed or dropped: v4.8.1 arrived
+# 969s late, and v4.8.2 / v4.8.3 never started this workflow even though
+# the releases exist and tag/main push CI succeeded. Those releases were
+# authored by the HeiTuz user, not github-actions[bot], and this repo has
+# no workflow that creates releases with GITHUB_TOKEN, so the documented
+# GITHUB_TOKEN "event will not create a new workflow run" restriction does
+# not explain the misses. A vX.Y.Z tag push is the event that still fired,
+# so also notify from that path.
+#
+# Lookup helpers must fail open (send) when statuses/runs/releases APIs
+# error: a command substitution of a failing helper is not caught by
+# set -e, and a non-numeric result must not be treated as "already sent".
+# Dedupe uses commit status grokbot-notify/<tag> only after a confirmed
+# numeric success count or a confirmed successful sibling release run.
+# Duplicate sends are acceptable; the receiver is idempotent.
 on:
   release:
     types: [published]
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
 
-permissions: {}
+permissions:
+  contents: read
+  actions: read
+  statuses: write
 
 jobs:
   notify:
-    if: startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease && !github.event.release.draft
+    if: |
+      (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease && !github.event.release.draft)
+      || (github.event_name == 'push' && startsWith(github.ref_name, 'v'))
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Call Grok Bot webhook
         env:
           WEBHOOK_URL: ${{ secrets.GROKBOT_MPW_WEBHOOK_URL }}
           WEBHOOK_AUTH: ${{ secrets.GROKBOT_MPW_WEBHOOK_AUTH }}
-          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
           RELEASE_URL: ${{ github.event.release.html_url }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+          STATUS_SHA: ${{ github.sha }}
         run: |
+          set -euo pipefail
           if [ -z "$WEBHOOK_URL" ] || [ -z "$WEBHOOK_AUTH" ]; then
             echo "Grok Bot webhook secrets are not set; skipping."
             exit 0
           fi
-          payload=$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg tag "$TAG" --arg url "$RELEASE_URL" \
-            '{event:"release.published", repo:$repo, tag:$tag, url:$url}')
-          curl -fsS -X POST "$WEBHOOK_URL" \
-            -H "Authorization: $WEBHOOK_AUTH" \
-            -H "Content-Type: application/json" \
-            -d "$payload"
+
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*)
+              if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                echo "Tag ${TAG} is not vX.Y.Z; skipping."
+                exit 0
+              fi
+              ;;
+            *)
+              echo "Tag ${TAG} is not vX.Y.Z; skipping."
+              exit 0
+              ;;
+          esac
+
+          status_context="grokbot-notify/${TAG}"
+          default_release_url="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+
+          # Prints a non-negative integer and returns 0 on a successful lookup.
+          # Returns 1 on API/parse failure or non-numeric output (fail-open).
+          already_notified_count() {
+            local json out
+            if ! json=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${STATUS_SHA}/statuses?per_page=100"); then
+              echo "WARN: status lookup failed; treating as not notified (fail-open)" >&2
+              return 1
+            fi
+            if ! out=$(printf '%s' "$json" | jq --arg ctx "$status_context" \
+                '[.[] | select(.context == $ctx and .state == "success")] | length'); then
+              echo "WARN: status parse failed; treating as not notified (fail-open)" >&2
+              return 1
+            fi
+            case "$out" in
+              ''|*[!0-9]*)
+                echo "WARN: status lookup returned non-numeric value; treating as not notified (fail-open)" >&2
+                return 1
+                ;;
+            esac
+            printf '%s' "$out"
+            return 0
+          }
+
+          # Returns 0 only when a lookup succeeded and the success count is > 0.
+          confirmed_already_notified() {
+            local count
+            if ! count=$(already_notified_count); then
+              return 1
+            fi
+            [ "$count" -gt 0 ]
+          }
+
+          mark_notified() {
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${STATUS_SHA}" \
+              -f state=success \
+              -f context="$status_context" \
+              -f description="Grok Bot release webhook sent" \
+              >/dev/null
+          }
+
+          # Prints ok|active|done|none and returns 0 on a successful lookup.
+          # Returns 1 on API/parse/unexpected output (fail-open as none).
+          release_event_run_state() {
+            local json out
+            if ! json=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/grokbot-release-webhook.yml/runs?event=release&per_page=30"); then
+              echo "WARN: run lookup failed; treating as none (fail-open)" >&2
+              return 1
+            fi
+            if ! out=$(printf '%s' "$json" | jq -r --arg tag "$TAG" --arg id "$CURRENT_RUN_ID" \
+                '[.workflow_runs[] | select(.head_branch == $tag and ((.id | tostring) != $id))] as $r
+                 | if ([$r[] | select(.conclusion == "success")] | length) > 0 then "ok"
+                   elif ([$r[] | select(.status == "in_progress" or .status == "queued" or .status == "pending")] | length) > 0 then "active"
+                   elif ([$r[] | select(.status == "completed")] | length) > 0 then "done"
+                   else "none" end'); then
+              echo "WARN: run parse failed; treating as none (fail-open)" >&2
+              return 1
+            fi
+            case "$out" in
+              ok|active|done|none)
+                printf '%s' "$out"
+                return 0
+                ;;
+              *)
+                echo "WARN: run lookup returned unexpected value; treating as none (fail-open)" >&2
+                return 1
+                ;;
+            esac
+          }
+
+          # Prints "OKAY <url>", "missing", "unpublished", or "error" on stdout
+          # (command substitution cannot see globals). gh/API messages go to stderr.
+          lookup_published_result() {
+            local json draft prerelease url rc
+            set +e
+            json=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" 2>&1)
+            rc=$?
+            set -e
+            if [ "$rc" -ne 0 ]; then
+              printf '%s\n' "$json" >&2
+              if printf '%s' "$json" | grep -Eq 'HTTP[[:space:]]*404|Not Found'; then
+                printf '%s' "missing"
+              else
+                printf '%s' "error"
+              fi
+              return 0
+            fi
+            draft=$(printf '%s' "$json" | jq -r .draft)
+            prerelease=$(printf '%s' "$json" | jq -r .prerelease)
+            url=$(printf '%s' "$json" | jq -r .html_url)
+            if [ "$draft" = "true" ] || [ "$prerelease" = "true" ]; then
+              printf '%s' "unpublished"
+              return 0
+            fi
+            if [ -z "$url" ] || [ "$url" = "null" ]; then
+              printf '%s' "error"
+              return 0
+            fi
+            printf 'OKAY %s' "$url"
+            return 0
+          }
+
+          send_webhook() {
+            local payload
+            payload=$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg tag "$TAG" --arg url "$RELEASE_URL" \
+              '{event:"release.published", repo:$repo, tag:$tag, url:$url}')
+            curl -fsS -o /dev/null \
+              --connect-timeout 10 --max-time 30 --retry 3 --retry-all-errors \
+              -X POST "$WEBHOOK_URL" \
+              -H "Authorization: $WEBHOOK_AUTH" \
+              -H "Content-Type: application/json" \
+              -d "$payload"
+            if ! mark_notified; then
+              echo "::warning::Failed to record ${status_context} commit status after webhook send."
+            fi
+          }
+
+          if confirmed_already_notified; then
+            echo "Commit status ${status_context} is already success; skipping duplicate notify."
+            exit 0
+          fi
+
+          if [ "$EVENT_NAME" = "push" ]; then
+            i=0
+            saw_missing=0
+            saw_unpublished=0
+            lookup_errors=0
+            while [ "$i" -lt 12 ]; do
+              result=$(lookup_published_result)
+              case "$result" in
+                OKAY\ *)
+                  RELEASE_URL=${result#OKAY }
+                  break
+                  ;;
+                missing) saw_missing=1 ;;
+                unpublished) saw_unpublished=1 ;;
+                *) lookup_errors=$((lookup_errors + 1)) ;;
+              esac
+              i=$((i + 1))
+              if [ "$i" -lt 12 ]; then
+                sleep 10
+              fi
+            done
+            if [ -z "${RELEASE_URL:-}" ]; then
+              if [ "$saw_missing" -eq 0 ] && [ "$saw_unpublished" -eq 0 ] && [ "$lookup_errors" -gt 0 ]; then
+                RELEASE_URL="$default_release_url"
+                echo "WARN: release lookup failed for ${TAG}; sending with default URL" >&2
+              else
+                echo "No published non-prerelease release for ${TAG} yet; leaving notify to release.published."
+                exit 0
+              fi
+            fi
+
+            none_polls=0
+            waited_active=0
+            while [ "$none_polls" -lt 8 ] && [ "$waited_active" -lt 90 ]; do
+              if confirmed_already_notified; then
+                echo "Commit status ${status_context} is already success; skipping duplicate notify."
+                exit 0
+              fi
+              state=none
+              if ! state=$(release_event_run_state); then
+                state=none
+              fi
+              case "$state" in
+                ok)
+                  echo "A release-event run for ${TAG} already succeeded; skipping duplicate notify."
+                  exit 0
+                  ;;
+                active)
+                  waited_active=$((waited_active + 1))
+                  if [ "$waited_active" -ge 90 ]; then
+                    echo "WARN: timed out waiting for in-progress release-event run; will send (fail-open)" >&2
+                    break
+                  fi
+                  echo "A release-event run for ${TAG} is still in progress; waiting (${waited_active}/90)."
+                  sleep 10
+                  ;;
+                done)
+                  echo "A release-event run for ${TAG} finished without success; will send."
+                  break
+                  ;;
+                *)
+                  none_polls=$((none_polls + 1))
+                  if [ "$none_polls" -ge 8 ]; then
+                    break
+                  fi
+                  sleep 10
+                  ;;
+              esac
+            done
+          fi
+
+          if [ -z "${RELEASE_URL:-}" ] || [ "$RELEASE_URL" = "null" ]; then
+            echo "Missing release URL for ${TAG}."
+            exit 1
+          fi
+
+          if confirmed_already_notified; then
+            echo "Commit status ${status_context} is already success; skipping duplicate notify."
+            exit 0
+          fi
+
+          send_webhook
