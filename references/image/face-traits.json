@@ -1,0 +1,685 @@
+{
+  "version": 2,
+  "description": "46-trait bust-shot face specification catalog (9 groups, strict topological DAG, adult 20-58, zero celebrity/glamour/vague wording).",
+  "groups": [
+    { "id": "identity", "ko": "기본 정체성" },
+    { "id": "vibe", "ko": "분위기·시선" },
+    { "id": "bone", "ko": "골격·윤곽" },
+    { "id": "skin", "ko": "피부·표식" },
+    { "id": "eyes", "ko": "눈" },
+    { "id": "brows", "ko": "눈썹" },
+    { "id": "nose", "ko": "코·인중" },
+    { "id": "lips", "ko": "입술" },
+    { "id": "hair_ears", "ko": "모발·수염·귀" }
+  ],
+  "axes": [
+    {
+      "id": "gender",
+      "group": "identity",
+      "ko": "성별 표현",
+      "options": [
+        { "id": "female", "ko": "여성", "en": "woman", "weight": 45 },
+        { "id": "male", "ko": "남성", "en": "man", "weight": 45 },
+        { "id": "androgynous", "ko": "중성적 성인", "en": "androgynous adult", "weight": 10 }
+      ]
+    },
+    {
+      "id": "age_band",
+      "group": "identity",
+      "ko": "성인 나이대",
+      "options": [
+        { "id": "early_20s", "ko": "20대 초중반", "en": "in their early twenties", "weight": 22 },
+        { "id": "late_20s", "ko": "20대 후반", "en": "in their late twenties", "weight": 26 },
+        { "id": "early_30s", "ko": "30대 초중반", "en": "in their early thirties", "weight": 24 },
+        { "id": "late_30s_40s", "ko": "30대 후반~40대 중반", "en": "in their early forties", "weight": 18 },
+        { "id": "late_40s_50s", "ko": "40대 후반~50대", "en": "in their early fifties", "weight": 10 }
+      ]
+    },
+    {
+      "id": "ethnicity",
+      "group": "identity",
+      "ko": "인종·지역 배경",
+      "options": [
+        { "id": "east_asian", "ko": "동아시아", "en": "East Asian", "weight": 16 },
+        { "id": "southeast_asian", "ko": "동남아시아", "en": "Southeast Asian", "weight": 12 },
+        { "id": "south_asian", "ko": "남아시아", "en": "South Asian", "weight": 12 },
+        { "id": "white_european", "ko": "유럽계 백인", "en": "European", "weight": 16 },
+        { "id": "black_african", "ko": "아프리카계 흑인", "en": "Black African", "weight": 14 },
+        { "id": "middle_eastern_north_african", "ko": "중동·북아프리카", "en": "Middle Eastern", "weight": 10 },
+        { "id": "hispanic_latino", "ko": "라틴·히스패닉", "en": "Hispanic Latino", "weight": 12 },
+        { "id": "mixed_heritage", "ko": "혼혈", "en": "mixed-heritage", "weight": 8 }
+      ]
+    },
+    {
+      "id": "neck_shoulder",
+      "group": "identity",
+      "ko": "목·어깨선",
+      "options": [
+        { "id": "average_balanced", "ko": "균형 잡힌 보통 목·어깨", "en": "balanced neck and level shoulders", "weight": 38, "is_default": true },
+        { "id": "slender_long_level", "ko": "가늘고 긴 목·수평 어깨", "en": "slender long neck and straight collarbones", "weight": 26, "exclude": { "gender": ["male"] } },
+        { "id": "broad_structured", "ko": "단단한 목·넓은 어깨", "en": "sturdy neck and broad structured shoulders", "weight": 26, "exclude": { "gender": ["female"] } },
+        { "id": "compact_squared", "ko": "짧고 단정한 목·직각 어깨", "en": "compact neck and squared shoulders", "weight": 14 }
+      ]
+    },
+    {
+      "id": "facial_vibe",
+      "group": "vibe",
+      "ko": "얼굴 인상·분위기",
+      "options": [
+        { "id": "calm_neutral", "ko": "차분하고 담백한", "en": "a calm, understated presence", "weight": 10, "is_default": true },
+        { "id": "warm_approachable", "ko": "따뜻하고 친근한", "en": "a warm, approachable presence", "weight": 8 },
+        { "id": "cool_detached", "ko": "서늘하고 도회적인", "en": "a cool, detached presence", "weight": 8 },
+        { "id": "refined_intellectual", "ko": "지적이고 정제된", "en": "a refined, intellectual poise", "weight": 8 },
+        { "id": "urban_chic", "ko": "세련되고 도시적인", "en": "a crisp, urban chic bearing", "weight": 8 },
+        { "id": "clear_airy", "ko": "맑고 산뜻한", "en": "a clear, airy freshness", "weight": 8 },
+        { "id": "sharp_intense", "ko": "날카롭고 몰입감 있는", "en": "a sharp, intense focus", "weight": 7 },
+        { "id": "melancholic_poetic", "ko": "서정적이고 쓸쓸한", "en": "a quiet, melancholic poise", "weight": 7 },
+        { "id": "guileless_fresh", "ko": "담백하고 꾸밈없는", "en": "a guileless, open freshness", "weight": 7 },
+        { "id": "grounded_steady", "ko": "묵직하고 신뢰감 있는", "en": "a grounded, steady composure", "weight": 7 },
+        { "id": "feline_aloof", "ko": "고양이상·도도한", "en": "a feline, self-possessed poise", "weight": 7 },
+        { "id": "puppy_gentle", "ko": "강아지상·순한", "en": "a gentle, open-hearted warmth", "weight": 7 },
+        { "id": "sunlit_athletic", "ko": "건강하고 탄탄한", "en": "a sunlit, athletic vitality", "weight": 7 },
+        { "id": "classic_dignified", "ko": "고전적이고 단아한", "en": "a classic, dignified restraint", "weight": 7 },
+        { "id": "bohemian_artistic", "ko": "자유롭고 예술가적인", "en": "an unhurried, artistic sensibility", "weight": 7 }
+      ]
+    },
+    {
+      "id": "gaze_micro_mood",
+      "group": "vibe",
+      "ko": "시선·표정 기색",
+      "options": [
+        {
+          "id": "steady_calm",
+          "ko": "차분한 정면 시선",
+          "en": "a steady, relaxed direct gaze",
+          "expr_head": "담담한 표정",
+          "expr_ko": "표정이 담담하다",
+          "weight": 18,
+          "is_default": true
+        },
+        {
+          "id": "subtle_warmth",
+          "ko": "입꼬리 미세한 온기",
+          "en": "a gentle gaze and the faintest lift at the mouth corners",
+          "expr_head": "은은한 미소",
+          "expr_ko": "입꼬리가 살짝 올라간다",
+          "weight": 14,
+          "exclude": { "facial_vibe": ["cool_detached", "sharp_intense", "urban_chic", "feline_aloof", "grounded_steady", "melancholic_poetic"] },
+          "boost": { "facial_vibe": { "warm_approachable": 2.4, "puppy_gentle": 2.2, "sunlit_athletic": 2.0, "guileless_fresh": 1.8 } }
+        },
+        {
+          "id": "gentle_amusement",
+          "ko": "눈가에 스치는 미소 기색",
+          "en": "quietly bright attention and relaxed lower lids",
+          "expr_head": "편안한 미소 기색",
+          "expr_ko": "입꼬리가 살짝 올라간다",
+          "weight": 12,
+          "exclude": { "facial_vibe": ["cool_detached", "sharp_intense", "urban_chic", "feline_aloof", "grounded_steady", "melancholic_poetic"] },
+          "boost": { "facial_vibe": { "warm_approachable": 2.0, "clear_airy": 2.0, "puppy_gentle": 2.0, "sunlit_athletic": 1.8 } }
+        },
+        {
+          "id": "open_curious",
+          "ko": "트인 미간·맑은 호기심",
+          "en": "an open, unguarded gaze with a relaxed brow",
+          "expr_head": "편안한 시선",
+          "expr_ko": "미간이 편안하다",
+          "weight": 14,
+          "exclude": { "facial_vibe": ["cool_detached", "sharp_intense", "urban_chic", "feline_aloof", "grounded_steady", "melancholic_poetic"] },
+          "boost": { "facial_vibe": { "guileless_fresh": 2.2, "clear_airy": 2.2, "bohemian_artistic": 1.6 } }
+        },
+        {
+          "id": "cool_aloof",
+          "ko": "서늘하고 절제된 시선",
+          "en": "a cool, level gaze with minimal facial tension",
+          "expr_head": "차분한 냉기",
+          "expr_ko": "눈빛이 차갑다",
+          "weight": 14,
+          "exclude": { "facial_vibe": ["warm_approachable", "guileless_fresh", "puppy_gentle", "sunlit_athletic", "clear_airy"] },
+          "boost": { "facial_vibe": { "cool_detached": 2.5, "feline_aloof": 2.4, "urban_chic": 2.0 } }
+        },
+        {
+          "id": "focused_piercing",
+          "ko": "또렷하게 꿰뚫는 시선",
+          "en": "an intent, unwavering gaze held straight on the lens",
+          "expr_head": "또렷한 집중",
+          "expr_ko": "눈빛이 차갑다",
+          "weight": 12,
+          "exclude": { "facial_vibe": ["warm_approachable", "guileless_fresh", "puppy_gentle", "sunlit_athletic", "clear_airy"] },
+          "boost": { "facial_vibe": { "sharp_intense": 2.8, "grounded_steady": 1.8, "refined_intellectual": 1.6 } }
+        },
+        {
+          "id": "distant_wistful",
+          "ko": "아련하게 머무는 시선",
+          "en": "a quiet, slightly distant gaze with soft lid tension",
+          "expr_head": "아련한 시선",
+          "expr_ko": "눈빛이 아련하다",
+          "weight": 12,
+          "exclude": { "facial_vibe": ["warm_approachable", "guileless_fresh", "puppy_gentle", "sunlit_athletic", "clear_airy"] },
+          "boost": { "facial_vibe": { "melancholic_poetic": 2.8, "bohemian_artistic": 1.8, "classic_dignified": 1.4 } }
+        },
+        {
+          "id": "languid_composed",
+          "ko": "나른하고 여유로운 눈꺼풀",
+          "en": "a calm, slightly heavy-lidded gaze",
+          "expr_head": "나른한 여유",
+          "expr_ko": "눈꺼풀이 나른하다",
+          "weight": 11,
+          "exclude": { "facial_vibe": ["warm_approachable", "guileless_fresh", "puppy_gentle", "sunlit_athletic", "clear_airy"] },
+          "boost": { "facial_vibe": { "feline_aloof": 2.0, "bohemian_artistic": 2.0, "cool_detached": 1.6 } }
+        },
+        {
+          "id": "quiet_parted",
+          "ko": "힘 뺀 채 살짝 열린 입술",
+          "en": "an unhurried gaze with the mouth resting softly parted",
+          "expr_head": "힘 뺀 표정",
+          "expr_ko": "입술이 살짝 벌어진다",
+          "weight": 10,
+          "boost": { "facial_vibe": { "clear_airy": 1.6, "melancholic_poetic": 1.6, "bohemian_artistic": 1.6 } }
+        }
+      ]
+    },
+    {
+      "id": "face_shape",
+      "group": "bone",
+      "ko": "얼굴형·두상 비례",
+      "salient_pool": true,
+      "options": [
+        { "id": "oval_balanced", "ko": "균형 잡힌 계란형", "en": "balanced oval facial contour", "weight": 26, "is_default": true },
+        { "id": "round_soft", "ko": "부드러운 둥근형", "en": "compact rounded facial contour", "weight": 14, "boost": { "facial_vibe": { "puppy_gentle": 1.8, "guileless_fresh": 1.5 } } },
+        { "id": "square_compact", "ko": "단단한 사각형", "en": "broad-structured square facial contour", "weight": 14, "boost": { "gender": { "male": 1.5 }, "facial_vibe": { "grounded_steady": 1.8 } } },
+        { "id": "oblong_elongated", "ko": "세로로 긴 직사각형", "en": "elongated oblong facial contour", "weight": 12, "boost": { "facial_vibe": { "refined_intellectual": 1.6, "classic_dignified": 1.5 } } },
+        { "id": "heart_tapered", "ko": "이마 넓고 턱 좁은 하트형", "en": "tapered heart-shaped facial contour", "weight": 12, "boost": { "gender": { "female": 1.4 } } },
+        { "id": "diamond_sculpted", "ko": "광대 중심 다이아몬드형", "en": "sculpted diamond facial contour", "weight": 12, "boost": { "facial_vibe": { "urban_chic": 1.8, "feline_aloof": 1.7 } } },
+        { "id": "pear_grounded", "ko": "하관이 안정된 서양배형", "en": "lower-weighted pear facial contour", "weight": 10 }
+      ]
+    },
+    {
+      "id": "forehead_shape",
+      "group": "bone",
+      "ko": "이마 형태",
+      "options": [
+        { "id": "medium_even", "ko": "보통 높이의 평탄한 이마", "en": "medium even forehead", "weight": 38, "is_default": true },
+        { "id": "high_broad", "ko": "높고 시원한 이마", "en": "high broad forehead", "weight": 22 },
+        { "id": "low_compact", "ko": "낮고 아담한 이마", "en": "low compact forehead", "weight": 18 },
+        { "id": "gently_rounded", "ko": "완만하게 볼록한 이마", "en": "gently rounded forehead", "weight": 22 }
+      ]
+    },
+    {
+      "id": "hairline_shape",
+      "group": "bone",
+      "ko": "헤어라인",
+      "salient_pool": true,
+      "options": [
+        { "id": "rounded_even", "ko": "완만한 둥근 헤어라인", "en": "an even rounded hairline", "weight": 34, "is_default": true },
+        { "id": "straight_square", "ko": "일자 각진 헤어라인", "en": "a straight squared hairline", "weight": 22, "boost": { "gender": { "male": 1.5 } } },
+        { "id": "subtle_widows_peak", "ko": "은은한 V자 헤어라인", "en": "a subtle widow's-peak hairline", "weight": 16 },
+        { "id": "m_shaped_receded", "ko": "살짝 올라간 M자 헤어라인", "en": "a mildly receded M-shaped temple hairline", "weight": 12, "exclude": { "gender": ["female"] }, "boost": { "age_band": { "late_30s_40s": 2.2, "late_40s_50s": 3.0 } } },
+        { "id": "soft_irregular_baby_hair", "ko": "잔머리 감도는 자연 헤어라인", "en": "a softly irregular, wisp-edged hairline", "weight": 18, "boost": { "gender": { "female": 1.4 } } }
+      ]
+    },
+    {
+      "id": "cheekbone",
+      "group": "bone",
+      "ko": "광대뼈",
+      "salient_pool": true,
+      "options": [
+        { "id": "moderate_smooth", "ko": "완만한 보통 광대", "en": "moderate smooth cheekbones", "weight": 36, "is_default": true },
+        { "id": "high_prominent", "ko": "높고 입체적인 광대", "en": "high prominent cheekbones", "weight": 26, "boost": { "facial_vibe": { "urban_chic": 1.6, "cool_detached": 1.5, "feline_aloof": 1.5 } } },
+        { "id": "wide_soft_zygomatic", "ko": "옆으로 완만히 퍼진 광대", "en": "wide softly curved cheekbones", "weight": 20 },
+        { "id": "flat_understated", "ko": "부드럽고 낮은 광대", "en": "understated low cheekbones", "weight": 18 }
+      ]
+    },
+    {
+      "id": "cheek_volume",
+      "group": "bone",
+      "ko": "볼살 볼륨",
+      "salient_pool": true,
+      "options": [
+        { "id": "balanced_midcheek", "ko": "균형 잡힌 보통 볼살", "en": "balanced mid-cheek fullness", "weight": 38, "is_default": true },
+        { "id": "full_plump_buccal", "ko": "도톰하고 부드러운 볼살", "en": "softly full cheeks", "weight": 22, "exclude": { "age_band": ["late_40s_50s"] }, "boost": { "age_band": { "early_20s": 1.8 }, "facial_vibe": { "puppy_gentle": 1.7, "guileless_fresh": 1.6 } } },
+        { "id": "lean_taut_hollow", "ko": "여위고 탄탄한 뺨", "en": "lean sculpted cheek planes", "weight": 22, "exclude": { "age_band": ["early_20s"] }, "boost": { "facial_vibe": { "sharp_intense": 1.8, "urban_chic": 1.6, "cool_detached": 1.5 } } },
+        { "id": "soft_lower_cheek", "ko": "아래쪽이 부드러운 볼선", "en": "gently rounded lower cheeks", "weight": 18 }
+      ]
+    },
+    {
+      "id": "midface_ratio",
+      "group": "bone",
+      "ko": "중안부 비율",
+      "options": [
+        { "id": "balanced_midface", "ko": "표준 균형 중안부", "en": "balanced midface proportions", "weight": 46, "is_default": true },
+        { "id": "compact_short_midface", "ko": "짧고 동안형 중안부", "en": "compact shorter midface proportions", "weight": 27, "boost": { "facial_vibe": { "puppy_gentle": 1.6, "guileless_fresh": 1.5 } } },
+        { "id": "long_elegant_midface", "ko": "길고 성숙한 중안부", "en": "longer refined midface proportions", "weight": 27, "boost": { "facial_vibe": { "classic_dignified": 1.6, "refined_intellectual": 1.5 } } }
+      ]
+    },
+    {
+      "id": "jawline",
+      "group": "bone",
+      "ko": "턱선",
+      "salient_pool": true,
+      "options": [
+        { "id": "clean_moderate", "ko": "단정한 보통 턱선", "en": "clean moderate", "weight": 36, "is_default": true },
+        { "id": "soft_tapered", "ko": "완만하게 좁아지는 턱선", "en": "softly tapered", "weight": 24 },
+        { "id": "angular_strong", "ko": "각지고 선명한 턱선", "en": "strong angular", "weight": 24, "exclude_all": [{ "gender": ["female"], "face_shape": ["square_compact"] }], "boost": { "gender": { "male": 1.7 } } },
+        { "id": "narrow_v_tapered", "ko": "갸름한 V라인 턱선", "en": "narrow V-tapered", "weight": 16, "exclude": { "gender": ["male"] } }
+      ]
+    },
+    {
+      "id": "chin_shape",
+      "group": "bone",
+      "ko": "턱끝",
+      "salient_pool": true,
+      "options": [
+        { "id": "balanced_rounded", "ko": "균형 잡힌 둥근 턱끝", "en": "a balanced rounded chin", "weight": 36, "is_default": true },
+        { "id": "slightly_pointed", "ko": "살짝 뾰족한 턱끝", "en": "a subtly pointed chin", "weight": 20 },
+        { "id": "squared_broad", "ko": "넓고 평평한 턱끝", "en": "a squared broad chin", "weight": 20, "boost": { "gender": { "male": 1.5 } } },
+        { "id": "subtle_cleft", "ko": "은은한 갈라진 턱끝", "en": "a chin with a subtle vertical cleft", "weight": 12 },
+        { "id": "gently_recessed", "ko": "살짝 들어간 완만한 턱끝", "en": "a gently recessed soft chin", "weight": 12 }
+      ]
+    },
+    {
+      "id": "skin_tone",
+      "group": "skin",
+      "ko": "피부 명도",
+      "options": [
+        { "id": "fair_ivory", "ko": "밝은 아이보리", "en": "fair ivory", "weight": 14, "boost": { "ethnicity": { "white_european": 2.6, "east_asian": 1.8 } } },
+        { "id": "light_beige", "ko": "밝은 베이지", "en": "light beige", "weight": 18, "boost": { "ethnicity": { "east_asian": 2.4, "white_european": 2.0, "middle_eastern_north_african": 1.4 } } },
+        { "id": "medium_warm", "ko": "중간 웜 베이지", "en": "medium warm", "weight": 18, "boost": { "ethnicity": { "hispanic_latino": 2.2, "southeast_asian": 2.0, "middle_eastern_north_african": 2.0, "mixed_heritage": 1.8 } } },
+        { "id": "olive_tan", "ko": "올리브 탠", "en": "olive tan", "weight": 16, "boost": { "ethnicity": { "middle_eastern_north_african": 2.4, "hispanic_latino": 2.2, "southeast_asian": 2.0, "south_asian": 1.6 } } },
+        { "id": "golden_brown", "ko": "골든 브라운", "en": "golden brown", "weight": 14, "boost": { "ethnicity": { "south_asian": 2.6, "southeast_asian": 2.0, "mixed_heritage": 2.0, "hispanic_latino": 1.6 } } },
+        { "id": "deep_chestnut", "ko": "깊은 체스트넛", "en": "deep chestnut", "weight": 12, "boost": { "ethnicity": { "black_african": 2.6, "south_asian": 2.2, "mixed_heritage": 1.6 } } },
+        { "id": "rich_ebony", "ko": "짙은 에보니", "en": "rich deep ebony", "weight": 10, "boost": { "ethnicity": { "black_african": 3.4 } } }
+      ]
+    },
+    {
+      "id": "skin_undertone",
+      "group": "skin",
+      "ko": "피부 언더톤",
+      "options": [
+        { "id": "neutral_balanced", "ko": "뉴트럴 균형", "en": "neutral undertones", "weight": 34, "is_default": true },
+        { "id": "cool_pink", "ko": "쿨 핑크 기운", "en": "cool rosy undertones", "weight": 22 },
+        { "id": "warm_golden", "ko": "웜 골든 기운", "en": "warm golden undertones", "weight": 26 },
+        { "id": "olive_muted", "ko": "차분한 올리브 기운", "en": "muted olive undertones", "weight": 18 }
+      ]
+    },
+    {
+      "id": "skin_texture",
+      "group": "skin",
+      "ko": "피부 표면 광택감",
+      "options": [
+        { "id": "natural_even", "ko": "자연스럽고 고른 표면", "en": "an even satin-matte finish", "weight": 38, "is_default": true },
+        { "id": "fine_matte", "ko": "보송하고 매트한 표면", "en": "a dry matte finish", "weight": 24 },
+        { "id": "subtle_dewy_sheen", "ko": "은은한 유분 광택", "en": "a faint natural sheen across the T-zone", "weight": 24 },
+        { "id": "weathered_sun_kissed", "ko": "햇볕에 단련된 표면", "en": "a lightly sun-weathered surface", "weight": 14, "exclude": { "age_band": ["early_20s"] }, "boost": { "facial_vibe": { "sunlit_athletic": 2.2, "grounded_steady": 1.6 } } }
+      ]
+    },
+    {
+      "id": "skin_aging",
+      "group": "skin",
+      "ko": "주름·표정선",
+      "options": [
+        { "id": "smooth_youthful", "ko": "주름 적은 매끈한 결", "en": "unlined smooth planes", "weight": 36, "is_default": true, "exclude": { "age_band": ["late_40s_50s"] }, "boost": { "age_band": { "early_20s": 3.0, "late_20s": 2.0 } } },
+        { "id": "fine_crow_feet", "ko": "눈가 잔 표정선", "en": "faint laugh lines at the outer corners", "weight": 28, "exclude": { "age_band": ["early_20s"] }, "boost": { "age_band": { "early_30s": 2.0, "late_30s_40s": 2.0 } } },
+        { "id": "settled_nasolabial", "ko": "자연스러운 팔자·미간선", "en": "softly etched nasolabial folds", "weight": 22, "exclude": { "age_band": ["early_20s", "late_20s"] }, "boost": { "age_band": { "late_30s_40s": 2.4, "late_40s_50s": 2.2 } } },
+        { "id": "mature_character_lines", "ko": "깊이감 있는 성숙 표정선", "en": "defined brow and cheek expression lines", "weight": 14, "exclude": { "age_band": ["early_20s", "late_20s", "early_30s"] }, "boost": { "age_band": { "late_40s_50s": 3.2 } } }
+      ]
+    },
+    {
+      "id": "freckles_moles",
+      "group": "skin",
+      "ko": "주근깨·점",
+      "salient_pool": true,
+      "options": [
+        { "id": "clear_unmarked", "ko": "뚜렷한 점·주근깨 없음", "en": "unmarked cheeks", "weight": 38, "is_default": true },
+        { "id": "light_nose_bridge_freckles", "ko": "콧등 위 옅은 주근깨", "en": "a light dusting of freckles across the bridge", "weight": 16 },
+        { "id": "scattered_cheek_freckles", "ko": "양볼에 흩어진 주근깨", "en": "scattered freckles across both cheeks", "weight": 14 },
+        { "id": "single_cheek_beauty_mark", "ko": "볼 위 작은 점 하나", "en": "a single small beauty mark on the left cheek", "weight": 14 },
+        { "id": "subtle_under_eye_mole", "ko": "눈밑 작은 점", "en": "a tiny mole below the right lower lid", "weight": 10 },
+        { "id": "sparse_sun_spots", "ko": "옅은 햇볕 잡티", "en": "sparse light sun spots on the upper cheeks", "weight": 8, "exclude": { "age_band": ["early_20s"] } }
+      ]
+    },
+    {
+      "id": "skin_character",
+      "group": "skin",
+      "ko": "개성 표식",
+      "salient_pool": true,
+      "options": [
+        { "id": "even_calm", "ko": "고르고 차분한 톤", "en": "even calm tone", "weight": 42, "is_default": true },
+        { "id": "faint_cheek_flush", "ko": "볼 위 은은한 혈색", "en": "a faint natural flush over the cheekbones", "weight": 20 },
+        { "id": "light_post_acne_marks", "ko": "옅은 트러블 흔적", "en": "a few faint blemish marks along the lower cheek", "weight": 14 },
+        { "id": "subtle_undereye_shadow", "ko": "은은한 눈밑 그림자", "en": "subtle natural shadowing beneath the lower lids", "weight": 16 },
+        { "id": "faint_chin_scar", "ko": "턱끝 작은 흉터", "en": "a small healed scar near the chin", "weight": 8 }
+      ]
+    },
+    {
+      "id": "eye_size",
+      "group": "eyes",
+      "ko": "눈 크기",
+      "options": [
+        { "id": "medium_proportioned", "ko": "표준 비례 크기", "en": "medium-sized", "weight": 44, "is_default": true },
+        { "id": "large_open", "ko": "크고 시원한 눈", "en": "large open", "weight": 30 },
+        { "id": "narrow_focused", "ko": "가로로 가늘고 집중된 눈", "en": "narrow focused", "weight": 26 }
+      ]
+    },
+    {
+      "id": "eye_shape",
+      "group": "eyes",
+      "ko": "눈 모양",
+      "salient_pool": true,
+      "options": [
+        { "id": "almond_balanced", "ko": "균형 잡힌 아몬드형", "en": "almond-shaped", "weight": 28, "is_default": true },
+        { "id": "round_bright", "ko": "동그랗고 또렷한 눈", "en": "round", "weight": 16, "boost": { "facial_vibe": { "puppy_gentle": 1.8, "guileless_fresh": 1.6 } } },
+        { "id": "elongated_slender", "ko": "가로로 긴 슬림형", "en": "elongated slender", "weight": 16, "boost": { "facial_vibe": { "cool_detached": 1.6, "urban_chic": 1.6 } } },
+        { "id": "hooded_deep", "ko": "깊이감 있는 패인 눈", "en": "deep-set hooded", "weight": 14, "boost": { "facial_vibe": { "sharp_intense": 1.6, "melancholic_poetic": 1.5 } } },
+        { "id": "wide_doe_set", "ko": "사슴처럼 크고 맑은 눈", "en": "wide doe-set", "weight": 14, "boost": { "facial_vibe": { "clear_airy": 1.8, "puppy_gentle": 1.7 } } },
+        { "id": "tapered_fox_corner", "ko": "눈꼬리가 얇게 빠진 여우형", "en": "tapered fox-corner", "weight": 12, "boost": { "facial_vibe": { "feline_aloof": 2.2, "urban_chic": 1.7 } } }
+      ]
+    },
+    {
+      "id": "eye_tilt",
+      "group": "eyes",
+      "ko": "눈꼬리 각도",
+      "salient_pool": true,
+      "options": [
+        { "id": "level_axis", "ko": "수평 눈꼬리", "en": "level-axis", "weight": 44, "is_default": true },
+        { "id": "slightly_upturned", "ko": "살짝 올라간 눈꼬리", "en": "slightly upturned", "weight": 28, "boost": { "facial_vibe": { "feline_aloof": 2.2, "sharp_intense": 1.8, "urban_chic": 1.8 } } },
+        { "id": "slightly_downturned", "ko": "살짝 내려간 순한 눈꼬리", "en": "slightly downturned", "weight": 28, "boost": { "facial_vibe": { "puppy_gentle": 2.2, "melancholic_poetic": 1.8, "warm_approachable": 1.7 } } }
+      ]
+    },
+    {
+      "id": "eye_spacing",
+      "group": "eyes",
+      "ko": "눈 간격",
+      "options": [
+        { "id": "standard_one_eye", "ko": "표준 눈 간격", "en": "even spacing", "weight": 54, "is_default": true },
+        { "id": "slightly_wide_set", "ko": "살짝 넓은 미간", "en": "slightly wide-set spacing", "weight": 24 },
+        { "id": "slightly_close_set", "ko": "살짝 좁은 미간", "en": "slightly close-set spacing", "weight": 22 }
+      ]
+    },
+    {
+      "id": "eyelid_type",
+      "group": "eyes",
+      "ko": "눈꺼풀",
+      "salient_pool": true,
+      "options": [
+        { "id": "natural_crease", "ko": "자연스러운 쌍꺼풀", "en": "natural lid creases", "weight": 30, "is_default": true },
+        { "id": "monolid_smooth", "ko": "깔끔한 무쌍", "en": "smooth monolids", "weight": 20, "boost": { "ethnicity": { "east_asian": 2.8, "southeast_asian": 1.8 } } },
+        { "id": "inner_double_fold", "ko": "속쌍꺼풀", "en": "subtle inner lid folds", "weight": 20, "boost": { "ethnicity": { "east_asian": 2.4, "southeast_asian": 1.8 } } },
+        { "id": "deep_parallel_crease", "ko": "깊은 아웃라인 쌍꺼풀", "en": "deep parallel lid creases", "weight": 18, "boost": { "ethnicity": { "white_european": 1.8, "middle_eastern_north_african": 1.8, "south_asian": 1.8 } } },
+        { "id": "soft_hooded_fold", "ko": "살짝 덮인 후드 눈꺼풀", "en": "softly hooded upper lids", "weight": 14 }
+      ]
+    },
+    {
+      "id": "under_eye",
+      "group": "eyes",
+      "ko": "눈밑·애교살",
+      "salient_pool": true,
+      "options": [
+        { "id": "smooth_flat", "ko": "매끈하고 평탄한 눈밑", "en": "smooth flat lower lids", "weight": 36, "is_default": true },
+        { "id": "subtle_aegyo_sal", "ko": "은은한 애교살", "en": "a subtle natural lower-lid fullness", "weight": 28 },
+        { "id": "soft_lower_cushion", "ko": "부드러운 눈밑 쿠션감", "en": "a soft rounded lower-lid cushion", "weight": 20 },
+        { "id": "defined_tear_trough", "ko": "깊이감 있는 눈밑 골", "en": "defined tear troughs", "weight": 16, "exclude": { "age_band": ["early_20s"] }, "boost": { "age_band": { "late_30s_40s": 1.8, "late_40s_50s": 2.4 } } }
+      ]
+    },
+    {
+      "id": "iris_color",
+      "group": "eyes",
+      "ko": "홍채 색",
+      "options": [
+        { "id": "deep_espresso", "ko": "짙은 흑갈색", "en": "deep espresso", "weight": 26, "boost": { "ethnicity": { "east_asian": 2.6, "black_african": 2.6, "southeast_asian": 2.2 } } },
+        { "id": "dark_brown", "ko": "다크 브라운", "en": "dark brown", "weight": 24, "boost": { "ethnicity": { "south_asian": 2.2, "hispanic_latino": 2.0, "middle_eastern_north_african": 2.0 } } },
+        { "id": "warm_amber_brown", "ko": "따뜻한 호박 갈색", "en": "warm amber-brown", "weight": 14, "boost": { "ethnicity": { "mixed_heritage": 2.0, "hispanic_latino": 1.6 } } },
+        { "id": "hazel_green_flecked", "ko": "헤이즐 그린", "en": "hazel green-flecked", "weight": 12, "boost": { "ethnicity": { "white_european": 2.2, "middle_eastern_north_african": 1.8, "mixed_heritage": 1.8 } } },
+        { "id": "muted_olive_green", "ko": "차분한 올리브 그린", "en": "muted olive-green", "weight": 8, "boost": { "ethnicity": { "white_european": 2.4, "middle_eastern_north_african": 1.6 } } },
+        { "id": "cool_steel_grey", "ko": "서늘한 스틸 그레이", "en": "cool steel-grey", "weight": 8, "boost": { "ethnicity": { "white_european": 2.6 } } },
+        { "id": "slate_blue", "ko": "슬레이트 블루", "en": "slate-blue", "weight": 8, "boost": { "ethnicity": { "white_european": 2.8 } } }
+      ]
+    },
+    {
+      "id": "natural_lashes",
+      "group": "eyes",
+      "ko": "타고난 속눈썹",
+      "options": [
+        { "id": "natural_medium", "ko": "보통 길이의 자연 속눈썹", "en": "medium uncurled lashes", "weight": 48, "is_default": true },
+        { "id": "fine_sparse", "ko": "가늘고 담백한 속눈썹", "en": "fine understated lashes", "weight": 24 },
+        { "id": "dense_dark_unmascaraed", "ko": "짙고 촘촘한 맨 속눈썹", "en": "dense dark unmascaraed lashes", "weight": 28 }
+      ]
+    },
+    {
+      "id": "brow_thickness",
+      "group": "brows",
+      "ko": "눈썹 굵기",
+      "salient_pool": true,
+      "options": [
+        { "id": "medium_natural", "ko": "보통 굵기", "en": "medium-width", "weight": 44, "is_default": true },
+        { "id": "fine_delicate", "ko": "가늘고 섬세한", "en": "fine delicate", "weight": 24 },
+        { "id": "full_bushy", "ko": "풍성하고 굵은", "en": "full thick", "weight": 32 }
+      ]
+    },
+    {
+      "id": "brow_arch",
+      "group": "brows",
+      "ko": "눈썹 아치",
+      "salient_pool": true,
+      "options": [
+        { "id": "soft_natural_curve", "ko": "완만한 자연 아치", "en": "softly arched", "weight": 38, "is_default": true },
+        { "id": "straight_horizontal", "ko": "일자 수평형", "en": "straight horizontal", "weight": 26 },
+        { "id": "defined_angled_arch", "ko": "산이 또렷한 각진 아치", "en": "sharply angled", "weight": 20 },
+        { "id": "gently_rounded_high", "ko": "높고 둥근 아치", "en": "gently high-rounded", "weight": 16 }
+      ]
+    },
+    {
+      "id": "brow_texture",
+      "group": "brows",
+      "ko": "눈썹 결·밀도",
+      "options": [
+        { "id": "neatly_grown", "ko": "단정히 자리 잡은 결", "en": "neatly grown strands", "weight": 44, "is_default": true },
+        { "id": "feathered_unruly", "ko": "결이 살아 있는 자유로운 결", "en": "feathered slightly untamed strands", "weight": 28 },
+        { "id": "dense_structured", "ko": "빽빽하고 또렷한 밀도", "en": "dense structured strands", "weight": 28 }
+      ]
+    },
+    {
+      "id": "brow_eye_gap",
+      "group": "brows",
+      "ko": "눈·눈썹 거리",
+      "options": [
+        { "id": "balanced_gap", "ko": "표준 간격", "en": "balanced lid clearance", "weight": 48, "is_default": true },
+        { "id": "low_close_set", "ko": "가깝고 깊이감 있는 간격", "en": "low close-set lid clearance", "weight": 28, "boost": { "facial_vibe": { "sharp_intense": 1.6, "cool_detached": 1.5 } } },
+        { "id": "high_open_lid_space", "ko": "넓고 시원한 간격", "en": "open spacious lid clearance", "weight": 24 }
+      ]
+    },
+    {
+      "id": "nose_bridge_height",
+      "group": "nose",
+      "ko": "콧대 높이",
+      "options": [
+        { "id": "medium_bridge", "ko": "표준 콧대", "en": "a medium bridge", "weight": 44, "is_default": true },
+        { "id": "high_defined_bridge", "ko": "높고 오뚝한 콧대", "en": "a high defined bridge", "weight": 30 },
+        { "id": "low_soft_bridge", "ko": "낮고 부드러운 콧대", "en": "a low softly sloped bridge", "weight": 26 }
+      ]
+    },
+    {
+      "id": "nose_bridge_profile",
+      "group": "nose",
+      "ko": "콧등 선",
+      "salient_pool": true,
+      "options": [
+        { "id": "straight_dorsum", "ko": "곧은 일자 콧등", "en": "a straight dorsum", "weight": 48, "is_default": true },
+        { "id": "slight_dorsal_bump", "ko": "미세한 매부리 굴곡", "en": "a subtle dorsal bump", "weight": 26 },
+        { "id": "gently_concave_slope", "ko": "완만히 파인 버선선", "en": "a gently concave slope", "weight": 26 }
+      ]
+    },
+    {
+      "id": "nose_tip",
+      "group": "nose",
+      "ko": "코끝",
+      "salient_pool": true,
+      "options": [
+        { "id": "balanced_rounded_tip", "ko": "균형 잡힌 둥근 코끝", "en": "a balanced rounded tip", "weight": 38, "is_default": true },
+        { "id": "refined_narrow_tip", "ko": "날렵하고 좁은 코끝", "en": "a narrow refined tip", "weight": 24 },
+        { "id": "soft_button_tip", "ko": "동글고 살짝 들린 코끝", "en": "a softly upturned button tip", "weight": 20 },
+        { "id": "broad_fleshy_tip", "ko": "도톰하고 묵직한 코끝", "en": "a broader rounded tip", "weight": 18 }
+      ]
+    },
+    {
+      "id": "nostril_width",
+      "group": "nose",
+      "ko": "콧볼 너비",
+      "options": [
+        { "id": "proportioned_alar", "ko": "표준 콧볼", "en": "proportioned alar wings", "weight": 48, "is_default": true },
+        { "id": "narrow_compact_alar", "ko": "좁고 단정한 콧볼", "en": "narrow compact alar wings", "weight": 26 },
+        { "id": "wide_flared_alar", "ko": "넓고 입체적인 콧볼", "en": "wider softly flared alar wings", "weight": 26 }
+      ]
+    },
+    {
+      "id": "philtrum",
+      "group": "nose",
+      "ko": "인중",
+      "options": [
+        { "id": "average_philtrum", "ko": "표준 길이 인중", "en": "an average philtrum", "weight": 48, "is_default": true },
+        { "id": "short_compact_philtrum", "ko": "짧고 또렷한 인중", "en": "a short defined philtrum", "weight": 28 },
+        { "id": "longer_defined_philtrum", "ko": "길고 차분한 인중", "en": "a longer smooth philtrum", "weight": 24 }
+      ]
+    },
+    {
+      "id": "lip_fullness",
+      "group": "lips",
+      "ko": "입술 두께",
+      "salient_pool": true,
+      "options": [
+        { "id": "medium_balanced", "ko": "보통 균형 두께", "en": "medium-full", "weight": 36, "is_default": true },
+        { "id": "full_plush", "ko": "도톰하고 볼륨 있는", "en": "full plush", "weight": 26 },
+        { "id": "slim_refined", "ko": "얇고 단정한", "en": "slim refined", "weight": 20 },
+        { "id": "fuller_lower_lip", "ko": "아랫입술이 도톰한", "en": "fuller-bottomed", "weight": 18 }
+      ]
+    },
+    {
+      "id": "lip_width",
+      "group": "lips",
+      "ko": "입 가로 폭",
+      "options": [
+        { "id": "medium_mouth", "ko": "표준 가로 폭", "en": "medium width", "weight": 48, "is_default": true },
+        { "id": "compact_narrow", "ko": "아담하고 좁은 폭", "en": "compact width", "weight": 24 },
+        { "id": "wide_expressive", "ko": "시원하고 넓은 폭", "en": "wide proportion", "weight": 28 }
+      ]
+    },
+    {
+      "id": "cupids_bow",
+      "group": "lips",
+      "ko": "입술산",
+      "options": [
+        { "id": "soft_defined_bow", "ko": "완만한 입술산", "en": "a softly defined Cupid's bow", "weight": 46, "is_default": true },
+        { "id": "sharp_sculpted_bow", "ko": "또렷하게 각진 입술산", "en": "a crisp sculpted Cupid's bow", "weight": 28 },
+        { "id": "smooth_rounded_upper_vermilion", "ko": "둥글게 이어진 윗선", "en": "a smooth rounded upper border", "weight": 26 }
+      ]
+    },
+    {
+      "id": "mouth_rest",
+      "group": "lips",
+      "ko": "무표정 입꼬리",
+      "options": [
+        { "id": "level_relaxed", "ko": "수평으로 편안한 입꼬리", "en": "level relaxed corners", "weight": 44, "is_default": true },
+        { "id": "slightly_upturned_corners", "ko": "살짝 올라간 입꼬리", "en": "subtly upturned corners", "weight": 22, "boost": { "facial_vibe": { "warm_approachable": 1.8, "puppy_gentle": 1.8 } } },
+        { "id": "slightly_downturned_corners", "ko": "살짝 내려간 차분한 입꼬리", "en": "subtly downturned resting corners", "weight": 18, "exclude": { "facial_vibe": ["warm_approachable", "clear_airy", "guileless_fresh", "puppy_gentle", "sunlit_athletic"] }, "boost": { "facial_vibe": { "melancholic_poetic": 1.8, "cool_detached": 1.6 } } },
+        { "id": "gently_parted_at_rest", "ko": "힘 빠진 채 살짝 열린 입선", "en": "a relaxed slightly parted closure", "weight": 16 }
+      ]
+    },
+    {
+      "id": "lip_natural_tone",
+      "group": "lips",
+      "ko": "타고난 입술 색감",
+      "salient_pool": true,
+      "options": [
+        { "id": "natural_muted_rose", "ko": "차분한 로즈 톤", "en": "muted natural rose tone", "weight": 30, "is_default": true },
+        { "id": "pale_soft_pink", "ko": "여린 페일 핑크", "en": "pale soft pink tone", "weight": 18, "boost": { "skin_tone": { "fair_ivory": 2.2, "light_beige": 1.8 } } },
+        { "id": "warm_peach_beige", "ko": "따뜻한 피치 베이지", "en": "warm peach-beige tone", "weight": 16, "boost": { "skin_tone": { "light_beige": 1.6, "medium_warm": 1.8, "olive_tan": 1.6 } } },
+        { "id": "dusty_mauve_berry", "ko": "차분한 모브 베리", "en": "dusty mauve-berry tone", "weight": 14, "boost": { "skin_tone": { "medium_warm": 1.5, "olive_tan": 1.6, "golden_brown": 1.6 } } },
+        { "id": "two_tone_plum_brown", "ko": "자연 투톤 플럼 브라운", "en": "two-tone plum-brown pigment", "weight": 12, "boost": { "skin_tone": { "golden_brown": 2.2, "deep_chestnut": 2.6, "rich_ebony": 2.4 } } },
+        { "id": "deep_cocoa_rose", "ko": "깊은 코코아 로즈", "en": "deep cocoa-rose tone", "weight": 10, "boost": { "skin_tone": { "deep_chestnut": 2.6, "rich_ebony": 3.0 } } }
+      ]
+    },
+    {
+      "id": "hair_color_texture",
+      "group": "hair_ears",
+      "ko": "타고난 모발 색·질감",
+      "options": [
+        { "id": "jet_black_straight", "ko": "칠흑 직모", "en": "jet-black straight", "weight": 16, "boost": { "ethnicity": { "east_asian": 2.6, "southeast_asian": 2.2 } } },
+        { "id": "soft_black_wavy", "ko": "부드러운 흑갈 웨이브", "en": "soft-black gently wavy", "weight": 14, "boost": { "ethnicity": { "east_asian": 1.8, "south_asian": 2.2, "middle_eastern_north_african": 2.0, "hispanic_latino": 1.8 } } },
+        { "id": "dark_espresso_fine", "ko": "짙은 에스프레소 가는 모발", "en": "dark espresso fine", "weight": 12, "boost": { "ethnicity": { "east_asian": 1.6, "hispanic_latino": 1.8, "south_asian": 1.8 } } },
+        { "id": "chestnut_brown_silky", "ko": "밤색 실키 브라운", "en": "chestnut-brown silky", "weight": 12, "boost": { "ethnicity": { "white_european": 2.0, "hispanic_latino": 1.8, "middle_eastern_north_african": 1.6 } } },
+        { "id": "warm_auburn_wavy", "ko": "따뜻한 오번 웨이브", "en": "warm auburn wavy", "weight": 8, "boost": { "ethnicity": { "white_european": 2.4, "mixed_heritage": 1.6 } } },
+        { "id": "copper_ginger_loose_curl", "ko": "구릿빛 진저 루즈 컬", "en": "copper-ginger loosely curled", "weight": 6, "boost": { "ethnicity": { "white_european": 2.6 } } },
+        { "id": "ash_brown_straight", "ko": "애쉬 브라운 직모", "en": "muted ash-brown straight", "weight": 10, "boost": { "ethnicity": { "white_european": 2.2, "mixed_heritage": 1.5 } } },
+        { "id": "dirty_blonde_wavy", "ko": "다크 블론드 웨이브", "en": "dirty-blonde wavy", "weight": 8, "boost": { "ethnicity": { "white_european": 2.6 } } },
+        { "id": "honey_blonde_fine", "ko": "허니 블론드 가는 모발", "en": "honey-blonde fine", "weight": 6, "boost": { "ethnicity": { "white_european": 2.8 } } },
+        { "id": "tight_black_coils", "ko": "촘촘한 블랙 코일 컬", "en": "tightly coiled black", "weight": 14, "boost": { "ethnicity": { "black_african": 3.4, "mixed_heritage": 1.8 } } },
+        { "id": "dark_brown_textured_curls", "ko": "다크 브라운 텍스처 컬", "en": "dark-brown springy curled", "weight": 12, "boost": { "ethnicity": { "black_african": 2.2, "mixed_heritage": 2.4, "middle_eastern_north_african": 1.8, "hispanic_latino": 1.8 } } },
+        { "id": "salt_and_pepper_coarse", "ko": "흰머리 섞인 성숙 모발", "en": "salt-and-pepper coarse", "weight": 8, "exclude": { "age_band": ["early_20s", "late_20s"] }, "boost": { "age_band": { "late_30s_40s": 1.8, "late_40s_50s": 3.6 } } }
+      ]
+    },
+    {
+      "id": "hair_style_bust",
+      "group": "hair_ears",
+      "ko": "바스트샷 헤어 실루엣",
+      "options": [
+        { "id": "short_neat_crop", "ko": "단정한 숏 크롭", "en": "styled in a short neat crop brushed back off the forehead", "weight": 10, "boost": { "gender": { "male": 2.0, "androgynous": 1.6 } } },
+        { "id": "classic_side_part_taper", "ko": "클래식 사이드 파트 테이퍼", "en": "styled in a classic side-parted taper combed cleanly off the temples", "weight": 10, "exclude": { "gender": ["female"] }, "boost": { "gender": { "male": 2.2 } } },
+        { "id": "textured_buzz_cut", "ko": "단정한 짧은 버즈컷", "en": "clipped in an even close-cropped buzz cut", "weight": 8, "boost": { "gender": { "male": 1.8, "androgynous": 1.4 } } },
+        { "id": "swept_back_medium_layers", "ko": "뒤로 넘긴 미디엄 레이어", "en": "worn in medium layers swept cleanly back away from the temples", "weight": 10 },
+        { "id": "collarbone_layered_cut_tucked", "ko": "쇄골 기장 귀 뒤로 넘긴 레이어드", "en": "worn in a collarbone-length layered cut tucked neatly behind both ears", "weight": 10, "exclude": { "gender": ["male"] } },
+        { "id": "sleek_low_bun", "ko": "단정한 로우 번", "en": "gathered back into a neat low bun at the nape", "weight": 10, "exclude": { "gender": ["male"] } },
+        { "id": "loose_low_ponytail", "ko": "자연스러운 로우 포니테일", "en": "tied back in a clean low ponytail off the shoulders", "weight": 10, "exclude": { "gender": ["male"] } },
+        { "id": "chin_length_straight_bob_tucked", "ko": "턱선 스트레이트 단발(귀 뒤)", "en": "cut in a chin-length straight bob tucked cleanly behind the ears", "weight": 10, "exclude": { "gender": ["male"] } },
+        { "id": "shoulder_length_soft_waves_behind_ears", "ko": "어깨선 웨이브(귀 뒤 넘김)", "en": "worn in shoulder-length soft waves swept behind the ears", "weight": 10, "exclude": { "gender": ["male"] } },
+        { "id": "long_straight_center_part_pulled_back", "ko": "긴 직모 가르마(어깨 뒤 넘김)", "en": "parted at the center and smoothed back behind the shoulders", "weight": 10, "exclude": { "gender": ["male"] } },
+        { "id": "long_loose_waves_swept_behind_shoulders", "ko": "긴 루즈 웨이브(어깨 뒤)", "en": "worn in long loose waves swept cleanly behind the shoulders", "weight": 10, "exclude": { "gender": ["male"] } },
+        { "id": "short_tapered_afro", "ko": "단정한 숏 테이퍼드 아프로", "en": "shaped into a neat short tapered afro clear of the forehead", "weight": 9, "boost": { "ethnicity": { "black_african": 2.8, "mixed_heritage": 1.6 } } },
+        { "id": "neat_cornrow_braids_pulled_back", "ko": "뒤로 땋아 넘긴 콘로우", "en": "braided in neat straight-back cornrows clear of the hairline", "weight": 8, "boost": { "ethnicity": { "black_african": 2.8, "mixed_heritage": 1.6 } } },
+        { "id": "medium_curls_pinned_away_from_face", "ko": "얼굴선 비운 미디엄 컬", "en": "worn in medium natural curls pinned cleanly away from the temples", "weight": 9 },
+        { "id": "slicked_back_undercut", "ko": "뒤로 넘긴 언더컷", "en": "combed cleanly back in a tailored undercut", "weight": 9, "boost": { "gender": { "male": 1.8, "androgynous": 1.6 } } }
+      ]
+    },
+    {
+      "id": "facial_hair",
+      "group": "hair_ears",
+      "ko": "수염",
+      "options": [
+        { "id": "clean_shaven", "ko": "깔끔한 면도·수염 없음", "en": "clean-shaven", "weight": 48, "is_default": true },
+        { "id": "light_stubble", "ko": "옅은 1~2일 수염", "en": "wearing light short stubble", "weight": 22, "exclude": { "gender": ["female"] } },
+        { "id": "short_trimmed_beard", "ko": "단정히 다듬은 짧은 수염", "en": "wearing a short neatly trimmed beard", "weight": 14, "exclude": { "gender": ["female"] } },
+        { "id": "neat_mustache_goatee", "ko": "단정한 콧수염·턱수염", "en": "wearing a neat mustache and short goatee", "weight": 10, "exclude": { "gender": ["female"] } },
+        { "id": "full_groomed_beard", "ko": "풍성하게 정돈된 풀 비어드", "en": "wearing a full groomed beard", "weight": 6, "exclude": { "gender": ["female"], "age_band": ["early_20s"] } }
+      ]
+    },
+    {
+      "id": "ear_shape",
+      "group": "hair_ears",
+      "ko": "귀 형태",
+      "options": [
+        { "id": "proportioned_flat_set", "ko": "표준 밀착형 귀", "en": "proportioned flat-set ears", "weight": 46, "is_default": true },
+        { "id": "small_neat_ears", "ko": "작고 단정한 귀", "en": "small neat ears", "weight": 24 },
+        { "id": "slightly_prominent_ears", "ko": "살짝 드러난 귀", "en": "slightly prominent ears", "weight": 16 },
+        {
+          "id": "hidden_by_hair",
+          "ko": "모발에 자연히 가려진 귀",
+          "en": "ears softly covered by the side strands",
+          "weight": 14,
+          "exclude": {
+            "hair_style_bust": [
+              "short_neat_crop",
+              "classic_side_part_taper",
+              "textured_buzz_cut",
+              "sleek_low_bun",
+              "loose_low_ponytail",
+              "short_tapered_afro",
+              "neat_cornrow_braids_pulled_back",
+              "slicked_back_undercut",
+              "collarbone_layered_cut_tucked",
+              "chin_length_straight_bob_tucked",
+              "shoulder_length_soft_waves_behind_ears"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

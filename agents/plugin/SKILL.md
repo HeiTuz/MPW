@@ -3,12 +3,12 @@ name: mpw
 description: "프롬프트를 새로 작성하거나 검토·퇴고하고, 대상 모델·도구에 맞게 변환한다. 작업지시·시스템·자동화·팀 작업·업무·디자인·이미지·영상 프롬프트에 사용한다. '프롬프트 만들어줘/검토해줘/다듬어줘', 기존 프롬프트의 부분 수정에 발동한다. 실제 코드 구현·이미지 생성·문서 제작만 요청한 경우에는 해당 실행 스킬을 쓴다. 이 파일과 선택한 참고 절은 출력 상한을 줄이지 말고 한 번에 온전히 읽는다."
 license: MIT
 metadata:
-  version: "4.5.3"
+  version: "4.6.0"
   category: prompt-writing
   locale: ko-KR
   doctrine: intent-first-progressive-disclosure
   host_surface: plugin
-  canonical_source: "HeiTuz/MPW SKILL.md v4.5.3"
+  canonical_source: "HeiTuz/MPW SKILL.md v4.6.0"
   updated_at: "2026-12-02"
   model_claims_reviewed_at: "2026-10-02"
   platform_roster_reviewed_at: "2026-11-25"
@@ -59,7 +59,7 @@ metadata:
 | 외부 조사·리서치·팩트체크 | `research` |
 | 추출·분류의 스키마·결측값·라벨 경계 판단 | `extraction` |
 | 여러 항목·페이지의 처리 범위와 누락 대조 | 필요한 묶음에 `batch`를 추가 |
-| 그 밖의 판단(업무 형식·지정 엔진 문법·참조 이미지·캐릭터시트·합성 연출·HyperFrames 지시·호출 배선·기계 형식) | `map` ([reading-map.md](references/reading-map.md) 표). 해당 행의 인자를 그대로 이어 실행하고 파일 전체를 열지 않는다 |
+| 그 밖의 판단(업무 형식·지정 엔진 문법·참조 이미지·캐릭터시트·얼굴 생성·합성 연출·HyperFrames 지시·호출 배선·기계 형식) | `map` ([reading-map.md](references/reading-map.md) 표). 해당 행의 인자를 그대로 이어 실행하고 파일 전체를 열지 않는다 |
 | 텍스트 모델 적응·변환 | `text-model-adapt` 뒤에 색인이 가리키는 공급자의 날짜 절(예: `"references/model-playbooks.md#2026-09-25"`) |
 | 이미지·영상 프롬프트의 엔진 간 변환 | `image-prompt-conversion` 뒤에 [model-routing.md](references/image/model-routing.md) §6 색인이 가리키는 엔진 어댑터 절 |
 

@@ -11,7 +11,7 @@ try {
   const { files, problems } = validatePlugin(dir);
   assert.deepEqual(problems, [], problems.join("\n"));
   const shipped = listFiles(dir);
-  for (const required of [".codex-plugin/plugin.json", ".claude-plugin/plugin.json", "assets/icon.png", "skills/mpw/SKILL.md", "skills/mpw/references/adapters.md", "skills/mpw/scripts/check_prompt.mjs", "skills/mpw/contracts/manifest.json"]) {
+  for (const required of ["plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json", "assets/icon.png", "assets/logo.png", "skills/mpw/SKILL.md", "skills/mpw/references/adapters.md", "skills/mpw/scripts/check_prompt.mjs", "skills/mpw/contracts/manifest.json"]) {
     assert.ok(shipped.includes(required), "plugin omits " + required);
   }
   assert.equal(fs.readFileSync(path.join(dir, "skills/mpw/SKILL.md"), "utf8").includes("host_surface: plugin"), true);

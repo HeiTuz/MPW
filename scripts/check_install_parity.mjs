@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Compare installed mpw@heituz plugin caches with a fresh build of this tree.
 //
-//   node scripts/check_install_parity.mjs [--target all|codex|claude] [--json] [--out <file>]
-//                                         [--home <dir>] [--codex-home <dir>] [--claude-home <dir>]
+//   node scripts/check_install_parity.mjs [--target all|codex|claude|antigravity] [--json] [--out <file>]
+//                                         [--home <dir>] [--codex-home <dir>] [--claude-home <dir>] [--gemini-home <dir>]
 //                                         [--changed-since <rev>]
 // Exit codes: 0 all match, 1 mismatch, 2 not installed / unreadable / bad arguments.
 // Host runtime lock files (.in_use/) are reported under "runtime" and never count as a mismatch.
@@ -82,6 +82,12 @@ export function claudePluginRoot(claudeHome) {
   return entry?.installPath && fs.existsSync(entry.installPath) ? entry.installPath : null;
 }
 
+// Antigravity loads installed global plugins from <GEMINI_HOME>/config/plugins/<plugin>.
+export function antigravityPluginRoot(geminiHome) {
+  const dir = path.join(geminiHome, "config", "plugins", PLUGIN_NAME);
+  return fs.existsSync(dir) ? dir : null;
+}
+
 export function runtimePayloadChangedSince(rev, sourceRoot = root) {
   const listed = spawnSync("git", ["diff", "--name-only", rev + "..HEAD"], { cwd: sourceRoot, encoding: "utf8" });
   if (listed.status !== 0) throw new Error(listed.stderr || listed.stdout || "git diff failed for " + rev);
@@ -99,8 +105,8 @@ export function untrackedShipped(sourceRoot = root) {
 
 function parseArgs(argv) {
   const home = os.homedir();
-  const opts = { target: "all", json: false, out: null, changedSince: null, home, codexHome: null, claudeHome: null };
-  const takes = { "--target": "target", "--out": "out", "--changed-since": "changedSince", "--home": "home", "--codex-home": "codexHome", "--claude-home": "claudeHome" };
+  const opts = { target: "all", json: false, out: null, changedSince: null, home, codexHome: null, claudeHome: null, geminiHome: null };
+  const takes = { "--target": "target", "--out": "out", "--changed-since": "changedSince", "--home": "home", "--codex-home": "codexHome", "--claude-home": "claudeHome", "--gemini-home": "geminiHome" };
   for (let i = 0; i < argv.length; i += 1) {
     const argument = argv[i];
     if (argument === "--json") { opts.json = true; continue; }
@@ -116,21 +122,26 @@ function parseArgs(argv) {
   const target = String(opts.target).toLowerCase();
   if (target === "all") opts.hosts = HOSTS.slice();
   else if (target === "gpt") opts.hosts = ["codex"];
-  else if (HOSTS.includes(target)) opts.hosts = [target];
+  else if (target === "antigravity" || HOSTS.includes(target)) opts.hosts = [target];
   else throw new Error("unknown target: " + opts.target);
   opts.codexHome ||= process.env.CODEX_HOME || path.join(opts.home, ".codex");
   opts.claudeHome ||= path.join(opts.home, ".claude");
+  opts.geminiHome ||= path.join(opts.home, ".gemini");
   return opts;
 }
 
-export function checkInstallParity({ hosts = HOSTS, codexHome, claudeHome, sourceRoot = root } = {}) {
+export function checkInstallParity({ hosts = HOSTS, codexHome, claudeHome, geminiHome, sourceRoot = root } = {}) {
   const expectedRoot = fs.mkdtempSync(path.join(os.tmpdir(), "mpw-parity-"));
   try {
     const expected = buildPlugin(expectedRoot, { sourceRoot });
     return hosts.map((host) => {
       let destination = null;
       try {
-        destination = host === "codex" ? codexPluginRoot(codexHome) : claudePluginRoot(claudeHome);
+        destination = host === "codex"
+          ? codexPluginRoot(codexHome)
+          : host === "antigravity"
+            ? antigravityPluginRoot(geminiHome)
+            : claudePluginRoot(claudeHome);
       } catch (error) {
         return { host, destination, status: "unreadable", error: String(error.message || error), files: 0, missing: [], extra: [], changed: [] };
       }
@@ -152,7 +163,7 @@ function main(argv = process.argv.slice(2)) {
     console.error(error.message || error);
     process.exit(2);
   }
-  const hosts = checkInstallParity({ hosts: opts.hosts, codexHome: opts.codexHome, claudeHome: opts.claudeHome });
+  const hosts = checkInstallParity({ hosts: opts.hosts, codexHome: opts.codexHome, claudeHome: opts.claudeHome, geminiHome: opts.geminiHome });
   const shipped = untrackedShipped(root);
   let payloadChanged = [];
   if (opts.changedSince) {
