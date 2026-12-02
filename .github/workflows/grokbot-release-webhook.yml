@@ -8,7 +8,9 @@ name: Notify Grok Bot on release
 # no workflow that creates releases with GITHUB_TOKEN, so the documented
 # GITHUB_TOKEN "event will not create a new workflow run" restriction does
 # not explain the misses. A vX.Y.Z tag push is the event that still fired,
-# so also notify from that path.
+# so also notify from that path. GitHub has also documented that Actions
+# may skip queued events older than about 30 minutes (2026-11-09 incident),
+# which matches v4.8.2 / v4.8.3 never starting after a longer outage.
 #
 # Lookup helpers must fail open (send) when statuses/runs/releases APIs
 # error: a command substitution of a failing helper is not caught by
@@ -34,7 +36,7 @@ jobs:
       (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease && !github.event.release.draft)
       || (github.event_name == 'push' && startsWith(github.ref_name, 'v'))
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Call Grok Bot webhook
         env:
@@ -49,9 +51,14 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$WEBHOOK_URL" ] || [ -z "$WEBHOOK_AUTH" ]; then
-            echo "Grok Bot webhook secrets are not set; skipping."
-            exit 0
+            echo "::error::Grok Bot webhook secrets are not set."
+            exit 1
           fi
+
+          # Bound every gh api call so a hung GitHub API cannot eat the job budget.
+          gh_api() {
+            timeout 20 gh api "$@"
+          }
 
           case "$TAG" in
             v[0-9]*.[0-9]*.[0-9]*)
@@ -73,7 +80,7 @@ jobs:
           # Returns 1 on API/parse failure or non-numeric output (fail-open).
           already_notified_count() {
             local json out
-            if ! json=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${STATUS_SHA}/statuses?per_page=100"); then
+            if ! json=$(gh_api "repos/${GITHUB_REPOSITORY}/commits/${STATUS_SHA}/statuses?per_page=100"); then
               echo "WARN: status lookup failed; treating as not notified (fail-open)" >&2
               return 1
             fi
@@ -102,7 +109,7 @@ jobs:
           }
 
           mark_notified() {
-            gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${STATUS_SHA}" \
+            gh_api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${STATUS_SHA}" \
               -f state=success \
               -f context="$status_context" \
               -f description="Grok Bot release webhook sent" \
@@ -113,7 +120,7 @@ jobs:
           # Returns 1 on API/parse/unexpected output (fail-open as none).
           release_event_run_state() {
             local json out
-            if ! json=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/grokbot-release-webhook.yml/runs?event=release&per_page=30"); then
+            if ! json=$(gh_api "repos/${GITHUB_REPOSITORY}/actions/workflows/grokbot-release-webhook.yml/runs?event=release&per_page=30"); then
               echo "WARN: run lookup failed; treating as none (fail-open)" >&2
               return 1
             fi
@@ -143,7 +150,7 @@ jobs:
           lookup_published_result() {
             local json draft prerelease url rc
             set +e
-            json=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" 2>&1)
+            json=$(gh_api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" 2>&1)
             rc=$?
             set -e
             if [ "$rc" -ne 0 ]; then
@@ -174,12 +181,13 @@ jobs:
             local payload
             payload=$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg tag "$TAG" --arg url "$RELEASE_URL" \
               '{event:"release.published", repo:$repo, tag:$tag, url:$url}')
-            curl -fsS -o /dev/null \
+            http_code=$(curl -fsS -o /dev/null -w "%{http_code}" \
               --connect-timeout 10 --max-time 30 --retry 3 --retry-all-errors \
               -X POST "$WEBHOOK_URL" \
               -H "Authorization: $WEBHOOK_AUTH" \
               -H "Content-Type: application/json" \
-              -d "$payload"
+              -d "$payload")
+            echo "Webhook sent for ${TAG} (http_code=${http_code})."
             if ! mark_notified; then
               echo "::warning::Failed to record ${status_context} commit status after webhook send."
             fi
