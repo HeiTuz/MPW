@@ -56,8 +56,34 @@ jobs:
           fi
 
           # Bound every gh api call so a hung GitHub API cannot eat the job budget.
+          # -k 2 sends SIGKILL if the process ignores SIGTERM (R3-S2).
           gh_api() {
-            timeout 20 gh api "$@"
+            local rc=0
+            timeout -k 2 20 gh api "$@" || rc=$?
+            if [ "$rc" -eq 124 ]; then
+              echo "::warning::gh api timed out after 20s." >&2
+            fi
+            return "$rc"
+          }
+
+          # Wall-clock deadline for wait loops (R3-S1).
+          # Job timeout-minutes is 30 (1800s). 20 minutes (1200s) is above the
+          # healthy 90-wait path (~1000s of sleep plus short API calls) and
+          # leaves ~10 minutes for the final send (curl retries worst ~2 min,
+          # gh_api 20s plus kill-after 2s, and runner slack).
+          # Tests may set DEADLINE_SECONDS to a small value to trip the deadline
+          # without waiting in real time.
+          DEADLINE_SECONDS="${DEADLINE_SECONDS:-1200}"
+
+          deadline_reached() {
+            [ "$SECONDS" -ge "$DEADLINE_SECONDS" ]
+          }
+
+          warn_if_deadline() {
+            if [ "${deadline_hit:-0}" -eq 0 ]; then
+              echo "::warning::Wait deadline (${DEADLINE_SECONDS}s) reached; sending webhook (fail-open)."
+              deadline_hit=1
+            fi
           }
 
           case "$TAG" in
@@ -203,7 +229,12 @@ jobs:
             saw_missing=0
             saw_unpublished=0
             lookup_errors=0
+            deadline_hit=0
             while [ "$i" -lt 12 ]; do
+              if deadline_reached; then
+                warn_if_deadline
+                break
+              fi
               result=$(lookup_published_result)
               case "$result" in
                 OKAY\ *)
@@ -220,7 +251,7 @@ jobs:
               fi
             done
             if [ -z "${RELEASE_URL:-}" ]; then
-              if [ "$saw_missing" -eq 0 ] && [ "$saw_unpublished" -eq 0 ] && [ "$lookup_errors" -gt 0 ]; then
+              if [ "${deadline_hit:-0}" -eq 1 ] || { [ "$saw_missing" -eq 0 ] && [ "$saw_unpublished" -eq 0 ] && [ "$lookup_errors" -gt 0 ]; }; then
                 RELEASE_URL="$default_release_url"
                 echo "WARN: release lookup failed for ${TAG}; sending with default URL" >&2
               else
@@ -232,6 +263,10 @@ jobs:
             none_polls=0
             waited_active=0
             while [ "$none_polls" -lt 8 ] && [ "$waited_active" -lt 90 ]; do
+              if deadline_reached; then
+                warn_if_deadline
+                break
+              fi
               if confirmed_already_notified; then
                 echo "Commit status ${status_context} is already success; skipping duplicate notify."
                 exit 0
