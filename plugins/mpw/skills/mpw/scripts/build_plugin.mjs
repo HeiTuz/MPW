@@ -71,6 +71,22 @@ export function claudeManifest(version, license) {
   };
 }
 
+export function antigravityManifest(version, license) {
+  const ui = pluginInterface();
+  return {
+    name: PLUGIN_NAME,
+    displayName: ui.displayName,
+    version,
+    description: ui.shortDescription,
+    author: AUTHOR,
+    homepage: REPOSITORY,
+    repository: REPOSITORY,
+    license,
+    logo: "assets/logo.png",
+    suggestedPrompts: ui.defaultPrompt,
+  };
+}
+
 function writeJson(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(value, null, 2) + "\n");
@@ -82,6 +98,7 @@ export function buildPlugin(outRoot, { sourceRoot = root } = {}) {
   const pluginDir = path.join(outRoot, PLUGIN_REL);
   fs.rmSync(pluginDir, { recursive: true, force: true });
   installPayload({ sourceRoot, destination: path.join(pluginDir, "skills", PLUGIN_NAME) });
+  writeJson(path.join(pluginDir, "plugin.json"), antigravityManifest(pkg.version, license));
   writeJson(path.join(pluginDir, ".codex-plugin", "plugin.json"), codexManifest(pkg.version, license));
   writeJson(path.join(pluginDir, ".claude-plugin", "plugin.json"), claudeManifest(pkg.version, license));
   const icon = path.join(sourceRoot, "assets", "plugin-icon.png");
@@ -130,7 +147,11 @@ export function validatePlugin(pluginDir, { sourceRoot = root } = {}) {
   if (!frontmatter || !/^name:\s*mpw\s*$/mu.test(frontmatter[1])) problems.push("skill frontmatter must declare name: mpw");
   if (!frontmatter || !new RegExp("^  version:\\s*\"?" + pkg.version.replace(/\./g, "\\.") + "\"?\\s*$", "mu").test(frontmatter[1])) problems.push("skill version must equal package.json " + pkg.version);
   if (!frontmatter || !/^  host_surface:\s*plugin\s*$/mu.test(frontmatter[1])) problems.push("skill must carry the plugin host surface");
-  for (const [rel, required] of [[".codex-plugin/plugin.json", ["name", "version", "description", "skills", "interface"]], [".claude-plugin/plugin.json", ["name", "version", "description"]]]) {
+  for (const [rel, required] of [
+    ["plugin.json", ["name", "displayName", "version", "description", "logo"]],
+    [".codex-plugin/plugin.json", ["name", "version", "description", "skills", "interface"]],
+    [".claude-plugin/plugin.json", ["name", "version", "description"]],
+  ]) {
     const file = path.join(pluginDir, rel);
     if (!fs.existsSync(file)) { problems.push("missing manifest " + rel); continue; }
     const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
