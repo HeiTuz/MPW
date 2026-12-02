@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "description": "46-trait bust-shot face specification catalog (9 groups, strict topological DAG, adult 20-58, zero celebrity/glamour/vague wording).",
+  "description": "48-trait bust-shot face specification catalog (9 groups, strict topological DAG, adult 20-58, 48 nationalities, 10-step skin tone, neutral character-sheet default, zero celebrity/glamour/vague wording).",
   "groups": [
     { "id": "identity", "ko": "기본 정체성" },
     { "id": "vibe", "ko": "분위기·시선" },
@@ -18,9 +18,11 @@
       "group": "identity",
       "ko": "성별 표현",
       "options": [
-        { "id": "female", "ko": "여성", "en": "woman", "weight": 45 },
-        { "id": "male", "ko": "남성", "en": "man", "weight": 45 },
-        { "id": "androgynous", "ko": "중성적 성인", "en": "androgynous adult", "weight": 10 }
+        { "id": "female", "ko": "여성", "en": "woman", "weight": 42 },
+        { "id": "male", "ko": "남성", "en": "man", "weight": 42 },
+        { "id": "androgynous", "ko": "중성적 성인", "en": "androgynous adult", "weight": 8 },
+        { "id": "trans_woman", "ko": "트랜스젠더 여성", "en": "transgender woman", "weight": 4 },
+        { "id": "trans_man", "ko": "트랜스젠더 남성", "en": "transgender man", "weight": 4 }
       ]
     },
     {
@@ -51,12 +53,67 @@
       ]
     },
     {
+      "id": "nationality",
+      "group": "identity",
+      "ko": "국적·지역 혈통",
+      "options": [
+        { "id": "south_korean", "ko": "한국", "en": "Korean", "weight": 14, "require": { "ethnicity": ["east_asian"] } },
+        { "id": "japanese", "ko": "일본", "en": "Japanese", "weight": 13, "require": { "ethnicity": ["east_asian"] } },
+        { "id": "chinese", "ko": "중국", "en": "Chinese", "weight": 13, "require": { "ethnicity": ["east_asian"] } },
+        { "id": "taiwanese", "ko": "대만", "en": "Taiwanese", "weight": 9, "require": { "ethnicity": ["east_asian"] } },
+        { "id": "korean_american", "ko": "한국계 미국인", "en": "Korean-American", "weight": 10, "require": { "ethnicity": ["east_asian"] } },
+        { "id": "japanese_american", "ko": "일본계 미국인", "en": "Japanese-American", "weight": 8, "require": { "ethnicity": ["east_asian"] } },
+        { "id": "chinese_american", "ko": "중국계 미국인", "en": "Chinese-American", "weight": 8, "require": { "ethnicity": ["east_asian"] } },
+        { "id": "vietnamese", "ko": "베트남", "en": "Vietnamese", "weight": 12, "require": { "ethnicity": ["southeast_asian"] } },
+        { "id": "thai", "ko": "태국", "en": "Thai", "weight": 12, "require": { "ethnicity": ["southeast_asian"] } },
+        { "id": "filipino", "ko": "필리핀", "en": "Filipino", "weight": 12, "require": { "ethnicity": ["southeast_asian"] } },
+        { "id": "indonesian", "ko": "인도네시아", "en": "Indonesian", "weight": 10, "require": { "ethnicity": ["southeast_asian"] } },
+        { "id": "malaysian", "ko": "말레이시아", "en": "Malaysian", "weight": 9, "require": { "ethnicity": ["southeast_asian"] } },
+        { "id": "indian", "ko": "인도", "en": "Indian", "weight": 16, "require": { "ethnicity": ["south_asian"] } },
+        { "id": "pakistani", "ko": "파키스탄", "en": "Pakistani", "weight": 10, "require": { "ethnicity": ["south_asian"] } },
+        { "id": "sri_lankan", "ko": "스리랑카", "en": "Sri Lankan", "weight": 9, "require": { "ethnicity": ["south_asian"] } },
+        { "id": "dutch", "ko": "네덜란드", "en": "Dutch", "weight": 12, "require": { "ethnicity": ["white_european"] } },
+        { "id": "italian", "ko": "이탈리아", "en": "Italian", "weight": 12, "require": { "ethnicity": ["white_european"] } },
+        { "id": "spanish", "ko": "스페인", "en": "Spanish", "weight": 10, "require": { "ethnicity": ["white_european"] } },
+        { "id": "german", "ko": "독일", "en": "German", "weight": 10, "require": { "ethnicity": ["white_european"] } },
+        { "id": "swedish", "ko": "스웨덴", "en": "Swedish", "weight": 11, "require": { "ethnicity": ["white_european"] } },
+        { "id": "danish", "ko": "덴마크", "en": "Danish", "weight": 10, "require": { "ethnicity": ["white_european"] } },
+        { "id": "russian", "ko": "러시아", "en": "Russian", "weight": 11, "require": { "ethnicity": ["white_european"] } },
+        { "id": "ukrainian", "ko": "우크라이나", "en": "Ukrainian", "weight": 10, "require": { "ethnicity": ["white_european"] } },
+        { "id": "polish", "ko": "폴란드", "en": "Polish", "weight": 10, "require": { "ethnicity": ["white_european"] } },
+        { "id": "czech", "ko": "체코", "en": "Czech", "weight": 9, "require": { "ethnicity": ["white_european"] } },
+        { "id": "south_sudanese", "ko": "남수단", "en": "South Sudanese", "weight": 13, "require": { "ethnicity": ["black_african"] } },
+        { "id": "ethiopian", "ko": "에티오피아", "en": "Ethiopian", "weight": 12, "require": { "ethnicity": ["black_african"] } },
+        { "id": "nigerian", "ko": "나이지리아", "en": "Nigerian", "weight": 12, "require": { "ethnicity": ["black_african"] } },
+        { "id": "senegalese", "ko": "세네갈", "en": "Senegalese", "weight": 11, "require": { "ethnicity": ["black_african"] } },
+        { "id": "kenyan", "ko": "케냐", "en": "Kenyan", "weight": 10, "require": { "ethnicity": ["black_african"] } },
+        { "id": "ghanaian", "ko": "가나", "en": "Ghanaian", "weight": 10, "require": { "ethnicity": ["black_african"] } },
+        { "id": "angolan", "ko": "앙골라", "en": "Angolan", "weight": 9, "require": { "ethnicity": ["black_african"] } },
+        { "id": "moroccan", "ko": "모로코", "en": "Moroccan", "weight": 12, "require": { "ethnicity": ["middle_eastern_north_african"] } },
+        { "id": "lebanese", "ko": "레바논", "en": "Lebanese", "weight": 12, "require": { "ethnicity": ["middle_eastern_north_african"] } },
+        { "id": "turkish", "ko": "튀르키예", "en": "Turkish", "weight": 12, "require": { "ethnicity": ["middle_eastern_north_african"] } },
+        { "id": "egyptian", "ko": "이집트", "en": "Egyptian", "weight": 10, "require": { "ethnicity": ["middle_eastern_north_african"] } },
+        { "id": "iranian", "ko": "이란", "en": "Iranian", "weight": 10, "require": { "ethnicity": ["middle_eastern_north_african"] } },
+        { "id": "mexican", "ko": "멕시코", "en": "Mexican", "weight": 13, "require": { "ethnicity": ["hispanic_latino"] } },
+        { "id": "colombian", "ko": "콜롬비아", "en": "Colombian", "weight": 12, "require": { "ethnicity": ["hispanic_latino"] } },
+        { "id": "argentinian", "ko": "아르헨티나", "en": "Argentinian", "weight": 11, "require": { "ethnicity": ["hispanic_latino"] } },
+        { "id": "venezuelan", "ko": "베네수엘라", "en": "Venezuelan", "weight": 10, "require": { "ethnicity": ["hispanic_latino"] } },
+        { "id": "american", "ko": "미국", "en": "American", "weight": 12, "multi_ethnic": true, "require": { "ethnicity": ["white_european", "black_african", "hispanic_latino", "east_asian", "southeast_asian", "south_asian", "middle_eastern_north_african", "mixed_heritage"] } },
+        { "id": "french", "ko": "프랑스", "en": "French", "weight": 12, "multi_ethnic": true, "require": { "ethnicity": ["white_european", "black_african", "middle_eastern_north_african", "mixed_heritage"] } },
+        { "id": "british", "ko": "영국", "en": "British", "weight": 11, "multi_ethnic": true, "require": { "ethnicity": ["white_european", "black_african", "south_asian", "mixed_heritage"] } },
+        { "id": "brazilian", "ko": "브라질", "en": "Brazilian", "weight": 12, "multi_ethnic": true, "require": { "ethnicity": ["hispanic_latino", "mixed_heritage", "black_african", "white_european"] } },
+        { "id": "canadian", "ko": "캐나다", "en": "Canadian", "weight": 9, "multi_ethnic": true, "require": { "ethnicity": ["white_european", "east_asian", "mixed_heritage", "south_asian"] } },
+        { "id": "australian", "ko": "호주", "en": "Australian", "weight": 9, "multi_ethnic": true, "require": { "ethnicity": ["white_european", "mixed_heritage"] } },
+        { "id": "dominican", "ko": "도미니카", "en": "Dominican", "weight": 9, "multi_ethnic": true, "require": { "ethnicity": ["hispanic_latino", "black_african", "mixed_heritage"] } }
+      ]
+    },
+    {
       "id": "neck_shoulder",
       "group": "identity",
       "ko": "목·어깨선",
       "options": [
         { "id": "average_balanced", "ko": "균형 잡힌 보통 목·어깨", "en": "balanced neck and level shoulders", "weight": 38, "is_default": true },
-        { "id": "slender_long_level", "ko": "가늘고 긴 목·수평 어깨", "en": "slender long neck and straight collarbones", "weight": 26, "exclude": { "gender": ["male"] } },
+        { "id": "slender_long_level", "ko": "가늘고 긴 목·수평 어깨", "en": "slender long neck and straight collarbones", "weight": 26, "exclude": { "gender": ["male", "trans_man"] } },
         { "id": "broad_structured", "ko": "단단한 목·넓은 어깨", "en": "sturdy neck and broad structured shoulders", "weight": 26, "exclude": { "gender": ["female"] } },
         { "id": "compact_squared", "ko": "짧고 단정한 목·직각 어깨", "en": "compact neck and squared shoulders", "weight": 14 }
       ]
@@ -90,9 +147,9 @@
       "options": [
         {
           "id": "steady_calm",
-          "ko": "차분한 정면 시선",
-          "en": "a steady, relaxed direct gaze",
-          "expr_head": "담담한 표정",
+          "ko": "완전 무표정(캐릭터 시트 기준)",
+          "en": "a completely neutral resting expression, relaxed facial muscles, relaxed brows and lips at rest, and a steady direct gaze",
+          "expr_head": "완전 무표정",
           "expr_ko": "표정이 담담하다",
           "weight": 18,
           "is_default": true
@@ -244,11 +301,26 @@
     {
       "id": "midface_ratio",
       "group": "bone",
-      "ko": "중안부 비율",
+      "ko": "중안부 길이",
+      "salient_pool": true,
       "options": [
-        { "id": "balanced_midface", "ko": "표준 균형 중안부", "en": "balanced midface proportions", "weight": 46, "is_default": true },
-        { "id": "compact_short_midface", "ko": "짧고 동안형 중안부", "en": "compact shorter midface proportions", "weight": 27, "boost": { "facial_vibe": { "puppy_gentle": 1.6, "guileless_fresh": 1.5 } } },
-        { "id": "long_elegant_midface", "ko": "길고 성숙한 중안부", "en": "longer refined midface proportions", "weight": 27, "boost": { "facial_vibe": { "classic_dignified": 1.6, "refined_intellectual": 1.5 } } }
+        { "id": "very_short_midface", "ko": "매우 짧은 중안부", "en": "a very compact, short midface", "weight": 10, "boost": { "facial_vibe": { "puppy_gentle": 1.8, "guileless_fresh": 1.6 } } },
+        { "id": "slightly_short_midface", "ko": "살짝 짧은 중안부", "en": "a slightly short, compact midface", "weight": 22, "boost": { "facial_vibe": { "puppy_gentle": 1.5, "clear_airy": 1.5, "guileless_fresh": 1.4 } } },
+        { "id": "balanced_midface", "ko": "표준 균형 중안부", "en": "balanced midface length", "weight": 34, "is_default": true },
+        { "id": "slightly_long_midface", "ko": "살짝 긴 중안부", "en": "a slightly elongated midface", "weight": 22, "boost": { "facial_vibe": { "refined_intellectual": 1.6, "urban_chic": 1.5, "classic_dignified": 1.5 } } },
+        { "id": "long_midface", "ko": "긴 성숙형 중안부", "en": "a noticeably long, mature midface", "weight": 12, "exclude": { "face_shape": ["round_soft"] }, "boost": { "facial_vibe": { "classic_dignified": 1.8, "refined_intellectual": 1.6, "cool_detached": 1.5 } } }
+      ]
+    },
+    {
+      "id": "lower_face_length",
+      "group": "bone",
+      "ko": "하안부 길이",
+      "salient_pool": true,
+      "options": [
+        { "id": "balanced_lower_third", "ko": "표준 균형 하안부", "en": "balanced lower-third proportion", "weight": 42, "is_default": true },
+        { "id": "short_compact_lower_third", "ko": "짧고 아담한 하안부", "en": "a short, compact lower third", "weight": 24, "boost": { "facial_vibe": { "puppy_gentle": 1.6, "guileless_fresh": 1.5 } } },
+        { "id": "slightly_long_lower_third", "ko": "살짝 긴 하안부", "en": "a slightly elongated lower third", "weight": 20, "boost": { "facial_vibe": { "refined_intellectual": 1.5, "classic_dignified": 1.5 } } },
+        { "id": "deep_structured_lower_third", "ko": "길고 단단한 하안부", "en": "a longer, structured lower third", "weight": 14, "exclude": { "face_shape": ["heart_tapered"] }, "boost": { "gender": { "male": 1.5 }, "facial_vibe": { "grounded_steady": 1.8 } } }
       ]
     },
     {
@@ -281,13 +353,16 @@
       "group": "skin",
       "ko": "피부 명도",
       "options": [
-        { "id": "fair_ivory", "ko": "밝은 아이보리", "en": "fair ivory", "weight": 14, "boost": { "ethnicity": { "white_european": 2.6, "east_asian": 1.8 } } },
-        { "id": "light_beige", "ko": "밝은 베이지", "en": "light beige", "weight": 18, "boost": { "ethnicity": { "east_asian": 2.4, "white_european": 2.0, "middle_eastern_north_african": 1.4 } } },
-        { "id": "medium_warm", "ko": "중간 웜 베이지", "en": "medium warm", "weight": 18, "boost": { "ethnicity": { "hispanic_latino": 2.2, "southeast_asian": 2.0, "middle_eastern_north_african": 2.0, "mixed_heritage": 1.8 } } },
-        { "id": "olive_tan", "ko": "올리브 탠", "en": "olive tan", "weight": 16, "boost": { "ethnicity": { "middle_eastern_north_african": 2.4, "hispanic_latino": 2.2, "southeast_asian": 2.0, "south_asian": 1.6 } } },
-        { "id": "golden_brown", "ko": "골든 브라운", "en": "golden brown", "weight": 14, "boost": { "ethnicity": { "south_asian": 2.6, "southeast_asian": 2.0, "mixed_heritage": 2.0, "hispanic_latino": 1.6 } } },
-        { "id": "deep_chestnut", "ko": "깊은 체스트넛", "en": "deep chestnut", "weight": 12, "boost": { "ethnicity": { "black_african": 2.6, "south_asian": 2.2, "mixed_heritage": 1.6 } } },
-        { "id": "rich_ebony", "ko": "짙은 에보니", "en": "rich deep ebony", "weight": 10, "boost": { "ethnicity": { "black_african": 3.4 } } }
+        { "id": "porcelain_pale", "ko": "백옥 포슬린·아주 밝은 피부", "en": "very pale translucent porcelain", "weight": 10, "exclude": { "ethnicity": ["black_african", "south_asian"] }, "boost": { "ethnicity": { "east_asian": 2.0, "white_european": 2.2 }, "nationality": { "south_korean": 1.6, "japanese": 1.6, "swedish": 1.8, "danish": 1.6, "dutch": 1.5, "russian": 1.6, "ukrainian": 1.6 } } },
+        { "id": "fair_ivory", "ko": "밝은 아이보리", "en": "fair ivory", "weight": 14, "exclude": { "ethnicity": ["black_african"] }, "boost": { "ethnicity": { "white_european": 2.2, "east_asian": 1.8 }, "nationality": { "french": 1.4, "british": 1.4, "south_korean": 1.4, "japanese": 1.4 } } },
+        { "id": "light_beige", "ko": "밝은 베이지", "en": "light warm beige", "weight": 16, "exclude": { "ethnicity": ["black_african"] }, "boost": { "ethnicity": { "east_asian": 2.0, "white_european": 1.6, "middle_eastern_north_african": 1.5 }, "nationality": { "chinese": 1.4, "taiwanese": 1.4 } } },
+        { "id": "medium_warm", "ko": "중간 웜 베이지", "en": "medium warm beige", "weight": 16, "boost": { "ethnicity": { "hispanic_latino": 2.0, "southeast_asian": 2.0, "middle_eastern_north_african": 2.0, "mixed_heritage": 1.8 }, "nationality": { "vietnamese": 1.4, "thai": 1.4 } } },
+        { "id": "olive_tan", "ko": "올리브 탠", "en": "sun-kissed olive tan", "weight": 14, "boost": { "ethnicity": { "middle_eastern_north_african": 2.2, "hispanic_latino": 2.0, "southeast_asian": 1.8 }, "nationality": { "italian": 1.8, "spanish": 1.8, "turkish": 1.8, "moroccan": 1.8, "lebanese": 1.6, "brazilian": 1.6, "filipino": 1.5 } } },
+        { "id": "warm_caramel", "ko": "따뜻한 카라멜 브론즈", "en": "warm caramel bronze", "weight": 12, "boost": { "ethnicity": { "hispanic_latino": 2.0, "mixed_heritage": 2.2, "southeast_asian": 1.8, "south_asian": 1.8 }, "nationality": { "brazilian": 1.8, "dominican": 1.8, "colombian": 1.6, "indonesian": 1.6, "malaysian": 1.6 } } },
+        { "id": "golden_brown", "ko": "골든 브라운", "en": "rich golden brown", "weight": 12, "boost": { "ethnicity": { "south_asian": 2.4, "mixed_heritage": 1.8, "black_african": 1.4 }, "nationality": { "indian": 1.8, "pakistani": 1.6, "sri_lankan": 1.6, "ethiopian": 1.6 } } },
+        { "id": "deep_chestnut", "ko": "깊은 체스트넛·어두운 갈색", "en": "deep chestnut brown", "weight": 11, "exclude": { "ethnicity": ["east_asian", "white_european"] }, "boost": { "ethnicity": { "black_african": 2.4, "south_asian": 2.0 }, "nationality": { "ethiopian": 1.8, "kenyan": 1.8, "ghanaian": 1.6, "angolan": 1.6, "sri_lankan": 1.5 } } },
+        { "id": "dark_espresso", "ko": "짙은 다크 에스프레소·어두운 흑갈색", "en": "dark espresso brown", "weight": 10, "exclude": { "ethnicity": ["east_asian", "white_european"] }, "boost": { "ethnicity": { "black_african": 3.0 }, "nationality": { "nigerian": 1.8, "ghanaian": 1.8, "kenyan": 1.6, "angolan": 1.6, "senegalese": 1.8 } } },
+        { "id": "deepest_ebony", "ko": "가장 짙은 딥 에보니·칠흑 흑갈색", "en": "deepest rich ebony", "weight": 9, "exclude": { "ethnicity": ["east_asian", "white_european", "southeast_asian", "middle_eastern_north_african"] }, "boost": { "ethnicity": { "black_african": 3.4 }, "nationality": { "south_sudanese": 2.8, "senegalese": 2.0, "nigerian": 1.6 } } }
       ]
     },
     {
@@ -590,11 +665,11 @@
       "salient_pool": true,
       "options": [
         { "id": "natural_muted_rose", "ko": "차분한 로즈 톤", "en": "muted natural rose tone", "weight": 30, "is_default": true },
-        { "id": "pale_soft_pink", "ko": "여린 페일 핑크", "en": "pale soft pink tone", "weight": 18, "boost": { "skin_tone": { "fair_ivory": 2.2, "light_beige": 1.8 } } },
+        { "id": "pale_soft_pink", "ko": "여린 페일 핑크", "en": "pale soft pink tone", "weight": 18, "boost": { "skin_tone": { "porcelain_pale": 2.4, "fair_ivory": 2.2, "light_beige": 1.8 } } },
         { "id": "warm_peach_beige", "ko": "따뜻한 피치 베이지", "en": "warm peach-beige tone", "weight": 16, "boost": { "skin_tone": { "light_beige": 1.6, "medium_warm": 1.8, "olive_tan": 1.6 } } },
-        { "id": "dusty_mauve_berry", "ko": "차분한 모브 베리", "en": "dusty mauve-berry tone", "weight": 14, "boost": { "skin_tone": { "medium_warm": 1.5, "olive_tan": 1.6, "golden_brown": 1.6 } } },
-        { "id": "two_tone_plum_brown", "ko": "자연 투톤 플럼 브라운", "en": "two-tone plum-brown pigment", "weight": 12, "boost": { "skin_tone": { "golden_brown": 2.2, "deep_chestnut": 2.6, "rich_ebony": 2.4 } } },
-        { "id": "deep_cocoa_rose", "ko": "깊은 코코아 로즈", "en": "deep cocoa-rose tone", "weight": 10, "boost": { "skin_tone": { "deep_chestnut": 2.6, "rich_ebony": 3.0 } } }
+        { "id": "dusty_mauve_berry", "ko": "차분한 모브 베리", "en": "dusty mauve-berry tone", "weight": 14, "boost": { "skin_tone": { "medium_warm": 1.5, "olive_tan": 1.6, "warm_caramel": 1.6, "golden_brown": 1.6 } } },
+        { "id": "two_tone_plum_brown", "ko": "자연 투톤 플럼 브라운", "en": "two-tone plum-brown pigment", "weight": 12, "boost": { "skin_tone": { "warm_caramel": 1.8, "golden_brown": 2.2, "deep_chestnut": 2.6, "dark_espresso": 2.6, "deepest_ebony": 2.4 } } },
+        { "id": "deep_cocoa_rose", "ko": "깊은 코코아 로즈", "en": "deep cocoa-rose tone", "weight": 10, "boost": { "skin_tone": { "deep_chestnut": 2.4, "dark_espresso": 2.8, "deepest_ebony": 3.0 } } }
       ]
     },
     {
@@ -622,20 +697,20 @@
       "ko": "바스트샷 헤어 실루엣",
       "options": [
         { "id": "short_neat_crop", "ko": "단정한 숏 크롭", "en": "styled in a short neat crop brushed back off the forehead", "weight": 10, "boost": { "gender": { "male": 2.0, "androgynous": 1.6 } } },
-        { "id": "classic_side_part_taper", "ko": "클래식 사이드 파트 테이퍼", "en": "styled in a classic side-parted taper combed cleanly off the temples", "weight": 10, "exclude": { "gender": ["female"] }, "boost": { "gender": { "male": 2.2 } } },
+        { "id": "classic_side_part_taper", "ko": "클래식 사이드 파트 테이퍼", "en": "styled in a classic side-parted taper combed cleanly off the temples", "weight": 10, "exclude": { "gender": ["female", "trans_woman"], "hair_color_texture": ["tight_black_coils"] }, "boost": { "gender": { "male": 2.2 } } },
         { "id": "textured_buzz_cut", "ko": "단정한 짧은 버즈컷", "en": "clipped in an even close-cropped buzz cut", "weight": 8, "boost": { "gender": { "male": 1.8, "androgynous": 1.4 } } },
-        { "id": "swept_back_medium_layers", "ko": "뒤로 넘긴 미디엄 레이어", "en": "worn in medium layers swept cleanly back away from the temples", "weight": 10 },
-        { "id": "collarbone_layered_cut_tucked", "ko": "쇄골 기장 귀 뒤로 넘긴 레이어드", "en": "worn in a collarbone-length layered cut tucked neatly behind both ears", "weight": 10, "exclude": { "gender": ["male"] } },
-        { "id": "sleek_low_bun", "ko": "단정한 로우 번", "en": "gathered back into a neat low bun at the nape", "weight": 10, "exclude": { "gender": ["male"] } },
-        { "id": "loose_low_ponytail", "ko": "자연스러운 로우 포니테일", "en": "tied back in a clean low ponytail off the shoulders", "weight": 10, "exclude": { "gender": ["male"] } },
-        { "id": "chin_length_straight_bob_tucked", "ko": "턱선 스트레이트 단발(귀 뒤)", "en": "cut in a chin-length straight bob tucked cleanly behind the ears", "weight": 10, "exclude": { "gender": ["male"] } },
-        { "id": "shoulder_length_soft_waves_behind_ears", "ko": "어깨선 웨이브(귀 뒤 넘김)", "en": "worn in shoulder-length soft waves swept behind the ears", "weight": 10, "exclude": { "gender": ["male"] } },
-        { "id": "long_straight_center_part_pulled_back", "ko": "긴 직모 가르마(어깨 뒤 넘김)", "en": "parted at the center and smoothed back behind the shoulders", "weight": 10, "exclude": { "gender": ["male"] } },
-        { "id": "long_loose_waves_swept_behind_shoulders", "ko": "긴 루즈 웨이브(어깨 뒤)", "en": "worn in long loose waves swept cleanly behind the shoulders", "weight": 10, "exclude": { "gender": ["male"] } },
-        { "id": "short_tapered_afro", "ko": "단정한 숏 테이퍼드 아프로", "en": "shaped into a neat short tapered afro clear of the forehead", "weight": 9, "boost": { "ethnicity": { "black_african": 2.8, "mixed_heritage": 1.6 } } },
-        { "id": "neat_cornrow_braids_pulled_back", "ko": "뒤로 땋아 넘긴 콘로우", "en": "braided in neat straight-back cornrows clear of the hairline", "weight": 8, "boost": { "ethnicity": { "black_african": 2.8, "mixed_heritage": 1.6 } } },
-        { "id": "medium_curls_pinned_away_from_face", "ko": "얼굴선 비운 미디엄 컬", "en": "worn in medium natural curls pinned cleanly away from the temples", "weight": 9 },
-        { "id": "slicked_back_undercut", "ko": "뒤로 넘긴 언더컷", "en": "combed cleanly back in a tailored undercut", "weight": 9, "boost": { "gender": { "male": 1.8, "androgynous": 1.6 } } }
+        { "id": "swept_back_medium_layers", "ko": "뒤로 넘긴 미디엄 레이어", "en": "worn in medium layers swept cleanly back away from the temples", "weight": 10, "exclude": { "hair_color_texture": ["tight_black_coils"] } },
+        { "id": "collarbone_layered_cut_tucked", "ko": "쇄골 기장 귀 뒤로 넘긴 레이어드", "en": "worn in a collarbone-length layered cut tucked neatly behind both ears", "weight": 10, "exclude": { "gender": ["male", "trans_man"], "hair_color_texture": ["tight_black_coils"] } },
+        { "id": "sleek_low_bun", "ko": "단정한 로우 번", "en": "gathered back into a neat low bun at the nape", "weight": 10, "exclude": { "gender": ["male", "trans_man"] } },
+        { "id": "loose_low_ponytail", "ko": "자연스러운 로우 포니테일", "en": "tied back in a clean low ponytail off the shoulders", "weight": 10, "exclude": { "gender": ["male", "trans_man"] } },
+        { "id": "chin_length_straight_bob_tucked", "ko": "턱선 스트레이트 단발(귀 뒤)", "en": "cut in a chin-length straight bob tucked cleanly behind the ears", "weight": 10, "exclude": { "gender": ["male", "trans_man"], "hair_color_texture": ["tight_black_coils", "dark_brown_textured_curls", "copper_ginger_loose_curl"] } },
+        { "id": "shoulder_length_soft_waves_behind_ears", "ko": "어깨선 웨이브(귀 뒤 넘김)", "en": "worn in shoulder-length soft waves swept behind the ears", "weight": 10, "exclude": { "gender": ["male", "trans_man"], "hair_color_texture": ["tight_black_coils"] } },
+        { "id": "long_straight_center_part_pulled_back", "ko": "긴 직모 가르마(어깨 뒤 넘김)", "en": "parted at the center and smoothed back behind the shoulders", "weight": 10, "exclude": { "gender": ["male", "trans_man"], "hair_color_texture": ["tight_black_coils", "dark_brown_textured_curls", "copper_ginger_loose_curl"] } },
+        { "id": "long_loose_waves_swept_behind_shoulders", "ko": "긴 루즈 웨이브(어깨 뒤)", "en": "worn in long loose waves swept cleanly behind the shoulders", "weight": 10, "exclude": { "gender": ["male", "trans_man"], "hair_color_texture": ["tight_black_coils"] } },
+        { "id": "short_tapered_afro", "ko": "단정한 숏 테이퍼드 아프로", "en": "shaped into a neat short tapered afro clear of the forehead", "weight": 9, "exclude": { "hair_color_texture": ["jet_black_straight", "dark_espresso_fine", "chestnut_brown_silky", "ash_brown_straight", "honey_blonde_fine", "soft_black_wavy", "warm_auburn_wavy", "dirty_blonde_wavy"] }, "boost": { "ethnicity": { "black_african": 2.8, "mixed_heritage": 1.6 } } },
+        { "id": "neat_cornrow_braids_pulled_back", "ko": "뒤로 땋아 넘긴 콘로우", "en": "braided in neat straight-back cornrows clear of the hairline", "weight": 8, "exclude": { "hair_color_texture": ["dark_espresso_fine", "honey_blonde_fine", "ash_brown_straight"] }, "boost": { "ethnicity": { "black_african": 2.8, "mixed_heritage": 1.6 } } },
+        { "id": "medium_curls_pinned_away_from_face", "ko": "얼굴선 비운 미디엄 컬", "en": "worn in medium natural curls pinned cleanly away from the temples", "weight": 9, "exclude": { "hair_color_texture": ["jet_black_straight", "dark_espresso_fine", "chestnut_brown_silky", "ash_brown_straight", "honey_blonde_fine"] } },
+        { "id": "slicked_back_undercut", "ko": "뒤로 넘긴 언더컷", "en": "combed cleanly back in a tailored undercut", "weight": 9, "exclude": { "hair_color_texture": ["tight_black_coils"] }, "boost": { "gender": { "male": 1.8, "androgynous": 1.6 } } }
       ]
     },
     {
@@ -643,11 +718,12 @@
       "group": "hair_ears",
       "ko": "수염",
       "options": [
-        { "id": "clean_shaven", "ko": "깔끔한 면도·수염 없음", "en": "clean-shaven", "weight": 48, "is_default": true },
-        { "id": "light_stubble", "ko": "옅은 1~2일 수염", "en": "wearing light short stubble", "weight": 22, "exclude": { "gender": ["female"] } },
-        { "id": "short_trimmed_beard", "ko": "단정히 다듬은 짧은 수염", "en": "wearing a short neatly trimmed beard", "weight": 14, "exclude": { "gender": ["female"] } },
-        { "id": "neat_mustache_goatee", "ko": "단정한 콧수염·턱수염", "en": "wearing a neat mustache and short goatee", "weight": 10, "exclude": { "gender": ["female"] } },
-        { "id": "full_groomed_beard", "ko": "풍성하게 정돈된 풀 비어드", "en": "wearing a full groomed beard", "weight": 6, "exclude": { "gender": ["female"], "age_band": ["early_20s"] } }
+        { "id": "none", "ko": "해당 없음", "en": "", "weight": 100, "is_default": true, "require": { "gender": ["female", "trans_woman"] } },
+        { "id": "clean_shaven", "ko": "깔끔한 면도", "en": "clean-shaven", "weight": 48, "is_default": true, "exclude": { "gender": ["female", "trans_woman"] } },
+        { "id": "light_stubble", "ko": "옅은 1~2일 수염", "en": "wearing light short stubble", "weight": 22, "exclude": { "gender": ["female", "trans_woman"] } },
+        { "id": "short_trimmed_beard", "ko": "단정히 다듬은 짧은 수염", "en": "wearing a short neatly trimmed beard", "weight": 14, "exclude": { "gender": ["female", "trans_woman"] } },
+        { "id": "neat_mustache_goatee", "ko": "단정한 콧수염·턱수염", "en": "wearing a neat mustache and short goatee", "weight": 10, "exclude": { "gender": ["female", "trans_woman"] } },
+        { "id": "full_groomed_beard", "ko": "풍성하게 정돈된 풀 비어드", "en": "wearing a full groomed beard", "weight": 6, "exclude": { "gender": ["female", "trans_woman"], "age_band": ["early_20s"] } }
       ]
     },
     {

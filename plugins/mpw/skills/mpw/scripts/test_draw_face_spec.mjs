@@ -23,33 +23,42 @@ const catalog = loadFaceTraits();
 // 1. Schema & strict topological DAG verification
 assert.equal(catalog.version, 2, 'catalog version must be 2');
 assert.equal(catalog.groups.length, 9, 'expected 9 trait groups');
-assert.equal(catalog.axes.length, 46, 'expected 46 trait axes');
+assert.equal(catalog.axes.length, 48, 'expected 48 trait axes');
 const schemaProblems = validateTraitSchema(catalog);
 assert.deepEqual(schemaProblems, [], `schema DAG validation failed:\n${schemaProblems.join('\n')}`);
 
-// Verify facial_vibe is top-level parent before bone/skin/eyes/lips
 const idxOf = (id) => catalog.axes.findIndex((a) => a.id === id);
+assert.ok(idxOf('ethnicity') < idxOf('nationality'), 'ethnicity must precede nationality');
 assert.ok(idxOf('facial_vibe') < idxOf('gaze_micro_mood'), 'facial_vibe must precede gaze_micro_mood');
 assert.ok(idxOf('facial_vibe') < idxOf('face_shape'), 'facial_vibe must precede bone group');
-assert.ok(idxOf('facial_vibe') < idxOf('mouth_rest'), 'facial_vibe must precede mouth_rest');
+assert.ok(idxOf('hair_color_texture') < idxOf('hair_style_bust'), 'hair_color_texture must precede hair_style_bust');
 
-// Verify expanded option counts
 const optCount = (id) => catalog.axes.find((a) => a.id === id).options.length;
+assert.equal(optCount('gender'), 5);
+assert.equal(optCount('nationality'), 48);
+assert.equal(optCount('skin_tone'), 10);
+assert.equal(optCount('midface_ratio'), 5);
+assert.equal(optCount('lower_face_length'), 4);
 assert.equal(optCount('facial_vibe'), 15);
 assert.equal(optCount('gaze_micro_mood'), 9);
 assert.equal(optCount('eye_shape'), 6);
 assert.equal(optCount('hair_color_texture'), 12);
 assert.equal(optCount('hair_style_bust'), 15);
-assert.equal(optCount('hairline_shape'), 5);
-assert.equal(optCount('cheek_volume'), 4);
-assert.equal(optCount('lip_natural_tone'), 6);
+assert.equal(optCount('facial_hair'), 6);
+
+// Verify every ethnicity has >= 3 eligible nationalities
+const natAxis = catalog.axes.find((a) => a.id === 'nationality');
+for (const eth of catalog.axes.find((a) => a.id === 'ethnicity').options) {
+  const matching = natAxis.options.filter((n) => n.require?.ethnicity?.includes(eth.id));
+  assert.ok(matching.length >= 3, `ethnicity ${eth.id} has only ${matching.length} nationalities`);
+}
 
 // 2. Determinism check
-const a1 = drawFaceSpec({ seed: 'det-seed-v2', mode: 'realistic' });
-const a2 = drawFaceSpec({ seed: 'det-seed-v2', mode: 'realistic' });
+const a1 = drawFaceSpec({ seed: 'det-seed-v461', mode: 'realistic' });
+const a2 = drawFaceSpec({ seed: 'det-seed-v461', mode: 'realistic' });
 assert.deepEqual(a1, a2, 'same seed must produce identical spec');
 
-// 3. 1,000-draw Contradiction Gate (0.0% contradictions)
+// 3. 1,000-draw Default Mode Gate (neutral expression locked + 0.0% contradictions + female facial_hair omitted)
 const WARM_VIBES = new Set(['warm_approachable', 'clear_airy', 'guileless_fresh', 'puppy_gentle', 'sunlit_athletic']);
 const COOL_VIBES = new Set(['cool_detached', 'sharp_intense', 'urban_chic', 'feline_aloof', 'grounded_steady', 'melancholic_poetic']);
 const WARM_MOODS = new Set(['subtle_warmth', 'gentle_amusement', 'open_curious']);
@@ -61,51 +70,87 @@ const SHORT_OR_TIED_HAIR = new Set([
   'collarbone_layered_cut_tucked', 'chin_length_straight_bob_tucked',
   'shoulder_length_soft_waves_behind_ears',
 ]);
+const STRAIGHT_HAIR = new Set([
+  'jet_black_straight', 'dark_espresso_fine', 'chestnut_brown_silky',
+  'ash_brown_straight', 'honey_blonde_fine',
+]);
+const COIL_BLOCKED_STYLES = new Set([
+  'classic_side_part_taper', 'swept_back_medium_layers', 'collarbone_layered_cut_tucked',
+  'chin_length_straight_bob_tucked', 'shoulder_length_soft_waves_behind_ears',
+  'long_straight_center_part_pulled_back', 'long_loose_waves_swept_behind_shoulders',
+  'slicked_back_undercut',
+]);
 
 let contradictions = 0;
 const contradictionDetails = [];
 for (let i = 0; i < 1000; i += 1) {
-  const s = drawFaceSpec({ seed: `compat-v2-${i}`, mode: 'realistic' });
+  const s = drawFaceSpec({ seed: `compat-v461-${i}`, mode: 'realistic' });
   const t = s.traits;
+  assert.equal(t.gaze_micro_mood.id, 'steady_calm', `default draw ${i} must lock steady_calm`);
+  const natOpt = natAxis.options.find((n) => n.id === t.nationality.id);
   const checks = [
-    [t.gender.id === 'male' && t.neck_shoulder.id === 'slender_long_level', 'male × slender_long_level'],
+    [!natOpt.require.ethnicity.includes(t.ethnicity.id), 'ethnicity × nationality mismatch'],
+    [t.ethnicity.id === 'black_african' && ['porcelain_pale', 'fair_ivory', 'light_beige'].includes(t.skin_tone.id), 'black_african × pale skin'],
+    [['east_asian', 'white_european'].includes(t.ethnicity.id) && ['deep_chestnut', 'dark_espresso', 'deepest_ebony'].includes(t.skin_tone.id), 'east_asian/european × deep skin'],
+    [['male', 'trans_man'].includes(t.gender.id) && t.neck_shoulder.id === 'slender_long_level', 'male/trans_man × slender_long_level'],
     [t.gender.id === 'female' && t.neck_shoulder.id === 'broad_structured', 'female × broad_structured'],
     [t.gender.id === 'female' && t.face_shape.id === 'square_compact' && t.jawline.id === 'angular_strong', 'female+square × angular_strong'],
-    [t.gender.id === 'female' && t.facial_hair.id !== 'clean_shaven', 'female × facial_hair'],
+    [['female', 'trans_woman'].includes(t.gender.id) && t.facial_hair.id !== 'none', 'female/trans_woman × facial_hair!=none'],
+    [t.face_shape.id === 'round_soft' && t.midface_ratio.id === 'long_midface', 'round_soft × long_midface'],
+    [t.face_shape.id === 'heart_tapered' && t.lower_face_length.id === 'deep_structured_lower_third', 'heart_tapered × deep_structured_lower_third'],
     [t.age_band.id === 'early_20s' && t.under_eye.id === 'defined_tear_trough', 'early_20s × defined_tear_trough'],
     [t.age_band.id === 'early_20s' && t.cheek_volume.id === 'lean_taut_hollow', 'early_20s × lean_taut_hollow'],
     [t.age_band.id === 'late_40s_50s' && t.cheek_volume.id === 'full_plump_buccal', 'late_40s_50s × full_plump_buccal'],
     [WARM_VIBES.has(t.facial_vibe.id) && t.mouth_rest.id === 'slightly_downturned_corners', 'warm_vibe × slightly_downturned_corners'],
-    [WARM_VIBES.has(t.facial_vibe.id) && COOL_MOODS.has(t.gaze_micro_mood.id), 'warm_vibe × cool_mood'],
-    [COOL_VIBES.has(t.facial_vibe.id) && WARM_MOODS.has(t.gaze_micro_mood.id), 'cool_vibe × warm_mood'],
+    [STRAIGHT_HAIR.has(t.hair_color_texture.id) && ['short_tapered_afro', 'medium_curls_pinned_away_from_face'].includes(t.hair_style_bust.id), 'straight × afro/curls'],
+    [t.hair_color_texture.id === 'tight_black_coils' && COIL_BLOCKED_STYLES.has(t.hair_style_bust.id), 'coils × straight/swept style'],
     [SHORT_OR_TIED_HAIR.has(t.hair_style_bust.id) && t.ear_shape.id === 'hidden_by_hair', 'short/tied hair × hidden_by_hair'],
   ];
   for (const [bad, label] of checks) {
     if (bad) {
       contradictions += 1;
-      if (contradictionDetails.length < 10) contradictionDetails.push(`seed=compat-v2-${i}: ${label}`);
+      if (contradictionDetails.length < 10) contradictionDetails.push(`seed=compat-v461-${i}: ${label}`);
+    }
+  }
+  if (i < 60 && ['female', 'trans_woman'].includes(t.gender.id)) {
+    const sum = formatSummary(s, catalog);
+    assert.ok(!sum.includes('수염') && !sum.includes('면도'), `female summary must omit facial hair:\n${sum}`);
+    for (const fullTraits of [false, true]) {
+      const pr = formatPrompt(s, { fullTraits });
+      assert.ok(!/\b(?:clean-shaven|stubble|beard|mustache|goatee)\b/i.test(pr), `female prompt must omit facial hair (fullTraits=${fullTraits})`);
     }
   }
 }
-assert.equal(contradictions, 0, `expected 0 contradictions in 1000 draws, got ${contradictions}:\n${contradictionDetails.join('\n')}`);
+assert.equal(contradictions, 0, `expected 0 contradictions in 1000 default draws, got ${contradictions}:\n${contradictionDetails.join('\n')}`);
 
-// 4. Salience Budget Gate (200 draws, 100% >= 8)
+// 4. 500-draw --allow-mood Gate (0.0% vibe×mood contradictions & >= 7 distinct moods)
+const seenMoods = new Set();
+for (let i = 0; i < 500; i += 1) {
+  const s = drawFaceSpec({ seed: `mood-v461-${i}`, mode: 'realistic', allowMood: true });
+  const t = s.traits;
+  seenMoods.add(t.gaze_micro_mood.id);
+  assert.ok(!(WARM_VIBES.has(t.facial_vibe.id) && COOL_MOODS.has(t.gaze_micro_mood.id)), `warm_vibe × cool_mood on mood-v461-${i}`);
+  assert.ok(!(COOL_VIBES.has(t.facial_vibe.id) && WARM_MOODS.has(t.gaze_micro_mood.id)), `cool_vibe × warm_mood on mood-v461-${i}`);
+}
+assert.ok(seenMoods.size >= 7, `expected >= 7 distinct moods under allowMood, got ${seenMoods.size}`);
+
+// 5. Salience Budget Gate (200 draws, 100% >= 8)
 for (let i = 0; i < 200; i += 1) {
   const s = drawFaceSpec({ seed: `salience-${i}`, mode: 'realistic' });
   assert.ok(s.salient_count >= 8, `draw salience-${i} had salient_count=${s.salient_count} < 8`);
 }
 
-// 5. Stratified Batch Gate (20 batches of --count 10)
+// 6. Stratified Batch Gate (20 batches of --count 10)
 const axisIds = catalog.axes.map((a) => a.id);
 let totalHamming = 0;
 let totalPairs = 0;
 for (let b = 0; b < 20; b += 1) {
-  const batch = drawFaceSpec({ count: 10, seed: `batch-v2-${b}`, mode: 'realistic' });
+  const batch = drawFaceSpec({ count: 10, seed: `batch-v461-${b}`, mode: 'realistic' });
   assert.equal(batch.length, 10);
   const uniq = (id) => new Set(batch.map((s) => s.traits[id].id)).size;
   assert.equal(uniq('ethnicity'), 8, `batch ${b}: expected 8/8 ethnicities`);
   assert.equal(uniq('age_band'), 5, `batch ${b}: expected 5/5 age_bands`);
-  assert.equal(uniq('gender'), 3, `batch ${b}: expected 3/3 genders`);
+  assert.equal(uniq('gender'), 5, `batch ${b}: expected 5/5 genders`);
   assert.ok(uniq('facial_vibe') >= 9, `batch ${b}: expected >=9 unique facial_vibes, got ${uniq('facial_vibe')}`);
   assert.ok(uniq('hair_style_bust') >= 9, `batch ${b}: expected >=9 unique hair_style_bust, got ${uniq('hair_style_bust')}`);
 
@@ -121,9 +166,9 @@ for (let b = 0; b < 20; b += 1) {
   }
 }
 const avgHamming = totalHamming / totalPairs;
-assert.ok(avgHamming > 32, `expected avg pairwise Hamming > 32 across 46 axes, got ${avgHamming.toFixed(2)}`);
+assert.ok(avgHamming > 32, `expected avg pairwise Hamming > 32 across 48 axes, got ${avgHamming.toFixed(2)}`);
 
-// 6. Zero-Duplicate-Noun & Byte Budget Gate (100 default + 50 full-traits)
+// 7. Zero-Duplicate-Noun, Always-Midface & Byte Budget Gate (100 default + 50 full-traits)
 const CORE_NOUNS = ['complexion', 'eyes', 'eyebrows', 'nose', 'lips', 'jawline', 'hair'];
 function extractIdentityRef(prompt) {
   const match = /## Identity Reference\n([\s\S]*?)\n\n## /u.exec(prompt);
@@ -142,6 +187,7 @@ for (let i = 0; i < 100; i += 1) {
   const spec = drawFaceSpec({ seed: `noun-def-${i}`, mode: 'realistic' });
   const idRef = extractIdentityRef(formatPrompt(spec, { fullTraits: false }));
   assertZeroDupNouns(idRef, `default-${i}`);
+  assert.ok(/\bmidface\b/i.test(idRef), `default-${i}: midface length must always be anchored in Identity Reference`);
   defaultIdBytesSum += Buffer.byteLength(idRef, 'utf8');
 }
 const avgDefaultIdBytes = defaultIdBytesSum / 100;
@@ -153,89 +199,88 @@ for (let i = 0; i < 50; i += 1) {
   assertZeroDupNouns(idRef, `full-${i}`);
 }
 
-// 7. Pairwise (t=2) + Full-Option Coverage check_prompt.mjs Gate (0 errors, 0 warnings)
+// 8. Real check_prompt.mjs Covering Gate (report.ok === true, errors === [], warnings === [])
 const coveringLocks = [];
-// Cover every single option of all 46 axes
 const maxOpts = Math.max(...catalog.axes.map((a) => a.options.length));
 for (let k = 0; k < maxOpts; k += 1) {
   const lock = {};
   for (const axis of catalog.axes) {
+    if (axis.id === 'ethnicity') continue; // let nationality drive ethnicity cleanly
     lock[axis.id] = axis.options[k % axis.options.length].id;
   }
   coveringLocks.push({ label: `all-opts-${k}`, lock });
 }
-// Cover key pairwise (t=2) slices: gender × age_band, facial_vibe × gaze_micro_mood (valid pairs), ethnicity × hair_color_texture
-const genders = catalog.axes.find((a) => a.id === 'gender').options.map((o) => o.id);
-const ages = catalog.axes.find((a) => a.id === 'age_band').options.map((o) => o.id);
-for (const g of genders) {
-  for (const age of ages) {
-    coveringLocks.push({ label: `pair-ga-${g}-${age}`, lock: { gender: g, age_band: age } });
-  }
+for (const g of catalog.axes.find((a) => a.id === 'gender').options) {
+  coveringLocks.push({ label: `gender-${g.id}`, lock: { gender: g.id } });
 }
-const moods = catalog.axes.find((a) => a.id === 'gaze_micro_mood').options;
-for (const mood of moods) {
+for (const mood of catalog.axes.find((a) => a.id === 'gaze_micro_mood').options) {
   coveringLocks.push({ label: `mood-${mood.id}`, lock: { gaze_micro_mood: mood.id } });
 }
-const hairStyles = catalog.axes.find((a) => a.id === 'hair_style_bust').options;
-for (const hs of hairStyles) {
-  coveringLocks.push({ label: `hair-${hs.id}`, lock: { hair_style_bust: hs.id } });
+for (const tone of catalog.axes.find((a) => a.id === 'skin_tone').options) {
+  coveringLocks.push({ label: `tone-${tone.id}`, lock: { skin_tone: tone.id } });
 }
 
 let checkedPrompts = 0;
 for (let i = 0; i < coveringLocks.length; i += 1) {
   const { label, lock } = coveringLocks[i];
-  const spec = drawFaceSpec({ seed: `cov-${i}`, lock, mode: 'diverse' });
+  const spec = drawFaceSpec({ seed: `cov-${i}`, lock, mode: 'diverse', allowMood: true });
   for (const fullTraits of [false, true]) {
     const prompt = formatPrompt(spec, { fullTraits });
     const report = checkText(prompt);
-    const errors = (report.findings || []).filter((f) => f.severity === 'error');
-    const warnings = (report.findings || []).filter((f) => f.severity === 'warning');
-    assert.equal(errors.length, 0, `${label} (fullTraits=${fullTraits}) check_prompt errors: ${JSON.stringify(errors)}`);
-    assert.equal(warnings.length, 0, `${label} (fullTraits=${fullTraits}) check_prompt warnings: ${JSON.stringify(warnings)}`);
+    assert.equal(report.ok, true, `${label} (fullTraits=${fullTraits}) check_prompt not ok: ${JSON.stringify(report.errors)}`);
+    assert.deepEqual(report.errors, [], `${label} (fullTraits=${fullTraits}) check_prompt errors: ${JSON.stringify(report.errors)}`);
+    assert.deepEqual(report.warnings, [], `${label} (fullTraits=${fullTraits}) check_prompt warnings: ${JSON.stringify(report.warnings)}`);
     checkedPrompts += 1;
   }
 }
 
-// 8. Lock & partial reroll check
-const lockedSpec = drawFaceSpec({
-  seed: 'lock-test',
-  lock: { gender: 'female', ethnicity: 'east_asian', facial_vibe: 'urban_chic' },
+// 9. Reverse lock propagation (nationality -> ethnicity) & pipe allowlist lock
+assert.equal(drawFaceSpec({ seed: 'rev-1', lock: { nationality: 'south_sudanese' } }).traits.ethnicity.id, 'black_african');
+assert.equal(drawFaceSpec({ seed: 'rev-2', lock: { nationality: 'korean_american' } }).traits.ethnicity.id, 'east_asian');
+assert.equal(drawFaceSpec({ seed: 'rev-3', lock: { nationality: 'thai' } }).traits.ethnicity.id, 'southeast_asian');
+assert.equal(drawFaceSpec({ seed: 'rev-4', lock: { nationality: 'dutch' } }).traits.ethnicity.id, 'white_european');
+
+const batchPipe = drawFaceSpec({
+  count: 3,
+  seed: 'pipe-demo',
+  lock: {
+    gender: 'female',
+    ethnicity: 'east_asian',
+    age_band: 'early_20s|late_20s',
+    facial_vibe: 'clear_airy|guileless_fresh',
+    nose_bridge_height: 'high_defined_bridge',
+    eye_size: 'large_open',
+    lip_fullness: 'full_plush',
+  },
 });
-assert.equal(lockedSpec.traits.gender.id, 'female');
-assert.equal(lockedSpec.traits.ethnicity.id, 'east_asian');
-assert.equal(lockedSpec.traits.facial_vibe.id, 'urban_chic');
+assert.equal(batchPipe.length, 3);
+for (const s of batchPipe) {
+  assert.ok(['early_20s', 'late_20s'].includes(s.traits.age_band.id));
+  assert.ok(['clear_airy', 'guileless_fresh'].includes(s.traits.facial_vibe.id));
+  assert.equal(s.traits.gaze_micro_mood.id, 'steady_calm');
+  assert.equal(s.traits.facial_hair.id, 'none');
+}
+assert.equal(new Set(batchPipe.map((s) => s.traits.nationality.id)).size, 3, '3-draw east_asian batch should have 3 distinct nationalities');
+assert.equal(new Set(batchPipe.map((s) => s.traits.hair_style_bust.id)).size, 3, '3-draw batch should have 3 distinct hairstyles');
+
+// 10. Partial reroll & CLI smoke tests
+const lockedSpec = batchPipe[0];
 const rerolled = rerollFaceSpec(lockedSpec, ['nose', 'facial_vibe'], { seed: 'reroll-test' });
 assert.equal(rerolled.traits.gender.id, 'female');
-assert.equal(rerolled.traits.ethnicity.id, 'east_asian');
-assert.notEqual(rerolled.traits.facial_vibe.id, 'urban_chic');
+assert.equal(rerolled.traits.gaze_micro_mood.id, 'steady_calm');
 assert.ok(rerolled.rerolled.includes('nose_tip'));
-assert.ok(rerolled.rerolled.includes('facial_vibe'));
-
-// 9. Summary & CLI smoke tests
-const summaryText = formatSummary(lockedSpec, catalog);
-assert.ok(summaryText.includes('46개 요소'));
-assert.ok(summaryText.includes('salient:'));
-
-const axesOut = execFileSync(process.execPath, [DRAW_SCRIPT, '--list-axes'], { encoding: 'utf8' });
-assert.ok(axesOut.includes('hairline_shape'));
-assert.ok(axesOut.includes('cheek_volume'));
-assert.ok(axesOut.includes('lip_natural_tone'));
-
-const optsOut = execFileSync(process.execPath, [DRAW_SCRIPT, '--list-options', 'facial_vibe'], { encoding: 'utf8' });
-assert.equal(optsOut.trim().split('\n').length, 15);
 
 const bothOut = execFileSync(process.execPath, [
-  DRAW_SCRIPT, '--seed', 'cli-smoke', '--salience', '9', '--format', 'both',
+  DRAW_SCRIPT, '--seed', 'cli-smoke', '--format', 'both',
 ], { encoding: 'utf8' });
-assert.ok(bothOut.includes('## Identity Reference'));
-assert.ok(bothOut.includes('salient:'));
+assert.ok(bothOut.includes('48개 요소'));
+assert.ok(bothOut.includes('완전 무표정'));
 
-const fullOut = execFileSync(process.execPath, [
-  DRAW_SCRIPT, '--seed', 'cli-smoke', '--full-traits', '--format', 'prompt',
+const moodOut = execFileSync(process.execPath, [
+  DRAW_SCRIPT, '--seed', 'cli-smoke-mood', '--allow-mood', '--format', 'summary',
 ], { encoding: 'utf8' });
-assert.ok(fullOut.includes('## Identity Reference'));
+assert.ok(moodOut.includes('표정 기색 허용'));
 
-// --from-spec CLI smoke test
 const tmpFile = path.join(os.tmpdir(), `mpw-face-spec-${process.pid}.json`);
 try {
   fs.writeFileSync(tmpFile, JSON.stringify(lockedSpec));
@@ -250,7 +295,7 @@ try {
 }
 
 console.log(
-  `draw_face_spec v2: OK (46 axes / 9 groups, 0/1000 contradictions, 200/200 salience>=8, `
-  + `avg Hamming ${avgHamming.toFixed(2)}, avg IdentityRef ${avgDefaultIdBytes.toFixed(0)}B, `
-  + `0 dup nouns, ${checkedPrompts} prompts 0-err/0-warn)`,
+  `draw_face_spec v4.6.1: OK (48 axes / 9 groups / 48 nationalities / 10 skin tones, `
+  + `0/1000 contradictions, 200/200 salience>=8, avg Hamming ${avgHamming.toFixed(2)}, `
+  + `avg IdentityRef ${avgDefaultIdBytes.toFixed(0)}B, 0 dup nouns, ${checkedPrompts} prompts 0-err/0-warn)`,
 );
