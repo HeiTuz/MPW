@@ -5,7 +5,7 @@
 // Usage:
 //   node scripts/draw_face_spec.mjs [--count N] [--seed STR] [--lock k=v|v2,k2=v3]
 //     [--from-spec FILE|- --reroll axis_or_group,...] [--mode realistic|diverse]
-//     [--salience K] [--allow-mood] [--full-traits] [--format json|summary|prompt|both]
+//     [--salience K] [--allow-mood] [--no-mix] [--full-traits] [--format json|summary|prompt|both]
 //     [--list-axes] [--list-options AXIS]
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -222,6 +222,7 @@ function buildTraitRecord(axis, picked, isLocked) {
     axis_ko: axis.ko,
     is_default: Boolean(picked.is_default),
     salient_pool: Boolean(axis.salient_pool),
+    ...(picked.mix ? { mix: picked.mix } : {}),
     ...(picked.multi_ethnic ? { multi_ethnic: true } : {}),
     ...(picked.expr_ko ? { expr_ko: picked.expr_ko } : {}),
     ...(picked.expr_head ? { expr_head: picked.expr_head } : {}),
@@ -562,9 +563,26 @@ export function formatSummary(spec, catalog = loadFaceTraits()) {
   return lines.join('\n');
 }
 
-export function formatPrompt(spec, { fullTraits = false } = {}) {
+export function formatPrompt(spec, { fullTraits = false, mix = true } = {}) {
   const t = spec.traits;
   const p = pronounsFor(t.gender.id);
+  const usedMix = new Set();
+  const isMale = t.gender.id === 'male' || t.gender.id === 'trans_man';
+  const FEMALE_ONLY_MIX = new Set(['直角肩', '天鹅颈']);
+  const withMix = (trait, text) => {
+    if (!mix || !trait?.mix) return text;
+    let tok = trait.mix;
+    if (isMale) {
+      if (FEMALE_ONLY_MIX.has(tok)) return text;
+      if (tok === '냉미녀') tok = '냉미남';
+    }
+    if (usedMix.has(tok)) return text;
+    usedMix.add(tok);
+    if (/^(a|an)\s+/i.test(text)) {
+      return text.replace(/^(a|an)\s+/i, `$1 ${tok} `);
+    }
+    return `${tok} ${text}`;
+  };
   const subjectNoun = t.gender.en;
   const openerNoun = `${articleFor(subjectNoun)} ${subjectNoun}`;
   let ethSubject;
@@ -587,14 +605,14 @@ export function formatPrompt(spec, { fullTraits = false } = {}) {
 
   // 1. Subject + bone structure (single "jawline" head noun)
   const opener = include('neck_shoulder')
-    ? `The subject is ${ethSubject} ${agePhrase}, with a ${t.neck_shoulder.en}.`
+    ? `The subject is ${ethSubject} ${agePhrase}, with ${withMix(t.neck_shoulder, `${articleFor(t.neck_shoulder.en)} ${t.neck_shoulder.en}`)}.`
     : `The subject is ${ethSubject} ${agePhrase}.`;
   identityLines.push(opener);
 
   const boneParts = [];
-  if (include('face_shape')) boneParts.push(`${articleFor(t.face_shape.en)} ${t.face_shape.en}`);
+  if (include('face_shape')) boneParts.push(withMix(t.face_shape, `${articleFor(t.face_shape.en)} ${t.face_shape.en}`));
   if (include('forehead_shape')) boneParts.push(`${articleFor(t.forehead_shape.en)} ${t.forehead_shape.en}`);
-  if (include('hairline_shape')) boneParts.push(t.hairline_shape.en);
+  if (include('hairline_shape')) boneParts.push(withMix(t.hairline_shape, t.hairline_shape.en));
   if (include('cheekbone')) boneParts.push(t.cheekbone.en);
   if (include('cheek_volume')) boneParts.push(t.cheek_volume.en);
   // Always anchor midface length in Identity Reference for character-sheet proportion stability.
@@ -609,25 +627,26 @@ export function formatPrompt(spec, { fullTraits = false } = {}) {
   // 2. Skin & complexion (single "complexion" head noun)
   const skinDetails = [];
   if (include('skin_undertone')) skinDetails.push(t.skin_undertone.en);
-  if (include('skin_texture')) skinDetails.push(t.skin_texture.en);
+  if (include('skin_texture')) skinDetails.push(withMix(t.skin_texture, t.skin_texture.en));
   if (include('skin_aging')) skinDetails.push(t.skin_aging.en);
   if (include('freckles_moles')) skinDetails.push(t.freckles_moles.en);
   if (include('skin_character')) skinDetails.push(t.skin_character.en);
+  const skinTonePhrase = withMix(t.skin_tone, t.skin_tone.en);
   const skinSentence = skinDetails.length
-    ? `${p.Poss} complexion is ${t.skin_tone.en}, showing ${joinList(skinDetails)}.`
-    : `${p.Poss} complexion is ${t.skin_tone.en}.`;
+    ? `${p.Poss} complexion is ${skinTonePhrase}, showing ${joinList(skinDetails)}.`
+    : `${p.Poss} complexion is ${skinTonePhrase}.`;
   identityLines.push(skinSentence);
 
   // 3. Eyes (single "eyes" head noun)
   const eyeAdj = [];
   if (include('eye_size')) eyeAdj.push(t.eye_size.en);
-  if (include('eye_shape')) eyeAdj.push(t.eye_shape.en);
+  if (include('eye_shape')) eyeAdj.push(withMix(t.eye_shape, t.eye_shape.en));
   if (include('eye_tilt')) eyeAdj.push(t.eye_tilt.en);
   const eyeNounPhrase = eyeAdj.length ? `${eyeAdj.join(', ')} eyes` : 'eyes';
   const eyePost = [`${t.iris_color.en} irises`];
-  if (include('eye_spacing')) eyePost.push(t.eye_spacing.en);
+  if (include('eye_spacing')) eyePost.push(withMix(t.eye_spacing, t.eye_spacing.en));
   if (include('eyelid_type')) eyePost.push(t.eyelid_type.en);
-  if (include('under_eye')) eyePost.push(t.under_eye.en);
+  if (include('under_eye')) eyePost.push(withMix(t.under_eye, t.under_eye.en));
   if (include('natural_lashes')) eyePost.push(t.natural_lashes.en);
   identityLines.push(`${p.Subj} ${p.has} ${eyeNounPhrase} with ${joinList(eyePost)}.`);
 
@@ -649,8 +668,8 @@ export function formatPrompt(spec, { fullTraits = false } = {}) {
   // 5. Nose & philtrum (single "nose" head noun)
   const noseParts = [];
   if (include('nose_bridge_height')) noseParts.push(t.nose_bridge_height.en);
-  if (include('nose_bridge_profile')) noseParts.push(t.nose_bridge_profile.en);
-  if (include('nose_tip')) noseParts.push(t.nose_tip.en);
+  if (include('nose_bridge_profile')) noseParts.push(withMix(t.nose_bridge_profile, t.nose_bridge_profile.en));
+  if (include('nose_tip')) noseParts.push(withMix(t.nose_tip, t.nose_tip.en));
   if (include('nostril_width')) noseParts.push(t.nostril_width.en);
   if (include('philtrum')) noseParts.push(t.philtrum.en);
   if (noseParts.length) {
@@ -658,11 +677,11 @@ export function formatPrompt(spec, { fullTraits = false } = {}) {
   }
 
   // 6. Lips (single "lips" head noun)
-  const lipPre = include('lip_fullness') ? `${t.lip_fullness.en} ` : '';
+  const lipPre = include('lip_fullness') ? `${withMix(t.lip_fullness, t.lip_fullness.en)} ` : '';
   const lipPost = [];
   if (include('lip_width')) lipPost.push(t.lip_width.en);
-  if (include('cupids_bow')) lipPost.push(t.cupids_bow.en);
-  if (include('mouth_rest')) lipPost.push(t.mouth_rest.en);
+  if (include('cupids_bow')) lipPost.push(withMix(t.cupids_bow, t.cupids_bow.en));
+  if (include('mouth_rest')) lipPost.push(withMix(t.mouth_rest, t.mouth_rest.en));
   if (include('lip_natural_tone')) lipPost.push(t.lip_natural_tone.en);
   if (lipPre || lipPost.length) {
     const lipSentence = lipPost.length
@@ -676,8 +695,8 @@ export function formatPrompt(spec, { fullTraits = false } = {}) {
   if (include('facial_hair') && t.facial_hair.id !== 'none' && t.facial_hair.en) {
     hairClauses.push(`${p.subj} ${p.isAre} ${t.facial_hair.en}`);
   }
-  if (include('ear_shape')) hairClauses.push(`${p.subj} ${p.has} ${t.ear_shape.en}`);
-  identityLines.push(`${hairClauses.join('; ')}, carrying ${t.facial_vibe.en}.`);
+  if (include('ear_shape')) hairClauses.push(`${p.subj} ${p.has} ${withMix(t.ear_shape, t.ear_shape.en)}`);
+  identityLines.push(`${hairClauses.join('; ')}, carrying ${withMix(t.facial_vibe, t.facial_vibe.en)}.`);
 
   const exprHead = t.gaze_micro_mood.expr_head || '담담한 표정';
   const exprKo = t.gaze_micro_mood.expr_ko || '표정이 담담하다';
@@ -745,6 +764,7 @@ function parseArgs(argv) {
     format: 'json',
     salience: DEFAULT_SALIENCE,
     allowMood: false,
+    mix: true,
     fullTraits: false,
     lock: {},
     reroll: [],
@@ -759,6 +779,7 @@ function parseArgs(argv) {
     else if (arg === '--mode') opts.mode = argv[++i];
     else if (arg === '--salience') opts.salience = Number(argv[++i]);
     else if (arg === '--allow-mood') opts.allowMood = true;
+    else if (arg === '--no-mix') opts.mix = false;
     else if (arg === '--full-traits') opts.fullTraits = true;
     else if (arg === '--format') opts.format = argv[++i];
     else if (arg === '--list-axes') opts.listAxes = true;
@@ -773,7 +794,7 @@ function main(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   const catalog = loadFaceTraits();
   if (opts.help) {
-    console.log('Usage: node scripts/draw_face_spec.mjs [--count N] [--seed STR] [--lock k=v|v2,...] [--from-spec FILE|- --reroll axis|group,...] [--mode realistic|diverse] [--salience K] [--allow-mood] [--full-traits] [--format json|summary|prompt|both] [--list-axes] [--list-options AXIS]');
+    console.log('Usage: node scripts/draw_face_spec.mjs [--count N] [--seed STR] [--lock k=v|v2,...] [--from-spec FILE|- --reroll axis|group,...] [--mode realistic|diverse] [--salience K] [--allow-mood] [--no-mix] [--full-traits] [--format json|summary|prompt|both] [--list-axes] [--list-options AXIS]');
     return;
   }
   if (opts.listAxes) {
@@ -819,9 +840,9 @@ function main(argv = process.argv.slice(2)) {
   } else if (opts.format === 'summary') {
     console.log(list.map((spec) => formatSummary(spec, catalog)).join('\n\n---\n\n'));
   } else if (opts.format === 'prompt') {
-    console.log(list.map((spec) => formatPrompt(spec, { fullTraits: opts.fullTraits })).join('\n\n---\n\n'));
+    console.log(list.map((spec) => formatPrompt(spec, { fullTraits: opts.fullTraits, mix: opts.mix })).join('\n\n---\n\n'));
   } else if (opts.format === 'both') {
-    console.log(list.map((spec) => `${formatSummary(spec, catalog)}\n\n\`\`\`text\n${formatPrompt(spec, { fullTraits: opts.fullTraits })}\n\`\`\``).join('\n\n---\n\n'));
+    console.log(list.map((spec) => `${formatSummary(spec, catalog)}\n\n\`\`\`text\n${formatPrompt(spec, { fullTraits: opts.fullTraits, mix: opts.mix })}\n\`\`\``).join('\n\n---\n\n'));
   } else {
     throw new Error(`unknown --format "${opts.format}" (use json, summary, prompt, or both)`);
   }
