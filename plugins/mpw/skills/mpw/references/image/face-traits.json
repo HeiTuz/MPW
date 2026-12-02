@@ -2387,6 +2387,15 @@
               "east_asian": 2.8,
               "southeast_asian": 1.8
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "white_european",
+              "black_african",
+              "middle_eastern_north_african",
+              "south_asian",
+              "hispanic_latino"
+            ]
           }
         },
         {
@@ -2399,6 +2408,12 @@
               "east_asian": 2.4,
               "southeast_asian": 1.8
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "white_european",
+              "black_african"
+            ]
           }
         },
         {
@@ -2521,6 +2536,14 @@
               "middle_eastern_north_african": 1.8,
               "mixed_heritage": 1.8
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "east_asian",
+              "southeast_asian",
+              "south_asian",
+              "black_african"
+            ]
           }
         },
         {
@@ -2533,6 +2556,14 @@
               "white_european": 2.4,
               "middle_eastern_north_african": 1.6
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "east_asian",
+              "southeast_asian",
+              "south_asian",
+              "black_african"
+            ]
           }
         },
         {
@@ -2544,6 +2575,15 @@
             "ethnicity": {
               "white_european": 2.6
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "east_asian",
+              "southeast_asian",
+              "south_asian",
+              "black_african",
+              "hispanic_latino"
+            ]
           }
         },
         {
@@ -2555,6 +2595,15 @@
             "ethnicity": {
               "white_european": 2.8
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "east_asian",
+              "southeast_asian",
+              "south_asian",
+              "black_african",
+              "hispanic_latino"
+            ]
           }
         }
       ]
@@ -3025,6 +3074,14 @@
               "fair_ivory": 2.2,
               "light_beige": 1.8
             }
+          },
+          "realistic_exclude": {
+            "skin_tone": [
+              "golden_brown",
+              "deep_chestnut",
+              "dark_espresso",
+              "deepest_ebony"
+            ]
           }
         },
         {
@@ -3038,6 +3095,13 @@
               "medium_warm": 1.8,
               "olive_tan": 1.6
             }
+          },
+          "realistic_exclude": {
+            "skin_tone": [
+              "deep_chestnut",
+              "dark_espresso",
+              "deepest_ebony"
+            ]
           }
         },
         {
@@ -3067,6 +3131,13 @@
               "dark_espresso": 2.6,
               "deepest_ebony": 2.4
             }
+          },
+          "realistic_exclude": {
+            "skin_tone": [
+              "porcelain_pale",
+              "fair_ivory",
+              "light_beige"
+            ]
           }
         },
         {
@@ -3080,6 +3151,14 @@
               "dark_espresso": 2.8,
               "deepest_ebony": 3
             }
+          },
+          "realistic_exclude": {
+            "skin_tone": [
+              "porcelain_pale",
+              "fair_ivory",
+              "light_beige",
+              "medium_warm"
+            ]
           }
         }
       ]
@@ -3099,6 +3178,11 @@
               "east_asian": 2.6,
               "southeast_asian": 2.2
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "black_african"
+            ]
           }
         },
         {
@@ -3113,6 +3197,11 @@
               "middle_eastern_north_african": 2,
               "hispanic_latino": 1.8
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "black_african"
+            ]
           }
         },
         {
@@ -3126,6 +3215,11 @@
               "hispanic_latino": 1.8,
               "south_asian": 1.8
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "black_african"
+            ]
           }
         },
         {
@@ -3139,6 +3233,11 @@
               "hispanic_latino": 1.8,
               "middle_eastern_north_african": 1.6
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "black_african"
+            ]
           }
         },
         {
@@ -3151,6 +3250,14 @@
               "white_european": 2.4,
               "mixed_heritage": 1.6
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "east_asian",
+              "southeast_asian",
+              "south_asian",
+              "black_african"
+            ]
           }
         },
         {
@@ -3162,6 +3269,16 @@
             "ethnicity": {
               "white_european": 2.6
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "east_asian",
+              "southeast_asian",
+              "south_asian",
+              "black_african",
+              "hispanic_latino",
+              "middle_eastern_north_african"
+            ]
           }
         },
         {
@@ -3174,6 +3291,11 @@
               "white_european": 2.2,
               "mixed_heritage": 1.5
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "black_african"
+            ]
           }
         },
         {
@@ -3185,6 +3307,15 @@
             "ethnicity": {
               "white_european": 2.6
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "east_asian",
+              "southeast_asian",
+              "south_asian",
+              "black_african",
+              "middle_eastern_north_african"
+            ]
           }
         },
         {
@@ -3196,6 +3327,16 @@
             "ethnicity": {
               "white_european": 2.8
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "east_asian",
+              "southeast_asian",
+              "south_asian",
+              "black_african",
+              "hispanic_latino",
+              "middle_eastern_north_african"
+            ]
           }
         },
         {
@@ -3208,6 +3349,15 @@
               "black_african": 3.4,
               "mixed_heritage": 1.8
             }
+          },
+          "realistic_exclude": {
+            "ethnicity": [
+              "east_asian",
+              "southeast_asian",
+              "south_asian",
+              "white_european",
+              "middle_eastern_north_african"
+            ]
           }
         },
         {

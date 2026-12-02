@@ -80,6 +80,11 @@ export function validateTraitSchema(catalog) {
           checkRef(`${axis.id}.${opt.id}`, i, depAxis, vals, 'exclude');
         }
       }
+      if (opt.realistic_exclude) {
+        for (const [depAxis, vals] of Object.entries(opt.realistic_exclude)) {
+          checkRef(`${axis.id}.${opt.id}`, i, depAxis, vals, 'realistic_exclude');
+        }
+      }
       if (opt.exclude_all) {
         for (const clause of opt.exclude_all) {
           for (const [depAxis, vals] of Object.entries(clause)) {
@@ -133,7 +138,7 @@ function buildStratifiedSchedule(options, count, rand) {
   return schedule;
 }
 
-function isExcluded(option, chosen) {
+function isExcluded(option, chosen, mode = 'realistic') {
   if (option.require) {
     for (const [depAxis, allowedValues] of Object.entries(option.require)) {
       const current = chosen[depAxis];
@@ -142,6 +147,12 @@ function isExcluded(option, chosen) {
   }
   if (option.exclude) {
     for (const [depAxis, blockedValues] of Object.entries(option.exclude)) {
+      const current = chosen[depAxis];
+      if (current && blockedValues.includes(current)) return true;
+    }
+  }
+  if (mode === 'realistic' && option.realistic_exclude) {
+    for (const [depAxis, blockedValues] of Object.entries(option.realistic_exclude)) {
       const current = chosen[depAxis];
       if (current && blockedValues.includes(current)) return true;
     }
@@ -230,13 +241,13 @@ function buildTraitRecord(axis, picked, isLocked) {
   };
 }
 
-function isConsistentWithDownstream(catalog, axisIdx, candidateId, chosenIds, lockedKeys) {
+function isConsistentWithDownstream(catalog, axisIdx, candidateId, chosenIds, lockedKeys, mode) {
   const probe = { ...chosenIds, [catalog.axes[axisIdx].id]: candidateId };
   for (let i = axisIdx + 1; i < catalog.axes.length; i += 1) {
     const downstreamAxis = catalog.axes[i];
     if (lockedKeys.has(downstreamAxis.id)) continue;
     const chosenOpt = downstreamAxis.options.find((o) => o.id === probe[downstreamAxis.id]);
-    if (chosenOpt && isExcluded(chosenOpt, probe)) return false;
+    if (chosenOpt && isExcluded(chosenOpt, probe, mode)) return false;
   }
   return true;
 }
@@ -256,8 +267,8 @@ function applySalienceBudget(catalog, chosenIds, traits, lockedKeys, mode, salie
       if (!traits[axis.id].is_default) continue;
       const validNonDefaults = axis.options.filter(
         (opt) => !opt.is_default
-          && !isExcluded(opt, chosenIds)
-          && isConsistentWithDownstream(catalog, idx, opt.id, chosenIds, lockedKeys),
+          && !isExcluded(opt, chosenIds, mode)
+          && isConsistentWithDownstream(catalog, idx, opt.id, chosenIds, lockedKeys, mode),
       );
       if (validNonDefaults.length > 0) {
         candidates.push({ axis, validNonDefaults });
@@ -315,7 +326,7 @@ function drawSingle(catalog, {
       if (allowedOpts.length === 1) {
         picked = allowedOpts[0];
       } else {
-        let eligible = allowedOpts.filter((opt) => !isExcluded(opt, chosenIds));
+        let eligible = allowedOpts.filter((opt) => !isExcluded(opt, chosenIds, mode));
         if (!eligible.length) eligible = allowedOpts;
         const prefId = preferred[axis.id];
         const prefOpt = prefId ? eligible.find((opt) => opt.id === prefId) : null;
@@ -329,7 +340,7 @@ function drawSingle(catalog, {
     } else if (axis.id === 'gaze_micro_mood' && !allowMood) {
       picked = axis.options.find((opt) => opt.id === 'steady_calm') || axis.options.find((opt) => opt.is_default) || axis.options[0];
     } else {
-      let eligible = axis.options.filter((opt) => !isExcluded(opt, chosenIds));
+      let eligible = axis.options.filter((opt) => !isExcluded(opt, chosenIds, mode));
       if (axis.id === 'ethnicity' && implicitEthnicityAllow) {
         const narrowed = eligible.filter((opt) => implicitEthnicityAllow.has(opt.id));
         if (narrowed.length) eligible = narrowed;
