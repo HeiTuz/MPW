@@ -117,6 +117,26 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 서울 카페 웜톤 | 서울 카페 웜톤 확산광; 서울 카페 웜 디퓨즈; 웜톤 확산광; 카페 웜톤 확산광; 서울 홈카페 웜톤; Seoul warm diffuse light; 首尔咖啡馆与居家暖调漫射 | KR | 서울 카페 웜톤; 서울 카페 웜톤 확산광; 웜톤 확산광; 首尔咖啡馆与居家暖调漫射; 카페; 거실; 오트; 카멜; 3200K | Soft warm indoor light diffused by windows, sheer curtains, plaster walls or lampshades, so edges and shadows stay gentle in Seoul cafes and homes. | look |
 | 서울 밤 시네마 | 서울 나이트 시네마; 서울 심야 시네마틱; Seoul night cinema; Seoul after-dark cinema; 首尔夜生活电影感; 首尔夜生活 | KR | 서울 밤 시네마; 서울 나이트 시네마; 서울 심야 시네마틱; 차창 불빛 시네마; Seoul night cinema; 首尔夜生活电影感; 车内流光; 야경; 네온; 서울 | A lone cool-faced figure in plain dark clothes at the edge of a Seoul night, held in a still, composed cinematic frame of neon, glass and wet road. | look |
 | 심야 드라이브 | 심야 차 안; 택시 귀갓길; 차창 불빛 시네마; 车内流光; 车内流光电影感; backseat light streaks | KR | 서울 밤 시네마; 서울 나이트 시네마; 차창 불빛 시네마; Seoul night cinema; 首尔夜生活电影感; 车内流光; 택시; 후미등; 귀갓길 | A passenger sits still in a dark cabin while city lights stretch across the window and her face in red, blue and green. | look |
+| 첫사랑상 | 첫사랑 얼굴; 初恋脸; first-love pure aura | KR | 분위기; 청순; 맑음; 얼굴상 | A clear, unforced first-love impression with bare-looking complexion and quiet natural warmth. | look |
+| 과즙상 | 상큼 과즙상; bright sunlit fresh aura | KR | 분위기; 상큼; 생기; 얼굴상 | A bright, sunlit fresh impression with soft cheek flush and lively, open clarity. | look |
+| 냉미녀 | 차가운 미인; 冷感美人; cool aloof editorial aura | KR | 분위기; 차가움; 시크; 얼굴상 | A cool, composed, self-possessed editorial presence with crisp lines and restrained emotion. | look |
+| 온미녀 | 따뜻한 미인; warm gentle approachable aura | KR | 분위기; 따뜻함; 친근; 얼굴상 | A warm, gentle, approachable presence with soft facial planes and calm, inviting clarity. | look |
+| 냉미남 | 차가운 남성미; cool sharp male editorial aura | KR | 분위기; 차가움; 시크; 남성 | A cool, sharply defined male editorial presence with clean jawline structure and still composure. | look |
+| 온미남 | 부드러운 남성미; warm gentle male aura | KR | 분위기; 따뜻함; 부드러움; 남성 | A warm, approachable male presence with soft eye contours and relaxed, natural posture. | look |
+| 조각미남 | 입체 조각상; 骨相美; sculptural chiseled male aura | KR | 분위기; 골격; 입체; 남성 | A crisply sculpted male editorial presence with high nose bridge, defined brow ridge, and clean jaw planes. | look |
+| 두부상 | 순두부상; 淡颜; soft clean mild-featured aura | KR | 분위기; 담백; 순함; 얼굴상 | A soft, clean, mild-featured presence with gentle contours and calm, uncluttered harmony. | look |
+| 고양이상 | 고양이 얼굴상; feline aloof aura | KR | 분위기; 도도; 시크; 얼굴상 | A feline, self-possessed presence with tapered outer eye corners and crisp cheekbone poise. | look |
+| 강아지상 | 강아지 얼굴상; gentle puppy-like aura | KR | 분위기; 순함; 친근; 얼굴상 | A gentle, open-hearted presence with round eyes, soft cheek volume, and warm approachability. | look |
+| 여우상 | 여우 얼굴상; 狐狸眼; sleek sharp feline aura | KR | 분위기; 세련; 날카로움; 얼굴상 | A sleek, sharp, modern presence with elongated tapered eyes and defined V-line contours. | look |
+| 사슴상 | 사슴 얼굴상; 小鹿眼; clear doe-eyed aura | KR | 분위기; 맑음; 청순; 얼굴상 | A clear, slender-necked presence with large wide-set eyes and quiet, airy elegance. | look |
+| 아랍상 | 진한 이목구비상; 浓颜; deep bold-featured aura | KR | 분위기; 화려; 입체; 얼굴상 | A bold, deeply sculpted presence with high nose bridge, full brows, and striking eye depth. | look |
+| 사막여우상 | 사막여우상; sleek delicate sharp-chinned aura | KR | 분위기; 개성; 시크; 얼굴상 | A sleek, compact-faced presence with large crisp eyes, tapered chin, and nimble visual edge. | look |
+| 꼬부기상 | 꼬부기상; bright wide-smiling fresh aura | KR | 분위기; 상큼; 친근; 얼굴상 | A bright, fresh presence with smooth rounded cheeks, wide clear eyes, and upbeat warmth. | look |
+| 분위기 미인 | 분위기상; 氛围感; atmospheric editorial aura | KR | 분위기; 무드; 화보; 스타일 | A cohesive atmospheric presence where light, hair movement, and quiet composure define the portrait. | look |
+| 청초 무드 | 청초한 분위기; 清楚系; clear understated mood | KR | 분위기; 청순; 단아; 맑음 | A clean, understated mood anchored by bare complexion, dark hair, and quiet natural light. | look |
+| 청순가련 | 여리고 청순한 무드; 破碎感; delicate poetic mood | KR | 분위기; 서정; 청순; 여리여리 | A delicate, poetic presence with soft diffused light, slender lines, and quiet emotional stillness. | look |
+| 도회적 시크 | 도시적 세련미; urban chic poise | KR | 분위기; 도시; 시크; 미니멀 | A crisp, modern metropolitan presence with clean tailoring, neutral palette, and composed bearing. | look |
+| 단아한 고전미 | 고전 단아미; classic dignified elegance | KR | 분위기; 단아; 클래식; 우아 | A classic, dignified presence with balanced facial symmetry, neat hair, and timeless restraint. | look |
 
 ## CN
 
@@ -183,6 +203,23 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 순욕 | 纯欲; 청순 섹시; 청순 관능; pure desire; 純欲; 퓨어 앤 섹시; 순수한 관능; 纯欲风 | CN | 순욕; 청순; 발레코어; 분홍; 관능; 순수; 시네마틱; 글로우; 클로즈업 | A look pairing innocent pastel items such as ballet wraps and white tulle with a soft, slightly smoldering gaze and close dewy skin. | look |
 | 纯欲 | 순욕; 퓨어 디자이어; pure desire; 순욕 룩 | CN | 순욕; 부드러움; 화이트; 관능 | A soft cream mink knit cardigan with its top button undone and a flowing khaki silk skirt in a warm daylight setting. | look |
 | 当代美术馆冷光极简 | 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀; Contemporary museum cold light; Cold light museum minimalism | CN | 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀; 미술관; 냉광; 흑백; 안도 다다오; 화이트 큐브 | One person in one cold architectural light, with planes of white, grey and black and nothing else in the frame. | look |
+| 初恋脸 | 첫사랑상; first-love pure aesthetic | CN | 분위기; 청순; 맑음; 얼굴상 | A clean, unforced first-love presence built on clear complexion, soft features, and understated styling. | look |
+| 高级脸 | 고급상; high-fashion sculptural aesthetic | CN | 분위기; 하이패션; 골격; 얼굴상 | A distinctive, sculptural editorial presence defined by crisp bone structure and quiet poise. | look |
+| 氛围感 | 분위기 미인; atmospheric editorial aura | CN | 분위기; 무드; 화보; 스타일 | An enveloping editorial aura where hair silhouette, light falloff, and restrained styling unify the frame. | look |
+| 高智感 | 고지감; refined intellectual chic | CN | 분위기; 지적; 시크; 미니멀 | A sharp, composed intellectual aesthetic with clean tailoring, structured brows, and cool restraint. | look |
+| 浓颜 | 진한 이목구비; bold high-contrast features | CN | 분위기; 화려; 이목구비; 얼굴상 | Bold, high-contrast facial features with deep eye depth, defined brows, and strong visual impact. | look |
+| 淡颜 | 담백한 이목구비; delicate low-contrast features | CN | 분위기; 담백; 여백미; 얼굴상 | Delicate, harmonious low-contrast features with calm negative space and quiet clarity. | look |
+| 盐系 | 염계; cool minimalist salt-type aesthetic | CN | 분위기; 미니멀; 담백; 시크 | A clean, understated minimalist aesthetic with cool neutral tones and effortless restraint. | look |
+| 甜酷风 | 달콤 시크; sweet-cool contrast style | CN | 분위기; 시크; 캐주얼; 트렌드 | A crisp contrast pairing soft youthful features with structured dark tailoring and cool composure. | look |
+| 富家千金风 | 클래식 귀족 무드; polished classic heiress style | CN | 분위기; 우아; 클래식; 고급 | A polished, classic aesthetic with glossy hair, tailored tweed or silk, and composed poise. | look |
+| 千金感 | 천금감; refined poised elegance | CN | 분위기; 우아; 단정; 고급 | An effortless, refined elegance expressed through clean grooming, soft light, and unhurried posture. | look |
+| 贵气感 | 귀티; dignified luxurious composure | CN | 분위기; 고급; 클래식; 단아 | A dignified, quietly opulent presence carried by sculptural features and classic styling. | look |
+| 富贵花 | 화려한 고전미; opulent classic glamour | CN | 분위기; 화려; 우아; 클래식 | A lush, poised classic presence combining bold features, glossy dark hair, and warm luminous light. | look |
+| 明艳挂 | 화려 선명상; vivid radiant editorial presence | CN | 분위기; 화려; 또렷; 얼굴상 | A vivid, high-clarity presence with striking contrast between dark hair, bright complexion, and crisp features. | look |
+| 御姐脸 | 성숙 카리스마상; poised mature charisma | CN | 분위기; 성숙; 시크; 얼굴상 | A poised, self-assured mature presence with clean jawline structure and calm direct composure. | look |
+| 甜妹脸 | 사랑스러운 상큼상; bright sweet-toned presence | CN | 분위기; 상큼; 친근; 얼굴상 | A bright, approachable presence with soft rounded contours and warm, sunlit clarity. | look |
+| 冷感美人 | 냉미인; cool reserved aesthetic | CN | 분위기; 차가움; 절제; 얼굴상 | A cool, reserved aesthetic anchored by pale neutral tones, clean lines, and still composure. | look |
+| 幼态脸 | 동안상; compact soft-featured proportion | CN | 분위기; 동안; 부드러움; 아동·학생 | A soft, compact-proportioned look with rounded cheek planes and clean, minimal styling. | look |
 
 ## JP
 
@@ -324,6 +361,21 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 코갸루 | コギャル; Kogal; kogal; 辣妹; 고갸루; 시부야 갸루 | JP | 코갸루; 시부야; Y2K; 교복; 90년대; 아동·학생 | A late-1990s Shibuya street look of a short uniform skirt, blazer, huge loose socks, tanned skin and bleached hair. | look |
 | 日常スナップ | 일상 스냅; 니치조 스냅; everyday snapshot | JP | 日系CCD日光; 日系CCD; 일본 CCD; コンデジ; 콘데지; 일본; 스냅; 일상; 거리 | An everyday snapshot of an unposed person mid-errand, framed a little carelessly in ordinary light. | look |
 | ナイトドライブ | Night Drive; 나이트 드라이브; 夜のドライブ; 차 안 야경 | JP | 차 안; 심야; 도로; 조수석; 차분; 雨夜新宿; 비 오는 신주쿠 밤; 東京ノワール; 도쿄 누아르; 歌舞伎町ネオン; 가부키초 네온 | A quiet night-drive mood in the car, a dark jacket zipped against the cold and the road and its lights sliding past the window, nothing styled. | look |
+| 多幸感 | 다행감·행복 아우라; warm radiant happiness aura | JP | 분위기; 따뜻함; 생기; 무드 | A warm, uplifted presence with soft cheek glow, hydrated sheen, and gentle approachable warmth. | look |
+| 儚げ | 덧없고 여린 투명 무드; delicate ephemeral mood | JP | 분위기; 서정; 투명; 여리여리 | A delicate, airy, ephemeral mood with pale light, soft contrast, and quiet poetic stillness. | look |
+| 色素薄い系 | 색소 옅은 투명 미학; low-pigment translucent aesthetic | JP | 분위기; 투명; 옅은톤; 무드 | A light-toned, translucent aesthetic with soft hazel-brown eyes, fine brows, and airy pastel light. | look |
+| あざとい系 | 사랑스럽고 앙큼한 무드; playful charming mood | JP | 분위기; 귀여움; 매력; 무드 | A softly polished, charming look with glossy lips, warm cheek tint, and bright attentive eyes. | look |
+| クールビューティー | 서늘한 냉미인; 冷感美人; cool composed beauty | JP | 분위기; 차가움; 시크; 에디토리얼 | A cool, sharply composed presence with clean architectural features and calm minimalist styling. | look |
+| 透明感美人 | 투명감 미인; crystal-clear luminous presence | JP | 분위기; 투명; 청순; 맑음 | A crystal-clear, luminous presence with bare-looking complexion and bright, uncluttered light. | look |
+| 清楚系 | 단아하고 청초한 무드; neat understated elegance | JP | 분위기; 청순; 단아; 클래식 | A neat, understated classic look with tidy dark hair, clean basics, and quiet composure. | look |
+| しょうゆ顔 | 단정한 간장상; balanced classic Japanese features | JP | 분위기; 단정; 균형; 얼굴상 | Harmoniously balanced, clean facial proportions with natural brows and understated classic poise. | look |
+| ソース顔 | 진한 소스상; 浓颜; deep sculptural features | JP | 분위기; 입체; 또렷; 얼굴상 | Deeply contoured, bold facial features with pronounced brow ridge and high nasal bridge. | look |
+| 砂糖顔 | 부드러운 설탕상; soft sweet-featured aura | JP | 분위기; 부드러움; 동안; 얼굴상 | Soft, rounded facial contours with large clear eyes and warm, gentle approachability. | look |
+| モード顔 | 하이패션 모드상; 高级脸; avant-garde editorial face | JP | 분위기; 하이패션; 모드; 얼굴상 | A striking, unconventional editorial presence suited to minimalist high-fashion framing. | look |
+| 小悪魔系 | 장난기 어린 매혹 무드; playful mischievous chic | JP | 분위기; 개성; 시크; 무드 | A playful, self-assured look pairing crisp eyeliner and glossy lip sheen with a knowing edge. | look |
+| 大和撫子ムード | 단아한 고전 일본미; classic graceful stillness | JP | 분위기; 단아; 클래식; 우아 | A calm, graceful presence with neat dark hair, soft posture, and timeless restraint. | look |
+| 抜け感美人 | 힘 뺀 세련미; effortless relaxed chic | JP | 분위기; 여유; 세련; 자연 | An effortless, unstudied polish where airy hair, sheer complexion, and relaxed posture align. | look |
+| 大人フェミニン | 성숙 페미닌; refined mature feminine mood | JP | 분위기; 성숙; 우아; 클래식 | A refined, mature feminine mood with soft tailoring, glossy hair, and composed warmth. | look |
 
 ## US
 
@@ -504,6 +556,8 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Portra Natural Light | 포트라 내추럴 라이트; 포트라 자연광; Portra soft light; 柯达Portra 自然柔光 | US | 柯达Portra 400; 柯达Portra400人像传奇; 코닥 포트라 400; 포트라 400; Kodak Portra 400; Portra 400; 자연광; 창가; 열린 그늘; 흐린 날; 복숭아빛 피부 | Warm peach tones in the skin, creamy highlights and low-contrast pastel color under soft window, shade or overcast daylight, shot on Kodak Portra 400. | look |
 | Venice Beach Polaroid | 베니스 비치 폴라로이드; 베니스 비치 즉석사진; Venice Beach instant film; 威尼斯海滩拍立得; 威尼斯海滩拍立得与公路旅行漏光 | US | 베니스 비치 폴라로이드; Venice Beach Polaroid; 威尼斯海滩拍立得; 폴라로이드 SX-70; 즉석사진; 흰 테두리; 해변 | Sun-bleached beach-town snapshots on white-bordered instant prints, with creamy highlights, saturated reds and blues and unguarded laughter under hard sun. | look |
 | Road-Trip Light Leak | 로드트립 빛샘; 로드트립 라이트 리크; road trip light leak; 公路旅行漏光; 卷末过卷漏光; 卷尾漏光; 胶卷尾部漏光 | US | 로드트립 빛샘; Road-Trip Light Leak; 公路旅行漏光; 威尼斯海滩拍立得与公路旅行漏光; 롤 끝 번; 컨버터블; 1번 국도 | A coast-road snapshot where stray light from the camera back or the end of the roll burns red, orange and yellow across one side of the frame and over her hair. | look |
+| quiet-luxury poise | 올드머니 절제미; understated refined luxury | US | 분위기; 고급; 미니멀; 클래식 | An understated, refined editorial presence with neutral tones, clean grooming, and calm confidence. | look |
+| doe-eyed innocence | 사슴눈 청순미; clear wide-eyed openness | US | 분위기; 청순; 맑음; 얼굴상 | An open, clear-eyed presence with wide luminous eyes and soft, unguarded composure. | look |
 
 ## FR
 
@@ -641,3 +695,5 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Elusive French Chic | 엘루시브 프렌치 시크; 잡히지 않는 시크; aloof chic | FR | 시크; 담배연기; 운하; 밤; 누아르 | Half-closed eyes seen through rising cigarette smoke, lips slightly open, chin lifted a few degrees, night canal setting with light rain. | look |
 | Reflet de vitrine | 레플레 드 비트린; 유리 반사 사진; 유리창 이중 반사 사진; glass reflection photography | FR | 롤라이플렉스; Rolleiflex; 禄来双反; 双反双重倒影; 街头咖啡馆双反双重倒影; 유리 이중 반사; 파리; 카페 | Glass-reflection street photography in which the figure and the street are laid on one pane at nearly equal strength, held in the calm balance of a medium-format square. | look |
 | Peinture de genre | 팽튀르 드 장르; 풍속화; 네덜란드 풍속화; genre painting; Dutch Golden Age interior | FR | 베르메르; 페르메이르; Vermeer; 维米尔; 维米尔窗边光; 회화; 실내; 고요; 유화 | One figure is absorbed in a small domestic task in a quiet interior, with light from a single window carrying the whole story. | look |
+| beauté froide | 서늘한 프렌치 냉미; cool French editorial beauty | FR | 분위기; 차가움; 프렌치; 시크 | A cool, distant French editorial presence with pale complexion, crisp bone lines, and still gaze. | look |
+| beauté singulière | 독보적 개성미; sculptural unconventional beauty | FR | 분위기; 개성; 하이패션; 프렌치 | A distinctive, unconventional sculptural presence celebrated for authentic character and strong bone structure. | look |

@@ -14,6 +14,7 @@ import {
   validateTraitSchema,
 } from './draw_face_spec.mjs';
 import { checkText } from './check_prompt.mjs';
+import { loadAll } from './find_tokens.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DRAW_SCRIPT = path.join(here, 'draw_face_spec.mjs');
@@ -39,12 +40,35 @@ assert.equal(optCount('nationality'), 48);
 assert.equal(optCount('skin_tone'), 10);
 assert.equal(optCount('midface_ratio'), 5);
 assert.equal(optCount('lower_face_length'), 4);
-assert.equal(optCount('facial_vibe'), 15);
+assert.equal(optCount('facial_vibe'), 20);
 assert.equal(optCount('gaze_micro_mood'), 9);
-assert.equal(optCount('eye_shape'), 6);
+assert.equal(optCount('face_shape'), 8);
+assert.equal(optCount('hairline_shape'), 6);
+assert.equal(optCount('skin_texture'), 7);
+assert.equal(optCount('eye_shape'), 8);
+assert.equal(optCount('nose_tip'), 5);
+assert.equal(optCount('cupids_bow'), 4);
 assert.equal(optCount('hair_color_texture'), 12);
 assert.equal(optCount('hair_style_bust'), 15);
 assert.equal(optCount('facial_hair'), 6);
+
+// Single-source-of-truth gate: every cultural mix token in face-traits.json must exist in references/image/lexicon/*.md
+const lexiconTerms = new Set();
+for (const layer of loadAll()) {
+  for (const row of layer.rows) {
+    lexiconTerms.add(row.token.trim().toLowerCase());
+    for (const alias of row.aliases || []) lexiconTerms.add(alias.trim().toLowerCase());
+  }
+}
+const missingMix = [];
+for (const axis of catalog.axes) {
+  for (const opt of axis.options) {
+    if (opt.mix && !lexiconTerms.has(opt.mix.trim().toLowerCase())) {
+      missingMix.push(`${axis.id}.${opt.id} -> ${opt.mix}`);
+    }
+  }
+}
+assert.deepEqual(missingMix, [], `face-traits.json mix tokens missing from lexicon/*.md:\n${missingMix.join('\n')}`);
 
 // Verify every ethnicity has >= 3 eligible nationalities
 const natAxis = catalog.axes.find((a) => a.id === 'nationality');
@@ -59,8 +83,8 @@ const a2 = drawFaceSpec({ seed: 'det-seed-v461', mode: 'realistic' });
 assert.deepEqual(a1, a2, 'same seed must produce identical spec');
 
 // 3. 1,000-draw Default Mode Gate (neutral expression locked + 0.0% contradictions + female facial_hair omitted)
-const WARM_VIBES = new Set(['warm_approachable', 'clear_airy', 'guileless_fresh', 'puppy_gentle', 'sunlit_athletic']);
-const COOL_VIBES = new Set(['cool_detached', 'sharp_intense', 'urban_chic', 'feline_aloof', 'grounded_steady', 'melancholic_poetic']);
+const WARM_VIBES = new Set(['warm_approachable', 'clear_airy', 'guileless_fresh', 'puppy_gentle', 'sunlit_athletic', 'first_love_pure', 'juicy_bright_fresh']);
+const COOL_VIBES = new Set(['cool_detached', 'sharp_intense', 'urban_chic', 'feline_aloof', 'grounded_steady', 'melancholic_poetic', 'high_fashion_editorial', 'ennui_languid', 'icy_cool_aloof']);
 const WARM_MOODS = new Set(['subtle_warmth', 'gentle_amusement', 'open_curious']);
 const COOL_MOODS = new Set(['cool_aloof', 'focused_piercing', 'distant_wistful', 'languid_composed']);
 const SHORT_OR_TIED_HAIR = new Set([
@@ -275,6 +299,12 @@ const bothOut = execFileSync(process.execPath, [
 ], { encoding: 'utf8' });
 assert.ok(bothOut.includes('48개 요소'));
 assert.ok(bothOut.includes('완전 무표정'));
+
+const noMixOut = execFileSync(process.execPath, [
+  DRAW_SCRIPT, '--seed', 'cli-smoke', '--no-mix', '--format', 'prompt',
+], { encoding: 'utf8' });
+assert.ok(noMixOut.includes('## Identity Reference'));
+assert.ok(!/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u.test(extractIdentityRef(noMixOut)), '--no-mix Identity Reference must be pure ASCII English');
 
 const moodOut = execFileSync(process.execPath, [
   DRAW_SCRIPT, '--seed', 'cli-smoke-mood', '--allow-mood', '--format', 'summary',

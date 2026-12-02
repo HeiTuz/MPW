@@ -95,6 +95,12 @@ Expression 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이
 | 옅은 미소 | 엷은 미소; subtle smile | KR | 차분; 다정; 은은함; 미소 | The mouth corners lift only a little, a faint smile that stays in the lips and barely reaches the eyes. | look |
 | 머쓱한 웃음 | 머쓱 웃음; 머쓱; sheepish smile | KR | 멋쩍음; 친구; 일상; 웃음 | A small sheepish smile with the head tilting slightly and the eyes sliding away, a hand near the neck or hair. | look |
 | 시무룩 | 시무룩한 표정; 시무룩한 얼굴; downcast sulk | KR | 슬픔; 삐침; 풀죽음; 일상 | The mouth turns down a little and the eyes drop, the whole face slack and deflated. | look |
+| 냉미녀 무표정 | 차가운 무표정; 高级冷脸; cool still neutral expression | KR | 표정; 무표정; 차가움; 시크 | A still, cool neutral expression with relaxed facial muscles and a direct, unhurried gaze. | look |
+| 온미녀 눈웃음 | 따뜻한 눈웃음; warm gentle eye smile | KR | 표정; 미소; 따뜻함; 친근 | A soft, genuine eye smile with gently crinkled outer corners and relaxed, warm lips. | look |
+| 아련한 정면 시선 | 아련한 눈빛; 破碎眼神; quiet wistful direct gaze | KR | 표정; 아련; 서정; 시선 | A quiet, wistful direct gaze with soft upper lids and calm, unforced stillness. | look |
+| 고양이상 도도한 눈빛 | 도도한 시선; feline self-possessed gaze | KR | 표정; 도도; 시크; 시선 | A calm, self-possessed feline gaze meeting the lens steadily with minimal facial tension. | look |
+| 청초한 맑은 눈빛 | 맑은 정면 시선; clear guileless direct gaze | KR | 표정; 맑음; 청순; 시선 | An open, clear, unguarded direct gaze with relaxed brows and calm neutral lips. | look |
+| 나른한 퇴폐 시선 | 나른한 눈빛; アンニュイ視線; heavy-lidded languid gaze | KR | 표정; 나른; 시크; 시선 | A calm, slightly heavy-lidded gaze with unhurried focus and softly relaxed mouth. | look |
 
 ## CN
 
@@ -171,6 +177,11 @@ Expression 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이
 | 矜持 | 矜持感; 端庄矜持; 절제된 품위; 점잖은 표정; reserved poise | CN | 절제; 단정; 우아; 품위; 老钱风; 라오첸펑; 올드머니; 江南烟雨柔焦; 강남 연우 소프트 포커스; 烟雨柔焦; 연우 소프트 포커스 | The chin sits level and slightly drawn in, the lips closed and the gaze steady and unhurried, so the face holds back any show of eagerness. | look |
 | 目光深邃 | 深邃凝视 | CN | 위압; 냉정함; 미스터리; 강렬함; 当代美术馆冷光极简; 当代美术馆冷光; 美术馆冷光; 冷光极简; 현대 미술관 냉광 미니멀; 미술관 냉광 미니멀; 미술관 냉광; 냉광 미니멀 | The eyes fix on the lens in a motionless face, the gaze deep and unreadable. | look |
 | 凝视灯火 | 凝望灯焰; 등불 응시; 등불 바라보기; lamp flame gaze | CN | 명상; 고요; 따뜻함; 밤; 江南烟雨柔焦; 강남 연우 소프트 포커스; 烟雨柔焦; 연우 소프트 포커스 | The eyes rest on a small lamp flame below the face, a tiny orange point reflected in each pupil and the face calm. | look |
+| 桃花眼笑 | 도화안 눈웃음; curved peach-blossom eye smile | CN | 표정; 미소; 눈웃음; 매력 | Eyes curving softly into warm crescents with a gentle, restrained lift at the mouth corners. | look |
+| 破碎眼神 | 서정적 아련한 눈빛; misty poetic vulnerability gaze | CN | 표정; 아련; 서정; 시선 | A quiet, slightly misty gaze held steady on the lens with relaxed lids and understated emotional weight. | look |
+| 清冷睨视 | 서늘하게 내려다보는 시선; cool level aloof gaze | CN | 표정; 차가움; 도도; 시선 | A cool, level gaze from slightly lowered lids with still, composed facial muscles. | look |
+| 微笑唇弧 | 은은한 입꼬리 곡선; faint resting lip-corner lift | CN | 표정; 미소; 절제; 입꼬리 | The faintest natural upward curve at the resting mouth corners while the eyes stay calm and clear. | look |
+| 高级冷脸 | 절제된 하이패션 무표정; poised editorial deadpan | CN | 표정; 무표정; 하이패션; 시크 | A completely still, composed editorial deadpan with relaxed brows and unwavering direct eye contact. | look |
 
 ## JP
 
@@ -250,6 +261,12 @@ Expression 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이
 | キス顔 | 키스 얼굴; 뽀뽀 얼굴; チュー顔; kiss face; pouty kiss; 嘟嘴亲吻 | JP | ギャル; 갸루; 셀카; 입술; 프리쿠라; 애교 | Lips pursed forward and slightly parted toward the lens, the chin lowered and the eyes wide or half-lidded, the cheeks drawn in a little under the cheekbones. | look |
 | ぼんやり | ぼんやりした顔; 본야리; vague blank look | JP | 멍함; 일상; 오후; 무심 | The gaze drifts unfocused into the middle distance, the lids relaxed and the lips softly apart. | look |
 | きょとん | きょとんとした顔; 쿄톤; blank puzzled look | JP | 놀람; 순수; 일상; 멍함 | Round open eyes and a slightly parted mouth, the head tipping a little as if puzzled by something unexpected. | look |
+| アンニュイ視線 | 나른하게 풀린 시선; languid detached gaze | JP | 표정; 나른; 시크; 시선 | A languid, slightly heavy-lidded gaze looking calmly through the lens with zero tension. | look |
+| 儚げな伏し目 | 여리게 내리깐 눈; delicate downcast gaze | JP | 표정; 아련; 서정; 시선 | Softly lowered eyelids and a quiet downward glance catching diffused light along the lashes. | look |
+| 色素薄い潤み目 | 촉촉하고 맑은 눈빛; clear moist translucent gaze | JP | 표정; 맑음; 투명; 시선 | Clear, lightly hydrated eyes catching a crisp pinpoint highlight with relaxed brows. | look |
+| クールな真顔 | 서늘한 무표정; cool neutral deadpan | JP | 표정; 무표정; 차가움; 시크 | A calm, completely neutral face with steady eye contact and relaxed lips at rest. | look |
+| 多幸感スマイル | 다행감 미소; warm radiant gentle smile | JP | 표정; 미소; 따뜻함; 생기 | A gentle, radiant smile lifting the cheeks softly with bright, relaxed eyes. | look |
+| あざとい上目遣い | 살짝 치켜뜬 시선; playful upward glance | JP | 표정; 귀여움; 시선; 매력 | A slight chin tuck with bright eyes lifted smoothly toward the camera lens. | look |
 
 ## US
 
@@ -311,6 +328,7 @@ Expression 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이
 | Smoldering Gaze | 스몰더링 게이즈; 스몰더링 룩; 이글거리는 눈빛; 불타는 시선; smoldering look | US | Old Hollywood; 올드 할리우드; 老好莱坞; 글래머; 강렬; 흑백 영화; 도도 | A level, unblinking stare from slightly lowered lids under a flat brow, the head tipped down a few degrees with the mouth closed and still and the jaw tight. | look |
 | Come-Hither Look | 컴히더 룩; 유혹하는 눈빛; 끌어당기는 눈빛; 손짓하는 눈빛; beckoning look | US | Old Hollywood; 올드 할리우드; 老好莱坞; 글래머; 유혹; 장난기 | The head tips to one side with the chin lowered, one brow lifted slightly and the eyes held on the lens over a faint closed-lip smile. | look |
 | Brooding Gaze | 브루딩 게이즈; 우울한 눈빛; 어두운 눈빛; 침울한 시선; brooding stare; moody stare | US | 우울; 어두움; 시선 아래; 영화; 다크 아카데미아; Dark Academia | The head dips slightly while the eyes look off to one side from under a lowered, drawn-together brow, the mouth held closed and flat. | look |
+| high-fashion deadpan | 하이패션 무표정; poised runway neutral | US | 표정; 무표정; 하이패션; 에디토리얼 | A poised, completely neutral runway expression with relaxed jaw and steady direct eye contact. | look |
 
 ## FR
 
@@ -388,3 +406,4 @@ Expression 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이
 | Regard vers son reflet | 르가르 베르 손 르플레; 거울 속 자신 보기; 유리 속 나와 눈 맞추기; looking at her own reflection | FR | 롤라이플렉스; Rolleiflex; 禄来双反; 双反双重倒影; 유리 이중 반사; Reflet de vitrine; 거울; 지하철 | The eyes fix on her own reflection in glass or chrome, the face calm and slightly analytical with the head tilted a few degrees. | look |
 | Lecture absorbée | 레크튀르 앱소르베; 독서에 빠진 눈; absorbed reading; eyes on the page | FR | Photographie humaniste; 휴머니스트 사진; Tri-X; 트라이엑스; 柯达Tri-X; 흑백 인문 사진; 독서; 책; 서점; 소르본 | The lashes lower toward an open page and the eyes follow the lines, the lips closed and the brow smooth, attention fully inside the book. | look |
 | Regard baissé sur le lait | 우유를 내려다보는 시선; 우유 따르는 눈; eyes lowered on the milk | FR | 조용; 집중; 부엌; 우유; 베르메르; 페르메이르; Vermeer; 维米尔; 维米尔窗边光; 倒牛奶的女仆 | The eyes drop fully to the thin stream of milk, the lids relaxed and the long lashes laying a fan of shadow under the eye, the lips closed and slack. | look |
+| regard magnétique | 강렬한 정면 응시; steady magnetic gaze | FR | 표정; 집중; 프렌치; 시선 | A calm, unwavering direct gaze holding the lens with quiet intensity and still facial muscles. | look |

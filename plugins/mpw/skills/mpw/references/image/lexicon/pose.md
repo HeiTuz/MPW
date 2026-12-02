@@ -85,6 +85,20 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 코트 깃 여미기 | 옷깃 여미기; 코트 카라 잡기; holding coat collar; 拢衣领 | KR | 겨울; 바람; 코트; 거리 | One hand gathers the wool coat lapels together near the collarbone against a chill breeze, shoulders slightly drawn in. | look |
 | 책장 넘기기 | 책 넘기기; 페이지 넘기기; turning a book page; 翻书 | KR | 카페; 서점; 독서; 손동작 | Head tilted gently down over an open paperback, fingertips lifting the corner of a page mid-turn while the other hand holds the spine steady. | look |
 | 손목시계 보기 | 시계 확인하기; 시간 확인 포즈; checking wristwatch; 看手表 | KR | 거리; 약속; 기다림; 도시 | One forearm rises toward chest height with the sleeve pulled back slightly as the gaze drops to check the wristwatch face. | look |
+| 직각어깨 | 직각 어깨; 直角肩; right-angle shoulders | KR | 체형; 어깨선; 직선; 옷태 | Level horizontal shoulders with minimal trapezius slope dropping cleanly into straight upper arms. | look |
+| 일자쇄골 | 일자 쇄골; 一字锁骨; straight collarbones | KR | 체형; 쇄골; 목선; 슬림 | Straight, clearly defined collarbones aligned horizontally across the upper chest. | look |
+| 나비등 | 나비 등선; 蝴蝶背; sculpted upper back | KR | 체형; 등선; 우아; 뒷모습 | A lean, straight upper back with symmetrical shoulder-blade lines catching soft directional light. | look |
+| 개미허리 | 잘록한 허리; 蚂蚁腰; cinched narrow waist | KR | 체형; 허리선; 슬림; 비율 | A sharply tapered, narrow waist creating a clean silhouette in fitted tops or high-waisted skirts. | look |
+| 애플힙 | 힙업 라인; 蜜桃臀; lifted rounded hip | KR | 체형; 힙라인; 탄력; 측면 | A firm, lifted rounded hip line showing athletic tone in a three-quarter stance. | look |
+| 꿀벅지 | 탄탄한 허벅지; 蜜大腿; toned thighs | KR | 체형; 다리선; 건강미; 탄력 | Firm, athletic thighs with balanced muscle definition and healthy proportion. | look |
+| 걸그룹 다리 | 걸그룹 각선미; 女团腿; toned slim legs | KR | 체형; 다리선; 비율; 전신 | Long, straight, lightly toned legs with clean knee and ankle alignment in full-length framing. | look |
+| 백조팔선 | 가는 팔선; 天鹅臂; slender arms | KR | 체형; 팔선; 우아; 슬림 | Slender, smoothly contoured arms held with relaxed extension away from the sides. | look |
+| 백조목선 | 긴 목선; 天鹅颈; elongated neck poise | KR | 체형; 목선; 우아; 바스트 | A long, slender neck held upright with shoulders relaxed down and chin level. | look |
+| 섬섬옥수 | 가녀린 손; 钢琴手; slender graceful hands | KR | 손동작; 손가락; 우아; 클로즈업 | Slender, finely tapered fingers resting gently against the cheek, collar, or a ceramic cup. | look |
+| 만화손 | 긴 손가락; 漫画手; long slender fingers | KR | 손동작; 손가락; 디테일; 클로즈업 | Long, straight fingers with clean narrow joints framing the jawline or holding a prop lightly. | look |
+| 황금비율 실루엣 | 8등신 비율; 头身比; balanced long proportions | KR | 체형; 비율; 전신; 에디토리얼 | Tall, balanced full-body proportions with a compact head-to-shoulder ratio and elongated leg line. | look |
+| 여리여리한 쇄골선 | 가녀린 쇄골; 锁骨窝; delicate collarbone line | KR | 체형; 쇄골; 여리여리; 바스트 | Delicate collarbones and soft shoulder hollows framed cleanly by an open neckline. | look |
+| 탄탄한 직선 어깨 | 넓은 직각 어깨; structured broad shoulders | KR | 체형; 어깨선; 직선; 남성 | Broad, level shoulders with structured athletic posture and clean horizontal line across the upper chest. | look |
 
 ## CN
 
@@ -220,6 +234,25 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 趴姿 | 趴着; 俯卧; 엎드려 있기; lying on the stomach | CN | 엎드림; 바닥; 침대 | The figure lies face down on a bed or floor with the head propped on the hands and the legs relaxed behind. | look |
 | 低头 | 垂头; 低着头; 고개 숙이기; head bowed | CN | 아래로 시선; 수줍음; 그늘 | The chin drops and the eyes look down, leaving the upper face partly in its own shadow. | look |
 | 捂脸 | 捂住脸; 手捂脸; 얼굴 가리기; hands covering the face | CN | 얼굴 가림; 수줍음 | Hands cover the face, with the eyes peeking out between the fingers or hidden completely. | look |
+| 天鹅臂 | 백조팔; swan arms; 가는 팔선 | CN | 체형; 팔선; 우아; 슬림 | Slender, straight upper arms with clean contours and smooth shoulder-to-wrist lines held lightly away from the torso. | look |
+| 直角肩 | 직각어깨; right-angle shoulders; square shoulder line | CN | 체형; 어깨선; 직선; 옷태 | Level horizontal shoulders dropping cleanly at a crisp ninety-degree angle into the upper arms with flat trapezius lines. | look |
+| 一字锁骨 | 일자쇄골; straight collarbones; horizontal clavicles | CN | 체형; 쇄골; 목선; 슬림 | Defined horizontal collarbones running straight across the upper chest with clean hollows above them. | look |
+| 锁骨窝 | 쇄골움푹; supraclavicular hollow; collarbone dip | CN | 체형; 쇄골; 목선; 디테일 | Distinct shadowed hollows resting just above straight collarbones when the shoulders press gently back. | look |
+| 蝴蝶背 | 나비등; butterfly back; sculpted shoulder blades | CN | 체형; 등선; 우아; 뒷모습 | A lean, straight upper back where both shoulder blades outline symmetrical wing-like planes under side light. | look |
+| 少女背 | 소녀등; upright slender back | CN | 체형; 등선; 자세; 아동·학생 | An upright, unslouched slender back with level shoulders and a straight spine in casual attire. | look |
+| 漫画腰 | 만화허리; comic-book waist; narrow waist taper | CN | 체형; 허리선; 슬림; 비율 | A sharply tapered narrow waist curving cleanly between the ribcage and hips in a fitted silhouette. | look |
+| A4腰 | A4허리; A4-width waist; narrow waist | CN | 체형; 허리선; 슬림; 정면 | An exceptionally narrow waist width that creates a crisp vertical taper in a front-facing standing pose. | look |
+| 蚂蚁腰 | 개미허리; ant waist; cinched waist | CN | 체형; 허리선; 슬림; 곡선 | A visibly cinched, narrow waistline accentuating a smooth S-curve from ribcage to hip. | look |
+| 折角腰 | 꺾인 허리선; angled waist notch | CN | 체형; 허리선; 측면; 실루엣 | A crisp inward angle at the narrowest point of the waist that catches rim light in a side-turned stance. | look |
+| 漫画腿 | 만화다리; long straight legs; comic legs | CN | 체형; 다리선; 비율; 전신 | Long, straight legs with even calf-to-ankle lines and smooth alignment from hip to heel. | look |
+| 筷子腿 | 젓가락다리; chopstick legs; ultra-slim legs | CN | 체형; 다리선; 슬림; 전신 | Very slender, straight legs with minimal calf width running in clean parallel lines. | look |
+| 女团腿 | 걸그룹다리; idol legs; toned slim legs | CN | 체형; 다리선; 탄력; 비율 | Long, lightly toned legs with subtle athletic definition along the calves and straight knee alignment. | look |
+| 蜜大腿 | 꿀벅지; toned athletic thighs; healthy thighs | CN | 체형; 다리선; 건강미; 탄력 | Firm, athletic thighs with balanced muscle contour and healthy curved fullness. | look |
+| 小鸟腿 | 작은새다리; delicate ankles and calves | CN | 체형; 발목; 종아리; 슬림 | Delicate, slender calves tapering smoothly into narrow, cleanly defined ankles. | look |
+| 蜜桃臀 | 복숭아엉덩이; 애플힙; peach hip line | CN | 체형; 힙라인; 탄력; 측면 | A lifted, rounded hip contour with firm athletic fullness visible in a three-quarter standing silhouette. | look |
+| 柯基臀 | 웰시코기엉덩이; rounded lifted hip curve | CN | 체형; 힙라인; 곡선; 측면 | A compact, high-set rounded hip curve with soft fullness in tailored denim or activewear. | look |
+| 漫画手 | 만화손; slender long fingers; comic hands | CN | 손동작; 손가락; 디테일; 클로즈업 | Long, slender fingers with straight knuckles and narrow palms resting lightly near the face or collar. | look |
+| 钢琴手 | 피아노손; pianist hands; elongated fingers | CN | 손동작; 손가락; 우아; 클로즈업 | Elongated, straight pianist fingers with clean nail beds held with poised, unhurried grace. | look |
 
 ## JP
 
@@ -310,6 +343,15 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 背中合わせ | 背中あわせ; 등 맞대기; back to back; 背靠背 | JP | 두 사람; 등; 맞닿음 | Two people stand with their backs pressed together, their heads turned slightly toward the camera. | look |
 | 並んで歩く | 並び歩き; 나란히 걷기; 나란히 걷는 두 사람; walking side by side; 并肩走 | JP | 두 사람; 같은 보폭; 걷는 중 | Two people walk at the same pace shoulder to shoulder, the steps and arms swinging almost in time. | look |
 | 髪を結ぶ | 髪を結う; 머리 묶기; 머리끈 묶기; tying hair; 扎头发 | JP | 팔 올림; 머리끈 | Both arms rise behind the head to gather and tie the hair, the elbows out and the neck exposed. | look |
+| 華奢な肩 | 가녀린 어깨; slender delicate shoulders | JP | 체형; 어깨선; 여리여리; 바스트 | Narrow, delicate shoulders with a light, unforced frame that lets knitwear or straps sit loosely. | look |
+| 鎖骨美人 | 쇄골 미인; defined elegant collarbones | JP | 체형; 쇄골; 목선; 바스트 | Cleanly defined horizontal collarbones catching soft key light above a simple open neckline. | look |
+| 美背中 | 매끈한 등선; clean sculpted back | JP | 체형; 등선; 우아; 뒷모습 | A straight, lean back with poised shoulder alignment and smooth vertical spine line. | look |
+| スレンダー脚 | 슬림한 다리선; slender straight legs | JP | 체형; 다리선; 슬림; 전신 | Slender, straight legs tapering smoothly toward narrow ankles in minimalist footwear. | look |
+| 白魚のような手 | 희고 가느다란 손; slender pale fingers | JP | 손동작; 손가락; 우아; 클로즈업 | Pale, slender, smoothly tapered fingers poised lightly near the collar or cheek. | look |
+| 長い首筋 | 긴 목선; elongated graceful neck | JP | 체형; 목선; 우아; 바스트 | An elongated, slender neck line with relaxed shoulders and an unstrained chin angle. | look |
+| 華奢シルエット | 여리여리한 실루엣; delicate slender frame | JP | 체형; 실루엣; 여리여리; 전신 | A light, narrow body silhouette with slender wrists, collarbones, and airy garment drape. | look |
+| 小顔バランス | 작은 얼굴 비율; compact head-to-body ratio | JP | 체형; 비율; 소두; 전신 | A compact head proportion relative to level shoulders that makes the overall stature read tall and poised. | look |
+| しなやかな腕 | 유연하고 가는 팔선; lithe slender arms | JP | 체형; 팔선; 우아; 포즈 | Lithe, slender arms held in an unhurried, fluid line without stiff elbow tension. | look |
 
 ## US
 
@@ -436,6 +478,8 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | Stoop Sit | 현관 계단 앉기; 집 앞 계단 앉기; sitting on the front steps | US | 계단; 앉기; 동네; 여유; 장소:계단 | Seated on the front steps of a house or building with the knees apart, the elbows on them and the hands loosely clasped. | look |
 | Bike Lean | 자전거에 기대기; 자전거 옆 서기; 자전거 잡고 서기; standing with a bicycle | US | 자전거; 기대기; 거리; 일상 | Standing beside a bicycle with one hand on the handlebar and a hip against the frame, one foot crossed in front of the other. | look |
 | Reverse Chair Sit | 의자 거꾸로 앉기; 등받이 안고 앉기; 의자 뒤집어 앉기; straddling a chair backward | US | 의자; 앉기; 캐주얼; 실내 | Straddling a chair with the chest toward the backrest, the forearms stacked on its top rail and the chin resting on them. | look |
+| sculpted collarbones | defined clavicles; 쇄골 라인 | US | 체형; 쇄골; 에디토리얼; 바스트 | Crisply defined collarbones catching soft studio rim light above a minimalist neckline. | look |
+| runway neck elongation | elongated runway neck; 런웨이 목선 | US | 체형; 목선; 하이패션; 포즈 | An upright, elongated neck carriage with shoulders pressed down and chin held calmly level. | look |
 
 ## FR
 
@@ -533,3 +577,6 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | Paume contre le cadre de la vitre | 유리창 프레임에 손바닥; 온실 철제 프레임에 손바닥; palm on the window frame | FR | 온실; 창틀; 손; 정지; 롤라이플렉스; Rolleiflex; 禄来双反; 双反双重倒影; 유리 이중 반사; Reflet de vitrine | One flat palm rests on the cool iron frame of the window in profile, the body quite still. | look |
 | Une main dans la poche | 한 손은 주머니에 | FR | 산책; 코트; 서 있기; 롤라이플렉스; Rolleiflex; 禄来双反; 双反双重倒影; 유리 이중 반사; Reflet de vitrine | One hand sits in the coat pocket while the other arm hangs free, the stance easy and the gaze level and distant. | look |
 | Appuyée de côté contre un pilier de pierre | 돌기둥에 옆으로 기댐; 돌기둥에 어깨를 기댐; leaning sideways on a stone pillar | FR | 기대기; 돌기둥; 여름; 남프랑스 한여름 과노출; 南法盛夏过曝; Soleil du Midi | One shoulder rests against a stone pillar with the body turned sideways to it, the weight loose and one hand free. | look |
+| port de tête altier | 고고한 머리 자세; elevated chin poise | FR | 체형; 목선; 우아; 에디토리얼 | A poised, slightly elevated head and neck carriage projecting quiet confidence and classic stature. | look |
+| port de reine | 단정한 직선 자세; regal upright carriage | FR | 체형; 자세; 우아; 전신 | An effortlessly straight spine with open collarbones and calm, grounded shoulder balance. | look |
+| allure nonchalante | 여유로운 파리지앵 태도; unhurried Parisian stance | FR | 체형; 자세; 시크; 여유 | A relaxed, unforced standing posture with weight shifted lightly and hands resting naturally. | look |

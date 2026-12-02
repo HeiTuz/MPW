@@ -151,6 +151,28 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 모노크롬 메이크업 | 원톤 메이크업; 눈 볼 입 한 색조로; 톤온톤 메이크업; monochromatic makeup; monochrome makeup; 눈 볼 입술 한 계열; 한 계열 메이크업; 같은 계열 메이크업; 한 색조 계열 | KR | 완성 룩; 색조; 톤온톤 | One hue repeats on the lids, cheeks and lips in different depths so the three areas belong to the same colour family. | look |
 | 안쪽볼 하이라이트 | 볼 안쪽 하이라이트; 볼터치 안쪽에 하이라이터; 코 옆 볼만 밝게; inner-cheek highlight | KR | 볼; 하이라이트; 안쪽 | A soft patch of light sits on the inner cheek between the side of the nose and the inner edge of the blush. | look |
 | 둥근 립산 | 둥근 큐피드 보우; 입술산 둥글게; rounded cupid's bow | KR | 립; 경계; 윗입술 | The two peaks of the upper lip are drawn as rounded shoulders with a shallow dip between them. | look |
+| 백옥피부 | 백옥 피부; 牛奶肌; translucent porcelain complexion | KR | 피부; 밝음; 맑음; 베이스 | A very pale, translucent porcelain complexion finish with clean, even luminosity. | look |
+| 우유피부 | 우유 피부; 牛奶肌; milky pale finish | KR | 피부; 밝음; 부드러움; 베이스 | A pale, milky-smooth complexion finish with soft diffused glow on the cheeks. | look |
+| 도자기피부 | 도자기 피부; 陶瓷肌; porcelain satin-matte finish | KR | 피부; 매끈; 도자기; 베이스 | An even, smooth porcelain-matte finish with restrained satin highlight along the nose bridge. | look |
+| 속광 피부 | 속광; inner-lit dewy glow | KR | 피부; 광채; 촉촉; 베이스 | A hydrated base finish that emits a subtle inner-lit sheen from the high cheekbones. | look |
+| 벨벳 피부 | 벨벳 피부; 丝绒肌; soft velvet-matte finish | KR | 피부; 매트; 보송; 베이스 | A soft-focus velvet-matte finish with zero oily glare and smooth cheek planes. | look |
+| 유리알 피부 | 유리알 피부; 琉璃肌; translucent glass sheen | KR | 피부; 투명; 광채; 베이스 | A crisp, translucent dewy sheen reflecting studio light cleanly across the cheekbones. | look |
+| 모태 피부 | 모태 피부; 妈生好皮; natural unmasked finish | KR | 피부; 자연; 생얼; 베이스 | An even, calm, barely-there complexion finish that looks naturally unmasked up close. | look |
+| 생크림 피부 | 생크림 피부; 奶油肌; creamy satin base | KR | 피부; 윤기; 보송; 베이스 | A creamy-satin base finish balancing soft matte cheeks with a gentle forehead sheen. | look |
+| 계란형 윤곽 | 계란형 얼굴; 鹅蛋脸; balanced oval contour | KR | 윤곽; 얼굴형; 균형; 바스트 | A balanced oval facial contour with smooth cheekbones and a softly rounded chin. | look |
+| 브이라인 턱선 | V라인 턱선; 瓜子脸; V-tapered jawline | KR | 윤곽; 턱선; 갸름; 바스트 | A clean, narrow V-tapered jawline leading smoothly to a refined chin. | look |
+| 도화안 메이크업 | 도화안; 桃花眼; peach-blossom eye look | KR | 눈매; 메이크업; 촉촉; 매력 | Soft rose-brown lid shading and a gentle outer sweep giving a moist, curved peach-blossom eye contour. | look |
+| 강아지 눈매 | 강아지 눈; 狗狗眼; round gentle eyes | KR | 눈매; 순함; 눈모양; 동안 | Round, softly downturned eyes with clear catchlights and gentle lower-lid fullness. | look |
+| 청순 무쌍 눈매 | 무쌍 눈매; clean monolid eye contour | KR | 눈매; 무쌍; 청순; 자연 | Clean, uncreased monolids with crisp lash lines and an uncluttered, clear gaze. | look |
+| 또렷한 아웃라인 쌍꺼풀 | 아웃라인 쌍꺼풀; deep parallel lid crease | KR | 눈매; 쌍꺼풀; 또렷; 화려 | Defined parallel upper-lid creases giving open, structured eye depth. | look |
+| 물방울 코선 | 물방울코; 水滴鼻; waterdrop nose contour | KR | 코; 코끝; 입체; 세련 | A straight, defined bridge flowing into a neatly sculpted, rounded waterdrop tip. | look |
+| 버선코 쉐딩 | 버선코; 小翘鼻; softly upturned nose contour | KR | 코; 코끝; 세련; 입체 | A gently concave bridge with a subtly lifted tip and clean alar shading. | look |
+| 오뚝한 콧날 | 높은 콧대; 直鼻; high defined nose bridge | KR | 코; 콧대; 입체; 바스트 | A high, crisply defined nasal bridge catching a clean vertical highlight line. | look |
+| 미소 입꼬리 립 | 미소입술; 微笑唇; subtly lifted lip corners | KR | 입술; 입꼬리; 자연; 립 | Naturally full lips with subtly lifted outer corners and soft rose-tint definition. | look |
+| 말린장미 립 | MLBB 로즈 립; muted dried-rose lip | KR | 입술; 립; 차분; 데일리 | A soft matte muted dried-rose lip shade with gently diffused edges. | look |
+| 과즙 블러셔 | 과즙 볼터치; juicy peach-apricot blush | KR | 메이크업; 볼; 상큼; 생기 | Translucent apricot-pink blush swept across the high cheeks for a sunlit, lively flush. | look |
+| 풍성한 여신 웨이브 | 여신 웨이브; 海藻发; voluminous glossy long waves | KR | 헤어; 웨이브; 풍성; 우아 | Thick, glossy long waves falling with airy body behind the shoulders. | look |
+| 잔머리 페이스라인 | 잔머리 컷; 胎毛刘海; wispy hairline framing | KR | 헤어; 잔머리; 자연; 바스트 | Delicate, fine hairline wisps curving lightly along the temples and forehead edge. | look |
 
 ## CN
 
@@ -282,6 +304,49 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 渐层眼影 | 眼影渐层法; 세로 그러데이션 섀도; 속눈썹 쪽부터 옅어지는 섀도; vertical eyeshadow gradient; 세로 그라데이션 섀도; 속눈썹 뿌리에서 위로 옅게 | CN | 아이섀도; 명암 | Shadow is deepest along the upper lash roots and gradually lightens upward across the lid. | look |
 | 眼睑下至 | 下至眼妆; 밑트임 메이크업; 아래 눈꼬리 선 내려 그리기; lowered outer lower-lid contour; 眼瞼下至メイク; 언더라인 낮추기 | CN | 언더; 눈꼬리; 밑트임 | A shadow line diverges slightly below the outer lower lash roots, leaving a lighter wedge between the line and the lashes. | look |
 | 面中提亮 | 눈 밑 삼각 하이라이트; 앞볼 삼각존 하이라이터; 눈 밑에서 앞볼로 삼각형; under-eye triangle highlight; 目の下三角ハイライト | CN | 앞볼; 하이라이트; 삼각 | A soft area of brightness spans the upper inner cheek beneath the eye and tapers to a point lower on the cheek. | look |
+| 牛奶肌 | 우유피부; milky luminous finish | CN | 피부; 베이스; 밝음; 광택 | A pale, creamy-white complexion finish with soft milky luminosity and even tone across the cheeks. | look |
+| 奶油肌 | 생크림피부; creamy satin finish | CN | 피부; 베이스; 보송; 윤기 | A soft, creamy-satin base finish that holds gentle luminosity on the high planes without oily shine. | look |
+| 剥壳鸡蛋肌 | 껍질 깐 달걀피부; smooth luminous boiled-egg sheen | CN | 피부; 베이스; 매끈; 윤기 | An ultra-even, plump complexion finish with a clean boiled-egg sheen along the cheekbones and brow bone. | look |
+| 果冻肌 | 젤리피부; bouncy dewy jelly glow | CN | 피부; 베이스; 촉촉; 탄력 | A plump, hydrated base finish with springy translucency and soft moisture gleam across the mid-cheeks. | look |
+| 豆腐肌 | 두부피부; soft pale tofu finish | CN | 피부; 베이스; 밝음; 부드러움 | A pale, soft-matte complexion finish with a tender, cushiony smoothness and low specular shine. | look |
+| 陶瓷肌 | 도자기피부; porcelain satin-matte finish | CN | 피부; 베이스; 도자기; 매트 | An even, refined porcelain-like satin-matte finish with subtle diffused sheen on the bridge and cheeks. | look |
+| 丝绒肌 | 벨벳피부; velvet matte finish | CN | 피부; 베이스; 매트; 보송 | A soft-focus velvet-matte base finish with zero excess shine and refined powdered smoothness. | look |
+| 琉璃肌 | 유리피부; translucent glass-like clarity | CN | 피부; 베이스; 투명; 광채 | A crystal-clear, translucent complexion finish with clean specular glow along the cheekbones. | look |
+| 妈生好皮 | 모태피부; bare-looking healthy finish | CN | 피부; 베이스; 자연; 생얼 | A barely-there base finish that looks naturally even, calm, and unmasked in close studio light. | look |
+| 水蜜桃肌 | 복숭아피부; soft peachy velvet glow | CN | 피부; 베이스; 복숭아; 혈색 | A soft, warm peach-flushed base finish combining gentle matte softness with subtle cheek rosiness. | look |
+| 鹅蛋脸 | 거위알얼굴; classic oval contour | CN | 윤곽; 얼굴형; 클래식; 균형 | A smoothly balanced oval facial contour with soft temples and a gently rounded jawline. | look |
+| 瓜子脸 | 해바라기씨얼굴; slender V-tapered contour | CN | 윤곽; 얼굴형; V라인; 갸름 | A slender facial contour with a balanced forehead tapering cleanly into a narrow V-shaped chin. | look |
+| 方圆脸 | 부드러운 사각원형; soft squoval contour | CN | 윤곽; 얼굴형; 안정감; 입체 | A grounded square-rounded jawline with soft cheek fullness and clear lower-face presence. | look |
+| 巴掌脸 | 손바닥얼굴; compact small face proportion | CN | 윤곽; 소두; 비율; 바스트 | A notably compact facial proportion framed cleanly by hair and collarbones. | look |
+| 头包脸 | 두상포함얼굴; voluminous crown-framing proportion | CN | 윤곽; 두상; 헤어볼륨; 비율 | Full cranial and side-hair volume framing a compact face so the silhouette reads balanced and dimensional. | look |
+| 骨相美 | 골상미; sculptural bone structure | CN | 윤곽; 골격; 입체; 하이패션 | Crisply defined facial bone architecture with high cheekbones, clear brow ridge, and clean jawline planes. | look |
+| 皮相美 | 피상미; soft plump facial fullness | CN | 윤곽; 볼륨; 부드러움; 화사 | Soft, harmonious cheek fullness and smooth mid-face transitions that catch diffused light evenly. | look |
+| 面部平整度 | 안면 평탄도; smooth even mid-face planes | CN | 윤곽; 중안부; 정돈; 바스트 | Smooth, uninterrupted mid-face planes from temples through cheekbones to jawline with minimal hollow shadows. | look |
+| 杏眼 | 살구눈; clear rounded apricot eyes | CN | 눈매; 눈모양; 맑음; 또렷 | Large, clear, evenly rounded apricot-shaped eyes with a level axis and crisp upper-lid contour. | look |
+| 桃花眼 | 도화안; curved peach-blossom eyes | CN | 눈매; 눈모양; 매력; 촉촉 | Long, gently curved eyes with a soft upward outer sweep, hydrated catchlight, and subtle lower-lid fullness. | look |
+| 狗狗眼 | 강아지눈; round gentle puppy eyes | CN | 눈매; 눈모양; 순함; 동안 | Large, round, slightly downturned eyes with open irises and soft, approachable lid curves. | look |
+| 丹凤眼 | 봉황눈; elongated upturned phoenix eyes | CN | 눈매; 눈모양; 고전; 시크 | Elongated, finely tapered eyes with a clean upward slant at the outer corners and sleek upper lids. | look |
+| 三白眼 | 삼백안; cool visible lower-sclera eyes | CN | 눈매; 시선; 시크; 퇴폐 | Eyes where a thin sliver of white shows beneath the iris, giving a cool, unguarded editorial edge. | look |
+| 妈生卧蚕 | 자연 애교살; natural lower-lid fullness | CN | 눈밑; 애교살; 자연; 동안 | A soft, natural lower-lid cushion catching gentle light directly beneath the lower lash line. | look |
+| 新月眉 | 초승달 눈썹; crescent-arched brows | CN | 눈썹; 부드러움; 아치; 우아 | Smoothly curved crescent-shaped brows following the natural brow bone cleanly. | look |
+| 英气眉 | 영기미; straight structured bold brows | CN | 눈썹; 직선; 또렷; 시크 | Full, straight, slightly angled brows with crisp tail definition that sharpen the gaze. | look |
+| 野生毛流感 | 야생모류감; feathered natural brow strands | CN | 눈썹; 결; 자연; 에디토리얼 | Individual brow hairs brushed upward into crisp, airy, unplucked directional strands. | look |
+| 水滴鼻 | 물방울코; sculpted waterdrop nose tip | CN | 코; 코끝; 입체; 세련 | A defined nasal bridge tapering smoothly into a neatly rounded, sculpted waterdrop tip. | look |
+| 小翘鼻 | 버선코; softly upturned refined nose | CN | 코; 코끝; 세련; 입체 | A smooth nasal bridge with a delicate, slightly upturned tip and compact alar wings. | look |
+| 直鼻 | 일자 직선코; straight architectural nose | CN | 코; 콧대; 시크; 입체 | A clean, straight nasal dorsum descending evenly from bridge to tip with architectural clarity. | look |
+| 驼峰鼻 | 매부리코; subtle dorsal-bump nose | CN | 코; 콧등; 개성; 에디토리얼 | A defined nasal bridge with a subtle, distinctive dorsal bump adding sculptural character. | look |
+| 海鸥线 | 갈매기선; crisp gull-wing nostril contour | CN | 코; 코끝; 콧볼; 디테일 | A finely sculpted gull-wing contour curving cleanly across the nasal tip and alar rims. | look |
+| 妈生鼻 | 자연 오뚝코; natural proportioned nose | CN | 코; 자연; 균형; 바스트 | A naturally proportioned, softly defined nose bridge and tip that harmonize cleanly with the mid-face. | look |
+| 微笑唇 | 미소입술; subtly upturned resting lips | CN | 입술; 입꼬리; 부드러움; 매력 | Lips whose resting outer corners tilt subtly upward with a defined Cupid’s bow. | look |
+| 花瓣唇 | 꽃잎입술; petal-contoured soft lips | CN | 입술; 입술산; 청순; 립 | Softly contoured lips with a delicate petal-shaped upper border and blurred rose tint. | look |
+| M唇 | M자 입술; sculpted M-shaped upper lip | CN | 입술; 입술산; 또렷; 세련 | A crisply sculpted M-shaped upper lip border with a defined central lip tubercle. | look |
+| 樱桃小口 | 앵두입술; compact rosy lips | CN | 입술; 아담; 고전; 립 | Compact, softly full lips with a clear natural rose tone and neat mouth width. | look |
+| 酒窝梨涡 | 보조개; subtle cheek dimples | CN | 표식; 볼; 매력; 자연 | Small, natural cheek or corner-of-mouth dimples catching soft side light. | look |
+| 精灵耳 | 요정귀; slightly prominent sculpted ears | CN | 귀; 윤곽; 개성; 바스트 | Slightly outward-set, neatly sculpted ears peeking cleanly beside tucked-back hair. | look |
+| 贴面耳 | 밀착귀; flat-set neat ears | CN | 귀; 윤곽; 단정; 바스트 | Flat-set, proportioned ears lying close to the side of the head. | look |
+| 海藻发 | 미역머리; voluminous glossy long waves | CN | 헤어; 웨이브; 풍성; 윤기 | Abundant, glossy long dark waves cascading with thick, fluid volume past the shoulders. | look |
+| 直角发际线 | 직각헤어라인; crisp squared hairline | CN | 헤어라인; 이마; 세련; 바스트 | A clean, softly squared hairline framing the forehead with even temple corners. | look |
+| 胎毛刘海 | 잔머리 뱅; wispy baby-hair fringe | CN | 헤어; 잔머리; 자연; 바스트 | Fine, airy wisps along the hairline softening the forehead contour without hiding the brows. | look |
 
 ## JP
 
@@ -409,6 +474,28 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 黒目上下まつげ | 위아래 중앙 속눈썹 강조; 눈동자 위아래 마스카라; 黒目の上下のまつげ; upper and lower center lash emphasis | JP | 속눈썹; 위아래; 중앙 강조 | The lashes directly above and below the iris stand out in length against the shorter hairs to either side. | look |
 | 縦長チーク | 볼터치 세로 타원; 세로 치크; 볼터치 위아래로 길게; vertical oval blush; 세로 블러셔; 볼터치 세로로 | JP | 볼; 세로; 모양 | Each cheek has an upright oval of blush with a visibly longer vertical axis and softly rounded ends. | look |
 | 眉マスカラ | 틴티드 브로우 젤; 컬러 브로우 마스카라; 눈썹모만 색 입히기; tinted brow gel; 브로우 마스카라 | JP | 눈썹; 눈썹모; 발색 | Brow hairs carry an even tint from root to tip, with the skin between them showing through. | look |
+| ちゅるん肌 | 탱글 촉촉 피부; bouncy dewy translucent finish | JP | 피부; 촉촉; 투명; 베이스 | A plump, translucent dewy complexion finish with crisp moisture sheen on the high cheeks. | look |
+| ツヤ肌 | 윤광 피부; luminous glossy skin finish | JP | 피부; 윤광; 광채; 베이스 | A luminous, light-reflecting complexion finish with clean specular glow on cheekbones and bridge. | look |
+| 陶器肌 | 도자기 피부; 陶瓷肌; refined porcelain matte finish | JP | 피부; 도자기; 매트; 베이스 | An even, finely smooth porcelain semi-matte complexion finish with understated luster. | look |
+| マシュマロ肌 | 마시멜로 보송 피부; soft marshmallow matte finish | JP | 피부; 보송; 매트; 부드러움 | A cushiony, soft-matte complexion finish with airy powdered smoothness and zero glare. | look |
+| 白玉肌 | 백옥 피부; 牛奶肌; luminous pale white-jade finish | JP | 피부; 밝음; 맑음; 베이스 | A pale, translucent white-jade complexion finish with calm, even brightness. | look |
+| 素肌感ベース | 모태 피부 베이스; 妈生好皮; bare-skin base | JP | 피부; 자연; 생얼; 베이스 | A sheer, barely-there base finish that keeps natural cheek tone and subtle sheen visible. | look |
+| 水光ツヤ肌 | 물광 윤기 피부; hydrated water-gloss finish | JP | 피부; 물광; 촉촉; 베이스 | A freshly hydrated glossy complexion finish reflecting soft studio light along the brow and cheeks. | look |
+| 中顔面短縮メイク | 중안부 단축 메이크업; compact midface makeup balance | JP | 메이크업; 중안부; 비율; 밸런스 | Lower-lid emphasis and high cheek blush placed to visually shorten and balance the midface. | look |
+| 人中短縮メイク | 인중 단축 메이크업; compact philtrum lip balance | JP | 메이크업; 인중; 입술; 비율 | Subtle Cupid’s-bow highlight and soft over-lined upper lip border visually tightening the philtrum. | look |
+| うぶ毛バング | 잔머리 뱅; 胎毛刘海; wispy baby-hair fringe | JP | 헤어; 잔머리; 자연; 바스트 | Fine, feathery baby-hair wisps swept lightly along the forehead edge and temples. | look |
+| アーモンドアイ | 아몬드 눈매; 杏眼; balanced almond eye contour | JP | 눈매; 눈모양; 또렷; 균형 | Cleanly proportioned almond-shaped eyes with balanced horizontal length and crisp lid line. | look |
+| たれ目メイク | 순한 처진 눈매; 狗狗眼; soft downturned eye look | JP | 눈매; 순함; 부드러움; 메이크업 | Soft brown outer-corner shading tilted gently downward for an open, approachable gaze. | look |
+| つり目ライン | 도도한 올라간 눈매; 狐狸眼; crisp upturned eye line | JP | 눈매; 시크; 날카로움; 메이크업 | A fine, subtly lifted outer eyeliner flick accentuating tapered, poised eye corners. | look |
+| ぷっくり涙袋 | 도톰한 애교살; 卧蚕; plump under-eye highlight | JP | 눈밑; 애교살; 동안; 메이크업 | A softly highlighted, rounded under-eye band adding bright dimension beneath the lower lashes. | look |
+| うさぎ舌リップ | 토끼혀 립; sheer glossy baby-pink lip | JP | 입술; 립; 글로시; 청순 | A sheer, translucent cool-pink glossy lip with juicy glass-like shine. | look |
+| 粘膜リップ | 점막 립; MLBB natural-tone glossy lip | JP | 입술; 립; 자연; 데일리 | A sheer, natural muted-rose lip finish matching bare inner-lip color with subtle moisture. | look |
+| 艶髪ロング | 윤기 흐르는 긴머리; 海藻发; glossy long dark hair | JP | 헤어; 긴머리; 윤기; 청초 | Long, healthy dark hair with a clean mirror-like sheen running smoothly down the lengths. | look |
+| 黒髪ストレート艶 | 윤기 흑발 직모; sleek glossy black straight hair | JP | 헤어; 흑발; 직모; 청초 | Sleek, straight jet-black hair with crisp luster and cleanly aligned ends. | look |
+| 求心顔 | 구심안; close-set refined facial balance | JP | 윤곽; 눈간격; 지적; 시크 | Slightly close-set eye and brow alignment concentrating focus at the center of the face. | look |
+| 遠心顔 | 원심안; wide-set airy facial balance | JP | 윤곽; 눈간격; 청순; 동안 | Slightly wide-set eyes creating an open, airy mid-face balance and calm softness. | look |
+| 面長バランス | 긴 얼굴 비례; elongated mature facial proportion | JP | 윤곽; 비율; 성숙; 시크 | An elongated vertical facial proportion giving a poised, mature editorial silhouette. | look |
+| 童顔バランス | 동안 비례; compact youthful facial proportion | JP | 윤곽; 비율; 동안; 아동·학생 | A compact, rounded facial proportion with shorter mid-face and soft cheek fullness. | look |
 
 ## US
 
@@ -550,6 +637,13 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | Latte Makeup | 라테 메이크업; 라떼 메이크업; 커피 브라운 메이크업; latte look | US | 완성 룩; 브론즈; 브라운 | Coffee-brown shading warms the lids, bronzer adds warmth to the cheeks and a milky cocoa tint finishes the lips. | look |
 | Pore-Blur Primer | 모공 블러 프라이머; 모공 프라이머; 코 옆 모공 블러; 모공만 흐리게; pore-blurring primer | US | 베이스; 모공; 질감 | Pore openings catch less shadow in the primed area while surrounding skin stays unretouched. | look |
 | Tapered Brow Tail | 테이퍼드 브로우 테일; 눈썹꼬리 가늘게; 눈썹 끝 뾰족하게; 끝만 가늘게; tapered brow tail; brow tail taper | US | 눈썹; 꼬리; 폭 | The tail narrows smoothly to a fine point at its existing endpoint. | look |
+| chiseled cheekbones | sculpted zygomatic planes; 입체 광대 | US | 윤곽; 광대; 하이패션; 바스트 | High, sharply defined cheekbones casting clean planar shadows across the mid-cheeks. | look |
+| siren-eye contour | elongated siren eyes; 사이렌 아이 | US | 눈매; 시크; 아이라인; 에디토리얼 | Elongated inner and outer eye corners subtly shaded into a sleek, horizontal feline line. | look |
+| clean-girl glazed finish | glazed dewy skin; 클린걸 글레이즈 | US | 피부; 광채; 미니멀; 베이스 | A minimal, hydrated glazed complexion finish paired with brushed brows and bare lip sheen. | look |
+| feathered editorial brows | brushed-up natural brows; 결 살린 눈썹 | US | 눈썹; 결; 자연; 에디토리얼 | Full natural eyebrows brushed upward into airy, distinct individual strands. | look |
+| sun-kissed freckle bridge | natural nose-bridge freckles; 콧등 주근깨 | US | 피부; 주근깨; 자연; 바스트 | A light, natural scatter of warm freckles crossing the nose bridge and upper cheeks. | look |
+| editorial bone structure | high-fashion bone structure; 에디토리얼 골격 | US | 윤곽; 골격; 하이패션; 바스트 | Distinctive, sculptural facial bone geometry with crisp jawline, brow ridge, and cheekbone planes. | look |
+| feline upturned outer corners | upturned fox-eye corners; 올라간 눈꼬리 | US | 눈매; 고양이상; 시크; 바스트 | Naturally upturned outer eye corners lending a crisp, self-possessed gaze. | look |
 
 ## FR
 
@@ -622,3 +716,6 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | Brushing naturel | 브러싱 나튀렐; 자연스러운 블로우; 부드러운 드라이; soft blow-dry | FR | 드라이; 볼륨; 자연스러움; 단정 | Hair blow-dried smooth with a little inward bend at the ends and a soft, light volume at the roots. | look |
 | Base légère au fini satiné | 가벼운 새틴 베이스; 새틴 피니시 베이스; light satin base | FR | 클래식; 메이크업; 차가운; 은은; 파리 소프트 그레이; 巴黎午后柔灰漫射; Lumière grise de Paris; Kodak Tri-X; 트라이엑스; 柯达Tri-X; 黑白人文 | A sheer, low-coverage base with a satin finish and a soft glassy sheen on the cheekbones and forehead, picking up a faint cool cast from the light around it. | look |
 | Cheveux derrière les oreilles | 귀 뒤로 넘긴 머리; 양쪽 귀 뒤로 넘긴 머리; hair tucked behind both ears; mèche derrière l'oreille(양쪽) | FR | 깔끔; 귀; 단발; 얼굴선; 베르메르; 페르메이르; Vermeer; 维米尔; 维米尔窗边光 | Shoulder-length hair is tucked behind both ears so the temples, ears, cheekbones and jaw line stay fully open to the light. | look |
+| teint de porcelaine | 도자기 안색; porcelain complexion finish | FR | 피부; 도자기; 밝음; 클래식 | A luminous, finely even porcelain complexion finish with quiet matte elegance. | look |
+| bonne mine | 건강한 혈색; healthy sunlit cheek glow | FR | 피부; 혈색; 자연; 프렌치 | A subtle, natural warm flush across the cheeks as if returning from fresh outdoor air. | look |
+| sourcils broussailleux | 자연 풍성 눈썹; feathered full French brows | FR | 눈썹; 풍성; 자연; 프렌치 | Unplucked, full natural eyebrows with soft feathery movement and effortless structure. | look |
