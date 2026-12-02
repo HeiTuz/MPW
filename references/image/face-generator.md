@@ -18,15 +18,18 @@
 3. **캐릭터 시트 기준 기본값 (완전 무표정 + 중립 스튜디오 바스트샷)**:
    - 기본값은 `## Expression`을 **완전 무표정(`gaze_micro_mood=steady_calm`, `표정이 담담하다`)**으로 고정해 이후 장면 참조 시 얼굴형·눈매·입매 왜곡을 막는다. 표정 기색 변화가 필요할 때만 `--allow-mood` 또는 `--lock gaze_micro_mood=...`를 쓴다.
    - 사용자가 배경·메이크업·조명을 따로 지정하지 않으면 단색 무지 배경지, 무채색 무광 티셔츠, 3:4 가슴 위 바스트 프레임, 눈높이 표준~중망원 자연 원근, 45° 소프트박스 확산광, 맨얼굴(`쌩얼`)로 고정한다.
-4. **언어·섞어쓰기·압축 규칙**: `## Identity Reference`는 정밀 영어를 뼈대로 삼되, 기본값(`mix: on`)에서 핵심 변별 축에 MPW 사전(`lexicon/*.md`)에 등재된 한·중·일 문화권 시각 앵커(`瓜子脸`, `杏眼`, `水滴鼻`, `奶油肌`, `清冷感`, `백옥피부`, `과즙상`, `儚げ`, `アーモンドアイ` 등)를 곁들여 **인물 배경·국적에 상관없이 한·중·일+영어를 고밀도로 혼용**한다. 순수 영어 `## Identity Reference`가 필요하면 `--no-mix`를 쓴다. 기본 압축(Salience-First)은 중립 기본값(`is_default`) 군더더기를 생략하고 48개 전 축 출력은 `--full-traits`를 켠다. 나머지 층(`## Hair and makeup` ~ `## Finish`)은 [image-brief.md](image-brief.md) §2.1(원어 줄 머리 65%+·본문 50%+·한중일 3종 스크립트)을 따른다.
+4. **언어·섞어쓰기·압축·기본 출력 형식**: `draw_face_spec.mjs`의 기본 출력은 **Seedream 한 문단(`--engine seedream`, `##` 제목·`토큰 — 문장` 라벨·줄바꿈 없음, 4,500자 이하)**이며, GPT Image 13층 형식이 필요할 때만 `--engine gpt-image`를 지정한다. 인물 정체성 서술은 정밀 영어를 뼈대로 삼되, 기본값(`mix: on`)에서 핵심 변별 축에 MPW 사전(`lexicon/*.md`)에 등재된 한·중·일 문화권 시각 앵커(`瓜子脸`, `杏眼`, `水滴鼻`, `奶油肌`, `清冷感`, `백옥피부`, `과즙상`, `儚げ`, `アーモンドアイ` 등)를 곁들여 **인물 배경·국적에 상관없이 한·중·일+영어를 고밀도로 혼용**한다. 순수 영어 정체성 서술이 필요하면 `--no-mix`를 쓴다. 기본 압축(Salience-First)은 중립 기본값(`is_default`) 군더더기를 생략하고 48개 전 축 출력은 `--full-traits`를 켠다. 나머지 배경·조명·카메라·실사 문구는 [image-brief.md](image-brief.md) §2.1과 [engine-levers.md](engine-levers.md) §3·§5를 따른다.
 
 ## 2. 난수 추첨과 부분 재추첨
 
 48개 요소를 머릿속으로 지어내지 않고 반드시 `node scripts/draw_face_spec.mjs`로 추첨한다.
 
 ```sh
-# 전체 랜덤 1명 (캐릭터 시트 무표정 고정 · 요약표 + 완성 프롬프트 동시 출력)
+# 전체 랜덤 1명 (기본 Seedream 한 문단 · 캐릭터 시트 무표정 고정 · 요약표 + 완성 프롬프트 동시 출력)
 node scripts/draw_face_spec.mjs --format both
+
+# GPT Image 13층 섹션 형식이 필요할 때
+node scripts/draw_face_spec.mjs --engine gpt-image --format both
 
 # 범위 잠금(|) + 층화 다양성 배치 3명 (20대 동아시아 여성 · 청순/청초 · 오똑한 콧날 · 큰 눈 · 도톰한 입술)
 node scripts/draw_face_spec.mjs --lock "gender=female,ethnicity=east_asian,age_band=early_20s|late_20s,facial_vibe=clear_airy|guileless_fresh,nose_bridge_height=high_defined_bridge,eye_size=large_open,lip_fullness=full_plush" --count 3 --format both
@@ -51,7 +54,7 @@ node scripts/draw_face_spec.mjs --list-options nationality
 
 1. `draw_face_spec.mjs --format prompt`가 생성한 프롬프트를 기본 뼈대로 삼고, 사용자가 요청한 추가 연출(특정 메이크업·조명·야외 배경 등)이 있을 때만 해당 층을 [image-brief.md](image-brief.md) §4·§7과 `find_tokens.mjs --layers hair-makeup`으로 보강한다.
 2. 타고난 얼굴형·피부색·나이는 반드시 `## Identity Reference` 안에만 둔다. `## Identity Reference` 안에 피부 모공·질감 금지 표현을 중복해 쓰지 않고, 사진적 모공 디테일은 `## Finish`의 `극사실` 줄에 맡긴다.
-3. 출력 전 `node scripts/check_prompt.mjs`로 검사해 에러·경고가 없는지 확인한다.
+3. 출력 전 `node scripts/check_prompt.mjs --engine seedream`(또는 `--engine gpt-image`)로 검사해 에러·경고가 없는지 확인한다.
 4. **납품 형식**: 사용자가 `프롬프트만`을 지정하지 않은 한, 코드블록 위에 **48개 스펙 요약(시드·변별 축 수·표정 고정 여부·축 키 포함)**을 짧게 보여 주고 아래에 복사 가능한 완성 프롬프트 코드블록을 낸다.
 
 ## 4. 후속 활용
