@@ -238,6 +238,7 @@ for (let i = 0; i < 100; i += 1) {
   assert.ok(/\p{Script=Hangul}/u.test(seedreamPrompt), `default seedream-${i}: missing Hangul`);
   assert.ok(/\p{Script=Han}/u.test(seedreamPrompt), `default seedream-${i}: missing Han`);
   assert.ok(/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(seedreamPrompt), `default seedream-${i}: missing Kana`);
+  assert.doesNotMatch(seedreamPrompt, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,/i, `default seedream-${i}: grammar hygiene failed`);
 
   const fullPrompt = formatPrompt(spec, { fullTraits: false, mix: true, engine: 'gpt-image' });
   const idRef = extractIdentityRef(fullPrompt);
@@ -260,6 +261,20 @@ for (let i = 0; i < 50; i += 1) {
   const spec = drawFaceSpec({ seed: `noun-full-${i}`, mode: 'realistic' });
   const idRef = extractIdentityRef(formatPrompt(spec, { fullTraits: true, engine: 'gpt-image' }));
   assertZeroDupNouns(idRef, `full-${i}`);
+  const fullSeedream = formatPrompt(spec, { fullTraits: true, engine: 'seedream' });
+  assert.doesNotMatch(fullSeedream, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,/i, `full seedream-${i}: grammar hygiene failed`);
+}
+
+// 7b. Every mix token in face-traits.json must exist in references/image/lexicon/*.md or fixed-lines.md.
+const lexDir = path.resolve(here, '../references/image/lexicon');
+const allLex = [
+  ...fs.readdirSync(lexDir).filter((f) => f.endsWith('.md')).map((f) => fs.readFileSync(path.join(lexDir, f), 'utf8')),
+  fs.readFileSync(path.resolve(here, '../references/image/fixed-lines.md'), 'utf8'),
+].join('\n');
+for (const axis of catalog.axes) {
+  for (const opt of axis.options) {
+    if (opt.mix) assert.ok(allLex.includes(opt.mix), `face-traits.json ${axis.id}.${opt.id} mix token "${opt.mix}" missing from lexicon/fixed-lines.md`);
+  }
 }
 
 // 8. Real check_prompt.mjs Covering Gate (report.ok === true, errors === [], warnings === [])
@@ -357,6 +372,15 @@ assert.equal(defaultCliReport.ok, true);
 assert.deepEqual(defaultCliReport.errors, []);
 assert.deepEqual(defaultCliReport.warnings, []);
 
+const noMixSeedreamOut = execFileSync(process.execPath, [
+  DRAW_SCRIPT, '--seed', 'cli-smoke', '--no-mix', '--format', 'prompt',
+], { encoding: 'utf8' }).trim();
+assert.doesNotMatch(noMixSeedreamOut, /^## |\r?\n/mu, 'CLI --no-mix seedream must be single paragraph');
+const noMixSeedreamReport = checkText(noMixSeedreamOut, { engine: 'seedream' });
+assert.equal(noMixSeedreamReport.ok, true);
+assert.deepEqual(noMixSeedreamReport.errors, []);
+assert.deepEqual(noMixSeedreamReport.warnings, []);
+
 const noMixOut = execFileSync(process.execPath, [
   DRAW_SCRIPT, '--seed', 'cli-smoke', '--engine', 'gpt-image', '--no-mix', '--format', 'prompt',
 ], { encoding: 'utf8' });
@@ -381,8 +405,9 @@ try {
   fs.rmSync(tmpFile, { force: true });
 }
 
+const pkg = JSON.parse(fs.readFileSync(path.resolve(here, '../package.json'), 'utf8'));
 console.log(
-  `draw_face_spec v4.8.0: OK (48 axes / 9 groups / 48 nationalities / 10 skin tones, `
+  `draw_face_spec v${pkg.version}: OK (48 axes / 9 groups / 48 nationalities / 10 skin tones, `
   + `0/5000 realistic contradictions, 200/200 salience>=8, avg Hamming ${avgHamming.toFixed(2)}, `
   + `avg IdentityRef ${avgDefaultIdBytes.toFixed(0)}B / ${avgMixTokens.toFixed(1)} mix tokens, 0 dup nouns, ${checkedPrompts} prompts 0-err/0-warn)`,
 );

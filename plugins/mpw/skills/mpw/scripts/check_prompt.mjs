@@ -1438,6 +1438,9 @@ function inspectDropped(result, instruction, sourceText) {
 
 // engine-levers.md §5: the cells that say "do not write this" for one engine. Text matching only.
 const LAYER_ENGINES = new Set(["seedream", "nano-banana", "soul", "midjourney"]);
+const ENG_SEEDREAM_HEADING_RE = /(?:^|\s)#{2,3}[ \t]+\S/u;
+const ENG_SEEDREAM_LEGACY_ID_RE = /\b(?:Primary rule\s*\(\s*when an image is attached\s*\)|Fallback\s*\(\s*only if no image is attached\s*\))\s*:/iu;
+const ENG_SEEDREAM_ID_CLAUSE_RE = /Keep the attached reference person's own face\b|Use Image \d+ only for\b|保留所附参考人物原本的脸型/giu;
 const ENG_WORD_HEAD_RE = /^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*){0,2}$/u;
 const ENG_FLAGS_RE = /(?<![\p{L}\p{N}_-])--(?:ar|no|oref|ow|sref|style|raw|stylize|q|v)(?![\p{L}\p{N}_-])|\bAR\s+\d{1,2}:\d{1,2}\b/giu;
 const ENG_MJ_NO_RE = /--no\s[^\n]*?(?=\s--[a-z]|$)/gimu;
@@ -1450,8 +1453,12 @@ function inspectEngine(result, instruction, sections) {
   const hint = "engine-levers.md §4 flattens a GPT Image layer prompt into this engine's form.";
   const headed = sections.filter((section) => section.name);
   if (engine === "seedream") {
-    if (headed.length >= 1) {
-      emit(result, CODE_REGISTRY.engineLayers, `${headed.length} heading(s) (## …) in a seedream prompt; Seedream must be a single paragraph.`, { hint: "Remove all ## headings and 토큰 — labels and join sentences into one paragraph with spaces (engine-levers.md §3)." });
+    if (headed.length >= 1 || ENG_SEEDREAM_HEADING_RE.test(instruction)) {
+      emit(result, CODE_REGISTRY.engineLayers, "Markdown heading (## / ###) found in a seedream prompt; Seedream must be a single paragraph.", { hint: "Remove all ##/### headings and 토큰 — labels and join sentences into one paragraph with spaces (engine-levers.md §3)." });
+    } else if (ENG_SEEDREAM_LEGACY_ID_RE.test(instruction)) {
+      emit(result, CODE_REGISTRY.engineLayers, "Legacy Primary rule/Fallback identity block in a seedream prompt; replace with the compressed 1-sentence identity clause once right after the medium sentence (engine-levers.md §5).", { hint: "Use: Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it." });
+    } else if ((instruction.match(ENG_SEEDREAM_ID_CLAUSE_RE) ?? []).length >= 2) {
+      emit(result, CODE_REGISTRY.engineLayers, "Reference identity sentence appears multiple times in a seedream prompt; place it once right after the medium sentence (engine-levers.md §5).", { hint: "Keep only one reference identity sentence immediately after the medium sentence." });
     } else {
       const workLines = sections.flatMap((section) => section.lines).filter((line) => {
         const match = LAYER_LINE.exec(line);

@@ -34,4 +34,17 @@ assert.doesNotMatch(textFor('references/image/surface-contracts.md#1'), /seedrea
 
 const evidence = textFor('references/image/surface-evidence.md#7');
 assert.match(evidence, /Seedream 5\.5 예시·직접 API.*BytePlus 글로벌 가이드.*Volcengine 중국 Ark 가이드.*Lark 프롬프트 가이드.*실제 생성 결과는 미확인/);
+assert.match(evidence, /KIE Seedream 5\.5 프롬프트 한도\(5~5,000자\) 및 Seedream 작성 상한 4,500자/);
+
+const seedream55 = textFor('references/image/seedream-5-5.md');
+assert.match(seedream55, /한 문단\(4,500자 이하\)/);
+assert.doesNotMatch(seedream55, /자연어 섹션형/);
+
+const seedream5Pro = textFor('references/image/seedream-5-pro.md');
+assert.match(seedream5Pro, /4,500자 이하/);
+assert.match(seedream5Pro, /Keep the attached reference person's own face, skin tone, age and body build/);
+assert.doesNotMatch(seedream5Pro, /Primary rule|Fallback \(only if|자연어 섹션/);
+
+const productionMix = textFor('references/image/production.md#검증기 코드');
+assert.match(productionMix, /65% 미만.*50% 미만.*3종 미만.*10개 미만/);
 console.log('Seedream 5.5 guidance: explicit dispatch, original-only editing, model IDs, RGBA, layer and OCR boundaries pass; live generation NOT RUN');

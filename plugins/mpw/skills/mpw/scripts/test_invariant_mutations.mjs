@@ -129,6 +129,48 @@ const mutations = [
     expectOk: true,
     expectCode: "coherence/optics-contract",
   },
+  {
+    id: "seedream-over-4500-chars",
+    text: "a".repeat(4501),
+    opts: { engine: "seedream" },
+    expectOk: false,
+    expectCode: "length/engine",
+  },
+  {
+    id: "seedream-section-heading",
+    text: "A studio portrait.\n\n## Scene\nSeamless gray paper.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "coherence/engine-layers",
+  },
+  {
+    id: "seedream-inline-heading",
+    text: "A studio portrait. ## Scene Seamless gray paper.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "coherence/engine-layers",
+  },
+  {
+    id: "seedream-line-break",
+    text: "A studio portrait.\nSeamless gray paper.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "coherence/engine-layers",
+  },
+  {
+    id: "seedream-legacy-primary-rule",
+    text: "A studio portrait. Primary rule (when an image is attached): lock her exact face.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "coherence/engine-layers",
+  },
+  {
+    id: "seedream-dup-identity-clause",
+    text: "A studio portrait. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "coherence/engine-layers",
+  },
 ];
 
 for (const m of mutations) {

@@ -2591,5 +2591,61 @@
         "coherence/optics-contract"
       ]
     }
+  },
+  {
+    "case": "seedream 4501 codepoint limit rejected",
+    "input": "fail/length-seedream-4501.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "length/engine"
+      ]
+    }
+  },
+  {
+    "case": "seedream inline heading warns",
+    "input": "pass/engine-seedream-inline-heading.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "seedream legacy Primary rule warns",
+    "input": "pass/engine-seedream-legacy-identity.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "seedream duplicated identity sentence warns",
+    "input": "pass/engine-seedream-dup-identity.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-layers"
+      ]
+    }
   }
 ]
