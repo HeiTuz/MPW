@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// 46-trait bust-shot face specification drawer & MPW prompt builder (v2: causal DAG,
-// stratified batch sampling, salience budget, salience-first zero-duplicate-noun prompt).
+// 48-trait bust-shot face specification drawer & MPW prompt builder (v2: causal DAG,
+// stratified batch sampling, salience budget, neutral character-sheet default,
+// salience-first zero-duplicate-noun prompt).
 // Usage:
-//   node scripts/draw_face_spec.mjs [--count N] [--seed STR] [--lock k=v,k2=v2]
+//   node scripts/draw_face_spec.mjs [--count N] [--seed STR] [--lock k=v|v2,k2=v3]
 //     [--from-spec FILE|- --reroll axis_or_group,...] [--mode realistic|diverse]
-//     [--salience K] [--full-traits] [--format json|summary|prompt|both]
+//     [--salience K] [--allow-mood] [--full-traits] [--format json|summary|prompt|both]
 //     [--list-axes] [--list-options AXIS]
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -69,6 +70,11 @@ export function validateTraitSchema(catalog) {
   for (let i = 0; i < catalog.axes.length; i += 1) {
     const axis = catalog.axes[i];
     for (const opt of axis.options) {
+      if (opt.require) {
+        for (const [depAxis, vals] of Object.entries(opt.require)) {
+          checkRef(`${axis.id}.${opt.id}`, i, depAxis, vals, 'require');
+        }
+      }
       if (opt.exclude) {
         for (const [depAxis, vals] of Object.entries(opt.exclude)) {
           checkRef(`${axis.id}.${opt.id}`, i, depAxis, vals, 'exclude');
@@ -128,6 +134,12 @@ function buildStratifiedSchedule(options, count, rand) {
 }
 
 function isExcluded(option, chosen) {
+  if (option.require) {
+    for (const [depAxis, allowedValues] of Object.entries(option.require)) {
+      const current = chosen[depAxis];
+      if (current && !allowedValues.includes(current)) return true;
+    }
+  }
   if (option.exclude) {
     for (const [depAxis, blockedValues] of Object.entries(option.exclude)) {
       const current = chosen[depAxis];
@@ -184,6 +196,23 @@ function resolveOption(axis, rawValue) {
   throw new Error(`unknown option "${rawValue}" for axis "${axis.id}" (valid: ${axis.options.map((o) => o.id).join(', ')})`);
 }
 
+function resolveLockOptions(axis, rawValue) {
+  const parts = Array.isArray(rawValue)
+    ? rawValue.map((v) => String(v).trim()).filter(Boolean)
+    : String(rawValue).split('|').map((v) => v.trim()).filter(Boolean);
+  if (!parts.length) throw new Error(`empty lock value for axis "${axis.id}"`);
+  const seen = new Set();
+  const resolved = [];
+  for (const part of parts) {
+    const opt = resolveOption(axis, part);
+    if (!seen.has(opt.id)) {
+      seen.add(opt.id);
+      resolved.push(opt);
+    }
+  }
+  return resolved;
+}
+
 function buildTraitRecord(axis, picked, isLocked) {
   return {
     id: picked.id,
@@ -193,6 +222,7 @@ function buildTraitRecord(axis, picked, isLocked) {
     axis_ko: axis.ko,
     is_default: Boolean(picked.is_default),
     salient_pool: Boolean(axis.salient_pool),
+    ...(picked.multi_ethnic ? { multi_ethnic: true } : {}),
     ...(picked.expr_ko ? { expr_ko: picked.expr_ko } : {}),
     ...(picked.expr_head ? { expr_head: picked.expr_head } : {}),
     locked: isLocked,
@@ -251,6 +281,7 @@ function drawSingle(catalog, {
   mode = 'realistic',
   avoid = {},
   salience = DEFAULT_SALIENCE,
+  allowMood = false,
   preferred = {},
   preferUnused = {},
 }) {
@@ -264,12 +295,44 @@ function drawSingle(catalog, {
   const traits = {};
   const lockedKeys = new Set(Object.keys(lock));
 
+  // Reverse lock propagation: if nationality is locked without locking ethnicity,
+  // restrict ethnicity to the union of required ethnicities for the locked nationality option(s).
+  let implicitEthnicityAllow = null;
+  if (lockedKeys.has('nationality') && !lockedKeys.has('ethnicity') && axisMap.has('nationality')) {
+    const lockedNats = resolveLockOptions(axisMap.get('nationality'), lock.nationality);
+    const allowedEth = new Set();
+    for (const nat of lockedNats) {
+      for (const eth of nat.require?.ethnicity || []) allowedEth.add(eth);
+    }
+    if (allowedEth.size > 0) implicitEthnicityAllow = allowedEth;
+  }
+
   for (const axis of catalog.axes) {
     let picked;
     if (lockedKeys.has(axis.id)) {
-      picked = resolveOption(axis, lock[axis.id]);
+      const allowedOpts = resolveLockOptions(axis, lock[axis.id]);
+      if (allowedOpts.length === 1) {
+        picked = allowedOpts[0];
+      } else {
+        let eligible = allowedOpts.filter((opt) => !isExcluded(opt, chosenIds));
+        if (!eligible.length) eligible = allowedOpts;
+        const prefId = preferred[axis.id];
+        const prefOpt = prefId ? eligible.find((opt) => opt.id === prefId) : null;
+        if (prefOpt) {
+          picked = prefOpt;
+        } else {
+          const weights = eligible.map((opt) => computeWeight(opt, chosenIds, mode));
+          picked = pickWeighted(eligible, weights, rand);
+        }
+      }
+    } else if (axis.id === 'gaze_micro_mood' && !allowMood) {
+      picked = axis.options.find((opt) => opt.id === 'steady_calm') || axis.options.find((opt) => opt.is_default) || axis.options[0];
     } else {
       let eligible = axis.options.filter((opt) => !isExcluded(opt, chosenIds));
+      if (axis.id === 'ethnicity' && implicitEthnicityAllow) {
+        const narrowed = eligible.filter((opt) => implicitEthnicityAllow.has(opt.id));
+        if (narrowed.length) eligible = narrowed;
+      }
       if (!eligible.length) {
         throw new Error(`no eligible options for axis "${axis.id}" under current constraints`);
       }
@@ -301,6 +364,7 @@ function drawSingle(catalog, {
     version: catalog.version,
     seed: String(seed),
     mode,
+    allow_mood: Boolean(allowMood),
     axis_count: catalog.axes.length,
     salience_target: salience,
     salient_count: salientAxes.length,
@@ -316,6 +380,7 @@ export function drawFaceSpec({
   lock = {},
   mode = 'realistic',
   salience = DEFAULT_SALIENCE,
+  allowMood = false,
   catalog = loadFaceTraits(),
 } = {}) {
   if (!Number.isSafeInteger(count) || count < 1) throw new RangeError('count must be a positive integer');
@@ -330,27 +395,36 @@ export function drawFaceSpec({
     if (!axisMap.has(key)) throw new Error(`unknown axis "${key}"`);
   }
 
-  // Stratified (Latin Hypercube-style) batch schedules across unlocked parent axes.
+  // Stratified (Latin Hypercube-style) batch schedules across unlocked parent axes
+  // and multi-value allowlist locks (e.g. age_band=early_20s|late_20s).
   const schedules = {};
   if (count > 1) {
     const batchRand = createPrng(`${baseSeed}::stratify`);
     for (const axisId of STRATIFY_AXES) {
-      if (Object.hasOwn(lock, axisId)) continue;
       const axis = axisMap.get(axisId);
-      if (axis) schedules[axisId] = buildStratifiedSchedule(axis.options, count, batchRand);
+      if (!axis) continue;
+      if (Object.hasOwn(lock, axisId)) {
+        const allowed = resolveLockOptions(axis, lock[axisId]);
+        if (allowed.length > 1) {
+          schedules[axisId] = buildStratifiedSchedule(allowed, count, batchRand);
+        }
+        continue;
+      }
+      schedules[axisId] = buildStratifiedSchedule(axis.options, count, batchRand);
     }
   }
 
   const specs = [];
   const seen = new Set();
   const usedHair = new Set();
+  const usedNationality = new Set();
 
   for (let i = 0; i < count; i += 1) {
     const preferred = {};
     for (const [axisId, sched] of Object.entries(schedules)) {
       preferred[axisId] = sched[i];
     }
-    const preferUnused = count > 1 ? { hair_style_bust: usedHair } : {};
+    const preferUnused = count > 1 ? { hair_style_bust: usedHair, nationality: usedNationality } : {};
 
     let attempt = 0;
     let spec;
@@ -361,6 +435,7 @@ export function drawFaceSpec({
         lock,
         mode,
         salience,
+        allowMood,
         preferred,
         preferUnused,
       });
@@ -374,6 +449,9 @@ export function drawFaceSpec({
     if (spec?.traits?.hair_style_bust?.id) {
       usedHair.add(spec.traits.hair_style_bust.id);
     }
+    if (spec?.traits?.nationality?.id) {
+      usedNationality.add(spec.traits.nationality.id);
+    }
     specs.push(spec);
   }
   return count === 1 ? specs[0] : specs;
@@ -383,6 +461,7 @@ export function rerollFaceSpec(priorSpec, rerollTargets, {
   seed,
   mode,
   salience,
+  allowMood,
   catalog = loadFaceTraits(),
 } = {}) {
   if (!priorSpec || !priorSpec.traits) throw new TypeError('priorSpec must contain traits');
@@ -419,7 +498,17 @@ export function rerollFaceSpec(priorSpec, rerollTargets, {
     : `${priorSpec.seed || 'reroll'}~${randomBytes(3).toString('hex')}`;
   const resolvedMode = mode || priorSpec.mode || 'realistic';
   const resolvedSalience = salience !== undefined ? salience : (priorSpec.salience_target ?? DEFAULT_SALIENCE);
-  const next = drawSingle(catalog, { seed: nextSeed, lock, mode: resolvedMode, avoid, salience: resolvedSalience });
+  const resolvedAllowMood = allowMood !== undefined
+    ? Boolean(allowMood)
+    : (toReroll.has('gaze_micro_mood') ? true : Boolean(priorSpec.allow_mood));
+  const next = drawSingle(catalog, {
+    seed: nextSeed,
+    lock,
+    mode: resolvedMode,
+    avoid,
+    salience: resolvedSalience,
+    allowMood: resolvedAllowMood,
+  });
   next.rerolled = [...toReroll];
   next.locked = priorSpec.locked ? priorSpec.locked.filter((k) => !toReroll.has(k)) : [];
   for (const axis of catalog.axes) {
@@ -429,8 +518,8 @@ export function rerollFaceSpec(priorSpec, rerollTargets, {
 }
 
 function pronounsFor(genderId) {
-  if (genderId === 'female') return { subj: 'she', Subj: 'She', poss: 'her', Poss: 'Her', has: 'has', isAre: 'is', meets: 'meets', holds: 'holds' };
-  if (genderId === 'male') return { subj: 'he', Subj: 'He', poss: 'his', Poss: 'His', has: 'has', isAre: 'is', meets: 'meets', holds: 'holds' };
+  if (genderId === 'female' || genderId === 'trans_woman') return { subj: 'she', Subj: 'She', poss: 'her', Poss: 'Her', has: 'has', isAre: 'is', meets: 'meets', holds: 'holds' };
+  if (genderId === 'male' || genderId === 'trans_man') return { subj: 'he', Subj: 'He', poss: 'his', Poss: 'His', has: 'has', isAre: 'is', meets: 'meets', holds: 'holds' };
   return { subj: 'they', Subj: 'They', poss: 'their', Poss: 'Their', has: 'have', isAre: 'are', meets: 'meet', holds: 'hold' };
 }
 
@@ -449,19 +538,26 @@ export function formatSummary(spec, catalog = loadFaceTraits()) {
   const salientInfo = spec.salient_count !== undefined
     ? ` · salient: ${spec.salient_count}/${spec.salience_target ?? DEFAULT_SALIENCE}`
     : '';
+  const exprMode = (!spec.allow_mood && !spec.locked?.includes('gaze_micro_mood'))
+    ? ' · expr: 무표정 고정'
+    : ' · expr: 표정 기색 허용';
   const lines = [
-    `### 얼굴 스펙 요약 (${spec.axis_count}개 요소 · seed: \`${spec.seed}\` · mode: \`${spec.mode}\`${salientInfo})`,
+    `### 얼굴 스펙 요약 (${spec.axis_count}개 요소 · seed: \`${spec.seed}\` · mode: \`${spec.mode}\`${salientInfo}${exprMode})`,
   ];
   if (spec.locked?.length) lines.push(`- 고정 축: \`${spec.locked.join(', ')}\``);
   if (spec.rerolled?.length) lines.push(`- 재추첨 축: \`${spec.rerolled.join(', ')}\``);
   for (const group of catalog.groups) {
     const items = catalog.axes
       .filter((a) => a.group === group.id)
+      .filter((a) => !(a.id === 'facial_hair' && spec.traits[a.id]?.id === 'none'))
       .map((a) => {
         const picked = spec.traits[a.id];
         return `${a.ko} \`${a.id}=${picked.id}\`(${picked.ko})`;
       });
-    lines.push(`- **${group.ko}**: ${items.join(' · ')}`);
+    const groupLabel = (group.id === 'hair_ears' && spec.traits.facial_hair?.id === 'none')
+      ? '모발·귀'
+      : group.ko;
+    lines.push(`- **${groupLabel}**: ${items.join(' · ')}`);
   }
   return lines.join('\n');
 }
@@ -470,8 +566,15 @@ export function formatPrompt(spec, { fullTraits = false } = {}) {
   const t = spec.traits;
   const p = pronounsFor(t.gender.id);
   const subjectNoun = t.gender.en;
-  const openerNoun = t.gender.id === 'androgynous' ? 'an androgynous adult' : `${articleFor(subjectNoun)} ${subjectNoun}`;
-  const ethSubject = `${articleFor(t.ethnicity.en)} ${t.ethnicity.en} ${subjectNoun}`;
+  const openerNoun = `${articleFor(subjectNoun)} ${subjectNoun}`;
+  let ethSubject;
+  if (t.nationality?.multi_ethnic) {
+    ethSubject = `${articleFor(t.ethnicity.en)} ${t.ethnicity.en} ${t.nationality.en} ${subjectNoun}`;
+  } else if (t.nationality) {
+    ethSubject = `${articleFor(t.nationality.en)} ${t.nationality.en} ${subjectNoun}`;
+  } else {
+    ethSubject = `${articleFor(t.ethnicity.en)} ${t.ethnicity.en} ${subjectNoun}`;
+  }
   const agePhrase = t.age_band.en.replace(/\btheir\b/g, p.poss);
 
   const include = (axisId) => {
@@ -494,7 +597,9 @@ export function formatPrompt(spec, { fullTraits = false } = {}) {
   if (include('hairline_shape')) boneParts.push(t.hairline_shape.en);
   if (include('cheekbone')) boneParts.push(t.cheekbone.en);
   if (include('cheek_volume')) boneParts.push(t.cheek_volume.en);
-  if (include('midface_ratio')) boneParts.push(t.midface_ratio.en);
+  // Always anchor midface length in Identity Reference for character-sheet proportion stability.
+  if (t.midface_ratio) boneParts.push(t.midface_ratio.en);
+  if (include('lower_face_length')) boneParts.push(t.lower_face_length.en);
   if (include('jawline')) boneParts.push(`${articleFor(t.jawline.en)} ${t.jawline.en} jawline`);
   if (include('chin_shape')) boneParts.push(t.chin_shape.en);
   if (boneParts.length) {
@@ -568,7 +673,9 @@ export function formatPrompt(spec, { fullTraits = false } = {}) {
 
   // 7. Hair, facial hair, ears & overall facial vibe (single "hair" head noun)
   const hairClauses = [`${p.Poss} natural hair is ${t.hair_color_texture.en}`];
-  if (include('facial_hair')) hairClauses.push(`${p.subj} ${p.isAre} ${t.facial_hair.en}`);
+  if (include('facial_hair') && t.facial_hair.id !== 'none' && t.facial_hair.en) {
+    hairClauses.push(`${p.subj} ${p.isAre} ${t.facial_hair.en}`);
+  }
   if (include('ear_shape')) hairClauses.push(`${p.subj} ${p.has} ${t.ear_shape.en}`);
   identityLines.push(`${hairClauses.join('; ')}, carrying ${t.facial_vibe.en}.`);
 
@@ -637,6 +744,7 @@ function parseArgs(argv) {
     mode: 'realistic',
     format: 'json',
     salience: DEFAULT_SALIENCE,
+    allowMood: false,
     fullTraits: false,
     lock: {},
     reroll: [],
@@ -650,6 +758,7 @@ function parseArgs(argv) {
     else if (arg === '--reroll') opts.reroll.push(...argv[++i].split(',').map((s) => s.trim()).filter(Boolean));
     else if (arg === '--mode') opts.mode = argv[++i];
     else if (arg === '--salience') opts.salience = Number(argv[++i]);
+    else if (arg === '--allow-mood') opts.allowMood = true;
     else if (arg === '--full-traits') opts.fullTraits = true;
     else if (arg === '--format') opts.format = argv[++i];
     else if (arg === '--list-axes') opts.listAxes = true;
@@ -664,7 +773,7 @@ function main(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   const catalog = loadFaceTraits();
   if (opts.help) {
-    console.log('Usage: node scripts/draw_face_spec.mjs [--count N] [--seed STR] [--lock k=v,...] [--from-spec FILE|- --reroll axis|group,...] [--mode realistic|diverse] [--salience K] [--full-traits] [--format json|summary|prompt|both] [--list-axes] [--list-options AXIS]');
+    console.log('Usage: node scripts/draw_face_spec.mjs [--count N] [--seed STR] [--lock k=v|v2,...] [--from-spec FILE|- --reroll axis|group,...] [--mode realistic|diverse] [--salience K] [--allow-mood] [--full-traits] [--format json|summary|prompt|both] [--list-axes] [--list-options AXIS]');
     return;
   }
   if (opts.listAxes) {
@@ -685,9 +794,23 @@ function main(argv = process.argv.slice(2)) {
   if (opts.fromSpec) {
     const raw = opts.fromSpec === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(opts.fromSpec, 'utf8');
     const prior = JSON.parse(raw);
-    result = rerollFaceSpec(prior, opts.reroll, { seed: opts.seed, mode: opts.mode, salience: opts.salience, catalog });
+    result = rerollFaceSpec(prior, opts.reroll, {
+      seed: opts.seed,
+      mode: opts.mode,
+      salience: opts.salience,
+      ...(opts.allowMood ? { allowMood: true } : {}),
+      catalog,
+    });
   } else {
-    result = drawFaceSpec({ count: opts.count, seed: opts.seed, lock: opts.lock, mode: opts.mode, salience: opts.salience, catalog });
+    result = drawFaceSpec({
+      count: opts.count,
+      seed: opts.seed,
+      lock: opts.lock,
+      mode: opts.mode,
+      salience: opts.salience,
+      allowMood: opts.allowMood,
+      catalog,
+    });
   }
 
   const list = Array.isArray(result) ? result : [result];
