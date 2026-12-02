@@ -2647,5 +2647,75 @@
         "coherence/engine-layers"
       ]
     }
+  },
+  {
+    "case": "seedream reference-keep prompt leaking 7-item identity attributes warns",
+    "input": "pass/seedream-ref-identity-leak.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream single-male prompt with female tokens and she pronoun warns",
+    "input": "pass/seedream-male-pronoun-leak.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream single-paragraph Kelvin number and dual grain/noise warns",
+    "input": "pass/seedream-kelvin-dual-grain.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/optics-contract"
+      ]
+    }
+  },
+  {
+    "case": "underage non-East-Asian adult persona rejected in seedream",
+    "input": "fail/minor-underage-dutch-seedream.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "portrait/minor-safety"
+      ]
+    }
+  },
+  {
+    "case": "a man's coat on a female seedream prompt is not a male pronoun mismatch",
+    "input": "pass/seedream-mans-coat-no-fp.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "portrait/identity-leak"
+      ]
+    }
   }
 ]

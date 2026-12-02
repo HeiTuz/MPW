@@ -73,8 +73,8 @@ export const CODE_REGISTRY = Object.freeze({
   missingLayer: { code: "syntax/missing-layer", severity: { native: "warning", assembled: "warning" }, intent: "Flag missing ## Finish or core portrait layers in full layered prompts." },
   commaTagDump: { code: "syntax/comma-tag-dump", severity: { native: "warning", assembled: "warning" }, intent: "Flag bare comma-separated tag dumps without natural sentences or layers." },
   localPath: { code: "syntax/local-path", severity: { native: "error", assembled: "error" }, intent: "Reject local filesystem paths embedded inside image prompts." },
-  identityLeak: { code: "portrait/identity-leak", severity: { native: "warning", assembled: "warning" }, intent: "Flag age, body-ratio formulas, innate facial geometry, or natural complexion written outside ## Identity Reference, and female-only ratio tokens on male subjects." },
-  minorSafety: { code: "portrait/minor-safety", severity: { native: "error", assembled: "error" }, intent: "Reject sensual/glamour vocabulary, adult beautification ratios, or adult age contradictions combined with minor/student cues, and underage invented ages." },
+  identityLeak: { code: "portrait/identity-leak", severity: { native: "warning", assembled: "warning" }, intent: "Flag age, body-ratio formulas, innate facial geometry, or natural complexion written outside ## Identity Reference (or alongside a Seedream reference-keep clause), female-only tokens on male subjects, and male subject pronoun mismatches." },
+  minorSafety: { code: "portrait/minor-safety", severity: { native: "error", assembled: "error" }, intent: "Reject sensual/glamour vocabulary, adult beautification ratios, or adult age contradictions combined with minor/student cues, and underage (<20) adult personas across all engines." },
   keepConflict: { code: "coherence/keep-conflict", severity: { native: "error", assembled: "error" }, intent: "Reject edit prompts where ## Keep locks a slot that the edit section modifies." },
   keepMissing: { code: "coherence/keep-missing", severity: { native: "warning", assembled: "warning" }, intent: "Flag layered attached-photo edit prompts missing a ## Keep section." },
   editHex: { code: "coherence/edit-hex", severity: { native: "warning", assembled: "warning" }, intent: "Flag HEX color codes paired with named colors inside edit prompts." },
@@ -1600,8 +1600,8 @@ function inspectDocumentContracts(result, text, instruction) {
       });
     }
   }
-  if (idSec && /\b(?:1[0-9]|[1-9])-year-old\b/iu.test(idSec.lines.join("\n")) && /East Asian (?:woman|man)/iu.test(idSec.lines.join("\n"))) {
-    emit(result, CODE_REGISTRY.minorSafety, "Underage numeric age (<20) used in invented ## Identity Reference.", {
+  if (/\b(?:1[0-9]|[1-9])-year-old\s+(?:[A-Za-z-]+\s+){0,4}(?:woman|man|lady|gentleman)\b|\b(?:1[0-9]|[1-9])\s*세\s*(?:[가-힣]+\s+){0,3}(?:여성|남성)\b/iu.test(cleanAll)) {
+    emit(result, CODE_REGISTRY.minorSafety, "Underage numeric age (<20) paired with an adult persona.", {
       hint: "Invented adult personas must be 20 or older; use 'a child'/'a student' without adult formula for minors (image-brief.md §5).",
     });
   }
@@ -1702,12 +1702,23 @@ function inspectDocumentContracts(result, text, instruction) {
       if (hasRefKeep && /\b(?:ivory|porcelain|fair|pale|olive|tan|tanned|bronze|ebony|milky|snowy)(?:\s+(?:ivory|fair|pale|warm|cool|olive))?\s+(?:complexion|skin\s*tone|skin|tone\s+along\s+the\s+shins)\b|맑고\s*흰\s*피부|하얀\s*피부|구릿빛\s*피부|白皙皮肤/iu.test(nonIdClean)) {
         leaks.push("natural-complexion");
       }
-      if (/\b(?:man|male|he is|his own)\b|남성|남자/iu.test(idBody) && /直角肩|天鹅颈/u.test(idBody)) {
+      if (/\b(?:man|male|he is|his own)\b|남성|남자/iu.test(idBody) && /直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀/u.test(cleanAll)) {
         leaks.push("male-female-ratio-tokens");
+      }
+      const multiPersonOrFemaleRe = /\b(?:woman|women|girl|female|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waitress|actress|mother|sister|she is|her own)\b|여성|여자|커플|두\s*사람/iu;
+      const noGarmentGender = cleanAll.replace(/\b(?:a\s+)?m[ae]n's\b|\b(?:a\s+)?wom[ae]n's\b|\bmale's\b|\bfemale's\b|남성용|여성용|남자용|여자용|男式|女式/giu, " ");
+      const singleMaleId = /\b(?:man|male|he is|his own)\b|남성|남자/iu.test(idBody.replace(/\b(?:a\s+)?m[ae]n's\b/giu, " ")) &&
+        !multiPersonOrFemaleRe.test(idBody);
+      if (singleMaleId && !multiPersonOrFemaleRe.test(noGarmentGender) &&
+          /\b(?:she|her|hers|herself)\b/iu.test(noGarmentGender)) {
+        leaks.push("male-pronoun-mismatch");
+      }
+      if (/\b(?:looks?\s+(?:just\s+)?like|resembling|in\s+the\s+likeness\s+of)\s+[A-Z][a-z]+\s+[A-Z][a-z]+|연예인\s*닮음/u.test(cleanAll)) {
+        leaks.push("celebrity-likeness");
       }
       if (leaks.length) {
         emit(result, CODE_REGISTRY.identityLeak, `Identity attributes leaked or mismatched (${leaks.join(", ")}).`, {
-          hint: "Keep age, natural skin tone, innate facial geometry, and body-ratio formulas exclusively inside ## Identity Reference; never use 直角肩/天鹅颈 on men.",
+          hint: "Keep age, natural skin tone, innate facial geometry, and body-ratio formulas exclusively inside ## Identity Reference; unify male prompts on a man/he/his and never use female-only tokens on men.",
         });
       }
     }
@@ -1801,20 +1812,66 @@ function inspectDocumentContracts(result, text, instruction) {
       });
     }
   }
+  if (engine === "seedream") {
+    const seedreamRefSentenceRe = /(?:Keep the attached reference person's own face[^.?!。]*[.?!。]?|Use Image \d+ only for[^.?!。]*[.?!。]?|保留所附参考人物原本的脸型[^。?!]*[。?!]?)/giu;
+    const hasSeedreamRefKeep = seedreamRefSentenceRe.test(cleanAll);
+    const seedreamBody = cleanAll.replace(seedreamRefSentenceRe, " ");
+    const sLeaks = [];
+    if (hasSeedreamRefKeep) {
+      if (/\b(?:in (?:her|his|their) (?:early |mid[- ]?|late )?(?:teens|twenties|thirties|forties|fifties)|\d{2}-year-old|aged?\s+\d{2})\b|(?:20대|30대|10대)\s*(?:초반|중반|후반)?|\b\d{2}[세岁]\b/iu.test(seedreamBody)) {
+        sLeaks.push("age");
+      }
+      if (/\b(?:East Asian|Southeast Asian|South Asian|Caucasian|European|Korean|Japanese|Chinese|Thai|Vietnamese|Dutch|French|American|Hispanic|Latino|Black|African|Middle Eastern)\s+(?:woman|man|person|girl|boy|model|lady|gentleman)\b|(?:동아시아|한국인?|일본인?|중국인?|서양인?)\s*(?:여성|남성|여자|남자)|(?:东亚|亚洲|韩国|日本|中国|欧美)\s*(?:女性|男性|女人|男人)/iu.test(seedreamBody)) {
+        sLeaks.push("person-ethnicity");
+      }
+      if (/8등신|구등신|9등신|8头身|9头身|小头|直角肩|天鹅颈|\b(?:eight-head\s+proportions|8-head\s+proportions|head-to-body\s+ratio|small\s+head\s+and\s+slender\s+neck)\b/iu.test(seedreamBody)) {
+        sLeaks.push("body-ratio");
+      }
+      if (/小脸|瓜子脸|巴掌脸|鹅蛋脸|오똑한\s*콧대|날렵한\s*턱선|\b(?:almond[- ]shaped eyes|oval face|heart[- ]shaped face|v-shaped jaw|high (?:slender |defined )?nose bridge|delicate facial features)\b/iu.test(seedreamBody)) {
+        sLeaks.push("facial-geometry");
+      }
+      if (/\b(?:ivory|porcelain|fair|pale|olive|tan|tanned|bronze|ebony|milky|snowy)(?:\s+(?:ivory|fair|pale|warm|cool|olive))?\s+(?:complexion|skin\s*tone|skin)\b|맑고\s*흰\s*피부|백옥\s*피부|백옥피부|하얀\s*피부|구릿빛\s*피부|白皙(?:透亮)?肌(?:肤)?|冷白皮|白玉肌/iu.test(seedreamBody)) {
+        sLeaks.push("natural-complexion");
+      }
+      if (/\b(?:face[- ]?slimming|jaw[- ]?shaving|liquify\s+(?:the\s+)?face|airbrushed\s+plastic\s+face)\b|얼굴\s*(?:깎기|축소)|턱\s*깎기|瘦脸|削骨/iu.test(seedreamBody)) {
+        sLeaks.push("face-retouching");
+      }
+    }
+    if (/\b(?:looks?\s+(?:just\s+)?like|resembling|in\s+the\s+likeness\s+of)\s+[A-Z][a-z]+\s+[A-Z][a-z]+|연예인\s*닮음/u.test(seedreamBody)) {
+      sLeaks.push("celebrity-likeness");
+    }
+    const noGarment = seedreamBody.replace(/\b(?:a\s+)?m[ae]n's\b|\b(?:a\s+)?wom[ae]n's\b|\bmale's\b|\bfemale's\b|남성용|여성용|남자용|여자용|男式|女式/giu, " ");
+    const isSingleMaleSeedream = /\b(?:a|one|the)\s+(?:[a-z-]+\s+){0,4}man\b|\bhe\s+(?:is|has|wears|holds|stands|sits|leans|meets|looks)\b|남성|남자/iu.test(noGarment) &&
+      !/\b(?:woman|women|girl|female|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waitress|actress|mother|sister)\b|여성|여자|커플|두\s*사람/iu.test(noGarment);
+    if (isSingleMaleSeedream) {
+      if (/直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀/u.test(noGarment)) {
+        sLeaks.push("male-female-ratio-tokens");
+      }
+      if (/\b(?:she|her|hers|herself)\b/iu.test(noGarment)) {
+        sLeaks.push("male-pronoun-mismatch");
+      }
+    }
+    if (sLeaks.length) {
+      emit(result, CODE_REGISTRY.identityLeak, `Seedream identity contract violated (${[...new Set(sLeaks)].join(", ")}).`, {
+        hint: "When a reference-keep sentence is present, omit the 7 identity-excluded attributes (age, person ethnicity, facial geometry, skin-tone assertion, body proportions, celebrity likeness, face retouching); unify male prompts on a man/he/his and never use female-only tokens on men.",
+      });
+    }
+  }
   if (engine === "seedream" && /\b(?:camcorder|vhs|handycam|dv\s+tape|low-res|disposable)\b/iu.test(cleanAll) && /\b(?:visible\s+pores|individual\s+pores|real\s+skin\s+pores)\b/iu.test(cleanAll)) {
     emit(result, CODE_REGISTRY.finishConflict, "Seedream low-resolution camcorder/VHS prompt requests fine skin pores.", {
       hint: "Remove skin-pore detail when matching a low-resolution camcorder/VHS medium.",
     });
   }
 
-  // Optical / framing coherence checks
-  const loText = sections.filter((s) => ["light", "optics"].includes(s.norm)).map((s) => s.lines.join("\n")).join("\n");
+  // Optical / framing coherence checks (headed sections on layered prompts; full body on single-paragraph non-GPT engines)
+  const nonGptFlat = headed.length === 0 && LAYER_ENGINES.has(engine);
+  const loText = nonGptFlat ? cleanAll : sections.filter((s) => ["light", "optics"].includes(s.norm)).map((s) => s.lines.join("\n")).join("\n");
   if (/\b[2-9]\d{3}K\b/u.test(loText)) {
-    emit(result, CODE_REGISTRY.opticsContract, "Raw Kelvin number (e.g. 3200K/5600K) in ## Light/## Optics.", {
+    emit(result, CODE_REGISTRY.opticsContract, "Raw Kelvin number (e.g. 3200K/5600K) in prompt.", {
       hint: "Describe the visible color temperature cast instead of inventing a Kelvin measurement.",
     });
   }
-  const optText = sections.filter((s) => ["optics", "finish"].includes(s.norm)).map((s) => s.lines.join("\n")).join("\n");
+  const optText = nonGptFlat ? cleanAll : sections.filter((s) => ["optics", "finish"].includes(s.norm)).map((s) => s.lines.join("\n")).join("\n");
   if (/\b(?:film\s+grain|35mm\s+grain)\b|필름\s*입자|胶片颗粒/iu.test(optText) && /\b(?:digital\s+noise|ccd\s+noise|iso\s+noise)\b|디지털\s*노이즈|デジタルノイズ/iu.test(optText)) {
     emit(result, CODE_REGISTRY.opticsContract, "Both analog film grain and digital sensor noise specified in the same prompt.", {
       hint: "Pick a single medium grain/noise mechanism matching the chosen camera.",

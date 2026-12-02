@@ -171,6 +171,55 @@ const mutations = [
     expectOk: true,
     expectCode: "coherence/engine-layers",
   },
+  {
+    id: "seedream-ref-identity-7-item-leak",
+    text: "A studio portrait. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it. She is a 22-year-old Korean woman with 小脸, 맑고 흰 피부 and 8등신.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "seedream-male-pronoun-and-ratio-leak",
+    text: "A studio portrait of a man. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it. He stands still while her coat drapes over 直角肩.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "gpt-male-pronoun-mismatch",
+    text: selfie.replace("His hair is still", "Her hair is still"),
+    opts: {},
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "seedream-flat-kelvin-and-dual-grain",
+    text: "A still-life photo of a ceramic bowl under 5600K daylight with 35mm 胶片颗粒 and 数码噪点.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "coherence/optics-contract",
+  },
+  {
+    id: "underage-dutch-adult-persona-gpt",
+    text: studio.replace("22-year-old East Asian woman", "17-year-old Dutch woman"),
+    opts: {},
+    expectOk: false,
+    expectCode: "portrait/minor-safety",
+  },
+  {
+    id: "underage-korean-adult-persona-seedream",
+    text: "A studio portrait. The subject is a 16-year-old Korean man against gray paper.",
+    opts: { engine: "seedream" },
+    expectOk: false,
+    expectCode: "portrait/minor-safety",
+  },
+  {
+    id: "celebrity-likeness-leak",
+    text: "A studio portrait. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it. She looks like Taylor Swift in a crimson dress.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
 ];
 
 for (const m of mutations) {

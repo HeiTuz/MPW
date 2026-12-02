@@ -91,8 +91,8 @@ manifest 검사는 한 행에 하나의 객체를 받는다. 필수 텍스트는
 | `portrait/nationality-skin` | 경고, assembled | 색의 출처를 확인하며 요청 캐릭터색을 보존; 어휘만으로 국적 추론을 단정하지 않음 |
 | `portrait/glow-stack` | 경고, assembled | 광택 어휘 중첩 검토 휴리스틱이며 실패 예측이나 매트 강제 아님 |
 | `portrait/skin-repeat` | 경고 | 여러 구획의 피부 질감 표현을 검토하되 서로 다른 부위·부분 수정 조건을 보존. 비피부 재료 문장의 `visible pores`(참나무 결)는 세지 않는다 |
-| `portrait/identity-leak` | 경고, 공통 | `## Identity Reference` 밖 층에 나이·비율 공식(`8등신`/`小头`/`直角肩`/`天鹅颈`)·타고난 얼굴형·피부톤이 누출되거나, 남성 인물에 `直角肩`/`天鹅颈`을 사용함 |
-| `portrait/minor-safety` | 오류, 공통 | 아동·학생 단서에 관능·글래머 어휘, 성인 비율(`8등신`/`直角肩`/`天鹅颈`), 성인 나이(`20대`) 모순이 결합되거나, 새로 지은 인물 공식에 20세 미만 숫자 나이를 씀 |
+| `portrait/identity-leak` | 경고, 공통 | `## Identity Reference` 밖 층(또는 Seedream 참조 유지 문장이 있는 문단)에 나이·인종·타고난 얼굴형·피부톤 단정·몸 비율 공식·특정인 닮음·얼굴 보정이 누출되거나, 남성 인물에 여성 전용 어휘(`直角肩`/`天鹅颈` 등) 또는 여성 대명사(`she`/`her`) 혼용이 쓰임 |
+| `portrait/minor-safety` | 오류, 공통 | 아동·학생 단서에 관능·글래머 어휘, 성인 비율(`8등신`/`直角肩`/`天鹅颈`), 성인 나이(`20대`) 모순이 결합되거나, 20세 미만 숫자 나이를 성인 지칭(`woman`/`man`/`여성`/`남성`)과 함께 씀 |
 | `coherence/occlusion` | 경고, 공통 | 머리가 얼굴을 가린다는 문장과 얼굴을 비워 둔다는 문장(`stay clear`, `no hair across`)이 함께 있음 |
 | `coherence/focal` | 경고, 공통 | 서로 다른 렌즈 mm(`85-millimeter`처럼 풀어 쓴 것 포함)가 둘 이상이거나, 광각 렌즈·28mm 이하와 자연 원근(`自然透视`·`natural perspective`·무왜곡) 문장이 함께 있음. 필름 규격(`35mm film`)은 세지 않는다 |
 | `coherence/identity-skin` | 경고, 공통 | `keep her own skin tone`이 있는데 Identity Reference 밖 층에 피부색 서술이 있음 |

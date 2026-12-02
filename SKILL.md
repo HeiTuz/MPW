@@ -7,7 +7,7 @@ metadata:
   category: prompt-writing
   locale: ko-KR
   doctrine: intent-first-progressive-disclosure
-  updated_at: "2026-12-02"
+  updated_at: "2026-12-03"
   model_claims_reviewed_at: "2026-10-02"
   role_routing_reviewed_at: "2026-09-05"
   platform_roster_reviewed_at: "2026-11-25"
