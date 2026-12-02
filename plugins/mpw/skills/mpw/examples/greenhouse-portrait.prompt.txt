@@ -33,8 +33,8 @@ small tension — A faint line between the brows shows she is thinking about som
 
 ## Scene
 온실 화단 — Orderly rows of young tomato plants on the bench lead softly into the background, each with a thin string trellis and a few yellow flowers.
-유리 지붕 — Damp glass panels and a thin white metal frame rise behind her, with a small door open at the far end.
-나무 작업대 — The wooden bench is gray with old water stains, and small clay pots and a metal watering can sit at its far end.
+유리 지붕 — Damp glass panels and a thin white metal frame rise behind her in soft 虚化, with a small door open at the far end.
+나무 작업대 — The wooden bench is gray with old water stains, and small clay pots and a metal watering can sit at its far end with subtle 暗部.
 
 ## Light
 늦은 오후 빛 — Low afternoon light passes through damp glass in a humid 空気感, giving the metal frame gentle warm reflections.

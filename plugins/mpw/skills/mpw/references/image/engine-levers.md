@@ -148,7 +148,7 @@ image-brief.md §10의 홍콩 층 문안(인물, 참조 없이 필름 룩과 중
 
 기본인 자연어 섹션형이다. 문장 순서는 §3 행 그대로이고, 같은 문장을 제목 없이 이으면 사용자가 요청했을 때만 쓰는 한 문단형이 된다. 장치는 얼굴 고정, 몸 비율, 실사 문장, 끝 문장이다. 얼굴 고정은 §5 칸의 인물별 배정 문구이고(인물이 한 명, 참조가 한 장이라 문장 하나다), 렌즈와 매체 고정 끝 문장도 §5 칸의 영어 문구다. 렌즈·입자 줄의 값과 이름(`标准至中长焦`·`自然透视`·`胶片颗粒`)은 칸의 문구 안에 원문 그대로 넣었다. 층 문안의 원어 이름은 하나도 빼지 않았다. 층 문안의 `vertical frame` 줄은 `size`로 빠졌고, 간판 글자는 끝 문장 한 곳에서만 막아 Scene의 `blurred past reading`은 뺐다. 입자는 칸의 문구 한 줄이라 층 문안의 `조금 더 짙게`는 옮기지 않았다.
 
-(3299바이트 실측)
+(3381바이트 실측)
 ```text
 A 1990s Hong Kong film still shot on tungsten cinema negative.
 
@@ -161,16 +161,16 @@ In either case 8등신, 小头 over 直角肩 and 天鹅颈.
 She shelters under a 骑楼 on an old Kowloon street at night in the rain, in a 靠墙斜倚 lean with her left shoulder resting against a tiled pillar, a closed rolling shutter behind her, weight in her left hip, left hand deep in her coat pocket. She holds a white paper take-out coffee cup with a brown sleeve at chest height in her right hand, steam rising and catching red light, and looks far down the street to the right with a 惆怅, waiting look, 눈빛이 아련하다, not at the camera.
 
 ## Hair, Makeup and Outfit
-Her hair is a loose 1990s 王家卫 perm grazing the collarbones, tucked behind the right ear, a few damp strands loose on the far side. A 无粉感底妆 shine-free 哑光 base, full natural 野生眉, a soft pearly 卧蚕 band under the lower lashes, a hair-thin upper liner, a muted rosy-brown 豆沙唇 and glossy 红指甲. She wears a deep crimson silk 吊带裙 under a man's oversized black wool coat hanging open from her shoulders, the wool beaded with rain and the satin throwing a long liquid highlight where neon reaches it.
+Her hair is a loose 1990s 王家卫 perm grazing the collarbones, tucked behind the right ear, a few damp strands loose on the far side. A 无粉感底妆 shine-free 哑光 base, full natural 野生眉, a soft pearly 卧蚕 band under the lower lashes, a hair-thin upper liner, a muted rosy-brown 豆沙唇 and glossy 红指甲. She wears a deep crimson silk 吊带裙 under a man's oversized black 哑光 wool coat hanging open from her shoulders, the wool beaded with rain and the satin throwing a long liquid highlight where neon reaches it.
 
 ## Background
-Rain sheets off the arcade edge in a bright curtain; across the street the 九龙霓虹 of dense red and green 霓虹灯牌 stack up an old tenement over black mirror-wet asphalt. The mood is 重庆森林: saturated neon, one still figure, everything else streaking past.
+Rain sheets off the arcade edge in a bright curtain; across the street the 九龙霓虹 of dense red and green 霓虹灯牌 stack up an old tenement over black mirror-wet asphalt. The mood is 重庆森林: saturated neon, one still figure, everything else streaking past in a humid 空気感.
 
 ## Light
-The 霓虹双色侧光 is a red 霓虹灯牌 at the left that lights the left side of her face and the silk, with green tube light edging her right cheek and the two colors meeting along her nose; 彩色霓虹眼神光 shows as thin red and green streaks mirrored in her irises, and in the 雨夜 every light wears a cold halo of mist while the falling rain catches the neon in short bright streaks.
+The 霓虹双色侧光 is a red 霓虹灯牌 at the left that lights the left side of her face and the silk, with green tube light edging her right cheek and the two colors meeting along her nose; 彩色霓虹眼神光 shows as thin red and green streaks mirrored in her irises, and in the 雨夜 every light wears a cold halo of mist and やわらかい影 while the falling rain catches the neon in short bright streaks.
 
 ## Film and Camera
-Kodak Vision3 500T color: red-orange 高光, teal-green 暗部, deep pressed blacks, 红色光晕 around the brightest tubes, and 抽帧 ghost trails on the rain, passing umbrellas and a cyclist while she stays sharp. Fine even 35mm 胶片颗粒 across the whole frame. Shot from across the 骑楼 with a 标准至中长焦 lens that keeps her face in 自然透视 with no 广角 stretch, waist-up, her in the left third, a 前景遮挡 of a blurred umbrella edge in the lower right foreground.
+Kodak Vision3 500T color: red-orange 高光, teal-green 暗部, deep pressed blacks, 红色光晕 around the brightest tubes, and 抽帧 ghost trails on the rain, passing umbrellas and a cyclist while she stays sharp. Fine even 35mm 胶片颗粒 across the whole frame. Shot from across the 骑楼 with a 标准至中长焦 lens that keeps her face in 自然透视 with no 广角 stretch, waist-up, her in the left third in soft 虚化 background glow, a 前景遮挡 of a blurred umbrella edge in the lower right foreground.
 
 ## Realism
 Ultra-realistic photographic detail with real skin pores, wool weave and wet tile. This is a real person photographed on location as a still from a 1990s Hong Kong feature film, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.
@@ -195,25 +195,25 @@ Shot from across the arcade with a standard-to-moderate telephoto lens, waist-up
 
 한 줄의 구절 목록이다. 금지는 `--no`, 비율은 `--ar`로 나가고 본문에 문장이 없다. 필름 룩이라 매체 이름만으로 스타일이 흐르기 쉬워 `--raw`를 썼고(매체 고정 칸의 조건), 간판 글자는 `--no text`가 맡아 본문에서 뺐다. 몸 비율과 매체는 구절로 줄였다. 필름 스톡 이름, 프레임 범위, 왼쪽 삼분의 일 배치, 주머니에 넣은 손, 전경의 우산은 층 문안의 장면 사실이라 구절로 남겼다. 얼굴 참조를 붙이면 V7은 `--oref <url>`을 파라미터 구간에 더하고, V8은 Edit Model에 참조를 연결한다(웹은 Attach to prompt, Discord는 파라미터 구간의 `--edit URL1 URL2`, ../midjourney-identity.md §2).
 
-(905바이트 실측)
+(925바이트 실측)
 ```text
-1990s Hong Kong film still on Kodak Vision3 500T tungsten cinema negative, waist-up, a woman in a loose 1990s 王家卫 perm sheltering under a 骑楼 at night in the rain, in the left third of the frame, a 靠墙斜倚 lean on a tiled pillar, left hand deep in her coat pocket, a white paper coffee cup at her chest with steam rising, looking far down the street, 惆怅, 눈빛이 아련하다, a 前景遮挡 of a blurred black umbrella edge in the lower right, tall slender figure, small head, deep crimson silk 吊带裙 under an oversized black wool coat, muted rosy-brown lip, glossy 红指甲, dense red and green 霓虹灯牌 across the street, 霓虹双色侧光 red on her left cheek and green on her right, black mirror-wet asphalt, rain streaks, 重庆森林 mood, 红色光晕, 抽帧 ghost trails, teal-green shadows, fine grain --ar 3:4 --raw --no illustration, anime, cgi, text, watermark
+1990s Hong Kong film still on Kodak Vision3 500T tungsten cinema negative, waist-up, a woman in a loose 1990s 王家卫 perm sheltering under a 骑楼 at night in the rain, in the left third of the frame, a 靠墙斜倚 lean on a tiled pillar, left hand deep in her coat pocket, a white paper coffee cup at her chest with steam rising, looking far down the street, 惆怅, 눈빛이 아련하다, a 前景遮挡 of a blurred black umbrella edge in the lower right, tall slender figure, small head, deep crimson silk 吊带裙 under an oversized black wool coat, muted rosy-brown lip, glossy 红指甲, dense red and green 霓虹灯牌 across the street, 霓虹双色侧光 red on her left cheek and green on her right, やわらかい影, black mirror-wet asphalt, rain streaks, 重庆森林 mood, 红色光晕, 抽帧 ghost trails, teal-green shadows, fine grain --ar 3:4 --raw --no illustration, anime, cgi, text, watermark
 ```
 
 ### 8.4 Soul 2, 참조 없이
 
 구도 관용어가 머리 명사이고, 뒤는 용어 스택이다. 인물은 참조가 없으니 기본 인물 공식을 성별·나이·인종 구절로 줄여 피사체 항에 넣었다. 금지 꼬리와 필름 상표명(`Kodak Vision3 500T`)은 없고 발색으로 풀었으며, 매체는 발색 항 끝의 `a real photograph` 하나다. 이 장면의 palette가 눌린 검정이라 `softly lifted blacks`는 쓰지 않았다. 글자 억제는 `every surface plain and unlettered`로 쓴다.
 
-(1246바이트 실측)
+(1266바이트 실측)
 ```text
-A medium shot of a 22-year-old East Asian woman with statuesque proportions sheltering under a 骑楼 on an old Kowloon street at night in the rain, a 靠墙斜倚 lean with her left shoulder on a tiled pillar, weight in her left hip, left hand deep in her coat pocket, a white paper coffee cup at her chest with steam rising, her gaze far down the street to the right, 惆怅, 눈빛이 아련하다. Loose 1990s 王家卫 perm grazing the collarbones, matte shine-free base, full natural brows, muted rosy-brown matte lip, glossy 红指甲. Deep crimson silk 吊带裙 under an oversized black wool coat, the wool beaded with rain, a long liquid highlight on the satin. Dense red and green 霓虹灯牌 tubes stacked up a tenement across the street, every surface plain and unlettered, black mirror-wet asphalt, rain sheeting off the 骑楼 edge, a 前景遮挡 of a blurred umbrella edge in the lower right. A 霓虹双色侧光 of red neon on the left side of her face and green tube light on her right cheek, a cold halo of mist around every light. 重庆森林 mood, tungsten-balanced cinema color: red-orange highlights, teal-green shadows, deep pressed blacks, 红色光晕, 抽帧 ghost trails on the rain, fine grain, a real photograph.
+A medium shot of a 22-year-old East Asian woman with statuesque proportions sheltering under a 骑楼 on an old Kowloon street at night in the rain, a 靠墙斜倚 lean with her left shoulder on a tiled pillar, weight in her left hip, left hand deep in her coat pocket, a white paper coffee cup at her chest with steam rising, her gaze far down the street to the right, 惆怅, 눈빛이 아련하다. Loose 1990s 王家卫 perm grazing the collarbones, matte shine-free base, full natural brows, muted rosy-brown matte lip, glossy 红指甲. Deep crimson silk 吊带裙 under an oversized black wool coat, the wool beaded with rain, a long liquid highlight on the satin. Dense red and green 霓虹灯牌 tubes stacked up a tenement across the street, every surface plain and unlettered, black mirror-wet asphalt, rain sheeting off the 骑楼 edge, a 前景遮挡 of a blurred umbrella edge in the lower right. A 霓虹双色侧光 of red neon on the left side of her face and green tube light on her right cheek, やわらかい影, a cold halo of mist around every light. 重庆森林 mood, tungsten-balanced cinema color: red-orange highlights, teal-green shadows, deep pressed blacks, 红色光晕, 抽帧 ghost trails on the rain, fine grain, a real photograph.
 ```
 
 ### 8.5 Seedream 豆包·即梦, 인물 참조를 붙이는 경우
 
 8.1의 장면 사실을 §5.1의 칸으로 옮긴 중문 섹션형이다(제목도 중문). 참조 배정은 8.1과 같은 인물별·실제 첨부 기준이다. 이 장면의 원어(`骑楼`·`王家卫`·`卧蚕`·`霓虹灯牌`·`高光`·`暗部`·`抽帧`)는 중문의 말이라 문장 안에서 그 이름으로 부르고(`靠墙斜倚`·`九龙霓虹`·`雨夜`처럼 줄 머리 이름도 그대로), 영어로 남은 것은 `Kodak Vision3 500T`뿐이다. 한글·가나 원어 이름이 있는 장면은 §5.1 '언어' 칸대로 그 글자 그대로 둔다. 비율 3:4는 UI 설정이라 본문에 없고, 간판 글자는 8.1처럼 끝 문장 한 곳에서만 막는다.
 
-(2934바이트 실측)
+(2994바이트 실측)
 ```text
 一张1990年代香港电影剧照，用钨丝灯电影负片拍摄。
 
@@ -229,10 +229,10 @@ A medium shot of a 22-year-old East Asian woman with statuesque proportions shel
 头发是松散的1990年代王家卫式卷发，垂到锁骨，别在右耳后，远侧有几缕潮湿的碎发。无粉感底妆，哑光不泛油光，自然的野生眉，下睫毛下一道柔和的珍珠色卧蚕，极细的上眼线，柔和的豆沙唇和亮泽的红指甲。她穿一条深红色真丝吊带裙，外面披着男式的黑色宽大羊毛大衣，大衣从肩上敞开垂下，羊毛上挂着雨珠，霓虹照到的地方，缎面拉出一道长长的流动高光。
 
 ## 背景
-雨水从骑楼边缘垂成一道明亮的雨帘；街对面是九龙霓虹：密密匝匝的红绿霓虹灯牌堆满一栋老楼，映在镜面般湿亮的黑色柏油路上。整个画面像《重庆森林》：饱和的霓虹，一个静止的人，其余一切都在飞掠而过。
+雨水从骑楼边缘垂成一道明亮的雨帘；街对面是九龙霓虹：密密匝匝的红绿霓虹灯牌堆满一栋老楼，映在镜面般湿亮的黑色柏油路上。整个画面像《重庆森林》：饱和的霓虹与潮湿空気感，一个静止的人，其余一切都在飞掠而过。
 
 ## 光线
-霓虹双色侧光：左侧一块红色霓虹灯牌照亮她脸的左侧和丝绸，绿色灯管勾出右脸颊的边缘，两种颜色在鼻梁处相遇，彩色霓虹眼神光是映在虹膜里的红绿细光，每盏灯都罩着一圈冷冷的雾晕，落下的雨在霓虹里划出短而亮的光痕。
+霓虹双色侧光：左侧一块红色霓虹灯牌照亮她脸的左侧和丝绸，绿色灯管勾出右脸颊的边缘，在轮廓后方留出やわらかい影，两种颜色在鼻梁处相遇，彩色霓虹眼神光是映在虹膜里的红绿细光，每盏灯都罩着一圈冷冷的雾晕，落下的雨在霓虹里划出短而亮的光痕。
 
 ## 胶片与镜头
 Kodak Vision3 500T色彩：红橙色的高光，青绿色的暗部，浓重压实的黑色，最亮的灯管周围一圈红色光晕，雨丝、路过的雨伞和一位骑车人拖着抽帧的重影，而她始终清晰。整个画面是细腻均匀的35mm胶片颗粒。从骑楼对面用标准至中长焦镜头拍摄，让她的脸保持自然透视，没有广角拉伸，取景到腰部，她在画面左三分之一处，右下角是前景遮挡的一角虚化雨伞边缘。

@@ -830,7 +830,8 @@
           "id": "sharp_intense",
           "ko": "날카롭고 몰입감 있는",
           "en": "a sharp, intense focus",
-          "weight": 7
+          "weight": 7,
+          "mix": "明艳挂"
         },
         {
           "id": "melancholic_poetic",
@@ -850,7 +851,8 @@
           "id": "grounded_steady",
           "ko": "묵직하고 신뢰감 있는",
           "en": "a grounded, steady composure",
-          "weight": 7
+          "weight": 7,
+          "mix": "しょうゆ顔"
         },
         {
           "id": "feline_aloof",
@@ -870,7 +872,8 @@
           "id": "sunlit_athletic",
           "ko": "건강하고 탄탄한",
           "en": "a sunlit, athletic vitality",
-          "weight": 7
+          "weight": 7,
+          "mix": "온미녀"
         },
         {
           "id": "classic_dignified",
@@ -1206,7 +1209,8 @@
             "gender": {
               "female": 1.4
             }
-          }
+          },
+          "mix": "巴掌脸"
         },
         {
           "id": "diamond_sculpted",
@@ -1218,7 +1222,8 @@
               "urban_chic": 1.8,
               "feline_aloof": 1.7
             }
-          }
+          },
+          "mix": "头包脸"
         },
         {
           "id": "pear_grounded",
@@ -1271,7 +1276,8 @@
           "id": "gently_rounded",
           "ko": "완만하게 볼록한 이마",
           "en": "gently rounded forehead",
-          "weight": 22
+          "weight": 22,
+          "mix": "面部平整度"
         }
       ]
     },
@@ -1331,7 +1337,8 @@
             "gender": {
               "female": 1.4
             }
-          }
+          },
+          "mix": "잔머리 페이스라인"
         },
         {
           "id": "crisp_right_angle",
@@ -1366,13 +1373,15 @@
               "cool_detached": 1.5,
               "feline_aloof": 1.5
             }
-          }
+          },
+          "mix": "骨相美"
         },
         {
           "id": "wide_soft_zygomatic",
           "ko": "옆으로 완만히 퍼진 광대",
           "en": "wide softly curved cheekbones",
-          "weight": 20
+          "weight": 20,
+          "mix": "皮相美"
         },
         {
           "id": "flat_understated",
@@ -1413,7 +1422,8 @@
               "puppy_gentle": 1.7,
               "guileless_fresh": 1.6
             }
-          }
+          },
+          "mix": "皮相美"
         },
         {
           "id": "lean_taut_hollow",
@@ -1431,7 +1441,8 @@
               "urban_chic": 1.6,
               "cool_detached": 1.5
             }
-          }
+          },
+          "mix": "骨相美"
         },
         {
           "id": "soft_lower_cheek",
@@ -1508,7 +1519,8 @@
               "refined_intellectual": 1.6,
               "cool_detached": 1.5
             }
-          }
+          },
+          "mix": "面長バランス"
         }
       ]
     },
@@ -1619,7 +1631,8 @@
             "gender": [
               "male"
             ]
-          }
+          },
+          "mix": "브이라인 턱선"
         }
       ]
     },
@@ -1721,7 +1734,8 @@
               "south_korean": 1.4,
               "japanese": 1.4
             }
-          }
+          },
+          "mix": "牛奶肌"
         },
         {
           "id": "light_beige",
@@ -1743,7 +1757,8 @@
               "chinese": 1.4,
               "taiwanese": 1.4
             }
-          }
+          },
+          "mix": "白玉肌"
         },
         {
           "id": "medium_warm",
@@ -1942,7 +1957,8 @@
           "ko": "자연스럽고 고른 표면",
           "en": "an even satin-matte finish",
           "weight": 38,
-          "is_default": true
+          "is_default": true,
+          "mix": "妈生好皮"
         },
         {
           "id": "fine_matte",
@@ -2143,7 +2159,8 @@
           "id": "faint_cheek_flush",
           "ko": "볼 위 은은한 혈색",
           "en": "a faint natural flush over the cheekbones",
-          "weight": 20
+          "weight": 20,
+          "mix": "水蜜桃肌"
         },
         {
           "id": "light_post_acne_marks",
@@ -2202,7 +2219,8 @@
           "ko": "균형 잡힌 아몬드형",
           "en": "almond-shaped",
           "weight": 28,
-          "is_default": true
+          "is_default": true,
+          "mix": "アーモンドアイ"
         },
         {
           "id": "round_bright",
@@ -2227,7 +2245,8 @@
               "cool_detached": 1.6,
               "urban_chic": 1.6
             }
-          }
+          },
+          "mix": "丹凤眼"
         },
         {
           "id": "hooded_deep",
@@ -2319,7 +2338,8 @@
               "sharp_intense": 1.8,
               "urban_chic": 1.8
             }
-          }
+          },
+          "mix": "狐狸眼"
         },
         {
           "id": "slightly_downturned",
@@ -2332,7 +2352,8 @@
               "melancholic_poetic": 1.8,
               "warm_approachable": 1.7
             }
-          }
+          },
+          "mix": "강아지 눈매"
         }
       ]
     },
@@ -2396,7 +2417,8 @@
               "south_asian",
               "hispanic_latino"
             ]
-          }
+          },
+          "mix": "청순 무쌍 눈매"
         },
         {
           "id": "inner_double_fold",
@@ -2427,7 +2449,8 @@
               "middle_eastern_north_african": 1.8,
               "south_asian": 1.8
             }
-          }
+          },
+          "mix": "또렷한 아웃라인 쌍꺼풀"
         },
         {
           "id": "soft_hooded_fold",
@@ -2461,7 +2484,8 @@
           "id": "soft_lower_cushion",
           "ko": "부드러운 눈밑 쿠션감",
           "en": "a soft rounded lower-lid cushion",
-          "weight": 20
+          "weight": 20,
+          "mix": "ぷっくり涙袋"
         },
         {
           "id": "defined_tear_trough",
@@ -2672,13 +2696,15 @@
           "ko": "완만한 자연 아치",
           "en": "softly arched",
           "weight": 38,
-          "is_default": true
+          "is_default": true,
+          "mix": "远山眉"
         },
         {
           "id": "straight_horizontal",
           "ko": "일자 수평형",
           "en": "straight horizontal",
-          "weight": 26
+          "weight": 26,
+          "mix": "英气眉"
         },
         {
           "id": "defined_angled_arch",
@@ -2690,7 +2716,8 @@
           "id": "gently_rounded_high",
           "ko": "높고 둥근 아치",
           "en": "gently high-rounded",
-          "weight": 16
+          "weight": 16,
+          "mix": "新月眉"
         }
       ]
     },
@@ -2710,7 +2737,8 @@
           "id": "feathered_unruly",
           "ko": "결이 살아 있는 자유로운 결",
           "en": "feathered slightly untamed strands",
-          "weight": 28
+          "weight": 28,
+          "mix": "野生毛流感"
         },
         {
           "id": "dense_structured",
@@ -2768,7 +2796,8 @@
           "id": "high_defined_bridge",
           "ko": "높고 오뚝한 콧대",
           "en": "a high defined bridge",
-          "weight": 30
+          "weight": 30,
+          "mix": "오뚝한 콧날"
         },
         {
           "id": "low_soft_bridge",
@@ -2819,7 +2848,8 @@
           "ko": "균형 잡힌 둥근 코끝",
           "en": "a balanced rounded tip",
           "weight": 38,
-          "is_default": true
+          "is_default": true,
+          "mix": "妈生鼻"
         },
         {
           "id": "refined_narrow_tip",
@@ -2831,7 +2861,8 @@
           "id": "soft_button_tip",
           "ko": "동글고 살짝 들린 코끝",
           "en": "a softly upturned button tip",
-          "weight": 20
+          "weight": 20,
+          "mix": "小翘鼻"
         },
         {
           "id": "broad_fleshy_tip",
@@ -2950,7 +2981,8 @@
           "id": "compact_narrow",
           "ko": "아담하고 좁은 폭",
           "en": "compact width",
-          "weight": 24
+          "weight": 24,
+          "mix": "樱桃小口"
         },
         {
           "id": "wide_expressive",
@@ -3183,7 +3215,8 @@
             "ethnicity": [
               "black_african"
             ]
-          }
+          },
+          "mix": "黒髪ストレート艶"
         },
         {
           "id": "soft_black_wavy",
@@ -3202,7 +3235,8 @@
             "ethnicity": [
               "black_african"
             ]
-          }
+          },
+          "mix": "海藻发"
         },
         {
           "id": "dark_espresso_fine",
@@ -3238,7 +3272,8 @@
             "ethnicity": [
               "black_african"
             ]
-          }
+          },
+          "mix": "艶髪ロング"
         },
         {
           "id": "warm_auburn_wavy",
@@ -3258,7 +3293,8 @@
               "south_asian",
               "black_african"
             ]
-          }
+          },
+          "mix": "풍성한 여신 웨이브"
         },
         {
           "id": "copper_ginger_loose_curl",

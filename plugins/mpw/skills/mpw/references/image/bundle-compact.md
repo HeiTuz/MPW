@@ -16,7 +16,7 @@ GPT Image 새 이미지·인물·추출 문안은 **첫 줄 1문장(매체 이�
 ## 1. 언어·혼합·토큰·도구 규칙
 
 - 문장 뼈대는 영어이며, 줄 머리에는 사전([layer-lexicon.md](layer-lexicon.md)) 원어 토큰을, 영어 문장 안에는 `## 문장 속 낱말` 부분 명칭과 아래 표의 사진·질감·표정 낱말을 섞는다.
-- **인물 사진 혼합 기준**: 장면 문화권과 무관하게 **한·중·일(KR·CN·JP) 2개 이상 스크립트**를 자유 혼용한다. 원어 줄 머리 50% 이상, 원어 포함 설명 1/3 이상, `Optics`/`Camera` 사진 용어 1개 이상, `Expression` 표정 낱말 1개 이상, `Finish`는 KR·CN·JP 원어 행을 쓴다.
+- **인물 사진 혼합 기준**: 장면 문화권과 무관하게 **한·중·일(KR·CN·JP) 3종 스크립트**를 자유 혼용한다. 원어 줄 머리 65% 이상, 원어 포함 설명 50% 이상, `Optics`/`Camera` 사진 용어 1개 이상, `Expression` 표정 낱말 1개 이상, `Finish`는 KR·CN·JP 원어 행을 쓴다.
 - 슬롯·범주 이름(`hair color`, `lighting`, `background`, `road surface`, `passersby`)은 토큰으로 쓰지 않는다. 같은 대상을 별칭으로 두 번 부르지 않는다.
 - **CLI 호출 문법(추측 금지)**:
   - 사전 검색: `node scripts/find_tokens.mjs --q "단어1,단어2,단어3" --layers outfit,pose,scene --limit 5`
@@ -84,7 +84,7 @@ If an attached image is provided, the woman in this photo is that person: take o
 성수동 — Converted red-brick cafe with steel windows and worn oak table.
 
 ## Light
-西日 — Low late-afternoon sun from frame right casts diagonal window shadows.
+西日 — Low late-afternoon sun from frame right casts やわらかい影 across the oak table.
 catchlight — Small bright window reflection in each eye.
 
 ## Optics
@@ -127,7 +127,7 @@ Kodak Portra 400 — Muted cool-warm balance with creamy 高光 on the glaze and
 
 ## 6. 타 엔진 로어링 계약 (`image-other-engine`)
 
-13층 IR로 장면을 먼저 확정(0~3절)한 뒤 대상 엔진 형식으로 평탄화한다. **인물 사진 평탄화 시 한·중·일 2개 이상 스크립트의 원어 낱말 6개 이상을 유지**하고 층 원어를 영어로 번역해 떨어뜨리지 않는다(`--source`로 `mix/dropped` 검사, 단 Nano Banana·중국어 단독 Seedream 제외). 전체 `engine-levers.md`를 다시 읽지 말고 아래 표와 단일 어댑터 절만 읽는다.
+13층 IR로 장면을 먼저 확정(0~3절)한 뒤 대상 엔진 형식으로 평탄화한다. **인물 사진 평탄화 시 한·중·일 3종 스크립트의 원어 낱말 10개 이상을 유지**하고 층 원어를 영어로 번역해 떨어뜨리지 않는다(`--source`로 `mix/dropped` 검사, 단 Nano Banana·중국어 단독 Seedream 제외). 전체 `engine-levers.md`를 다시 읽지 말고 아래 표와 단일 어댑터 절만 읽는다.
 
 | 대상 엔진 | 형식·길이 상한 | 얼굴 고정 | 배제·anti-CG | 금지 사항 | 어댑터 경로 (`read_refs`) |
 |---|---|---|---|---|---|

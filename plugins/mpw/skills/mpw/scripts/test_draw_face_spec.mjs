@@ -228,14 +228,24 @@ function assertZeroDupNouns(identityRef, label) {
 }
 
 let defaultIdBytesSum = 0;
+let defaultMixCountSum = 0;
 for (let i = 0; i < 100; i += 1) {
   const spec = drawFaceSpec({ seed: `noun-def-${i}`, mode: 'realistic' });
-  const idRef = extractIdentityRef(formatPrompt(spec, { fullTraits: false }));
+  const fullPrompt = formatPrompt(spec, { fullTraits: false, mix: true });
+  const idRef = extractIdentityRef(fullPrompt);
   assertZeroDupNouns(idRef, `default-${i}`);
   assert.ok(/\bmidface\b/i.test(idRef), `default-${i}: midface length must always be anchored in Identity Reference`);
+  // All 3 KR/CN/JP scripts must appear in every default prompt regardless of subject nationality
+  assert.ok(/\p{Script=Hangul}/u.test(fullPrompt), `default-${i}: missing Hangul`);
+  assert.ok(/\p{Script=Han}/u.test(fullPrompt), `default-${i}: missing Han`);
+  assert.ok(/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(fullPrompt), `default-${i}: missing Kana`);
+  const mixTokens = idRef.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+(?:\s+[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+)*/gu) || [];
+  defaultMixCountSum += mixTokens.length;
   defaultIdBytesSum += Buffer.byteLength(idRef, 'utf8');
 }
 const avgDefaultIdBytes = defaultIdBytesSum / 100;
+const avgMixTokens = defaultMixCountSum / 100;
+assert.ok(avgMixTokens >= 5, `expected avg >= 5 mix tokens in Identity Reference, got ${avgMixTokens.toFixed(2)}`);
 assert.ok(avgDefaultIdBytes <= 1500, `expected avg default Identity Reference <= 1500 bytes, got ${avgDefaultIdBytes.toFixed(1)}`);
 
 for (let i = 0; i < 50; i += 1) {
@@ -346,7 +356,7 @@ try {
 }
 
 console.log(
-  `draw_face_spec v4.7.1: OK (48 axes / 9 groups / 48 nationalities / 10 skin tones, `
+  `draw_face_spec v4.8.0: OK (48 axes / 9 groups / 48 nationalities / 10 skin tones, `
   + `0/5000 realistic contradictions, 200/200 salience>=8, avg Hamming ${avgHamming.toFixed(2)}, `
-  + `avg IdentityRef ${avgDefaultIdBytes.toFixed(0)}B, 0 dup nouns, ${checkedPrompts} prompts 0-err/0-warn)`,
+  + `avg IdentityRef ${avgDefaultIdBytes.toFixed(0)}B / ${avgMixTokens.toFixed(1)} mix tokens, 0 dup nouns, ${checkedPrompts} prompts 0-err/0-warn)`,
 );

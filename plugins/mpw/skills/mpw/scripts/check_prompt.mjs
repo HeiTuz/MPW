@@ -59,7 +59,7 @@ export const CODE_REGISTRY = Object.freeze({
   mixRenamed: { code: "mix/renamed", severity: { native: "warning", assembled: null }, intent: "Flag one thing called by two names: another alias on a different line, or an English gloss introducing the token’s own description." },
   mixCulture: { code: "mix/culture", severity: { native: "warning", assembled: null }, intent: "Flag a person photo whose Finish heads are only the US·FR English row instead of KR/CN/JP original-language tokens, or French-only line heads inside a KR/CN/JP mixed prompt. Cross-mixing among KR, CN and JP is freely allowed (image-brief.md §2.1, references/image/production.md)." },
   mixDropped: { code: "mix/dropped", severity: { native: "warning", assembled: "warning" }, intent: "With --source: flag original-language names of the layer prompt that are missing from its flattened form for another engine, or replaced by another alias of the same dictionary row." },
-  mixThin: { code: "mix/thin", severity: { native: "warning", assembled: null }, intent: "Flag a person photo prompt that barely mixes KR/CN/JP with English regardless of scene culture: no Finish layer, an owner (한복, 고궁) called without any of its part names, fewer than 50% original-language line heads, fewer than 1/3 of line descriptions carrying original-language words, fewer than two KR/CN/JP scripts mixed (Hangul, Han, Kana), no photo term in Optics or Camera, or no expression word in Expression. For --engine seedream, midjourney and soul: a person photo with fewer than six original-language words or fewer than two KR/CN/JP scripts (excluding single-language Chinese prompts and Nano Banana)." },
+  mixThin: { code: "mix/thin", severity: { native: "warning", assembled: null }, intent: "Flag a person photo prompt that barely mixes KR/CN/JP with English regardless of scene culture: no Finish layer, an owner (한복, 고궁) called without any of its part names, fewer than 65% original-language line heads, fewer than 50% of line descriptions carrying original-language words, fewer than all three KR/CN/JP scripts mixed (Hangul, Han, Kana) in full prompts, no photo term in Optics or Camera, or no expression word in Expression. For --engine seedream, midjourney and soul: a person photo with fewer than ten original-language words or fewer than three KR/CN/JP scripts (excluding single-language Chinese prompts and Nano Banana)." },
   pickOne: { code: "phrasing/pick-one", severity: { native: "warning", assembled: "warning" }, intent: "Flag wording that hands the choice to the model: the author writes one value and leaves no option list in the prompt." },
   poseOptions: { code: "coherence/pose-options", severity: { native: "warning", assembled: "warning" }, intent: "Flag a Pose layer that lists alternative poses (numbered or bulleted lines, or two posture words joined by or) instead of one pose." },
   engineBrand: { code: "coherence/engine-brand", severity: { native: "warning", assembled: "warning" }, intent: "Flag a film stock brand name in a Soul prompt, which draws the film border." },
@@ -1306,8 +1306,9 @@ function inspectMix(result, instruction) {
     if (french.length) emit(result, CODE_REGISTRY.mixCulture, `French tokens in a non-French mixed prompt: ${[...new Set(french)].slice(0, 5).join(" | ")}`, { hint: "French-only tokens go in French scenes; pick KR, CN or JP tokens freely for general mixing (image-brief.md §2.1)." });
   }
   // Free KR/CN/JP+English mixing check (regardless of scene culture):
-  // - At least 50% of non-Finish line heads must be original-language tokens (when body has >= 8 lines).
-  // - At least two of the three KR/CN/JP scripts (Hangul, Han, Kana) must appear in the prompt.
+  // - At least 65% of non-Finish line heads must be original-language tokens (when body has >= 8 lines).
+  // - At least 50% of non-Finish line descriptions must carry original-language words (when body has >= 8 lines).
+  // - All three KR/CN/JP scripts (Hangul, Han, Kana) must appear in full prompts (body >= 8; >= 2 in compact snippets).
   // - Optics/Camera must carry a photo term and Expression must carry an expression word.
   if (person && isPhotoPrompt) {
     const body = lines.filter((item) => item.section !== "Finish");
@@ -1316,13 +1317,14 @@ function inspectMix(result, instruction) {
     const inSection = (pattern) => body.filter((item) => pattern.test(item.section));
     const optics = inSection(MIX_OPTICS_CAMERA_RE);
     const expression = inSection(MIX_EXPRESSION_RE);
+    const minScripts = body.length >= 8 ? 3 : 2;
     const thin = [];
-    if (body.length >= 8 && nativeHeads * 2 < body.length) thin.push(`${nativeHeads} of ${body.length} line heads are original-language tokens (under 50%)`);
-    if (body.length >= 8 && nativeSentences * 3 < body.length) thin.push(`${nativeSentences} of ${body.length} line descriptions carry original-language words (under 1/3)`);
-    if (scripts.length < 2) thin.push(`only ${scripts.length} KR/CN/JP script(s) used (${scripts.join(", ") || "none"}; need at least 2 of Hangul/Han/Kana)`);
+    if (body.length >= 8 && nativeHeads * 100 < body.length * 65) thin.push(`${nativeHeads} of ${body.length} line heads are original-language tokens (under 65%)`);
+    if (body.length >= 8 && nativeSentences * 2 < body.length) thin.push(`${nativeSentences} of ${body.length} line descriptions carry original-language words (under 50%)`);
+    if (scripts.length < minScripts) thin.push(`only ${scripts.length} KR/CN/JP script(s) used (${scripts.join(", ") || "none"}; need ${minScripts === 3 ? "all 3 of" : "at least 2 of"} Hangul/Han/Kana)`);
     if (optics.length && !optics.some((item) => item.chunks.some((chunk) => sources.photo.rows.has(mixKey(chunk)) || sources.photo.compress.has(mixKey(chunk))) || sources.photo.rows.has(mixKey(item.head)) || sources.photo.compress.has(mixKey(item.head)))) thin.push("no photo term in Optics or Camera");
     if (expression.length && !expression.some((item) => item.chunks.length || NATIVE_CHAR.test(item.head))) thin.push("no expression word in Expression");
-    if (thin.length) emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages: ${thin.join("; ")}.`, { hint: "Keep English as the sentence frame and freely choose the most accurate KR, CN or JP tokens at line heads (>=50%) and inside line descriptions (>=1/3) with at least 2 of Hangul/Han/Kana, plus photo terms in Optics/Camera and expression words in Expression (image-brief.md §2.1)." });
+    if (thin.length) emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages: ${thin.join("; ")}.`, { hint: "Keep English as the sentence frame and freely choose the most accurate KR, CN or JP tokens at line heads (>=65%) and inside line descriptions (>=50%) with Hangul + Han + Kana, plus photo terms in Optics/Camera and expression words in Expression (image-brief.md §2.1)." });
   }
 }
 
@@ -1338,7 +1340,7 @@ function cjkScripts(text) {
 }
 
 // engine-levers.md §3 keeps original-language names inside the English sentences of these engines' paragraphs (Nano Banana's cell limits them, so it is not read).
-// Regardless of scene culture, a person photo must keep at least 3 original-language words and at least 2 KR/CN/JP scripts (single-language Chinese prompts start with Han and are skipped).
+// Regardless of scene culture, a person photo must keep at least 10 original-language words and all 3 KR/CN/JP scripts (single-language Chinese prompts start with Han and are skipped).
 const MIX_ENGINES = new Set(["seedream", "midjourney", "soul"]);
 const PERSON_WORD = /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|lad(?:y|ies)|she|he|her|his)\b/iu;
 function inspectEngineMix(result, instruction) {
@@ -1348,10 +1350,10 @@ function inspectEngineMix(result, instruction) {
   const chunks = chunksOf(cleaned);
   const scripts = cjkScripts(cleaned);
   const reasons = [];
-  if (chunks.length < 6) reasons.push(`${chunks.length} original-language word(s) (fewer than six)`);
-  if (scripts.length < 2) reasons.push(`only ${scripts.length} KR/CN/JP script(s) (${scripts.join(", ") || "none"}; need at least 2 of Hangul/Han/Kana)`);
+  if (chunks.length < 10) reasons.push(`${chunks.length} original-language word(s) (fewer than ten)`);
+  if (scripts.length < 3) reasons.push(`only ${scripts.length} KR/CN/JP script(s) (${scripts.join(", ") || "none"}; need all 3 of Hangul/Han/Kana)`);
   if (!reasons.length) return;
-  emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages in a ${result.engine} person photo prompt: ${reasons.join("; ")}.`, { hint: "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely (at least 6 words and 2 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1)." });
+  emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages in a ${result.engine} person photo prompt: ${reasons.join("; ")}.`, { hint: "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely (at least 10 words and all 3 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1)." });
 }
 
 // engine-levers.md §3 ("펴는 것은 모양이지 원어가 아니다") and §4 step 3: the flattened prompt keeps the original-language names of the layer prompt it was made from.

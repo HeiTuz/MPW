@@ -17,7 +17,7 @@ natural color — A sheer rose lip tint with a soft edge and a soft peach blush 
 
 ## Outfit
 니트 탑 — A plain muted gray-blue fine-gauge knit with a clean round neckline that sits flat against the collarbones; it has a soft 哑光 surface and shows only small, even ripples at the shoulders.
-무지 디자인 — No logos or patterns, so the face leads and the color stays quiet against the warm backdrop.
+무지 디자인 — No logos or patterns, so the face leads and the 哑光 color stays quiet against the warm backdrop.
 진주 귀걸이 — Small pearl studs are the only accessory, each catching a tiny 高光 on its curve.
 
 ## Pose
@@ -33,10 +33,10 @@ natural color — A sheer rose lip tint with a soft edge and a soft peach blush 
 배경 그라데이션 — The paper falls off a little darker behind the shoulders and stays lighter behind the head, so her outline separates cleanly.
 
 ## Light
-소프트박스 — One large soft light from camera left and slightly above lights the near side of the face and casts a gentle shadow across the far cheek.
-fill — A dim fill from camera right keeps the shadow side readable, and the shadow edge stays soft and slow.
-hair light — A small light from behind and above on the right puts a thin bright edge along the hair and the shoulder.
-catchlight — Each eye holds one small bright catchlight from the main light, placed at the upper left of the pupil.
+소프트박스 — One large soft light from camera left and slightly above lights the near side of the face and casts a やわらかい影 across the far cheek.
+fill — A dim fill from camera right keeps the 暗部 side readable, and the shadow edge stays soft and slow.
+hair light — A small light from behind and above on the right puts a thin 高光 edge along the hair and the shoulder.
+catchlight — Each eye holds one small bright catchlight from the main light, placed at the upper left of the pupil in clean 空気感.
 
 ## Optics
 clean digital color — Natural, accurate color with gently lifted 暗部; the knit stays blue-gray and the skin keeps its cool, even tone.

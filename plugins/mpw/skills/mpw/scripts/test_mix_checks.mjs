@@ -97,12 +97,12 @@ assert.equal(wrongRow(portrait("A studio headshot of a woman.", "American", ["�
 // 50% line-head threshold and >=2 KR/CN/JP scripts check:
 const thinMessages = (text) => checkText(text, { profile: "native", surface: "s3", engine: "gpt-image" }).warnings.filter((item) => item.code === "mix/thin").map((item) => item.message);
 assert.ok(thinMessages(portrait("A studio headshot of a woman.", "East Asian", ["실사", "극사실", "실사 촬영"])).some((m) => /only 1 KR\/CN\/JP script/u.test(m)), "Hangul alone triggers <2 scripts");
-assert.ok(!thinMessages(portrait("A studio headshot of a woman.", "East Asian", ["실사", "극사실", "실사 촬영"]).replace("clean jawline", "clean 턱선, 小头")).some((m) => /KR\/CN\/JP script/u.test(m)), "Hangul + Han satisfies >=2 scripts");
-assert.ok(thinMessages(noFinish.replace("西日", "late sun").replace("85mm 人像", "telephoto")).some((m) => /under 50%/u.test(m)), "fewer than 50% original-language line heads triggers mix/thin");
+assert.ok(!thinMessages(portrait("A studio headshot of a woman.", "East Asian", ["실사", "극사실", "실사 촬영"]).replace("clean jawline", "clean 턱선, 小头")).some((m) => /KR\/CN\/JP script/u.test(m)), "Hangul + Han satisfies >=2 scripts in compact <8 line snippets");
+assert.ok(thinMessages(noFinish.replace("西日", "late sun").replace("85mm 人像", "telephoto")).some((m) => /under 65%/u.test(m)), "fewer than 65% original-language line heads triggers mix/thin");
 const sparseBody = portrait("A studio headshot of a woman.", "East Asian", ["실사", "극사실", "실사 촬영"])
   .replace("clean jawline", "clean 턱선, 小头")
   .replace("\n\n## Finish", "\n\n## Hair and makeup\n단발머리 — Dark brown hair.\n촉촉피부 — Soft skin.\n애교살 — Soft band.\n\n## Expression\n옅은 미소 — Calm smile.\n\n## Outfit\n맨투맨 — Gray cotton.\n\n## Pose\n짝다리 — Weight on one leg.\n\n## Light\n창빛 — Soft light.\n\n## Optics\n高光 — Soft light.\n\n## Finish");
-assert.ok(thinMessages(sparseBody).some((m) => /under 1\/3/u.test(m)), "original-language heads with all-English line descriptions trigger mix/thin");
+assert.ok(thinMessages(sparseBody).some((m) => /under 50%/u.test(m)), "original-language heads with all-English line descriptions trigger mix/thin");
 
 // A thing with part names (한복: 고름, 동정 …) called at a line head or in the first line but with none of the part names in the prompt gets one mix/thin;
 // a part name anywhere, or no Outfit layer for a clothes part, takes it away.
