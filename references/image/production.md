@@ -39,11 +39,11 @@ Return its verified local path after the save succeeds.
 
 검증기는 프롬프트 텍스트 계약만 검사한다. 호출은 `node scripts/check_prompt.mjs <프롬프트 파일>`처럼 파일을 위치 인자나 `--file <프롬프트 파일>`로 준다(둘 다 없으면 표준입력을 읽고, 인자 목록은 `--help`). 결과는 JSON이고 `ok`·`errors`·`warnings`를 보며 `ok`가 false면 종료 코드가 1이다. 자주 쓰는 인자는 `--profile native|assembled`, `--engine`, `--channel`, `--channel-limit N`이다. 컴파일된 산출물에는 `--profile assembled`, 네이티브 GPT Image 문안에는 `--profile native --engine gpt-image`를 사용한다. 층 문안을 다른 엔진 형식으로 편 문안([engine-levers.md](engine-levers.md))은 `--engine seedream`·`nano-banana`·`soul`·`midjourney`로 돌려 길이와 `coherence/*`를 보고, 편 바탕이 된 층 문안 파일을 `--source <파일>`로 주면(`nano-banana`는 읽지 않는다) 원어 이름이 남았는지도 본다. 프로필별 입력·플래그·길이 층은 아래 검증기 코드 표와 `node scripts/check_prompt.mjs --test` 사례를 따른다. S1 기계 산출은 이 검사기 대신 `contracts/validate.py`를 반드시 실행한다.
 
-길이는 계약·전달 채널·대상 엔진 층 중 가장 좁은 상한으로 판정하며, 구속 층이 아니어도 계약 위반은 따로 보고한다. 채널을 지정하지 않은 S3에서는 기본 채널 상한 10,000바이트(UTF-8)를 가정한다. 길이는 UTF-8 바이트로 재고 계약 층과 gpt-image 엔진 층만 글자(코드포인트)로 잰다. `--channel bounded`·`--channel-limit N`은 바이트다. `--engine midjourney`·`soul`의 엔진 층 값은 [surfaces.md](surfaces.md) §0-1이 정한다. 이는 S3 자체의 상한 선언이 아니다. 상한을 모르는 메신저형 전달은 `--channel bounded`(상한 2000)로 지정한다. 상한 없는 CLI·데스크톱 전달은 `--channel unbounded`, 측정된 유한 상한은 `--channel-limit N`으로 지정한다. 기본 가정으로 실패한 경우 검증기 메시지의 전달 채널 안내를 확인한다.
+길이는 계약·전달 채널·대상 엔진 층 중 가장 좁은 상한으로 판정하며, 구속 층이 아니어도 계약 위반은 따로 보고한다. 채널을 지정하지 않은 S3에서는 기본 채널 상한 10,000바이트(UTF-8)를 가정한다. 길이는 UTF-8 바이트로 재고 계약 층과 `gpt-image`·`seedream` 엔진 층만 글자(코드포인트)로 잰다(`seedream`은 바이트 수도 함께 보고). `--channel bounded`·`--channel-limit N`은 바이트다. `--engine seedream`·`midjourney`·`soul`의 엔진 층 값은 [surfaces.md](surfaces.md) §0-1이 정한다. 이는 S3 자체의 상한 선언이 아니다. 상한을 모르는 메신저형 전달은 `--channel bounded`(상한 2000)로 지정한다. 상한 없는 CLI·데스크톱 전달은 `--channel unbounded`, 측정된 유한 상한은 `--channel-limit N`으로 지정한다. 기본 가정으로 실패한 경우 검증기 메시지의 전달 채널 안내를 확인한다.
 
 manifest 검사는 한 행에 하나의 객체를 받는다. 필수 텍스트는 `prompt` 또는 `full_prompt`이며, 각 행의 오류를 다른 행과 독립적으로 보고한다. 오래된 매니페스트는 이 텍스트 입력 호환만 이용할 수 있다. 구 필드가 현재 계약임을 뜻하지 않는다.
 
-검증기 통과는 실제 생성, 렌더 품질, 픽셀 보존, 시각 QC의 증거가 아니다. 줄 기반 검사를 돌릴 수 없었던 프롬프트는 결과의 `scope.unchecked`에 이유가 남는다: `## 영어 이름` 층 제목이 둘 이상인데 `토큰 — 문장` 줄(U+2014 양옆 공백)을 하나도 읽지 못하면 `layer_line_checks`(줄 머리 검사와 `mix/*`가 돌지 않았다), 사전이나 fixed-lines.md를 읽지 못하면 `lexicon_checks`다. 편집 문안·한 문단 문안·Seedream 자연어 섹션에는 `layer_line_checks`가 붙지 않는다. [텍스트 예시](../../examples/README.md)는 네이티브 프로필로 검사하며 실제 이미지를 생성한 결과가 아니다.
+검증기 통과는 실제 생성, 렌더 품질, 픽셀 보존, 시각 QC의 증거가 아니다. 줄 기반 검사를 돌릴 수 없었던 프롬프트는 결과의 `scope.unchecked`에 이유가 남는다: `## 영어 이름` 층 제목이 둘 이상인데 `토큰 — 문장` 줄(U+2014 양옆 공백)을 하나도 읽지 못하면 `layer_line_checks`(줄 머리 검사와 `mix/*`가 돌지 않았다), 사전이나 fixed-lines.md를 읽지 못하면 `lexicon_checks`다. 편집 문안·한 문단 문안·Seedream 한 문단에는 `layer_line_checks`가 붙지 않는다. [텍스트 예시](../../examples/README.md)는 네이티브 프로필로 검사하며 실제 이미지를 생성한 결과가 아니다.
 
 ## 검증기 코드
 
@@ -58,7 +58,7 @@ manifest 검사는 한 행에 하나의 객체를 받는다. 필수 텍스트는
 | `input/engine-scope` | 오류, 공통 | assembled에서 midjourney. native에서 gpt-image 이외 엔진은 이 코드 없이 길이와 `coherence/*`만 본다 |
 | `length/contract` | 오류, 공통 | 계약 상한 초과. 더 좁은 층이 구속해도 별도 보고 |
 | `length/channel` | 오류, 공통 | 명시·기본·가정 채널 상한 초과 |
-| `length/engine` | 오류, 공통 | 엔진 길이 상한 초과(공식 값과 `--engine midjourney`·`soul`의 사용자 지정 작성 상한, 값은 [surfaces.md](surfaces.md) §0-1) |
+| `length/engine` | 오류, 공통 | 엔진 길이 상한 초과(공식 값과 `--engine seedream`·`midjourney`·`soul`의 사용자 지정 작성 상한, 값은 [surfaces.md](surfaces.md) §0-1) |
 | `length/engine-words` | 경고, 공통 | `--engine seedream`의 단어 수가 600 이상(영어 600단어 미만 권장, [surfaces.md](surfaces.md) §0-1) |
 | `length/ungated` | 경고, 공통 | 수치 길이 상한이 적용되지 않음 |
 | `copy/unquoted` | 오류, 공통 | 카피 지시가 있으나 인용된 카피가 없음 |
@@ -104,7 +104,7 @@ manifest 검사는 한 행에 하나의 객체를 받는다. 필수 텍스트는
 | `coherence/body-dir` | 경고, 공통 | Expression 줄 머리의 행이 몸을 돌린다(태그 `몸:등`)는데 Pose 줄 머리의 행이 정면(태그 `몸:정면`)이거나, 그 반대. 몸의 각도는 Pose의 슬롯이다([image-brief.md](image-brief.md) §3). 한 머리의 행이 여럿이면 모두 그 태그여야 읽는다 |
 | `coherence/pose-place` | 경고, 공통 | Pose 줄 머리의 행이 장소를 요구하는데(태그 `장소:차`·`난간`·`계단`·`침대`·`소파`·`물가`·`도로`·`엘리베이터`) 첫 줄, Pose 밖 층의 줄 머리와 문장, Pose 밖 줄 머리 행의 영어 모습 설명 어디에도 그 장소의 영어 낱말이나 원어 낱말(`계단`·`楼梯`·`階段`·`栏杆`·`엘리베이터` 등)이 없음. 한 포즈 행이 특정 장소 하나를 정의할 때만 `장소:*` 태그를 단다 |
 | `coherence/pose-options` | 경고, 공통 | 이름이 `Pose`·`Posture`·`포즈`·`자세`로 시작하는 층(제목 수준·대소문자 무관, `## Pose and hands` 포함)에 번호·글머리표(`1.`, `2)`, `- `, `Option A`, `Pose 1`) 줄이 둘 이상이거나, 서로 다른 자세 낱말(standing·sitting·leaning·walking·kneeling·lying 등, 한국어 서 있·앉·기대·걷·누워)이 `or`·`또는`·`혹은`·`아니면`·`거나`(`;`·줄바꿈 너머 포함)으로 묶이거나, 부정 없이 세 가지 이상 나열됨. 한 자세를 부위별로 나눈 줄(weight shift·hands·turn), `either side`·`left or right hand`, `not leaning or sitting`처럼 부정으로 배제하는 줄은 보지 않는다. 자세 둘을 `or` 없이 `;`로만 나열한 줄은 놓친다 |
-| `coherence/engine-layers` | 경고, 엔진 한정 | Nano Banana·Soul·Midjourney에서 `## 층` 제목이 둘 이상인 경우. Seedream에서는 첫머리에 `## Medium`이 있거나, 섹션이 둘 이상이고 그 본문에 작업용 `토큰 — 문장` 줄이 둘 이상 남은 경우([engine-levers.md](engine-levers.md) §3–4) |
+| `coherence/engine-layers` | 경고, 엔진 한정 | Nano Banana·Soul·Midjourney에서 `## 층` 제목이 둘 이상인 경우. Seedream에서는 `##` 제목이 있거나, 본문에 작업용 `토큰 — 문장` 줄이 있거나, 줄바꿈이 있는 경우(한 문단 규칙, [engine-levers.md](engine-levers.md) §3–4) |
 | `coherence/engine-flag` | 경고, 엔진 한정 | `--engine seedream·nano-banana·soul`의 본문에 `--ar`·`--no`·`--oref` 같은 Midjourney 플래그나 `AR 3:4`. 호출 설정으로 옮긴다 |
 | `coherence/engine-ban` | 경고, 엔진 한정 | `--engine nano-banana·soul·midjourney`에서 `never·not·no` + `illustration·anime·cartoon·3D render·CGI`. Midjourney는 `--no`, 나머지는 `a real photograph` 같은 긍정 매체로(Seedream 칸은 이 문장을 쓴다) |
 | `coherence/engine-brand` | 경고, 엔진 한정 | `--engine soul`에서 Kodak·Kodachrome·Portra(`Portra400`처럼 숫자가 붙은 것 포함)·Fujifilm·Vision3·Agfa·Lomography 같은 필름 상표명. 필름 테두리가 그려진 실측이 있다(soul-v2-director.md 실측 법칙 3) |

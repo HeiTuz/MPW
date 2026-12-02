@@ -31,14 +31,14 @@ JSON 형식 자체가 S1을 뜻하지 않는다. 플랫폼 호출 인자를 JSON
 | 층 | 무엇이 정하나 | 값 |
 |---|---|---|
 | **전달 채널** | 산출물이 사용자에게 실제로 나가는 경로, 사람이 붙여넣는 입력창 | 메시지당 상한이 있는 메신저형 채널 = 해당 런타임 배선에서 확인한 채널 상한 / 에이전트 CLI·데스크톱 앱 = 실질 제약 없음 / 웹 대화 입력창 = 붙여넣기 첨부 전환 기준(아래) |
-| **타깃 엔진** | 프롬프트를 실제로 읽는 모델 | Midjourney = 짧고 명확한 서술 권장, 공식 단어수 경계 미제시 / gpt-image 계열 = 32,000자 / BytePlus ModelArk direct Seedream 5 Pro = 영어 600단어 미만 권장 / BytePlus ModelArk direct Seedance 2.0 = 1,000단어 미만 권장 / MiniMax H3 공식 API 직결 = 7,000자(`content[]` 텍스트 파트 상한) / Higgsfield 모델 = 미공개 **[미확인]** → 신호 밀도로 관리 / **사용자 지정 작성 상한(엔진의 공식 수치 아님): Midjourney 1,500바이트, Higgsfield Soul 계열 2,000바이트** |
+| **타깃 엔진** | 프롬프트를 실제로 읽는 모델 | Midjourney = 짧고 명확한 서술 권장, 공식 단어수 경계 미제시 / gpt-image 계열 = 32,000자 / KIE Seedream 5.5 = 5~5,000자, 앱 서버 고정 접두 최대 454자 제외 시 4,546자 여유 / BytePlus ModelArk direct Seedream 5 Pro = 영어 600단어 미만 권장 / BytePlus ModelArk direct Seedance 2.0 = 1,000단어 미만 권장 / MiniMax H3 공식 API 직결 = 7,000자(`content[]` 텍스트 파트 상한) / Higgsfield 모델 = 미공개 **[미확인]** → 신호 밀도로 관리 / **사용자 지정 작성 상한(엔진의 공식 수치 아님): Seedream 4,500자(글자 수, 코드포인트 기준; 바이트 병기 보고), Midjourney 1,500바이트, Higgsfield Soul 계열 2,000바이트** |
 | **기계 계약** | 스키마 필드 제약 | `prompt-bundle/v1` `text.maxLength: 2000` + `unicode_char_count ≤ 2000` |
 
 32,000자를 받는 엔진이라도 상한 있는 채널로 나가면 채널이 먼저 끊고, 채널이 무제한이라도 `prompt-bundle/v1`로 직렬화하면 스키마가 하드라인이다. 상한은 채워야 할 목표 분량이 아니다.
 
-**길이는 글자가 아니라 UTF-8 바이트로 센다(2026-11-25 사용자 지시).** 한글·한자·가나는 3바이트다. 글자 단위로 남는 것은 공식 문서가 글자로 준 값(gpt-image 계열, MiniMax H3)과 기계 계약(Unicode code point)뿐이고, 그 값은 그 단위로 잰다.
+**길이는 글자가 아니라 UTF-8 바이트로 센다(2026-11-25 사용자 지시).** 한글·한자·가나는 3바이트다. 글자 단위로 남는 것은 공식 문서가 글자로 준 값(gpt-image 계열, MiniMax H3), 기계 계약(Unicode code point), 그리고 KIE의 다바이트 계수 단위가 미확인인 Seedream 작성 상한(4,500자, `codepoints`로 판정하되 `bytes`를 함께 보고)뿐이다.
 
-**엔진 작성 상한.** 위 표의 Midjourney와 Soul 값은 엔진이 공개한 수치가 아니라 사용자가 정한 작성 상한이다. Midjourney 공식 문서에는 길이 수치가 없고 Higgsfield 모델 정의에는 프롬프트 길이 필드가 없음을 2026-11-25에 확인했다([surface-evidence.md](surface-evidence.md) §7). Midjourney 상한은 파라미터(`--ar` 등)와 참조 URL을 붙인 전체 문자열에 적용한다. 엔진 문서가 본문만 따로 세라고 정하지 않았기 때문이다. Higgsfield는 Soul 계열에만 적용하고 다른 Higgsfield 모델에는 적용하지 않는다(위 표대로 상한 미공개). `check_prompt.mjs`는 `--engine midjourney`·`--engine soul`에서 이 값을 `length/engine` 오류로 내고 `length.layers`에 `assumed: true`, `unit: "bytes"`로 적는다.
+**엔진 작성 상한.** 위 표의 Seedream, Midjourney, Soul 값은 엔진이 공개한 수치가 아니라 사용자가 정한 작성 상한이다. Seedream 4,500자는 KIE Seedream 5.5 공식 한도(5~5,000자, 2026-12-03 HTTP 422 확인)에서 HeiTuz 앱 서버 고정 접두 최대 454자를 뺀 여유이며, KIE의 다바이트 계수 단위가 미확인이라 글자 수(`codepoints`)로 판정하고 바이트 수(`bytes`)를 함께 보고한다([surface-evidence.md](surface-evidence.md) §7). Midjourney 공식 문서에는 길이 수치가 없고 Higgsfield 모델 정의에는 프롬프트 길이 필드가 없음을 2026-11-25에 확인했다([surface-evidence.md](surface-evidence.md) §7). Midjourney 상한은 파라미터(`--ar` 등)와 참조 URL을 붙인 전체 문자열에 적용한다. 엔진 문서가 본문만 따로 세라고 정하지 않았기 때문이다. Higgsfield는 Soul 계열에만 적용하고 다른 Higgsfield 모델에는 적용하지 않는다(위 표대로 상한 미공개). `check_prompt.mjs`는 `--engine seedream`에서 4,500 `codepoints`(`assumed: true`), `--engine midjourney`·`--engine soul`에서 바이트 상한(`assumed: true`, `unit: "bytes"`)을 `length/engine` 오류로 낸다.
 
 **미드저니의 간결성은 단어 수로 관찰하되, 단어 수만으로 합격·실패를 정하지 않는다.** 공식 가이드는 짧고 명확한 묘사와 중요한 세부의 명시를 함께 권한다. 이전의 40/60/80단어 경계에는 공식 근거가 없어 사용하지 않는다. 문자 상한이 있는 채널·계약은 별도로 실측한다. 출처와 확인일은 [surface-evidence.md](surface-evidence.md) §7이 정본이다.
 

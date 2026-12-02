@@ -239,7 +239,29 @@ try {
   // Parameters and reference URLs travel with the prompt, so the Midjourney cap counts the whole string.
   enqueue(() => cli("midjourney body alone fits", "a".repeat(1490), ["--engine", "midjourney"]));
   enqueue(() => cli("midjourney parameters count toward the cap", `${"a".repeat(1490)} --ar 3:4 --raw --v 7`, ["--engine", "midjourney"], ["length/engine"]));
-  enqueue(() => cli("other engines have no writing cap", "a".repeat(5000), ["--engine", "seedream"]));
+  enqueue(() => cli("other engines have no writing cap", "a".repeat(5000), ["--engine", "nano-banana"]));
+  enqueue(async () => {
+    const at = await cli("seedream 4500 codepoint boundary passes", "a".repeat(4500), ["--engine", "seedream"]);
+    assert.equal(at.length.codepoints, 4500);
+    assert.equal(at.length.bytes, 4500);
+    assert.equal(at.length.binding, "engine");
+    assert.deepEqual(at.length.layers.at(-1), { kind: "engine", limit: 4500, unit: "codepoints", assumed: true });
+  });
+  enqueue(async () => {
+    const over = await cli("seedream 4501 codepoint boundary fails", "a".repeat(4501), ["--engine", "seedream"], ["length/engine"]);
+    assert.match(over.errors[0].message, /4501 codepoints \(4501 bytes\) exceeds 4500/u);
+  });
+  enqueue(async () => {
+    const cjkAt = await cli("seedream multibyte 4500 codepoints passes under unbounded channel", "가".repeat(4500), ["--engine", "seedream", "--channel", "unbounded"]);
+    assert.equal(cjkAt.length.codepoints, 4500);
+    assert.equal(cjkAt.length.bytes, 13500);
+  });
+  enqueue(async () => {
+    const cjkOver = await cli("seedream multibyte 4501 codepoints fails and reports bytes", "가".repeat(4501), ["--engine", "seedream", "--channel", "unbounded"], ["length/engine"]);
+    assert.equal(cjkOver.length.codepoints, 4501);
+    assert.equal(cjkOver.length.bytes, 13503);
+    assert.match(cjkOver.errors[0].message, /4501 codepoints \(13503 bytes\) exceeds 4500/u);
+  });
   enqueue(() => manifest("manifest engine writing cap", [{ id: "one", prompt: "x".repeat(1501) }], ["--engine", "midjourney"], ["length/engine"]));
   // A byte channel limit above the character-counted engine ceiling still reports: 15,000 Hangul pass 32,000 characters but are 45,000 bytes.
   enqueue(() => cli("byte channel above the codepoint engine ceiling still reports", "가".repeat(15000), ["--channel-limit", "40000"], ["length/channel"]));
