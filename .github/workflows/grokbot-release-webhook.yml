@@ -1,30 +1,143 @@
 name: Notify Grok Bot on release
 
+# release.published is the historical path (manual UI, gh release create,
+# delayed draft publishes). It can be delayed or dropped: v4.8.1 arrived
+# 969s late, and v4.8.2 / v4.8.3 never started this workflow even though
+# the releases exist and tag/main push CI succeeded. Those releases were
+# authored by the HeiTuz user, not github-actions[bot], and this repo has
+# no workflow that creates releases with GITHUB_TOKEN, so the documented
+# GITHUB_TOKEN "event will not create a new workflow run" restriction does
+# not explain the misses. A v* tag push is the event that still fired, so
+# also notify from that path. Dedupe with a commit status so a late
+# published event does not send a second webhook.
 on:
   release:
     types: [published]
+  push:
+    tags:
+      - 'v*'
 
-permissions: {}
+permissions:
+  contents: read
+  actions: read
+  statuses: write
 
 jobs:
   notify:
-    if: startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease && !github.event.release.draft
+    if: |
+      (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease && !github.event.release.draft)
+      || (github.event_name == 'push' && startsWith(github.ref_name, 'v'))
     runs-on: ubuntu-latest
     steps:
       - name: Call Grok Bot webhook
         env:
           WEBHOOK_URL: ${{ secrets.GROKBOT_MPW_WEBHOOK_URL }}
           WEBHOOK_AUTH: ${{ secrets.GROKBOT_MPW_WEBHOOK_AUTH }}
-          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
           RELEASE_URL: ${{ github.event.release.html_url }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+          STATUS_SHA: ${{ github.sha }}
         run: |
+          set -euo pipefail
           if [ -z "$WEBHOOK_URL" ] || [ -z "$WEBHOOK_AUTH" ]; then
             echo "Grok Bot webhook secrets are not set; skipping."
             exit 0
           fi
-          payload=$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg tag "$TAG" --arg url "$RELEASE_URL" \
-            '{event:"release.published", repo:$repo, tag:$tag, url:$url}')
-          curl -fsS -X POST "$WEBHOOK_URL" \
-            -H "Authorization: $WEBHOOK_AUTH" \
-            -H "Content-Type: application/json" \
-            -d "$payload"
+
+          status_context="grokbot-notify/${TAG}"
+
+          already_notified() {
+            gh api "repos/${GITHUB_REPOSITORY}/commits/${STATUS_SHA}/statuses?per_page=100" \
+              | jq --arg ctx "$status_context" \
+                '[.[] | select(.context == $ctx and .state == "success")] | length'
+          }
+
+          mark_notified() {
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${STATUS_SHA}" \
+              -f state=success \
+              -f context="$status_context" \
+              -f description="Grok Bot release webhook sent" \
+              >/dev/null
+          }
+
+          release_event_run_exists() {
+            gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/grokbot-release-webhook.yml/runs?event=release&per_page=30" \
+              | jq --arg tag "$TAG" --arg id "$CURRENT_RUN_ID" \
+                '[.workflow_runs[] | select((.head_branch == $tag) and ((.id | tostring) != $id) and (.status == "in_progress" or .status == "queued" or .status == "pending" or .conclusion == "success"))] | length'
+          }
+
+          lookup_published_url() {
+            local json
+            if ! json=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" 2>/dev/null); then
+              return 1
+            fi
+            local draft prerelease url
+            draft=$(printf '%s' "$json" | jq -r .draft)
+            prerelease=$(printf '%s' "$json" | jq -r .prerelease)
+            url=$(printf '%s' "$json" | jq -r .html_url)
+            if [ "$draft" = "true" ] || [ "$prerelease" = "true" ] || [ -z "$url" ] || [ "$url" = "null" ]; then
+              return 1
+            fi
+            printf '%s' "$url"
+          }
+
+          send_webhook() {
+            local payload
+            payload=$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg tag "$TAG" --arg url "$RELEASE_URL" \
+              '{event:"release.published", repo:$repo, tag:$tag, url:$url}')
+            curl -fsS -X POST "$WEBHOOK_URL" \
+              -H "Authorization: $WEBHOOK_AUTH" \
+              -H "Content-Type: application/json" \
+              -d "$payload"
+            mark_notified
+          }
+
+          if [ "$(already_notified)" != "0" ]; then
+            echo "Commit status ${status_context} is already success; skipping duplicate notify."
+            exit 0
+          fi
+
+          if [ "$EVENT_NAME" = "push" ]; then
+            found=""
+            i=0
+            while [ "$i" -lt 12 ]; do
+              if found=$(lookup_published_url); then
+                RELEASE_URL="$found"
+                break
+              fi
+              found=""
+              i=$((i + 1))
+              sleep 10
+            done
+            if [ -z "${RELEASE_URL:-}" ]; then
+              echo "No published non-prerelease release for ${TAG} yet; leaving notify to release.published."
+              exit 0
+            fi
+            i=0
+            while [ "$i" -lt 8 ]; do
+              if [ "$(already_notified)" != "0" ]; then
+                echo "Commit status ${status_context} is already success; skipping duplicate notify."
+                exit 0
+              fi
+              if [ "$(release_event_run_exists)" != "0" ]; then
+                echo "A release-event run for ${TAG} already exists; skipping duplicate notify."
+                exit 0
+              fi
+              i=$((i + 1))
+              sleep 8
+            done
+          fi
+
+          if [ -z "${RELEASE_URL:-}" ] || [ "$RELEASE_URL" = "null" ]; then
+            echo "Missing release URL for ${TAG}."
+            exit 1
+          fi
+
+          if [ "$(already_notified)" != "0" ]; then
+            echo "Commit status ${status_context} is already success; skipping duplicate notify."
+            exit 0
+          fi
+
+          send_webhook
