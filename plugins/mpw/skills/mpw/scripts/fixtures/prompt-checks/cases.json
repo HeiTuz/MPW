@@ -794,7 +794,7 @@
     }
   },
   {
-    "case": "seedream natural-language sections without token lines",
+    "case": "seedream flags natural-language sections (must be single paragraph)",
     "input": "pass/engine-layers-natural.txt",
     "args": [
       "--engine",
@@ -802,7 +802,7 @@
     ],
     "expect": {
       "ok": true,
-      "warnings_exclude": [
+      "warnings_include": [
         "coherence/engine-layers"
       ]
     }

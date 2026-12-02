@@ -50,7 +50,7 @@ export const CODE_REGISTRY = Object.freeze({
   legwear: { code: "coherence/legwear", severity: { native: "warning", assembled: "warning" }, intent: "Flag a stockings or tights line in Legwear next to an Outfit line whose garment covers the whole leg, read from the lexicon row tags." },
   bodyDir: { code: "coherence/body-dir", severity: { native: "warning", assembled: "warning" }, intent: "Flag an Expression row that turns the body away beside a Pose row that faces the camera square on, or the reverse, read from the lexicon row tags." },
   posePlace: { code: "coherence/pose-place", severity: { native: "warning", assembled: "warning" }, intent: "Flag a Pose row that needs a place (car, rail, stair, bed, sofa, water's edge, road, elevator) that nothing outside the Pose layer shows." },
-  engineLayers: { code: "coherence/engine-layers", severity: { native: "warning", assembled: "warning" }, intent: "Flag GPT Image layer headings in prompts for other engines. Seedream allows natural-language sections and flags a leading Medium heading or leftover 토큰 — 문장 work lines." },
+  engineLayers: { code: "coherence/engine-layers", severity: { native: "warning", assembled: "warning" }, intent: "Flag GPT Image layer headings in prompts for other engines. Seedream prompts must be a single paragraph with no ## headings, no 토큰 — 문장 work lines, and no line breaks." },
   engineFlag: { code: "coherence/engine-flag", severity: { native: "warning", assembled: "warning" }, intent: "Flag a Midjourney flag or ratio token in the body of an engine that takes it as a setting." },
   engineBan: { code: "coherence/engine-ban", severity: { native: "warning", assembled: "warning" }, intent: "Flag a spoken ban on illustration or CGI where the engine's cell says to state the medium or use its own exclusion syntax." },
   slotName: { code: "token/slot-name", severity: { native: "warning", assembled: "warning" }, intent: "Flag a layer-line token that names the slot (hair color, passersby, road surface) instead of the thing shown." },
@@ -236,7 +236,9 @@ function measure(text, result, options) {
     layers.push({ kind: "channel", limit: 10000, unit: "bytes", assumed: true });
   }
   // gpt-image's 32,000 is the official figure and the official docs count characters, so it stays in codepoints.
+  // Seedream's 4,500-codepoint cap leaves headroom for the 454-char server prefix under KIE Seedream 5.5's 5,000-char limit (surfaces.md §0-1).
   if (result.engine === "gpt-image") layers.push({ kind: "engine", limit: 32000, unit: "codepoints", assumed: false });
+  else if (result.engine === "seedream") layers.push({ kind: "engine", limit: 4500, unit: "codepoints", assumed: true });
   else if (Object.hasOwn(ENGINE_BYTE_CAPS, result.engine)) layers.push({ kind: "engine", limit: ENGINE_BYTE_CAPS[result.engine], unit: "bytes", assumed: true });
   // The narrowest limit binds. At the same number a byte limit is narrower than a codepoint limit, because bytes >= codepoints.
   const narrower = (layer, best) => BigInt(layer.limit) < BigInt(best.limit) || (BigInt(layer.limit) === BigInt(best.limit) && layer.unit === "bytes" && best.unit !== "bytes");
@@ -263,8 +265,9 @@ function measure(text, result, options) {
       : layer.kind === "engine"
         ? (layer.assumed ? LENGTH_HINTS.engineAssumed : LENGTH_HINTS.engineExplicit)
         : (layer.assumed ? LENGTH_HINTS.channelAssumed : LENGTH_HINTS.channelExplicit);
+    const sizeLabel = layer.unit === "codepoints" ? `${sizeOf(layer)} codepoints (${bytes} bytes)` : `${sizeOf(layer)} ${layer.unit}`;
     emit(result, CODE_REGISTRY[layer.kind],
-      `${names[layer.kind]}: ${sizeOf(layer)} ${layer.unit} exceeds ${layer.limit}; surface=${result.surface}, engine=${result.engine}.${assumption}`,
+      `${names[layer.kind]}: ${sizeLabel} exceeds ${layer.limit}; surface=${result.surface}, engine=${result.engine}.${assumption}`,
       { hint });
   }
 }
@@ -1435,7 +1438,6 @@ function inspectDropped(result, instruction, sourceText) {
 
 // engine-levers.md §5: the cells that say "do not write this" for one engine. Text matching only.
 const LAYER_ENGINES = new Set(["seedream", "nano-banana", "soul", "midjourney"]);
-const ENG_SEEDREAM_MEDIUM_RE = /^##[ \t]+Medium(?:[ \t]+#+)?[ \t]*(?:\r?\n|$)/iu;
 const ENG_WORD_HEAD_RE = /^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*){0,2}$/u;
 const ENG_FLAGS_RE = /(?<![\p{L}\p{N}_-])--(?:ar|no|oref|ow|sref|style|raw|stylize|q|v)(?![\p{L}\p{N}_-])|\bAR\s+\d{1,2}:\d{1,2}\b/giu;
 const ENG_MJ_NO_RE = /--no\s[^\n]*?(?=\s--[a-z]|$)/gimu;
@@ -1446,24 +1448,25 @@ function inspectEngine(result, instruction, sections) {
   const engine = result.engine;
   if (!LAYER_ENGINES.has(engine)) return;
   const hint = "engine-levers.md §4 flattens a GPT Image layer prompt into this engine's form.";
-  if (engine === "seedream" && ENG_SEEDREAM_MEDIUM_RE.test(instruction.trimStart())) {
-    emit(result, CODE_REGISTRY.engineLayers, "A Seedream prompt starts with a Medium heading.", { hint: "Remove the heading and start with the sentence beneath it. Keep any later natural-language sections (engine-levers.md §3)." });
-  }
   const headed = sections.filter((section) => section.name);
-  if (headed.length >= 2) {
-    if (engine === "seedream") {
-      const workLines = headed.flatMap((section) => section.lines).filter(line => {
+  if (engine === "seedream") {
+    if (headed.length >= 1) {
+      emit(result, CODE_REGISTRY.engineLayers, `${headed.length} heading(s) (## …) in a seedream prompt; Seedream must be a single paragraph.`, { hint: "Remove all ## headings and 토큰 — labels and join sentences into one paragraph with spaces (engine-levers.md §3)." });
+    } else {
+      const workLines = sections.flatMap((section) => section.lines).filter((line) => {
         const match = LAYER_LINE.exec(line);
         if (!match || match[2].includes(" — ")) return false;
-        // A compact label or a dictionary name is evidence of an unflattened work line.
-        // A whole clause before an em dash is also ordinary photographic prose.
         return mixSources()?.rowsByName.has(mixKey(match[1])) ||
           ENG_WORD_HEAD_RE.test(match[1]);
       });
-      if (workLines.length >= 2) emit(result, CODE_REGISTRY.engineLayers, `${workLines.length} work lines (token — sentence) in Seedream sections.`, { hint: "Keep the section headings and write the names in the sentences." });
-    } else {
-      emit(result, CODE_REGISTRY.engineLayers, `${headed.length} layer headings (## …) in a ${engine} prompt.`, { hint });
+      if (workLines.length >= 1) {
+        emit(result, CODE_REGISTRY.engineLayers, `${workLines.length} work line(s) (token — sentence) in a seedream prompt.`, { hint: "Remove 토큰 — labels and write the names inside a single prose paragraph (engine-levers.md §3)." });
+      } else if (/\r?\n/u.test(instruction.trim())) {
+        emit(result, CODE_REGISTRY.engineLayers, "Line breaks found in a seedream prompt; Seedream must be a single paragraph.", { hint: "Join all lines into one paragraph separated by spaces with no line breaks (engine-levers.md §3)." });
+      }
     }
+  } else if (headed.length >= 2) {
+    emit(result, CODE_REGISTRY.engineLayers, `${headed.length} layer headings (## …) in a ${engine} prompt.`, { hint });
   }
   if (engine !== "midjourney") {
     const flags = snippets(ENG_FLAGS_RE, instruction);

@@ -100,8 +100,13 @@ blocks.forEach((block, index) => {
   assert.deepEqual(dropped.map((item) => item.message), [], `example ${index + 1} under ${engines[index]} with --source`);
 });
 assert.ok(blocks[0].split(/\s+/u).length < 600, "seedream example under 600 words");
+assert.ok([...blocks[0]].length <= 4500, "seedream example <= 4500 codepoints");
+assert.doesNotMatch(blocks[0], /^## |\r?\n/mu, "seedream English example is a single paragraph with no ## headings");
+assert.equal(blocks[0].split("Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it.").length - 1, 1, "seedream English example carries compressed identity sentence once");
+assert.match(blocks[0], /^A 1990s Hong Kong film still shot on tungsten cinema negative\. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it\./u);
 assert.match(blocks[2], / --ar 3:4 .*--no /u, "midjourney example keeps its flags");
 assert.ok(/^\p{sc=Han}/u.test(blocks[4]), "豆包·即梦 example opens with a Chinese medium sentence");
+assert.doesNotMatch(blocks[4], /^## |\r?\n/mu, "seedream Chinese example is a single paragraph with no ## headings");
 const soul = new Set([...checkText(blocks[0], { engine: "soul" }).warnings].map((item) => item.code));
 assert.ok(soul.has("coherence/engine-ban") && soul.has("coherence/engine-brand"), "seedream text under soul");
 
@@ -117,7 +122,7 @@ assert.ok(!codes(layered, { engine: "gpt-image" }).has("coherence/engine-layers"
 assert.ok(!codes("A photograph of a woman.\n\n## Scene\nwindow — A tall window.", { engine: "soul" }).has("coherence/engine-layers"), "one heading is not a layer prompt");
 assert.ok(codes("## Scene\nwindow — soft light through glass.\n\n## Camera\nportrait lens — gentle compression.", { engine: "seedream" }).has("coherence/engine-layers"));
 const emDashSections = "## Scene\nPhotograph her in a 한옥 courtyard — timber posts and stone steps.\n\n## Camera\nShot at eye level — keep her face in focus.";
-assert.ok(!codes(emDashSections, { engine: "seedream" }).has("coherence/engine-layers"));
+assert.ok(codes(emDashSections, { engine: "seedream" }).has("coherence/engine-layers"), "seedream flags ## sections even with em-dash prose");
 for (const people of ["two women", "two men", "a person", "two people", "Korean girls", "two Korean models", "two students"]) {
   assert.ok(codes(`Photograph ${people} in a Seoul alley.`, { engine: "seedream" }).has("mix/thin"), people);
 }
@@ -125,13 +130,14 @@ const naturalSections = "A chest-up documentary photograph.\n\n## Identity Refer
 const mediumHeading = "## Medium\nA chest-up documentary photograph.";
 assert.ok(codes(mediumHeading, { engine: "seedream" }).has("coherence/engine-layers"), "seedream flags a leading Medium heading even when it is the only heading");
 assert.ok(codes(`\n## Medium\n${naturalSections}`, { engine: "seedream" }).has("coherence/engine-layers"), "seedream flags the heading before otherwise valid sections");
-assert.ok(!codes(naturalSections, { engine: "seedream" }).has("coherence/engine-layers"), "seedream allows natural-language sections");
-assert.ok(!checkText(naturalSections, { engine: "seedream" }).scope.unchecked.includes("layer_line_checks"));
-const prose = "The lights are low — dusk has fallen.\nHer pose is relaxed — she is seated.";
-assert.ok(!codes(prose, { engine: "seedream" }).has("coherence/engine-layers"));
+assert.ok(codes(naturalSections, { engine: "seedream" }).has("coherence/engine-layers"), "seedream flags natural-language ## sections");
+assert.ok(codes("The lights are low — dusk has fallen.\nHer pose is relaxed — she is seated.", { engine: "seedream" }).has("coherence/engine-layers"), "seedream flags line breaks");
+const singlePara = "A chest-up documentary photograph. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it. Behind her is a 한옥 courtyard with timber posts — dusk has fallen.";
+assert.ok(!codes(singlePara, { engine: "seedream" }).has("coherence/engine-layers"), "seedream allows a single prose paragraph");
+assert.ok(!checkText(singlePara, { engine: "seedream" }).scope.unchecked.includes("layer_line_checks"));
 const sourceText = "A courtyard.\n\n## Scene\n한옥 — A tiled 한옥 courtyard.";
-assert.ok(!codes(naturalSections, { engine: "seedream", sourceText }).has("mix/dropped"));
-assert.ok(codes(naturalSections.replace("## Scene", "## 한옥").replace("a 한옥 courtyard", "a courtyard"), { engine: "seedream", sourceText }).has("mix/dropped"));
+assert.ok(!codes(singlePara, { engine: "seedream", sourceText }).has("mix/dropped"));
+assert.ok(codes(singlePara.replace("a 한옥 courtyard", "a courtyard"), { engine: "seedream", sourceText }).has("mix/dropped"));
 assert.ok(codes(naturalSections, { engine: "nano-banana" }).has("coherence/engine-layers"), "other engines still flag layer headings");
 assert.ok(codes("A photo of a cat. --ar 3:4", { engine: "soul" }).has("coherence/engine-flag"));
 assert.ok(codes("A photo of a cat. AR 3:4", { engine: "nano-banana" }).has("coherence/engine-flag"));
