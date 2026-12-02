@@ -1438,7 +1438,6 @@ function inspectDropped(result, instruction, sourceText) {
 
 // engine-levers.md §5: the cells that say "do not write this" for one engine. Text matching only.
 const LAYER_ENGINES = new Set(["seedream", "nano-banana", "soul", "midjourney"]);
-const ENG_SEEDREAM_MEDIUM_RE = /^##[ \t]+Medium(?:[ \t]+#+)?[ \t]*(?:\r?\n|$)/iu;
 const ENG_WORD_HEAD_RE = /^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*){0,2}$/u;
 const ENG_FLAGS_RE = /(?<![\p{L}\p{N}_-])--(?:ar|no|oref|ow|sref|style|raw|stylize|q|v)(?![\p{L}\p{N}_-])|\bAR\s+\d{1,2}:\d{1,2}\b/giu;
 const ENG_MJ_NO_RE = /--no\s[^\n]*?(?=\s--[a-z]|$)/gimu;
