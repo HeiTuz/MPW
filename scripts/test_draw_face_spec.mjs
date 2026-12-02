@@ -105,10 +105,14 @@ const COIL_BLOCKED_STYLES = new Set([
   'slicked_back_undercut',
 ]);
 
+const LIGHT_IRIS = new Set(['slate_blue', 'cool_steel_grey', 'muted_olive_green', 'hazel_green_flecked']);
+const BLONDE_RED_HAIR = new Set(['copper_ginger_loose_curl', 'honey_blonde_fine', 'dirty_blonde_wavy', 'warm_auburn_wavy']);
+const STRAIGHT_SMOOTH_HAIR = new Set(['jet_black_straight', 'soft_black_wavy', 'dark_espresso_fine', 'chestnut_brown_silky', 'ash_brown_straight']);
+
 let contradictions = 0;
 const contradictionDetails = [];
-for (let i = 0; i < 1000; i += 1) {
-  const s = drawFaceSpec({ seed: `compat-v461-${i}`, mode: 'realistic' });
+for (let i = 0; i < 5000; i += 1) {
+  const s = drawFaceSpec({ seed: `compat-v471-${i}`, mode: 'realistic' });
   const t = s.traits;
   assert.equal(t.gaze_micro_mood.id, 'steady_calm', `default draw ${i} must lock steady_calm`);
   const natOpt = natAxis.options.find((n) => n.id === t.nationality.id);
@@ -116,6 +120,13 @@ for (let i = 0; i < 1000; i += 1) {
     [!natOpt.require.ethnicity.includes(t.ethnicity.id), 'ethnicity × nationality mismatch'],
     [t.ethnicity.id === 'black_african' && ['porcelain_pale', 'fair_ivory', 'light_beige'].includes(t.skin_tone.id), 'black_african × pale skin'],
     [['east_asian', 'white_european'].includes(t.ethnicity.id) && ['deep_chestnut', 'dark_espresso', 'deepest_ebony'].includes(t.skin_tone.id), 'east_asian/european × deep skin'],
+    [['east_asian', 'southeast_asian', 'south_asian', 'black_african'].includes(t.ethnicity.id) && LIGHT_IRIS.has(t.iris_color.id), 'ethnicity × light iris (realistic)'],
+    [['east_asian', 'southeast_asian', 'south_asian'].includes(t.ethnicity.id) && (BLONDE_RED_HAIR.has(t.hair_color_texture.id) || t.hair_color_texture.id === 'tight_black_coils'), 'asian × blonde/red/coils (realistic)'],
+    [t.ethnicity.id === 'black_african' && (BLONDE_RED_HAIR.has(t.hair_color_texture.id) || STRAIGHT_SMOOTH_HAIR.has(t.hair_color_texture.id)), 'black_african × blonde/red/straight (realistic)'],
+    [t.ethnicity.id === 'white_european' && t.hair_color_texture.id === 'tight_black_coils', 'white_european × tight_black_coils (realistic)'],
+    [['white_european', 'black_african', 'middle_eastern_north_african', 'south_asian', 'hispanic_latino'].includes(t.ethnicity.id) && t.eyelid_type.id === 'monolid_smooth', 'ethnicity × monolid (realistic)'],
+    [['golden_brown', 'deep_chestnut', 'dark_espresso', 'deepest_ebony'].includes(t.skin_tone.id) && t.lip_natural_tone.id === 'pale_soft_pink', 'dark skin × pale_soft_pink lip (realistic)'],
+    [['porcelain_pale', 'fair_ivory', 'light_beige'].includes(t.skin_tone.id) && ['two_tone_plum_brown', 'deep_cocoa_rose'].includes(t.lip_natural_tone.id), 'pale skin × deep lip (realistic)'],
     [['male', 'trans_man'].includes(t.gender.id) && t.neck_shoulder.id === 'slender_long_level', 'male/trans_man × slender_long_level'],
     [t.gender.id === 'female' && t.neck_shoulder.id === 'broad_structured', 'female × broad_structured'],
     [t.gender.id === 'female' && t.face_shape.id === 'square_compact' && t.jawline.id === 'angular_strong', 'female+square × angular_strong'],
@@ -133,7 +144,7 @@ for (let i = 0; i < 1000; i += 1) {
   for (const [bad, label] of checks) {
     if (bad) {
       contradictions += 1;
-      if (contradictionDetails.length < 10) contradictionDetails.push(`seed=compat-v461-${i}: ${label}`);
+      if (contradictionDetails.length < 10) contradictionDetails.push(`seed=compat-v471-${i}: ${label}`);
     }
   }
   if (i < 60 && ['female', 'trans_woman'].includes(t.gender.id)) {
@@ -145,7 +156,17 @@ for (let i = 0; i < 1000; i += 1) {
     }
   }
 }
-assert.equal(contradictions, 0, `expected 0 contradictions in 1000 default draws, got ${contradictions}:\n${contradictionDetails.join('\n')}`);
+assert.equal(contradictions, 0, `expected 0 contradictions in 5000 realistic draws, got ${contradictions}:\n${contradictionDetails.join('\n')}`);
+
+// 3b. Verify --mode diverse relaxes realistic_exclude and --lock overrides it
+let diverseNonDarkIris = 0;
+for (let i = 0; i < 200; i += 1) {
+  const sd = drawFaceSpec({ seed: `div-${i}`, mode: 'diverse', lock: { ethnicity: 'east_asian' } });
+  if (LIGHT_IRIS.has(sd.traits.iris_color.id)) diverseNonDarkIris += 1;
+}
+assert.ok(diverseNonDarkIris > 0, 'diverse mode should allow non-dark irises on east_asian');
+const lockOverride = drawFaceSpec({ seed: 'ovr-1', mode: 'realistic', lock: { ethnicity: 'east_asian', iris_color: 'slate_blue' } });
+assert.equal(lockOverride.traits.iris_color.id, 'slate_blue', '--lock must override realistic_exclude');
 
 // 4. 500-draw --allow-mood Gate (0.0% vibe×mood contradictions & >= 7 distinct moods)
 const seenMoods = new Set();
@@ -325,7 +346,7 @@ try {
 }
 
 console.log(
-  `draw_face_spec v4.6.1: OK (48 axes / 9 groups / 48 nationalities / 10 skin tones, `
-  + `0/1000 contradictions, 200/200 salience>=8, avg Hamming ${avgHamming.toFixed(2)}, `
+  `draw_face_spec v4.7.1: OK (48 axes / 9 groups / 48 nationalities / 10 skin tones, `
+  + `0/5000 realistic contradictions, 200/200 salience>=8, avg Hamming ${avgHamming.toFixed(2)}, `
   + `avg IdentityRef ${avgDefaultIdBytes.toFixed(0)}B, 0 dup nouns, ${checkedPrompts} prompts 0-err/0-warn)`,
 );
