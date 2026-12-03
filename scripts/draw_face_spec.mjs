@@ -715,7 +715,7 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
 
   const exprHead = t.gaze_micro_mood.expr_head || '담담한 표정';
   const exprKo = t.gaze_micro_mood.expr_ko || '표정이 담담하다';
-  const openerLine = `A neutral studio casting bust-shot photograph of ${openerNoun}, framed from the chest up against a seamless studio paper backdrop.`;
+  const openerLine = `A bright, softly lit studio casting bust-shot photograph of ${openerNoun}, framed from the chest up against a clean pale warm-white seamless studio paper backdrop.`;
 
   if (engine === 'seedream') {
     return [
@@ -724,10 +724,10 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
       `The hair is ${t.hair_style_bust.en}, keeping the brows, eyes and jawline fully clear with clean 윤기.`,
       'No foundation, blush, or lip color is worn, leaving the bare 쌩얼 face and natural lip color unmasked.',
       `${p.Subj} ${p.meets} the lens with ${exprHead}, ${t.gaze_micro_mood.en}; ${exprKo}.`,
-      `A plain neutral 哑光 cotton crew-neck 흰티 sits flat against the collarbones with no print or visual distraction, while ${p.subj} ${p.holds} an upright, relaxed 3/4侧颜 bust posture turned only slightly toward the camera with both shoulders level.`,
-      'A clean casting 룩북 portrait look in 低饱和 neutral tones with natural 空気感 against a 无缝背景纸 seamless neutral mid-gray paper backdrop with no props.',
-      'A large diffused 소프트박스 studio light from camera left models the facial planes evenly and leaves やわらかい影 along the far cheek, with a small rectangular 高光 캐치라이트 point sitting cleanly in each iris.',
-      'Neutral color balance with smooth 高光, clean 暗部, and very fine 数码噪点 only in the 最暗部.',
+      `A plain muted heather-gray 哑光 cotton crew-neck 무지 티셔츠 sits flat against the collarbones with no print or visual distraction, while ${p.subj} ${p.holds} an upright, relaxed 3/4侧颜 bust posture turned only slightly toward the camera with both shoulders level.`,
+      'A bright, airy casting 룩북 portrait look in 低饱和 neutral tones with natural 空気感 against an evenly lit, clean pale warm-white 无缝背景纸 seamless studio paper backdrop with no props.',
+      'Broad, gentle indoor studio 柔和漫射光 from wide overhead diffusion panels and soft white wall 간접광 bounce wraps evenly around the whole face, keeping both cheeks equally and calmly lit with open, gentle tones, only faint やわらかい影 tucked beneath the chin, and a soft, understated 캐치라이트 reflection in the upper part of each iris.',
+      'Clean neutral 白平衡 and gentle 低对比度 indoor studio rendering with softly lifted 暗部 and smooth, unclipped roll-off across the forehead and nose bridge instead of 过曝 glare.',
       'A vertical 3:4 バストアップ bust frame from the top of the head to mid-chest, shot at eye level with a 标准至中长焦 portrait lens so facial proportions stay undistorted and sharp across the entire face.',
       'Ultra-realistic photographic detail with real skin pores, real hair strands and real cotton weave.',
       'This is a real person photographed in a studio as a neutral casting bust-shot photograph, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.',
@@ -748,30 +748,30 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
     `${exprHead} — ${p.Subj} ${p.meets} the lens with ${t.gaze_micro_mood.en}; ${exprKo}.`,
     '',
     '## Outfit',
-    '흰티 — A plain neutral 哑光 cotton crew-neck tee sits flat against the collarbones with no print or visual distraction.',
+    '무지 티셔츠 — A plain muted heather-gray 哑光 cotton crew-neck tee sits flat against the collarbones with no print or visual distraction.',
     '',
     '## Pose',
     `3/4侧颜 — ${p.Subj} ${p.holds} an upright, relaxed bust posture turned only slightly toward the camera with both shoulders level.`,
     '',
     '## Style',
-    '룩북 — A clean casting portrait look in 低饱和 neutral tones with natural 空気感.',
+    '룩북 — A bright, airy casting portrait look in 低饱和 neutral tones with natural 空気感.',
     '',
     '## Scene',
-    '无缝背景纸 — A seamless neutral mid-gray paper backdrop fills the frame evenly behind the shoulders with no props.',
+    '无缝背景纸 — An evenly lit, clean pale warm-white 哑光 seamless studio paper backdrop fills the frame brightly behind the shoulders with no props.',
     '',
     '## Light',
-    '소프트박스 — A large diffused studio light from camera left models the facial planes evenly and leaves やわらかい影 along the far cheek.',
-    '캐치라이트 — A small rectangular 高光 point sits cleanly in each iris.',
+    '柔和漫射光 — Broad, gentle indoor studio diffused light from wide overhead panels and soft white wall 간접광 bounce wraps evenly around the whole face, keeping both cheeks equally and calmly lit with only faint やわらかい影 beneath the chin.',
+    '캐치라이트 — A soft, understated diffused reflection sits gently in the upper part of each iris in calm 空気感.',
     '',
     '## Optics',
-    '高光 — Neutral color balance with smooth 高光, clean 暗部, and very fine 数码噪点 only in the 最暗部.',
+    '低对比度 — Clean neutral 白平衡 and gentle low-contrast indoor studio rendering with softly lifted 暗部 and smooth, unclipped roll-off across the forehead and nose bridge instead of 过曝 glare.',
     '',
     '## Camera',
     'バストアップ — A vertical 3:4 bust frame from the top of the head to mid-chest, shot at eye level.',
     '标准至中长焦 — Shot with a 标准至中长焦 portrait lens so facial proportions stay undistorted and sharp across the entire face.',
     '',
     '## Finish',
-    '실사 — The whole frame reads as a real neutral studio casting bust-shot photograph.',
+    '실사 — The whole frame reads as a real studio casting bust-shot photograph.',
     '극사실 — Ultra-realistic 8K photographic detail: real skin pores, real hair strands, real cotton weave.',
     '실사 촬영 — A real person photographed in a studio, never an illustration, anime frame, 3D render or plastic-skinned CGI.',
   ].join('\n');

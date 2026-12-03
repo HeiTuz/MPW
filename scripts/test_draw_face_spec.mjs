@@ -367,6 +367,10 @@ const defaultPromptOut = execFileSync(process.execPath, [
   DRAW_SCRIPT, '--seed', 'cli-smoke', '--format', 'prompt',
 ], { encoding: 'utf8' }).trim();
 assert.doesNotMatch(defaultPromptOut, /^## |\r?\n/mu, 'CLI default prompt must be Seedream single paragraph');
+assert.match(defaultPromptOut, /柔和漫射光/u, 'default face prompt must use soft indoor diffused light');
+assert.match(defaultPromptOut, /간접광/u, 'default face prompt must include bounce/indirect wrap fill');
+assert.match(defaultPromptOut, /pale warm-white/u, 'default face prompt must use bright pale warm-white backdrop');
+assert.doesNotMatch(defaultPromptOut, /mid-gray|from camera left|along the far cheek|高光/iu, 'default face prompt must not use dark mid-gray backdrop, one-sided directional key, or harsh specular 高光');
 const defaultCliReport = checkText(defaultPromptOut, { engine: 'seedream' });
 assert.equal(defaultCliReport.ok, true);
 assert.deepEqual(defaultCliReport.errors, []);
@@ -385,6 +389,9 @@ const noMixOut = execFileSync(process.execPath, [
   DRAW_SCRIPT, '--seed', 'cli-smoke', '--engine', 'gpt-image', '--no-mix', '--format', 'prompt',
 ], { encoding: 'utf8' });
 assert.ok(noMixOut.includes('## Identity Reference'));
+assert.match(noMixOut, /柔和漫射光/u, 'GPT Image face prompt must use soft indoor diffused light');
+assert.match(noMixOut, /pale warm-white/u, 'GPT Image face prompt must use bright pale warm-white backdrop');
+assert.doesNotMatch(noMixOut, /mid-gray|from camera left|along the far cheek|高光/iu, 'GPT Image face prompt must not use dark mid-gray backdrop, one-sided directional key, or harsh specular 高光');
 assert.ok(!/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u.test(extractIdentityRef(noMixOut)), '--no-mix Identity Reference must be pure ASCII English');
 
 const moodOut = execFileSync(process.execPath, [
