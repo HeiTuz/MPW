@@ -17,13 +17,13 @@
 |---|---|---|---|---|---|---|---|
 | Optics | [lexicon/optics.md](lexicon/optics.md) | 504 | 43 | 56 | 193 | 175 | 37 |
 | Light | [lexicon/light.md](lexicon/light.md) | 330 | 64 | 79 | 58 | 85 | 44 |
-| Pose | [lexicon/pose.md](lexicon/pose.md) | 567 | 99 | 151 | 96 | 126 | 95 |
-| Outfit | [lexicon/outfit.md](lexicon/outfit.md) | 699 | 157 | 125 | 182 | 121 | 114 |
-| Legwear | [lexicon/legwear.md](lexicon/legwear.md) | 262 | 44 | 49 | 65 | 70 | 34 |
-| Style | [lexicon/style.md](lexicon/style.md) | 682 | 138 | 80 | 152 | 178 | 134 |
-| Hair and makeup | [lexicon/hair-makeup.md](lexicon/hair-makeup.md) | 717 | 181 | 173 | 147 | 146 | 70 |
-| Expression | [lexicon/expression.md](lexicon/expression.md) | 391 | 99 | 78 | 82 | 59 | 73 |
-| Props and nails | [lexicon/props-nails.md](lexicon/props-nails.md) | 609 | 88 | 123 | 175 | 116 | 107 |
+| Pose | [lexicon/pose.md](lexicon/pose.md) | 597 | 107 | 157 | 102 | 132 | 99 |
+| Outfit | [lexicon/outfit.md](lexicon/outfit.md) | 763 | 175 | 135 | 194 | 135 | 124 |
+| Legwear | [lexicon/legwear.md](lexicon/legwear.md) | 278 | 49 | 52 | 68 | 73 | 36 |
+| Style | [lexicon/style.md](lexicon/style.md) | 717 | 148 | 86 | 159 | 185 | 139 |
+| Hair and makeup | [lexicon/hair-makeup.md](lexicon/hair-makeup.md) | 761 | 196 | 181 | 154 | 154 | 76 |
+| Expression | [lexicon/expression.md](lexicon/expression.md) | 413 | 105 | 82 | 86 | 63 | 77 |
+| Props and nails | [lexicon/props-nails.md](lexicon/props-nails.md) | 644 | 98 | 129 | 182 | 123 | 112 |
 | Scene | [lexicon/scene.md](lexicon/scene.md) | 1139 | 218 | 217 | 248 | 257 | 199 |
 | Camera | [lexicon/camera.md](lexicon/camera.md) | 126 | 28 | 30 | 25 | 20 | 23 |
 <!-- lexicon-counts:end -->

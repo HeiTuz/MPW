@@ -585,13 +585,15 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
   const p = pronounsFor(t.gender.id);
   const usedMix = new Set();
   const isMale = t.gender.id === 'male' || t.gender.id === 'trans_man';
-  const FEMALE_ONLY_MIX = new Set(['直角肩', '天鹅颈', '풍성한 여신 웨이브', '樱桃小口', '花瓣唇']);
+  const FEMALE_ONLY_MIX = new Set(['直角肩', '天鹅颈', '풍성한 여신 웨이브', '樱桃小口', '花瓣唇', '艶髪ロング']);
   const MALE_MIX_REMAP = new Map([
     ['냉미녀', '냉미남'],
     ['온미녀', '온미남'],
     ['청순 무쌍 눈매', '무쌍 눈매'],
     ['과즙상', '청량미남'],
     ['初恋脸', '소년미'],
+    ['단아한 고전미', '귀공자상'],
+    ['明艳挂', '조각미남'],
   ]);
   const withMix = (trait, text) => {
     if (!mix || !trait?.mix) return text;
@@ -717,7 +719,11 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
   // 7. Hair, facial hair, ears & overall facial vibe (single "hair" head noun)
   const hairClauses = [`${p.Poss} natural hair is ${withMix(t.hair_color_texture, t.hair_color_texture.en)}`];
   if (include('facial_hair') && t.facial_hair.id !== 'none' && t.facial_hair.en) {
-    hairClauses.push(`${p.subj} ${p.isAre} ${t.facial_hair.en}`);
+    const fhMatch = /^(wearing|sporting)\s+(.+)$/i.exec(t.facial_hair.en);
+    const fhDesc = fhMatch
+      ? `${fhMatch[1]} ${withMix(t.facial_hair, fhMatch[2])}`
+      : withMix(t.facial_hair, t.facial_hair.en);
+    hairClauses.push(`${p.subj} ${p.isAre} ${fhDesc}`);
   }
   if (include('ear_shape')) hairClauses.push(`${p.subj} ${p.has} ${withMix(t.ear_shape, t.ear_shape.en)}`);
   identityLines.push(`${hairClauses.join('; ')}, carrying ${withMix(t.facial_vibe, t.facial_vibe.en)}.`);
@@ -726,11 +732,13 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
   const exprKo = t.gaze_micro_mood.expr_ko || '표정이 담담하다';
   const openerLine = `A bright, softly lit studio casting bust-shot photograph of ${openerNoun}, framed from the chest up against a clean pale warm-white seamless studio paper backdrop.`;
 
+  const hairHead = (mix && t.hair_style_bust.mix) ? t.hair_style_bust.mix : 'face clear';
   const hairDesc = withMix(t.hair_style_bust, t.hair_style_bust.en);
   const foreheadClause = t.hair_style_bust.covers_forehead
     ? 'keeping the eyes and jawline clearly visible with clean 윤기.'
     : 'keeping the brows, eyes and jawline fully clear with clean 윤기.';
   const hairSentence = `The hair is ${hairDesc}, ${foreheadClause}`;
+  const gptHairLine = `${hairHead} — The hair is ${(mix && t.hair_style_bust.mix) ? t.hair_style_bust.en : hairDesc}, ${foreheadClause}`;
 
   const BUST_ANGLES = [
     {
@@ -778,7 +786,7 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
     identityLines.join(' '),
     '',
     '## Hair and makeup',
-    `face clear — ${hairSentence}`,
+    gptHairLine,
     '쌩얼 — No foundation, blush, or lip color is worn, leaving the bare face and natural lip color unmasked.',
     '',
     '## Expression',

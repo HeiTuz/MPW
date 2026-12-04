@@ -39,3 +39,12 @@
 - `축`은 카드의 정체다. `매체`는 이름이 필름·카메라·인화지 같은 매체인 카드, `장면`은 장소·빛·시대·감독이 이름인 카드다. 카드 둘이 불리면 [image-brief.md](../image-brief.md) §4 '룩 카드' 7항으로 역할을 나눈다.
 - 이 폴더의 카드는 Iris(MIT) 프리셋의 구성과 디테일을 층별로 옮긴 것이다. 고지 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
 
+## 남성 인물 적용 원칙
+
+요청 인물이 남성이면 28장 카드 모두 아래 원칙으로 변환한다.
+
+- **유지 층**: 각 카드의 `Scene`, `Light`, `Optics`, `Camera`, `Finish`, 색 팔레트(`palette`)와 갈래·매체 규칙은 바꾸지 않는다.
+- **Identity Reference와 고정 몫 전환**: 여성 기본 공식 대신 [fixed-lines.md](../fixed-lines.md)의 남성 기본 공식(`24세`, `8등신`, `小头`, `broad, level shoulders`)을 쓰고 지칭을 `man`·`he`·`his`로 통일한다. `Hair and makeup`의 메이크업 고정 슬롯(`base`·`under-eye`·`liner`·`blush`·`lip`), 카드의 메이크업·네일 색 줄, `Legwear` 스타킹류 줄은 사용자가 원하지 않는 한 끈다([image-brief.md](../image-brief.md) §4 '룩 카드' 3항).
+- **남성 슬롯 토큰 교체**: 카드가 제시하는 여성 중심 `Outfit`, `Hair and makeup`, `Pose`, `Expression`, `Props and nails`, `Legwear` 줄은 `node scripts/find_tokens.mjs`로 확장된 `references/image/lexicon/*.md`의 남성 토큰으로 바꿔 장면에 맞춘다. 예: `Outfit`의 `와이드 슬랙스`·`발마칸 코트`, `Hair and makeup`의 `댄디컷`·`쉼표머리`·`리프컷`·`French Crop`, `Props and nails`의 `메탈 다이버 시계`·`실버 시그넷 링`, `Legwear`의 `골지 크루 삭스`·`남자 드레스 삭스`(긴 바지가 발목을 덮으면 `Legwear`를 생략하고 발목이 보일 때만 양말을 쓴다).
+- **여성 전용 어휘·대명사 차단**: 단일 남성 프롬프트에는 여성 전용 토큰(`直角肩`, `天鹅颈`, `풍성한 여신 웨이브`, `청순 무쌍 눈매`, `樱桃小口`, `花瓣唇`, `과즙상`, `初恋脸`, `냉미녀`, `온미녀`)과 `she`·`her` 대명사를 넣지 않으며, 카드 원문 예문의 `she`·`her`도 `he`·`his`로 고쳐 쓴다.
+

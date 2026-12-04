@@ -40,7 +40,7 @@ assert.equal(optCount('nationality'), 48);
 assert.equal(optCount('skin_tone'), 10);
 assert.equal(optCount('midface_ratio'), 5);
 assert.equal(optCount('lower_face_length'), 4);
-assert.equal(optCount('facial_vibe'), 24);
+assert.equal(optCount('facial_vibe'), 29);
 assert.equal(optCount('gaze_micro_mood'), 9);
 assert.equal(optCount('face_shape'), 8);
 assert.equal(optCount('hairline_shape'), 6);
@@ -50,8 +50,8 @@ assert.equal(optCount('nose_tip'), 5);
 assert.equal(optCount('cupids_bow'), 4);
 assert.equal(optCount('lip_natural_tone'), 7);
 assert.equal(optCount('hair_color_texture'), 12);
-assert.equal(optCount('hair_style_bust'), 25);
-assert.equal(optCount('facial_hair'), 6);
+assert.equal(optCount('hair_style_bust'), 33);
+assert.equal(optCount('facial_hair'), 8);
 
 // Single-source-of-truth gate: every cultural mix token in face-traits.json must exist in references/image/lexicon/*.md
 const lexiconTerms = new Set();
@@ -92,11 +92,13 @@ const WARM_VIBES = new Set([
   'warm_approachable', 'clear_airy', 'guileless_fresh', 'puppy_gentle',
   'sunlit_athletic', 'first_love_pure', 'juicy_bright_fresh',
   'tofu_soft_pure', 'boyish_youth_fresh',
+  'deer_gentle_pure', 'bear_warm_sturdy',
 ]);
 const COOL_VIBES = new Set([
   'cool_detached', 'sharp_intense', 'urban_chic', 'feline_aloof',
   'grounded_steady', 'melancholic_poetic', 'high_fashion_editorial',
   'ennui_languid', 'icy_cool_aloof', 'wolf_sharp_charisma',
+  'fox_sharp_charm', 'noble_prince_refined', 'sculpted_chiseled_male',
 ]);
 const WARM_MOODS = new Set(['subtle_warmth', 'gentle_amusement', 'open_curious']);
 const COOL_MOODS = new Set(['cool_aloof', 'focused_piercing', 'distant_wistful', 'languid_composed']);
@@ -109,6 +111,8 @@ const SHORT_OR_TIED_HAIR = new Set([
   'korean_dandy_cut', 'see_through_dandy', 'comma_part_hair',
   'center_part_curtain', 'as_perm_part', 'guile_cut_asym',
   'shadow_perm_crop', 'ivy_league_short', 'two_block_pomade',
+  'spin_swallow_perm', 'french_crop_fade', 'high_skin_fade',
+  'classic_pompadour_quiff', 'waves_360_taper', 'mens_half_up_long',
 ]);
 const STRAIGHT_HAIR = new Set([
   'jet_black_straight', 'dark_espresso_fine', 'chestnut_brown_silky',
@@ -122,6 +126,8 @@ const COIL_BLOCKED_STYLES = new Set([
   'korean_dandy_cut', 'see_through_dandy', 'comma_part_hair',
   'center_part_curtain', 'as_perm_part', 'medium_leaf_cut',
   'guile_cut_asym', 'shadow_perm_crop', 'ivy_league_short', 'two_block_pomade',
+  'semi_mullet_wolf', 'spin_swallow_perm', 'wet_parted_fringe',
+  'classic_pompadour_quiff', 'mens_half_up_long',
 ]);
 
 const LIGHT_IRIS = new Set(['slate_blue', 'cool_steel_grey', 'muted_olive_green', 'hazel_green_flecked']);
@@ -151,7 +157,14 @@ for (let i = 0; i < 5000; i += 1) {
     [t.gender.id === 'female' && t.neck_shoulder.id === 'broad_structured', 'female × broad_structured'],
     [t.gender.id === 'female' && t.face_shape.id === 'square_compact' && t.jawline.id === 'angular_strong', 'female+square × angular_strong'],
     [['female', 'trans_woman'].includes(t.gender.id) && t.facial_hair.id !== 'none', 'female/trans_woman × facial_hair!=none'],
-    [['female', 'trans_woman'].includes(t.gender.id) && ['ivy_league_short', 'two_block_pomade'].includes(t.hair_style_bust.id), 'female/trans_woman × men-only haircut'],
+    [['female', 'trans_woman'].includes(t.gender.id) && [
+      'classic_side_part_taper', 'ivy_league_short', 'two_block_pomade',
+      'spin_swallow_perm', 'wet_parted_fringe', 'french_crop_fade',
+      'high_skin_fade', 'classic_pompadour_quiff', 'mens_half_up_long', 'waves_360_taper',
+    ].includes(t.hair_style_bust.id), 'female/trans_woman × men-only haircut'],
+    [['female', 'trans_woman'].includes(t.gender.id) && t.facial_vibe.id === 'sculpted_chiseled_male', 'female/trans_woman × sculpted_chiseled_male'],
+    [t.hair_color_texture.id !== 'tight_black_coils' && t.hair_style_bust.id === 'waves_360_taper', 'non-coils × waves_360_taper'],
+    [t.age_band.id === 'early_20s' && t.facial_hair.id === 'chevron_mustache', 'early_20s × chevron_mustache (realistic)'],
     [t.face_shape.id === 'round_soft' && t.midface_ratio.id === 'long_midface', 'round_soft × long_midface'],
     [t.face_shape.id === 'heart_tapered' && t.lower_face_length.id === 'deep_structured_lower_third', 'heart_tapered × deep_structured_lower_third'],
     [t.age_band.id === 'early_20s' && t.under_eye.id === 'defined_tear_trough', 'early_20s × defined_tear_trough'],
@@ -326,6 +339,7 @@ for (let i = 0; i < coveringLocks.length; i += 1) {
   for (const fullTraits of [false, true]) {
     const seedreamPrompt = formatPrompt(spec, { fullTraits });
     assert.doesNotMatch(seedreamPrompt, /^## |\r?\n/mu, `${label} (fullTraits=${fullTraits}) default seedream must be single paragraph`);
+    assert.doesNotMatch(seedreamPrompt, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,|\ba a\b/i, `${label} (fullTraits=${fullTraits}) seedream grammar hygiene failed`);
     assert.ok([...seedreamPrompt].length <= 4500, `${label} (fullTraits=${fullTraits}) exceeds 4500 codepoints`);
     const seedreamReport = checkText(seedreamPrompt, { engine: 'seedream' });
     assert.equal(seedreamReport.ok, true, `${label} (fullTraits=${fullTraits}) seedream check_prompt not ok: ${JSON.stringify(seedreamReport.errors)}`);
@@ -334,6 +348,7 @@ for (let i = 0; i < coveringLocks.length; i += 1) {
     checkedPrompts += 1;
 
     const gptPrompt = formatPrompt(spec, { fullTraits, engine: 'gpt-image' });
+    assert.doesNotMatch(gptPrompt, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,|\ba a\b/i, `${label} (fullTraits=${fullTraits}) gpt-image grammar hygiene failed`);
     const poseHeadMatch = /## Pose\n([^—\n]+?)\s+—/u.exec(gptPrompt);
     assert.ok(poseHeadMatch, `${label} missing ## Pose line head`);
     assert.ok(poseCanonicalTokens.has(poseHeadMatch[1].trim()), `${label} Pose head "${poseHeadMatch[1].trim()}" is not a canonical token in lexicon/pose.md`);
@@ -346,7 +361,7 @@ for (let i = 0; i < coveringLocks.length; i += 1) {
 }
 
 // 8b. 200-draw East Asian male diversity & check_prompt regression gate
-const FEMALE_ONLY_MIX_RE = /直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀/u;
+const FEMALE_ONLY_MIX_RE = /直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀|단아한\s*고전미|明艳挂|艶髪ロング/u;
 const eaMaleHairs = new Set();
 const eaMaleAngles = new Set();
 let eaMaleBangs = 0;

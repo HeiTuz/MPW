@@ -105,6 +105,14 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 소매 걷어 올리기 | 셔츠 소매 걷기; 팔뚝 드러내며 걷기; rolling up shirt sleeves; sleeve roll | KR | 남성; 맨즈웨어; 셔츠; 손동작; 일상 | Head slightly lowered as both hands fold a crisp shirt cuff up past the forearm, revealing the wrist and watch while the jaw stays relaxed. | look |
 | 벽에 한쪽 어깨 기대기 | 한쪽 어깨 벽 기대기; 비스듬히 벽 기대기; one-shoulder wall lean; casual shoulder lean | KR | 남성; 맨즈웨어; 기대기; 거리; 여유 | One shoulder blade and upper arm press against a concrete or brick wall with the torso angled three-quarters and the outer knee slightly bent. | look |
 | 넓게 앉아 팔꿈치 얹기 | 무릎에 팔꿈치 얹고 앉기; 넓게 벌려 앉기; wide-knee seated lean; elbows on thighs | KR | 남성; 맨즈웨어; 앉은 자세; 여유; 실내 | Seated forward on a bench or chair with the knees set wide apart, both forearms resting across the thighs and the hands loosely clasped between them. | look |
+| 재킷 칼라 세우기 | 재킷 깃 세우기; 코트 칼라 세우기; 깃 세우기; popping jacket collar; turning up coat collar | KR | 남성; 맨즈웨어; 손동작; 아우터; 거리; 시크 | One or both hands lift the back or sides of a wool coat or blazer collar upward around the neck while the chin tucks slightly against the wind. | look |
+| 손목시계 확인하기 | 시계 보는 남자; 팔목 시계 확인; 셔츠 소매 시계 보기; checking watch male pose; wristwatch glance | KR | 남성; 맨즈웨어; 손동작; 도시; 출근; 소품 필요 | One forearm rises across the chest with the opposite fingers pulling the jacket cuff back slightly as his eyes drop to read the wristwatch dial. | look |
+| 커프스 정돈하기 | 셔츠 커프스 정리; 소매단 정돈; 커프링크스 만지기; adjusting shirt cuffs; straightening jacket cuff | KR | 남성; 맨즈웨어; 수트; 손동작; 포멀 | Head angled slightly down toward the wrist while one hand adjusts the shirt cuff protruding from a suit sleeve, shoulders held square. | look |
+| 재킷 벗어 한 손에 들기 | 재킷 손에 걸치기; 아우터 한 손에 들기; 벗은 재킷 들기; holding folded jacket; jacket draped over forearm | KR | 남성; 맨즈웨어; 걷기; 퇴근; 여유 | A suit jacket or trench coat hangs folded over one forearm or gripped by the collar in one hand beside the thigh while walking in a crisp shirt. | look |
+| 계단 난간에 팔 기대기 | 난간에 팔꿈치 기대기; 계단 핸드레일 기대기; leaning arm on stair rail; staircase rail lean | KR | 남성; 맨즈웨어; 계단; 기대기; 여유; 장소:계단; 장소:난간 | Standing sideways on a staircase landing with one forearm resting along the handrail, ankles loosely crossed, and the free hand tucked in a pocket. | look |
+| 의자 등받이에 팔 걸치기 | 남성 의자 팔 걸치기; 의자 비스듬히 앉기; 카페 의자 팔 걸침; draped arm on chair back; relaxed side chair sit | KR | 남성; 맨즈웨어; 앉은 자세; 카페; 여유 | Seated turned slightly sideways on a wooden or leather chair with one arm draped along the top of the backrest and the legs planted wide. | look |
+| 헤드폰 한쪽 벗고 걷기 | 헤드폰 한쪽 귀에 걸고 걷기; 헤드폰 벗으며 걷기; walking with one-ear headphones; lifting headphone earcup | KR | 남성; 맨즈웨어; 걷기; 음악; 스트리트; 소품 필요 | Mid-stride on a city sidewalk with one hand lifting a single over-ear headphone cup off the ear toward the neck while the head turns sideways. | look |
+| 백팩 한쪽 어깨 메기 | 가방 한쪽 어깨 메기; 백팩 한쪽만 메기; one-shoulder backpack carry; slung backpack stride | KR | 남성; 맨즈웨어; 캠퍼스; 걷기; 캐주얼; 소품 필요 | A canvas or nylon backpack hangs off one shoulder with the hand gripping the front strap near the chest and the other arm swinging loosely. | look |
 
 ## CN
 
@@ -261,6 +269,12 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 钢琴手 | 피아노손; pianist hands; elongated fingers | CN | 손동작; 손가락; 우아; 클로즈업 | Elongated, straight pianist fingers with clean nail beds held with poised, unhurried grace. | look |
 | 单手插西裤兜 | 한 손 슬랙스 주머니; 西裤单手插兜; one hand in trouser pocket; tailored trouser pocket stance | CN | 남성; 맨즈웨어; 서 있기; 도시; 여유 | One hand tucks cleanly into a pleated trouser pocket while the opposite arm hangs straight down and the suit jacket opens along one hip. | look |
 | 整理西装袖口 | 수트 소매 정리; 커프스 만지기; adjusting suit cuffs; cuff check | CN | 남성; 맨즈웨어; 수트; 손동작; 포멀 | One hand reaches across the waist to straighten the shirt cuff peeking out beneath a tailored jacket sleeve while the shoulders remain level. | look |
+| 整理领带结 | 넥타이 매듭 정리; 넥타이 고쳐 매기; 调整领带; adjusting tie knot; tightening necktie | CN | 남성; 맨즈웨어; 수트; 손동작; 포멀 | Both hands lift to the collar as the thumb and forefinger straighten and tighten the necktie knot while the chin tilts up slightly. | look |
+| 倚靠车门侧立 | 차문에 기대 옆으로 서기; 자동차 옆 기대 서기; 靠车门站立; leaning sideways against car door; car side lean | CN | 남성; 맨즈웨어; 기대기; 거리; 도시; 장소:차 | One hip and shoulder lean sideways against a dark sedan door with one ankle crossed over the other and hands resting in trouser pockets. | look |
+| 单手拎西装外套 | 한 손에 수트 재킷 들기; 어깨 뒤로 재킷 걸치기; 手拎西装; carrying suit jacket one-handed; finger-hooked blazer | CN | 남성; 맨즈웨어; 수트; 여유; 서 있기 | A tailored suit jacket hangs off two hooked fingers behind one shoulder or down beside the knee while he stands relaxed in a crisp dress shirt. | look |
+| 扶眼镜框凝视 | 안경테 만지며 응시; 안경 고쳐 쓰며 보기; 扶眼镜; adjusting glasses frame; pushing up spectacles | CN | 남성; 맨즈웨어; 손동작; 안경; 지적; 소품 필요 | One or two fingertips touch the bridge or temple corner of wire-rim glasses while his steady gaze meets the lens or looks just past it. | look |
+| 坐姿双肘撑膝 | 앉아서 양 팔꿈치 무릎 짚기; 앞으로 숙여 앉은 자세; 坐姿撑膝; seated elbows braced on knees; leaning forward sit | CN | 남성; 맨즈웨어; 앉은 자세; 실내; 시크 | Seated on a low bench or armchair edge with knees set apart, torso leaning forward, both elbows resting on the knees, and fingers loosely interlaced. | look |
+| 大步迈进街拍 | 성큼성큼 스트릿 워킹; 활보 스트릿 스냅; 街头大步走; wide street snap stride; brisk urban walk | CN | 남성; 맨즈웨어; 걷기; 스트리트; 동세 | Caught mid-stride across a city street with a wide confident step, long coat hem swinging backward, and one hand tucked in a pocket. | look |
 
 ## JP
 
@@ -362,6 +376,12 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | しなやかな腕 | 유연하고 가는 팔선; lithe slender arms | JP | 체형; 팔선; 우아; 포즈 | Lithe, slender arms held in an unhurried, fluid line without stiff elbow tension. | look |
 | ポケットイン立ち | 포켓인 스탠스; 주머니 손 넣고 서기; standing hands in pockets; pocket stand | JP | 남성; 맨즈웨어; 서 있기; 거리; 미니멀 | Standing upright with feet slightly apart and both thumbs hooked out of wide trouser pockets, the coat hanging straight behind the arms. | look |
 | 襟元を直す | 옷깃 만지기; 라펠 매만지기; adjusting collar; collar straighten | JP | 남성; 맨즈웨어; 손동작; 아우터; 차분 | Two fingers lightly touch and straighten the edge of a shirt or coat collar near the collarbone while the chin stays level. | look |
+| シャツ袖まくり | 셔츠 소매 걷기; 팔뚝 걷어 올리기; 腕まくり; rolling shirt sleeves; pushed-up shirt cuffs | JP | 남성; 맨즈웨어; 손동작; 셔츠; 일상 | Eyes lowered to one forearm as the opposite hand folds and pushes a crisp cotton shirt sleeve up just below the elbow. | look |
+| 手すりにもたれる | 난간에 기대기; 다리 난간 기대 서기; 手すり寄りかかり; leaning on handrail; railing lean | JP | 남성; 맨즈웨어; 난간; 기대기; 여유; 장소:난간 | Leaning sideways or backward against a metal bridge or terrace rail with forearms crossed on the bar and feet planted casually apart. | look |
+| 片手バッグ掛け歩き | 한쪽 어깨 가방 메고 걷기; 숄더백 한쪽 메고 걷기; 肩掛け歩き; one-shoulder bag walk; casual tote stride | JP | 남성; 맨즈웨어; 걷기; 가방; 일상; 소품 필요 | Walking steadily along a quiet street with a canvas tote or messenger bag slung over one shoulder, one hand resting near the strap. | look |
+| 自転車の横で立つ | 자전거 옆에 서기; 자전거 핸들 잡고 서기; 自転車立ち; standing beside bicycle; bike side stance | JP | 남성; 맨즈웨어; 자전거; 서 있기; 거리; 소품 필요 | Standing upright beside a steel-frame road or city bike with one hand resting lightly on the handlebar grip and the other in a trouser pocket. | look |
+| コートの襟を立てる | 코트 깃 세우기; 코트 칼라 세워 잡기; 襟立て; raising coat collar; upturned trench collar | JP | 남성; 맨즈웨어; 아우터; 손동작; 겨울; 바람 | One hand pulls the lapels of a heavy wool overcoat or trench upright around the jawline against cool wind while the chin tucks in. | look |
+| 椅子に斜め掛け | 의자에 비스듬히 걸터앉기; 카페 의자 사선 앉기; 椅子斜め座り; angled chair perch; relaxed diagonal sit | JP | 남성; 맨즈웨어; 앉은 자세; 카페; 여유 | Seated diagonally across a wooden cafe chair with one arm hooked over the low backrest and legs stretched out casually to the side. | look |
 
 ## US
 
@@ -493,6 +513,12 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | Relaxed Shoulder Lean | 편안한 어깨 기대기; 한쪽 어깨 벽 기대기; casual shoulder wall lean; relaxed wall lean | US | 남성; 맨즈웨어; 기대기; 거리; 여유 | One shoulder leans casually against a doorframe or brick wall with ankles crossed or weight shifted onto one heel and arms resting loose. | look |
 | Seated Elbows on Knees | 무릎 위 팔꿈치 앉기; 앞으로 숙여 앉기; elbows on knees sit; leaning forward seated | US | 남성; 맨즈웨어; 앉기; 실내; 여유 | Seated on a low bench or chair edge with knees spread slightly apart, both elbows braced on the thighs and fingers loosely laced forward. | look |
 | Adjusting Jacket Lapel | 재킷 라펠 정리; 재킷 깃 잡기; lapel adjust; fixing blazer lapel | US | 남성; 맨즈웨어; 수트; 손동작; 도시 | One hand lifts to smooth the edge of a blazer lapel near the chest while the other arm rests at the side and the shoulders stay squared. | look |
+| Hands in Trouser Pockets | 남성 슬랙스 주머니 손; 트라우저 포켓 스탠스; 바지 주머니 양손; tailored trouser pocket stand; slacks pocket pose | US | 남성; 맨즈웨어; 서 있기; 테일러링; 여유 | Both hands slide into the side seam pockets of pleated wool trousers, pushing the open suit jacket or overcoat edges cleanly back behind the wrists. | look |
+| Buttoning Suit Jacket | 수트 단추 잠그기; 재킷 단추 채우기; 블레이저 단추 잠금; fastening blazer button; buttoning coat mid-step | US | 남성; 맨즈웨어; 수트; 손동작; 포멀 | Both hands meet at the midsection to fasten the middle button of a single-breasted suit jacket while standing straight or stepping forward. | look |
+| Leaning on Car Fender | 차 펜더에 기대기; 자동차 앞 펜더 기대 서기; classic fender lean; leaning against vintage car | US | 남성; 맨즈웨어; 기대기; 아메리카나; 장소:차 | Hips resting back against the front fender of a parked car with ankles crossed, forearms folded across the chest, and weight settled back. | look |
+| Tugging Shirt Collar | 셔츠 칼라 당기기; 셔츠 깃 느슨히 당기기; collar tug; loosening shirt collar | US | 남성; 맨즈웨어; 손동작; 셔츠; 여유 | Two fingers hook inside an unbuttoned shirt collar near the throat and tug it slightly outward while the head tilts away. | look |
+| Confident Wide Stride | 당당한 큰 보폭 워킹; 와이드 스트라이드; 도심 활보; wide city stride; brisk tailored walk | US | 남성; 맨즈웨어; 걷기; 도시; 동세 | A wide forward stride down a stone pavement with coat tails flaring behind, shoulders level, and eyes focused straight ahead. | look |
+| Over-Shoulder Coat Hold | 어깨에 코트 걸치기; 재킷 어깨 뒤로 들기; jacket slung over shoulder; finger-hooked coat hold | US | 남성; 맨즈웨어; 아우터; 서 있기; 여유 | One hand hooks the collar loop of a blazer or trench coat slung casually behind one shoulder while the other hand rests in a pocket. | look |
 
 ## FR
 
@@ -593,3 +619,7 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | port de tête altier | 고고한 머리 자세; elevated chin poise | FR | 체형; 목선; 우아; 에디토리얼 | A poised, slightly elevated head and neck carriage projecting quiet confidence and classic stature. | look |
 | port de reine | 단정한 직선 자세; regal upright carriage | FR | 체형; 자세; 우아; 전신 | An effortlessly straight spine with open collarbones and calm, grounded shoulder balance. | look |
 | allure nonchalante | 여유로운 파리지앵 태도; unhurried Parisian stance | FR | 체형; 자세; 시크; 여유 | A relaxed, unforced standing posture with weight shifted lightly and hands resting naturally. | look |
+| Mains dans les poches du manteau | 코트 주머니에 두 손; 코트 포켓 워킹; 오버코트 주머니 손; hands in overcoat pockets; coat pocket stance | FR | 남성; 맨즈웨어; 아우터; 산책; 파리; 여유 | Both hands pushed deep into the slanted pockets of a heavy wool overcoat, shoulders slightly hunched against cool air with an unhurried stride. | look |
+| Accoudé au comptoir | 바 카운터에 팔꿈치 기대기; 비스트로 카운터 기대 서기; leaning on bistro counter; zinc bar elbow lean | FR | 남성; 맨즈웨어; 기대기; 카페; 바; 여유 | Standing at a zinc bistro counter with one elbow propped on the counter edge, torso angled half-sideways, and the other hand near a glass or cup. | look |
+| Ajuster les manchettes | 커프스 만지기; 셔츠 소매끝 정돈; 커프스 조정; adjusting shirt cuffs; French cuff fix | FR | 남성; 맨즈웨어; 수트; 손동작; 포멀 | One hand reaches lightly across to adjust the white shirt cuff peeking from a tailored French jacket sleeve while the gaze stays calm and level. | look |
+| Démarche nonchalante | 느긋한 파리지앵 걸음; 무심한 산책 걸음; nonchalant stroll; unhurried Paris walk | FR | 남성; 맨즈웨어; 걷기; 여유; 파리 | An unhurried, slightly slouching stroll along a cobbled street with an open jacket swinging loosely and hands resting casually near the pockets. | look |
