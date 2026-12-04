@@ -59,7 +59,7 @@ export const CODE_REGISTRY = Object.freeze({
   mixRenamed: { code: "mix/renamed", severity: { native: "warning", assembled: null }, intent: "Flag one thing called by two names: another alias on a different line, or an English gloss introducing the token’s own description." },
   mixCulture: { code: "mix/culture", severity: { native: "warning", assembled: null }, intent: "Flag a person photo whose Finish heads are only the US·FR English row instead of KR/CN/JP original-language tokens, or French-only line heads inside a KR/CN/JP mixed prompt. Cross-mixing among KR, CN and JP is freely allowed (image-brief.md §2.1, references/image/production.md)." },
   mixDropped: { code: "mix/dropped", severity: { native: "warning", assembled: "warning" }, intent: "With --source: flag original-language names of the layer prompt that are missing from its flattened form for another engine, or replaced by another alias of the same dictionary row." },
-  mixThin: { code: "mix/thin", severity: { native: "warning", assembled: null }, intent: "Flag a person photo prompt that barely mixes KR/CN/JP with English regardless of scene culture: no Finish layer, an owner (한복, 고궁) called without any of its part names, fewer than 65% original-language line heads, fewer than 50% of line descriptions carrying original-language words, fewer than all three KR/CN/JP scripts mixed (Hangul, Han, Kana) in full prompts, no photo term in Optics or Camera, or no expression word in Expression. For --engine seedream, midjourney and soul: a person photo with fewer than ten original-language words or fewer than three KR/CN/JP scripts (excluding single-language Chinese prompts and Nano Banana)." },
+  mixThin: { code: "mix/thin", severity: { native: "warning", assembled: null }, intent: "Flag a person photo prompt that barely mixes KR/CN/JP with English regardless of scene culture: no Finish layer, an owner (한복, 고궁) called without any of its part names, fewer than 65% original-language line heads, fewer than 50% of line descriptions carrying original-language words, fewer than all three KR/CN/JP scripts mixed (Hangul, Han, Kana) in full prompts, no photo term in Optics or Camera, or no expression word in Expression. For --engine seedream: a person photo whose body (excluding the reference-keep sentence) has fewer than 20 original-language words at >=200 words (scaling proportionally down to 10 below 200 words) or fewer than three KR/CN/JP scripts. For --engine midjourney and soul: fewer than 10 original-language words or fewer than three KR/CN/JP scripts (excluding single-language Chinese prompts and Nano Banana)." },
   pickOne: { code: "phrasing/pick-one", severity: { native: "warning", assembled: "warning" }, intent: "Flag wording that hands the choice to the model: the author writes one value and leaves no option list in the prompt." },
   poseOptions: { code: "coherence/pose-options", severity: { native: "warning", assembled: "warning" }, intent: "Flag a Pose layer that lists alternative poses (numbered or bulleted lines, or two posture words joined by or) instead of one pose." },
   engineBrand: { code: "coherence/engine-brand", severity: { native: "warning", assembled: "warning" }, intent: "Flag a film stock brand name in a Soul prompt, which draws the film border." },
@@ -1368,20 +1368,29 @@ function cjkScripts(text) {
 }
 
 // engine-levers.md §3 keeps original-language names inside the English sentences of these engines' paragraphs (Nano Banana's cell limits them, so it is not read).
-// Regardless of scene culture, a person photo must keep at least 10 original-language words and all 3 KR/CN/JP scripts (single-language Chinese prompts start with Han and are skipped).
+// Regardless of scene culture, a person photo must keep all 3 KR/CN/JP scripts plus >=20 original-language words on >=200-word Seedream prompts (scaling down to 10 below 200 words, measured on the body after stripping the reference-keep sentence) and >=10 words on Midjourney/Soul (single-language Chinese prompts start with Han and are skipped).
+const SEEDREAM_REF_SENTENCE_RE = /(?:Keep\s+参考人物[^.?!。]*[.?!。]?|Keep the attached reference person's own face[^.?!。]*[.?!。]?|Use Image \d+ only for[^.?!。]*[.?!。]?|保留所附参考人物原本的脸型[^。?!]*[。?!]?)/iu;
+const SEEDREAM_REF_SENTENCE_G_RE = new RegExp(SEEDREAM_REF_SENTENCE_RE.source, "giu");
 const MIX_ENGINES = new Set(["seedream", "midjourney", "soul"]);
 const PERSON_WORD = /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|lad(?:y|ies)|she|he|her|his)\b/iu;
 function inspectEngineMix(result, instruction) {
   const firstSentence = instruction.trim().split(/[.!?\n]/u)[0] ?? "";
   if (!MIX_ENGINES.has(result.engine) || !PERSON_WORD.test(instruction) || NOT_PHOTO.test(firstSentence) || /^\p{Script=Han}/u.test(instruction.trim())) return;
   const cleaned = unquote(instruction);
-  const chunks = chunksOf(cleaned);
-  const scripts = cjkScripts(cleaned);
+  const body = result.engine === "seedream" ? cleaned.replace(SEEDREAM_REF_SENTENCE_G_RE, " ") : cleaned;
+  const trimmedBody = body.trim();
+  const bodyWords = trimmedBody ? trimmedBody.split(/\s+/u).length : 0;
+  const minChunks = result.engine === "seedream" ? Math.min(20, Math.max(10, Math.ceil(bodyWords / 10))) : 10;
+  const chunks = chunksOf(body);
+  const scripts = cjkScripts(body);
   const reasons = [];
-  if (chunks.length < 10) reasons.push(`${chunks.length} original-language word(s) (fewer than ten)`);
+  if (chunks.length < minChunks) reasons.push(`${chunks.length} original-language word(s) (fewer than ${minChunks})`);
   if (scripts.length < 3) reasons.push(`only ${scripts.length} KR/CN/JP script(s) (${scripts.join(", ") || "none"}; need all 3 of Hangul/Han/Kana)`);
   if (!reasons.length) return;
-  emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages in a ${result.engine} person photo prompt: ${reasons.join("; ")}.`, { hint: "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely (at least 10 words and all 3 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1)." });
+  const hint = result.engine === "seedream"
+    ? "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely in the scene body (at least 20 words for >=200-word Seedream prompts, scaling proportionally down to 10 below 200 words, plus all 3 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1)."
+    : "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely (at least 10 words and all 3 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1).";
+  emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages in a ${result.engine} person photo prompt: ${reasons.join("; ")}.`, { hint });
 }
 
 // engine-levers.md §3 ("펴는 것은 모양이지 원어가 아니다") and §4 step 3: the flattened prompt keeps the original-language names of the layer prompt it was made from.
@@ -1465,7 +1474,6 @@ function inspectDropped(result, instruction, sourceText) {
 const LAYER_ENGINES = new Set(["seedream", "nano-banana", "soul", "midjourney"]);
 const ENG_SEEDREAM_HEADING_RE = /(?:^|\s)#{2,3}[ \t]+\S/u;
 const ENG_SEEDREAM_LEGACY_ID_RE = /\b(?:Primary rule\s*\(\s*when an image is attached\s*\)|Fallback\s*\(\s*only if no image is attached\s*\))\s*:/iu;
-const ENG_SEEDREAM_ID_CLAUSE_RE = /Keep the attached reference person's own face\b|Use Image \d+ only for\b|保留所附参考人物原本的脸型/giu;
 const ENG_WORD_HEAD_RE = /^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*){0,2}$/u;
 const ENG_FLAGS_RE = /(?<![\p{L}\p{N}_-])--(?:ar|no|oref|ow|sref|style|raw|stylize|q|v)(?![\p{L}\p{N}_-])|\bAR\s+\d{1,2}:\d{1,2}\b/giu;
 const ENG_MJ_NO_RE = /--no\s[^\n]*?(?=\s--[a-z]|$)/gimu;
@@ -1481,8 +1489,8 @@ function inspectEngine(result, instruction, sections) {
     if (headed.length >= 1 || ENG_SEEDREAM_HEADING_RE.test(instruction)) {
       emit(result, CODE_REGISTRY.engineLayers, "Markdown heading (## / ###) found in a seedream prompt; Seedream must be a single paragraph.", { hint: "Remove all ##/### headings and 토큰 — labels and join sentences into one paragraph with spaces (engine-levers.md §3)." });
     } else if (ENG_SEEDREAM_LEGACY_ID_RE.test(instruction)) {
-      emit(result, CODE_REGISTRY.engineLayers, "Legacy Primary rule/Fallback identity block in a seedream prompt; replace with the compressed 1-sentence identity clause once right after the medium sentence (engine-levers.md §5).", { hint: "Use: Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it." });
-    } else if ((instruction.match(ENG_SEEDREAM_ID_CLAUSE_RE) ?? []).length >= 2) {
+      emit(result, CODE_REGISTRY.engineLayers, "Legacy Primary rule/Fallback identity block in a seedream prompt; replace with the compressed 1-sentence identity clause once right after the medium sentence (engine-levers.md §5).", { hint: "Use: Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it." });
+    } else if ((instruction.match(SEEDREAM_REF_SENTENCE_G_RE) ?? []).length >= 2) {
       emit(result, CODE_REGISTRY.engineLayers, "Reference identity sentence appears multiple times in a seedream prompt; place it once right after the medium sentence (engine-levers.md §5).", { hint: "Keep only one reference identity sentence immediately after the medium sentence." });
     } else {
       const workLines = sections.flatMap((section) => section.lines).filter((line) => {
@@ -1858,9 +1866,8 @@ function inspectDocumentContracts(result, text, instruction) {
     }
   }
   if (engine === "seedream") {
-    const seedreamRefSentenceRe = /(?:Keep the attached reference person's own face[^.?!。]*[.?!。]?|Use Image \d+ only for[^.?!。]*[.?!。]?|保留所附参考人物原本的脸型[^。?!]*[。?!]?)/giu;
-    const hasSeedreamRefKeep = seedreamRefSentenceRe.test(cleanAll);
-    const seedreamBody = cleanAll.replace(seedreamRefSentenceRe, " ");
+    const hasSeedreamRefKeep = SEEDREAM_REF_SENTENCE_RE.test(cleanAll);
+    const seedreamBody = cleanAll.replace(SEEDREAM_REF_SENTENCE_G_RE, " ");
     const sLeaks = [];
     if (hasSeedreamRefKeep) {
       if (/\b(?:in (?:her|his|their) (?:early |mid[- ]?|late )?(?:teens|twenties|thirties|forties|fifties)|\d{2}-year-old|aged?\s+\d{2})\b|(?:20대|30대|10대)\s*(?:초반|중반|후반)?|\b\d{2}[세岁]\b/iu.test(seedreamBody)) {

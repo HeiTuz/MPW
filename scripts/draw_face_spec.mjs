@@ -813,7 +813,7 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
     {
       id: 'front',
       gptHead: 'Standing Still',
-      seedreamPhrase: 'front-facing bust posture facing straight toward the camera',
+      seedreamPhrase: '정면 응시 front-facing bust posture facing straight toward the camera',
       gptDesc: 'upright, relaxed front-facing bust posture facing straight toward the camera with both shoulders level',
     },
     {
@@ -842,9 +842,9 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
       'A bright, airy casting 룩북 portrait look in 低饱和 neutral tones with natural 空気感 against an evenly lit, clean pale warm-white 无缝背景纸 seamless studio paper backdrop with no props.',
       'Broad, gentle indoor studio 柔和漫射光 from wide overhead diffusion panels and soft white wall 간접광 bounce wraps evenly around the whole face, keeping both cheeks equally and calmly lit with open, gentle tones, only faint やわらかい影 tucked beneath the chin, and a soft, understated 캐치라이트 reflection in the upper part of each iris.',
       'Clean neutral 白平衡 and gentle 低对比度 indoor studio rendering with softly lifted 暗部 and smooth, unclipped roll-off across the forehead and nose bridge instead of 过曝 glare.',
-      'A vertical 3:4 バストアップ bust frame from the top of the head to mid-chest, shot at eye level with a 标准至中长焦 portrait lens so facial proportions stay undistorted and sharp across the entire face.',
-      'Ultra-realistic photographic detail with real skin pores, real hair strands and real cotton weave.',
-      'This is a real person photographed in a studio as a neutral casting bust-shot photograph, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.',
+      'A vertical 3:4 バストアップ bust frame from the top of the head to mid-chest, shot at 눈높이 촬영 eye level with a 标准至中长焦 portrait lens keeping 自然透视 facial proportions undistorted with crisp 선예도 across the entire face.',
+      '극사실 ultra-realistic photographic detail with real skin pores, natural 피부결, real hair strands and real cotton weave.',
+      'This is a real person photographed in a studio as a 실사 neutral casting bust-shot photograph, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.',
     ].join(' ');
   }
 

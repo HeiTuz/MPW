@@ -2793,5 +2793,80 @@
         "mix/line"
       ]
     }
+  },
+  {
+    "case": "seedream canonical 67-char hybrid reference clause with 20+ body tokens passes cleanly",
+    "input": "pass/seedream-hybrid-ref-clean.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/thin",
+        "portrait/identity-leak",
+        "coherence/engine-layers",
+        "phrasing/exclusion-list"
+      ]
+    }
+  },
+  {
+    "case": "seedream canonical 67-char hybrid reference clause with leaked age/ratio/geometry warns",
+    "input": "pass/seedream-hybrid-ref-identity-leak.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream duplicated canonical 67-char hybrid reference clause warns",
+    "input": "pass/seedream-hybrid-ref-dup.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "seedream 220+ word body with 14 tokens warns mix/thin even with hybrid reference clause",
+    "input": "pass/seedream-long-body-thin-mix.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "mix/thin"
+      ]
+    }
+  },
+  {
+    "case": "seedream ~80 word short body with 11 tokens passes proportional mix floor",
+    "input": "pass/seedream-short-body-proportional-mix.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/thin",
+        "portrait/identity-leak",
+        "coherence/engine-layers"
+      ]
+    }
   }
 ]

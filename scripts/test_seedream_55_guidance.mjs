@@ -38,13 +38,14 @@ assert.match(evidence, /KIE Seedream 5\.5 프롬프트 한도\(5~5,000자\) 및 
 
 const seedream55 = textFor('references/image/seedream-5-5.md');
 assert.match(seedream55, /한 문단\(4,500자 이하\)/);
+assert.match(seedream55, /Keep 参考人物の顔・肤色・年龄・体型 as-is \(原貌、无美颜\); take no 服装・髪型・背景・姿势・光 from it\./);
 assert.doesNotMatch(seedream55, /자연어 섹션형/);
 
 const seedream5Pro = textFor('references/image/seedream-5-pro.md');
 assert.match(seedream5Pro, /4,500자 이하/);
-assert.match(seedream5Pro, /Keep the attached reference person's own face, skin tone, age and body build/);
+assert.match(seedream5Pro, /Keep 参考人物の顔・肤色・年龄・体型 as-is \(原貌、无美颜\); take no 服装・髪型・背景・姿势・光 from it\./);
 assert.doesNotMatch(seedream5Pro, /Primary rule|Fallback \(only if|자연어 섹션/);
 
 const productionMix = textFor('references/image/production.md#검증기 코드');
-assert.match(productionMix, /65% 미만.*50% 미만.*3종 미만.*10개 미만/);
+assert.match(productionMix, /65% 미만.*50% 미만.*3종 미만.*20개 미만.*10개 미만/);
 console.log('Seedream 5.5 guidance: explicit dispatch, original-only editing, model IDs, RGBA, layer and OCR boundaries pass; live generation NOT RUN');

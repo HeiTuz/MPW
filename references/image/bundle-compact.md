@@ -127,11 +127,11 @@ Kodak Portra 400 — Muted cool-warm balance with creamy 高光 on the glaze and
 
 ## 6. 타 엔진 로어링 계약 (`image-other-engine`)
 
-13층 IR로 장면을 먼저 확정(0~3절)한 뒤 대상 엔진 형식으로 평탄화한다. **인물 사진 평탄화 시 한·중·일 3종 스크립트의 원어 낱말 10개 이상을 유지**하고 층 원어를 영어로 번역해 떨어뜨리지 않는다(`--source`로 `mix/dropped` 검사, 단 Nano Banana·중국어 단독 Seedream 제외). 전체 `engine-levers.md`를 다시 읽지 말고 아래 표와 단일 어댑터 절만 읽는다.
+13층 IR로 장면을 먼저 확정(0~3절)한 뒤 대상 엔진 형식으로 평탄화한다. **인물 사진 평탄화 시 한·중·일 3종 스크립트와 본문 원어 낱말(Seedream 200단어 이상 20개 이상·미만 비례 완화, Midjourney·Soul 10개 이상)을 유지**하고 층 원어를 영어로 번역해 떨어뜨리지 않는다(`--source`로 `mix/dropped` 검사, 단 Nano Banana·중국어 단독 Seedream 제외). 전체 `engine-levers.md`를 다시 읽지 말고 아래 표와 단일 어댑터 절만 읽는다.
 
 | 대상 엔진 | 형식·길이 상한 | 얼굴 고정 | 배제·anti-CG | 금지 사항 | 어댑터 경로 (`read_refs`) |
 |---|---|---|---|---|---|
-| **Seedream** | 첫 문장 매체 선언 + `##` 헤딩·층 라벨·줄바꿈 없는 한 문단. **4,500자 이하**(영어 600단어 미만 권장) | `Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it.` (매체 문장 뒤 1회) | 문장 끝 자연어 anti-CG 허용 | `##` 헤딩·줄바꿈·`--ar`/`--no`·`토큰 — 문장` 금지, 저해상 캠코더에 모공 금지 | `references/image/seedream-5-5.md` 또는 `seedream-5-pro.md` |
+| **Seedream** | 첫 문장 매체 선언 + `##` 헤딩·층 라벨·줄바꿈 없는 한 문단. **4,500자 이하**(영어 600단어 미만 권장) | `Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it.` (매체 문장 뒤 1회) | 문장 끝 자연어 anti-CG 허용 | `##` 헤딩·줄바꿈·`--ar`/`--no`·`토큰 — 문장` 금지, 저해상 캠코더에 모공 금지 | `references/image/seedream-5-5.md` 또는 `seedream-5-pro.md` |
 | **Nano Banana** | 배경 → 중경 → 전경 → 카메라/광학 3~4문단 영어 산문(`##` 헤딩 금지) | 짧은 영어 참조 문구(`Use the attached photo for her face...`) | 긍정 매체 선언(`a real photograph of a real person`), `never illustration/CGI` 금지 | `##` 헤딩·`--` 플래그·부정 텍스트 금지 | `references/image/nano-banana.md` |
 | **Soul 2** | **2,000자 이내** 단일 밀도 문단(`##` 헤딩 금지) | 피사체 묘사 + 호출 파라미터 Soul ID | 긍정 매체 선언(`a real photograph`), 구어 금지문 금지 | **필름 브랜드명 금지**(`Kodak`/`Portra`/`Fujifilm`/`CineStill`/`Ilford`/`Vision3` → 테두리 유발), `flawless/porcelain/glass skin` 금지, `--` 금지 | `references/image/soul-v2-director.md#산출 형식~실측 법칙,최종 체크` |
 | **Midjourney** | **1,500자 이내** 단일 압축 구절 + 말미 플래그(`--ar W:H --raw --no illustration, anime, cgi, text, watermark`). `##` 헤딩 금지 | 비율·CJK 핵심 단서 유지 + `--oref`/`--sref` | 모든 배제는 `--no` 안으로(본문 `never illustration` 금지) | `##` 헤딩 금지, 원하는 사물 단어와 충돌하는 `--no` 금지 | `references/midjourney-identity.md#5,6` |
