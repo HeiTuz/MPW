@@ -137,6 +137,13 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 청순가련 | 여리고 청순한 무드; 破碎感; delicate poetic mood | KR | 분위기; 서정; 청순; 여리여리 | A delicate, poetic presence with soft diffused light, slender lines, and quiet emotional stillness. | look |
 | 도회적 시크 | 도시적 세련미; urban chic poise | KR | 분위기; 도시; 시크; 미니멀 | A crisp, modern metropolitan presence with clean tailoring, neutral palette, and composed bearing. | look |
 | 단아한 고전미 | 고전 단아미; classic dignified elegance | KR | 분위기; 단아; 클래식; 우아 | A classic, dignified presence with balanced facial symmetry, neat hair, and timeless restraint. | look |
+| 늑대상 | 늑대 얼굴상; wolf-like sharp features; 狼系长相 | KR | 분위기; 남성; 얼굴상; 시크; 날카로움 | Sharply defined brow bone, narrow tapered eyes, high cheekbones, and an angular jawline projecting an intense, focused presence. | look |
+| 공룡상 | 공룡 얼굴상; sculpted dinosaur-like charm; 恐龙系长相 | KR | 분위기; 남성; 얼굴상; 입체; 개성 | Prominent cheekbones, strong angular jaw structure, and wide expressive features combining sculptural strength with approachable warmth. | look |
+| 소년미 | 소년감; 미소년 분위기; boyish youthful charm; 少年美 | KR | 분위기; 남성; 소년미; 청량; 맑음 | Fresh, youthful male presence with clean skin texture, airy tousled hair, light relaxed posture, and bright clear eyes. | look |
+| 청량미남 | 청량 미남; refreshing bright boyish aura; 清爽帅哥 | KR | 분위기; 남성; 청량; 여름; 밝음 | Crisp, sunlit male presence featuring neat casual styling, bright open expression, light-toned fabrics, and breezy natural energy. | look |
+| 퇴폐미남 | 퇴폐 미남; languid brooding charm; 颓废系帅哥 | KR | 분위기; 남성; 퇴폐; 시크; 어두움 | Languid, brooding male presence with slightly tousled dark hair falling near the eyes, relaxed heavy-lidded gaze, and moody low-key styling. | look |
+| 귀공자상 | 귀공자 인상; aristocratic refined youth; 贵公子感 | KR | 분위기; 남성; 귀공자; 고급; 단정 | Refined, aristocratic male presence with smooth skin, neat parted hair, fine-tailored layers, and composed upright bearing. | look |
+| 남친룩 | 남친 룩; 데일리 남친룩; boyfriend casual look; 男友风穿搭 | KR | 코디; 남성; 데일리; 캐주얼; 꾸안꾸 | Relaxed everyday Korean menswear combining clean button-down shirts, soft crew-neck knits, straight denim or slacks, and minimal sneakers in muted neutrals. | look |
 
 ## CN
 
@@ -220,6 +227,8 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 甜妹脸 | 사랑스러운 상큼상; bright sweet-toned presence | CN | 분위기; 상큼; 친근; 얼굴상 | A bright, approachable presence with soft rounded contours and warm, sunlit clarity. | look |
 | 冷感美人 | 냉미인; cool reserved aesthetic | CN | 분위기; 차가움; 절제; 얼굴상 | A cool, reserved aesthetic anchored by pale neutral tones, clean lines, and still composure. | look |
 | 幼态脸 | 동안상; compact soft-featured proportion | CN | 분위기; 동안; 부드러움; 아동·학생 | A soft, compact-proportioned look with rounded cheek planes and clean, minimal styling. | look |
+| 清冷少年感 | 청냉 소년감; cool crisp boyish aura | CN | 분위기; 남성; 청량; 차가움; 소년미 | Cool, restrained boyish aesthetic combining pale neutral styling, crisp collar lines, lean facial contours, and a distant calm gaze. | look |
+| 盐系少年 | 염계 소년; salt-face minimalist boyish vibe | CN | 분위기; 남성; 염계; 미니멀; 소년미 | Minimalist, low-saturation boyish aesthetic with clean monochrome layers, light airy hair, soft natural light, and understated poise. | look |
 
 ## JP
 
@@ -376,6 +385,7 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 大和撫子ムード | 단아한 고전 일본미; classic graceful stillness | JP | 분위기; 단아; 클래식; 우아 | A calm, graceful presence with neat dark hair, soft posture, and timeless restraint. | look |
 | 抜け感美人 | 힘 뺀 세련미; effortless relaxed chic | JP | 분위기; 여유; 세련; 자연 | An effortless, unstudied polish where airy hair, sheer complexion, and relaxed posture align. | look |
 | 大人フェミニン | 성숙 페미닌; refined mature feminine mood | JP | 분위기; 성숙; 우아; 클래식 | A refined, mature feminine mood with soft tailoring, glossy hair, and composed warmth. | look |
+| 塩顔男子 | 시오가오 단시; 소금상 남자; salt-face minimalist male features | JP | 분위기; 남성; 염계; 담백; 얼굴상 | Clean, understated Japanese male features with pale matte complexion, crisp monolid or narrow eyes, slender jawline, and minimal monochrome styling. | look |
 
 ## US
 
@@ -558,6 +568,7 @@ Style 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | Road-Trip Light Leak | 로드트립 빛샘; 로드트립 라이트 리크; road trip light leak; 公路旅行漏光; 卷末过卷漏光; 卷尾漏光; 胶卷尾部漏光 | US | 로드트립 빛샘; Road-Trip Light Leak; 公路旅行漏光; 威尼斯海滩拍立得与公路旅行漏光; 롤 끝 번; 컨버터블; 1번 국도 | A coast-road snapshot where stray light from the camera back or the end of the roll burns red, orange and yellow across one side of the frame and over her hair. | look |
 | quiet-luxury poise | 올드머니 절제미; understated refined luxury | US | 분위기; 고급; 미니멀; 클래식 | An understated, refined editorial presence with neutral tones, clean grooming, and calm confidence. | look |
 | doe-eyed innocence | 사슴눈 청순미; clear wide-eyed openness | US | 분위기; 청순; 맑음; 얼굴상 | An open, clear-eyed presence with wide luminous eyes and soft, unguarded composure. | look |
+| Clean Boy Aesthetic | 클린 보이; 깔끔한 미니멀 남친 무드; 干净少年感 | US | 분위기; 남성; 미니멀; 깔끔; 데일리 | Crisp, freshly groomed casual male aesthetic featuring neat tapered hair, hydrated bare complexion, plain tonal basics, and uncluttered natural light. | look |
 
 ## FR
 

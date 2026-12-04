@@ -40,7 +40,7 @@ assert.equal(optCount('nationality'), 48);
 assert.equal(optCount('skin_tone'), 10);
 assert.equal(optCount('midface_ratio'), 5);
 assert.equal(optCount('lower_face_length'), 4);
-assert.equal(optCount('facial_vibe'), 20);
+assert.equal(optCount('facial_vibe'), 24);
 assert.equal(optCount('gaze_micro_mood'), 9);
 assert.equal(optCount('face_shape'), 8);
 assert.equal(optCount('hairline_shape'), 6);
@@ -48,16 +48,19 @@ assert.equal(optCount('skin_texture'), 7);
 assert.equal(optCount('eye_shape'), 8);
 assert.equal(optCount('nose_tip'), 5);
 assert.equal(optCount('cupids_bow'), 4);
+assert.equal(optCount('lip_natural_tone'), 7);
 assert.equal(optCount('hair_color_texture'), 12);
-assert.equal(optCount('hair_style_bust'), 15);
+assert.equal(optCount('hair_style_bust'), 25);
 assert.equal(optCount('facial_hair'), 6);
 
 // Single-source-of-truth gate: every cultural mix token in face-traits.json must exist in references/image/lexicon/*.md
 const lexiconTerms = new Set();
+const poseCanonicalTokens = new Set();
 for (const layer of loadAll()) {
   for (const row of layer.rows) {
     lexiconTerms.add(row.token.trim().toLowerCase());
     for (const alias of row.aliases || []) lexiconTerms.add(alias.trim().toLowerCase());
+    if (layer.slug === 'pose') poseCanonicalTokens.add(row.token.trim());
   }
 }
 const missingMix = [];
@@ -81,10 +84,20 @@ for (const eth of catalog.axes.find((a) => a.id === 'ethnicity').options) {
 const a1 = drawFaceSpec({ seed: 'det-seed-v461', mode: 'realistic' });
 const a2 = drawFaceSpec({ seed: 'det-seed-v461', mode: 'realistic' });
 assert.deepEqual(a1, a2, 'same seed must produce identical spec');
+assert.equal(formatPrompt(a1), formatPrompt(a2), 'same seed must produce identical seedream prompt');
+assert.equal(formatPrompt(a1, { engine: 'gpt-image' }), formatPrompt(a2, { engine: 'gpt-image' }), 'same seed must produce identical gpt-image prompt');
 
-// 3. 1,000-draw Default Mode Gate (neutral expression locked + 0.0% contradictions + female facial_hair omitted)
-const WARM_VIBES = new Set(['warm_approachable', 'clear_airy', 'guileless_fresh', 'puppy_gentle', 'sunlit_athletic', 'first_love_pure', 'juicy_bright_fresh']);
-const COOL_VIBES = new Set(['cool_detached', 'sharp_intense', 'urban_chic', 'feline_aloof', 'grounded_steady', 'melancholic_poetic', 'high_fashion_editorial', 'ennui_languid', 'icy_cool_aloof']);
+// 3. 5,000-draw Default Mode Gate (neutral expression locked + 0.0% contradictions + female facial_hair omitted)
+const WARM_VIBES = new Set([
+  'warm_approachable', 'clear_airy', 'guileless_fresh', 'puppy_gentle',
+  'sunlit_athletic', 'first_love_pure', 'juicy_bright_fresh',
+  'tofu_soft_pure', 'boyish_youth_fresh',
+]);
+const COOL_VIBES = new Set([
+  'cool_detached', 'sharp_intense', 'urban_chic', 'feline_aloof',
+  'grounded_steady', 'melancholic_poetic', 'high_fashion_editorial',
+  'ennui_languid', 'icy_cool_aloof', 'wolf_sharp_charisma',
+]);
 const WARM_MOODS = new Set(['subtle_warmth', 'gentle_amusement', 'open_curious']);
 const COOL_MOODS = new Set(['cool_aloof', 'focused_piercing', 'distant_wistful', 'languid_composed']);
 const SHORT_OR_TIED_HAIR = new Set([
@@ -93,6 +106,9 @@ const SHORT_OR_TIED_HAIR = new Set([
   'neat_cornrow_braids_pulled_back', 'slicked_back_undercut',
   'collarbone_layered_cut_tucked', 'chin_length_straight_bob_tucked',
   'shoulder_length_soft_waves_behind_ears',
+  'korean_dandy_cut', 'see_through_dandy', 'comma_part_hair',
+  'center_part_curtain', 'as_perm_part', 'guile_cut_asym',
+  'shadow_perm_crop', 'ivy_league_short', 'two_block_pomade',
 ]);
 const STRAIGHT_HAIR = new Set([
   'jet_black_straight', 'dark_espresso_fine', 'chestnut_brown_silky',
@@ -103,6 +119,9 @@ const COIL_BLOCKED_STYLES = new Set([
   'chin_length_straight_bob_tucked', 'shoulder_length_soft_waves_behind_ears',
   'long_straight_center_part_pulled_back', 'long_loose_waves_swept_behind_shoulders',
   'slicked_back_undercut',
+  'korean_dandy_cut', 'see_through_dandy', 'comma_part_hair',
+  'center_part_curtain', 'as_perm_part', 'medium_leaf_cut',
+  'guile_cut_asym', 'shadow_perm_crop', 'ivy_league_short', 'two_block_pomade',
 ]);
 
 const LIGHT_IRIS = new Set(['slate_blue', 'cool_steel_grey', 'muted_olive_green', 'hazel_green_flecked']);
@@ -126,11 +145,13 @@ for (let i = 0; i < 5000; i += 1) {
     [t.ethnicity.id === 'white_european' && t.hair_color_texture.id === 'tight_black_coils', 'white_european × tight_black_coils (realistic)'],
     [['white_european', 'black_african', 'middle_eastern_north_african', 'south_asian', 'hispanic_latino'].includes(t.ethnicity.id) && t.eyelid_type.id === 'monolid_smooth', 'ethnicity × monolid (realistic)'],
     [['golden_brown', 'deep_chestnut', 'dark_espresso', 'deepest_ebony'].includes(t.skin_tone.id) && t.lip_natural_tone.id === 'pale_soft_pink', 'dark skin × pale_soft_pink lip (realistic)'],
+    [['deep_chestnut', 'dark_espresso', 'deepest_ebony'].includes(t.skin_tone.id) && t.lip_natural_tone.id === 'muted_neutral_beige', 'deep skin × muted_neutral_beige lip (realistic)'],
     [['porcelain_pale', 'fair_ivory', 'light_beige'].includes(t.skin_tone.id) && ['two_tone_plum_brown', 'deep_cocoa_rose'].includes(t.lip_natural_tone.id), 'pale skin × deep lip (realistic)'],
     [['male', 'trans_man'].includes(t.gender.id) && t.neck_shoulder.id === 'slender_long_level', 'male/trans_man × slender_long_level'],
     [t.gender.id === 'female' && t.neck_shoulder.id === 'broad_structured', 'female × broad_structured'],
     [t.gender.id === 'female' && t.face_shape.id === 'square_compact' && t.jawline.id === 'angular_strong', 'female+square × angular_strong'],
     [['female', 'trans_woman'].includes(t.gender.id) && t.facial_hair.id !== 'none', 'female/trans_woman × facial_hair!=none'],
+    [['female', 'trans_woman'].includes(t.gender.id) && ['ivy_league_short', 'two_block_pomade'].includes(t.hair_style_bust.id), 'female/trans_woman × men-only haircut'],
     [t.face_shape.id === 'round_soft' && t.midface_ratio.id === 'long_midface', 'round_soft × long_midface'],
     [t.face_shape.id === 'heart_tapered' && t.lower_face_length.id === 'deep_structured_lower_third', 'heart_tapered × deep_structured_lower_third'],
     [t.age_band.id === 'early_20s' && t.under_eye.id === 'defined_tear_trough', 'early_20s × defined_tear_trough'],
@@ -313,6 +334,9 @@ for (let i = 0; i < coveringLocks.length; i += 1) {
     checkedPrompts += 1;
 
     const gptPrompt = formatPrompt(spec, { fullTraits, engine: 'gpt-image' });
+    const poseHeadMatch = /## Pose\n([^—\n]+?)\s+—/u.exec(gptPrompt);
+    assert.ok(poseHeadMatch, `${label} missing ## Pose line head`);
+    assert.ok(poseCanonicalTokens.has(poseHeadMatch[1].trim()), `${label} Pose head "${poseHeadMatch[1].trim()}" is not a canonical token in lexicon/pose.md`);
     const gptReport = checkText(gptPrompt, { engine: 'gpt-image' });
     assert.equal(gptReport.ok, true, `${label} (fullTraits=${fullTraits}) gpt-image check_prompt not ok: ${JSON.stringify(gptReport.errors)}`);
     assert.deepEqual(gptReport.errors, [], `${label} (fullTraits=${fullTraits}) gpt-image check_prompt errors: ${JSON.stringify(gptReport.errors)}`);
@@ -320,6 +344,53 @@ for (let i = 0; i < coveringLocks.length; i += 1) {
     checkedPrompts += 1;
   }
 }
+
+// 8b. 200-draw East Asian male diversity & check_prompt regression gate
+const FEMALE_ONLY_MIX_RE = /直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀/u;
+const eaMaleHairs = new Set();
+const eaMaleAngles = new Set();
+let eaMaleBangs = 0;
+for (let i = 0; i < 200; i += 1) {
+  const spec = drawFaceSpec({
+    seed: `ea-male-${i}`,
+    mode: 'realistic',
+    lock: { gender: 'male', ethnicity: 'east_asian' },
+  });
+  const t = spec.traits;
+  assert.equal(typeof t.hair_style_bust.covers_forehead, 'boolean', `ea-male-${i} covers_forehead must be boolean`);
+  eaMaleHairs.add(t.hair_style_bust.id);
+  if (t.hair_style_bust.covers_forehead) eaMaleBangs += 1;
+
+  for (const mix of [true, ...(i < 30 ? [false] : [])]) {
+    const sPrompt = formatPrompt(spec, { mix, engine: 'seedream' });
+    assert.doesNotMatch(sPrompt, FEMALE_ONLY_MIX_RE, `ea-male-${i} seedream (mix=${mix}) leaked female-only mix token`);
+    assert.doesNotMatch(sPrompt, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,|\ba a\b/i, `ea-male-${i} seedream (mix=${mix}) grammar hygiene failed`);
+    const sRep = checkText(sPrompt, { engine: 'seedream' });
+    assert.equal(sRep.ok, true, `ea-male-${i} seedream (mix=${mix}) not ok: ${JSON.stringify(sRep.errors)}`);
+    assert.deepEqual(sRep.errors, [], `ea-male-${i} seedream (mix=${mix}) errors: ${JSON.stringify(sRep.errors)}`);
+    assert.deepEqual(sRep.warnings, [], `ea-male-${i} seedream (mix=${mix}) warnings: ${JSON.stringify(sRep.warnings)}`);
+
+    const gPrompt = formatPrompt(spec, { mix, engine: 'gpt-image' });
+    assert.doesNotMatch(gPrompt, FEMALE_ONLY_MIX_RE, `ea-male-${i} gpt-image (mix=${mix}) leaked female-only mix token`);
+    assert.doesNotMatch(gPrompt, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,|\ba a\b/i, `ea-male-${i} gpt-image (mix=${mix}) grammar hygiene failed`);
+    const poseHead = /## Pose\n([^—\n]+?)\s+—/u.exec(gPrompt)?.[1]?.trim();
+    assert.ok(poseCanonicalTokens.has(poseHead), `ea-male-${i} Pose head "${poseHead}" missing from lexicon/pose.md`);
+    if (mix) {
+      if (poseHead === 'Standing Still') eaMaleAngles.add('front');
+      else if (/opposite side/u.test(gPrompt)) eaMaleAngles.add('three_quarter_right');
+      else eaMaleAngles.add('three_quarter_left');
+    }
+    const gRep = checkText(gPrompt, { engine: 'gpt-image' });
+    assert.equal(gRep.ok, true, `ea-male-${i} gpt-image (mix=${mix}) not ok: ${JSON.stringify(gRep.errors)}`);
+    assert.deepEqual(gRep.errors, [], `ea-male-${i} gpt-image (mix=${mix}) errors: ${JSON.stringify(gRep.errors)}`);
+    assert.deepEqual(gRep.warnings, [], `ea-male-${i} gpt-image (mix=${mix}) warnings: ${JSON.stringify(gRep.warnings)}`);
+    checkedPrompts += 2;
+  }
+}
+assert.ok(eaMaleHairs.size >= 10, `expected >= 10 distinct East Asian male hairstyles in 200 draws, got ${eaMaleHairs.size}`);
+assert.ok(eaMaleBangs >= 60, `expected >= 30% (60/200) East Asian male bangs/fringe cuts, got ${eaMaleBangs}/200`);
+assert.ok(eaMaleAngles.size >= 2, `expected >= 2 distinct bust angles across 200 draws, got ${eaMaleAngles.size}`);
+assert.equal(eaMaleAngles.size, 3, `expected all 3 deterministic bust angles across 200 draws, got ${[...eaMaleAngles].join(',')}`);
 
 // 9. Reverse lock propagation (nationality -> ethnicity) & pipe allowlist lock
 assert.equal(drawFaceSpec({ seed: 'rev-1', lock: { nationality: 'south_sudanese' } }).traits.ethnicity.id, 'black_african');

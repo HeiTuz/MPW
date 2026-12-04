@@ -101,6 +101,10 @@ Expression 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이
 | 고양이상 도도한 눈빛 | 도도한 시선; feline self-possessed gaze | KR | 표정; 도도; 시크; 시선 | A calm, self-possessed feline gaze meeting the lens steadily with minimal facial tension. | look |
 | 청초한 맑은 눈빛 | 맑은 정면 시선; clear guileless direct gaze | KR | 표정; 맑음; 청순; 시선 | An open, clear, unguarded direct gaze with relaxed brows and calm neutral lips. | look |
 | 나른한 퇴폐 시선 | 나른한 눈빛; アンニュイ視線; heavy-lidded languid gaze | KR | 표정; 나른; 시크; 시선 | A calm, slightly heavy-lidded gaze with unhurried focus and softly relaxed mouth. | look |
+| 담백한 시선 | 담백한 눈빛; 꾸밈없는 시선; understated steady gaze; plain calm look | KR | 남성; 차분; 절제; 시선; 자연스러움 | Relaxed brows and an unforced, level gaze directed steadily at the lens with the lips resting closed in a quiet neutral line. | look |
+| 한쪽 입꼬리 미소 | 한쪽 입꼬리 올림; 절제된 반미소; subtle one-sided smile; restrained corner lift | KR | 남성; 미소; 절제; 여유; 시크 | One corner of the closed mouth lifts by a fraction while the cheeks stay smooth and the eyes remain calm and composed. | look |
+| 차분한 반눈 | 나른한 반눈; 차분하게 내린 눈꺼풀; calm half-lidded eyes; composed heavy lids | KR | 남성; 차분; 절제; 무드; 시선 | Upper eyelids rest low across the top edge of the irises with an even, unhurried gaze and minimal tension around the brow or jaw. | look |
+| 무심한 정면 응시 | 무심한 정면 시선; 담담한 정면 응시; deadpan front gaze; cool direct stare | KR | 남성; 무표정; 시크; 정면; 절제 | The chin sits level and the eyes look straight into the camera with flat, unreactive brows and a relaxed closed mouth. | look |
 
 ## CN
 
@@ -182,6 +186,8 @@ Expression 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이
 | 清冷睨视 | 서늘하게 내려다보는 시선; cool level aloof gaze | CN | 표정; 차가움; 도도; 시선 | A cool, level gaze from slightly lowered lids with still, composed facial muscles. | look |
 | 微笑唇弧 | 은은한 입꼬리 곡선; faint resting lip-corner lift | CN | 표정; 미소; 절제; 입꼬리 | The faintest natural upward curve at the resting mouth corners while the eyes stay calm and clear. | look |
 | 高级冷脸 | 절제된 하이패션 무표정; poised editorial deadpan | CN | 표정; 무표정; 하이패션; 시크 | A completely still, composed editorial deadpan with relaxed brows and unwavering direct eye contact. | look |
+| 冷淡眉眼 | 차가운 미목; 서늘한 눈매; cool aloof brow and eyes; detached brow gaze | CN | 남성; 차가움; 절제; 시크; 시선 | Straight, still brows sit low above calm, unblinking eyes while the lower face holds an even, unreadable stillness. | look |
+| 嘴角浅勾 | 입꼬리 살짝 올림; 은근한 미소; faint upturned lip corner; subtle lip twitch | CN | 남성; 미소; 절제; 여유; 은근함 | A barely perceptible upward curve forms at one corner of the closed lips while the eyes stay steady and unhurried. | look |
 
 ## JP
 
@@ -267,6 +273,8 @@ Expression 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이
 | クールな真顔 | 서늘한 무표정; cool neutral deadpan | JP | 표정; 무표정; 차가움; 시크 | A calm, completely neutral face with steady eye contact and relaxed lips at rest. | look |
 | 多幸感スマイル | 다행감 미소; warm radiant gentle smile | JP | 표정; 미소; 따뜻함; 생기 | A gentle, radiant smile lifting the cheeks softly with bright, relaxed eyes. | look |
 | あざとい上目遣い | 살짝 치켜뜬 시선; playful upward glance | JP | 표정; 귀여움; 시선; 매력 | A slight chin tuck with bright eyes lifted smoothly toward the camera lens. | look |
+| クールな眼差し | 쿨한 시선; 서늘하고 담백한 눈빛; cool restrained gaze; calm dry stare | JP | 남성; 쿨; 절제; 시선; 시크 | Dry, steady eyes look calmly toward or slightly past the lens under level brows with a relaxed jaw and still lips. | look |
+| 控えめな微笑み | 절제된 미소; 은은한 미소; understated faint smile; quiet restrained smile | JP | 남성; 미소; 절제; 차분; 온화 | A faint, closed-lip smile softens the corners of the mouth while the eyes stay calm and uncreased. | look |
 
 ## US
 
@@ -329,6 +337,8 @@ Expression 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이
 | Come-Hither Look | 컴히더 룩; 유혹하는 눈빛; 끌어당기는 눈빛; 손짓하는 눈빛; beckoning look | US | Old Hollywood; 올드 할리우드; 老好莱坞; 글래머; 유혹; 장난기 | The head tips to one side with the chin lowered, one brow lifted slightly and the eyes held on the lens over a faint closed-lip smile. | look |
 | Brooding Gaze | 브루딩 게이즈; 우울한 눈빛; 어두운 눈빛; 침울한 시선; brooding stare; moody stare | US | 우울; 어두움; 시선 아래; 영화; 다크 아카데미아; Dark Academia | The head dips slightly while the eyes look off to one side from under a lowered, drawn-together brow, the mouth held closed and flat. | look |
 | high-fashion deadpan | 하이패션 무표정; poised runway neutral | US | 표정; 무표정; 하이패션; 에디토리얼 | A poised, completely neutral runway expression with relaxed jaw and steady direct eye contact. | look |
+| Stoic Half-Lid Gaze | 스토익 반눈 시선; 과묵한 반쯤 뜬 눈; stoic heavy-lid look; quiet stoic stare | US | 남성; 절제; 무심; 시크; 시선 | Upper eyelids sit relaxed halfway over the upper irises with a steady, unbothered gaze, square jaw and neutral closed lips. | look |
+| Wry Asymmetric Smirk | 비대칭 반미소; 냉소적인 한쪽 미소; wry half-smirk; understated crooked smirk | US | 남성; 미소; 절제; 여유; 시크 | One corner of the mouth tugs slightly upward into a dry asymmetric smirk while the other side stays flat and the eyes remain cool. | look |
 
 ## FR
 

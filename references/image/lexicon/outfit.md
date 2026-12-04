@@ -151,6 +151,18 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 동정 | 한복 동정; white collar strip | KR | 한복; 부분; 저고리; 디테일 | A narrow white strip sewn along the neckline of a hanbok jacket. | item |
 | 노방 | 노방주; sheer silk gauze | KR | 한복; 부분; 옷감; 시스루; 여름 | A thin, crisp, see-through silk gauze with a fine open weave that lets the layer beneath show faintly. | item |
 | 배래 | 소매 배래; 한복 소매 배래; sleeve curve | KR | 한복; 부분; 저고리; 소매 | The softly curved lower edge of a hanbok sleeve, swelling out from the armpit and narrowing to the cuff. | item |
+| 와이드 슬랙스 | 와이드 팬츠; 남자 슬랙스; 롱 와이드 슬랙스; wide wool slacks; wide-leg trousers | KR | 남성; 맨즈웨어; 미니멀; 오피스; 사계절; 긴 기장 | Wide-leg wool-blend trousers with a deep single front pleat, high rise and straight fluid drape that breaks softly over the shoe. | item |
+| 맥코트 | 맥 코트; 싱글 코트; 래글런 맥코트; mac coat; single-breasted coat | KR | 남성; 맨즈웨어; 봄가을; 출근룩; 미니멀 | A knee-length cotton-gabardine coat with a neat shirt collar, concealed front placket and clean straight drape down the torso. | item |
+| 발마칸 코트 | 발마칸; 롱 발마칸; 래글런 코트; balmacaan overcoat; raglan wool coat | KR | 남성; 맨즈웨어; 겨울; 클래식; 코트 | A calf-length wool overcoat with sloped raglan sleeves, a small turn-down collar and a roomy A-line fall that swings with each step. | item |
+| 블루종 | 집업 블루종; 남자 블루종; 스웨이드 블루종; blouson jacket; zip blouson | KR | 남성; 맨즈웨어; 봄가을; 캐주얼; 데일리 | A waist-length zip-front jacket in matte wool or suede with a fold-down collar, slightly full sleeves and a gathered ribbed hem. | item |
+| 니트 베스트 | 조끼 니트; 브이넥 베스트; 남자 조끼; knit vest; sleeveless pullover | KR | 남성; 맨즈웨어; 가을; 레이어드; 프레피 | A sleeveless V-neck wool-knit vest layered over a collared shirt, with ribbed trim at the armholes and a straight hip-length hem. | item |
+| 옥스포드 셔츠 | 옥스퍼드 셔츠; 버튼다운 셔츠; 옥스포드 남방; oxford button-down; OCBD shirt | KR | 남성; 맨즈웨어; 사계절; 프레피; 셔츠 | A textured basketweave cotton shirt with a soft button-down collar, single chest pocket and curved shirttail worn tucked or untucked. | item |
+| 오버핏 블레이저 | 오버사이즈 블레이저; 박시 블레이저; 남자 블레이저; oversized mens blazer; boxy wool blazer | KR | 남성; 맨즈웨어; 봄가을; 도심; 미니멀 | A dropped-shoulder single-breasted blazer in matte suiting wool with wide notch lapels and a long, loose rectangular torso. | item |
+| 바시티 재킷 | 바시티 점퍼; 야구점퍼; 스타디움 재킷; mens varsity jacket; stadium jacket | KR | 남성; 맨즈웨어; 봄가을; 스트리트; 캐주얼 | A boxy melton-wool body with contrasting leather sleeves, snap front buttons and striped ribbed knit at the collar, cuffs and waist. | item |
+| 하프집업 니트 | 반집업 니트; 쿼터집 스웨터; 하프집 스웨터; half-zip knit sweater; quarter-zip knit | KR | 남성; 맨즈웨어; 가을겨울; 캐주얼; 미니멀 | A medium-gauge ribbed knit sweater with a short metal zipper at the stand collar left slightly open to show a white tee underneath. | item |
+| 더비 슈즈 | 더비 구두; 청키 더비; 레더 더비; derby shoes; chunky leather derbies | KR | 남성; 맨즈웨어; 사계절; 구두; 포멀 | Black open-laced calfskin shoes with a rounded toe, stitched welt and thick stacked leather-and-rubber sole. | item |
+| 첼시 부츠 | 남자 첼시 부츠; 레더 첼시 부츠; 스웨이드 첼시; chelsea boots; leather chelsea | KR | 남성; 맨즈웨어; 가을겨울; 부츠; 미니멀 | Ankle-high slip-on boots in smooth black leather or brown suede with elastic side gussets, a sleek almond toe and pull tab at the heel. | item |
+| 데님 트러커 재킷 | 트러커 재킷; 남자 청재킷; 인디고 데님 재킷; denim trucker jacket; type III jacket | KR | 남성; 맨즈웨어; 봄가을; 데님; 캐주얼 | A cropped indigo denim jacket with twin buttoned flap chest pockets, vertical front pleat seams and copper shank buttons. | item |
 
 ## CN
 
@@ -277,6 +289,10 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 广袖 | 宽袖; 汉服广袖; wide sleeves | CN | 汉服; 新中式; 부분; 소매 | Wide flowing sleeves that open broadly at the cuff. | item |
 | 红丝绒盘扣 | 红丝绒边饰; 深红连裤袜; 붉은 벨벳 단추; red velvet trim | CN | 붉은 벨벳; 단추; 고전; 명문가; 연회 | Dark red velvet trim with a deep, light-absorbing pile and knotted buttons that stand out sharply from the sheer black. | item |
 | 浅灰羊绒 | 카시미어 니트; 그레이 니트; cashmere knit; 灰色针织 | CN | 가을; 그레이; 니트; 차분함 | A pale grey cashmere sweater blends in a fine grey scale under cool, clean light. | item |
+| 工装夹克 | 워크 재킷; 워크웨어 재킷; 帆布工装外套; workwear jacket; chore jacket | CN | 남성; 맨즈웨어; 워크웨어; 가을; 캐주얼 | A boxy heavy cotton-canvas jacket with large lower patch pockets, contrast topstitching and a structured shirt collar. | item |
+| 宽松西装裤 | 와이드 수트 팬츠; 루즈핏 슬랙스; 垂感西裤; relaxed tailored trousers; loose dress pants | CN | 남성; 맨즈웨어; 모던; 도시; 긴 기장 | High-waisted wool-twill trousers cut wide through the thigh and knee with a fluid straight drop pooling slightly at the instep. | item |
+| 重磅纯棉T恤 | 헤비웨이트 티셔츠; 중량 면 티셔츠; 重磅白T; heavyweight cotton tee; thick boxy tee | CN | 남성; 맨즈웨어; 베이직; 사계절; 캐주얼 | A thick, crisp combed-cotton crew-neck T-shirt with a dense ribbed collar and boxy dropped sleeves that hold their own shape. | item |
+| 立领中山装 | 中山装立领; 중산복 스탠드 칼라; 중산장 재킷; 新中式立领夹克; Zhongshan stand collar; modern Mao jacket | CN | 남성; 맨즈웨어; 新中式; 신중식; 모던 | A structured dark wool or cotton jacket with a crisp standing collar, concealed horn buttons and four neat welt or flap pockets. | item |
 
 ## JP
 
@@ -460,6 +476,10 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 半襟 | はんえり; 한에리; under-collar | JP | 着物; 부분; 디테일 | A collar strip attached to the nagajuban, visible inside the kimono collar. | item |
 | 袂 | たもと; 다모토; sleeve pouch | JP | 着物; 浴衣; 부분; 소매 | The hanging lower part of a kimono sleeve, a loose pouch of fabric. | item |
 | 草履 | ぞうり; 조리; zori sandals | JP | 着物; 浴衣; 신발 | Flat thong sandals with a thick straw or lacquered sole, worn with kimono. | item |
+| スタンドカラーシャツ | 스탠드칼라 셔츠; 스탠드 칼라 셔츠; マオカラーシャツ; stand-collar shirt; mandarin collar shirt | JP | 남성; 맨즈웨어; 미니멀; 사계절; 셔츠 | A relaxed crisp-cotton shirt finished with a narrow upright collar band, dropped shoulders and natural mother-of-pearl buttons. | item |
+| チノパンツ | 남자 치노팬츠; 와이드 치노; ワイドチノ; mens chino pants; wide twill chinos | JP | 남성; 맨즈웨어; 아메카지; 사계절; 긴 기장 | Wide straight-leg trousers in heavy beige cotton twill with slant front pockets, buttoned welt back pockets and crisp cuff folds. | item |
+| ミリタリーフィールドジャケット | 밀리터리 필드 재킷; 야상 재킷; M65 밀리터리; military field jacket; olive field coat | JP | 남성; 맨즈웨어; 아메카지; 밀리터리; 봄가을 | An olive-drab cotton-sateen jacket with four bellows pockets, shoulder epaulettes and a matte weathered surface creasing at the elbows. | item |
+| ワークシャツ | 워크 셔츠; 샴브레이 워크셔츠; シャンブレーワークシャツ; work shirt; utility button-up | JP | 남성; 맨즈웨어; 아메카지; 워크웨어; 캐주얼 | A washed chambray or herringbone-twill button-up shirt with twin chest utility pockets and triple-needle stitching along the seams. | item |
 
 ## US
 
@@ -580,6 +600,12 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | Triangle Bikini | 트라이앵글 비키니; 삼각 비키니; 블랙 비키니; black triangle bikini | US | 베니스 비치 폴라로이드; Venice Beach Polaroid; 威尼斯海滩拍立得; 로드트립 빛샘; 팜스프링스; 수영장; 여름; 수영복; swimsuit; 泳装; 水着 | A black triangle-top bikini tied at the neck and hips, the wet fabric clinging with beads of water along the straps. | item |
 | Cotton Maxi Dress | 코튼 맥시 드레스; 흰 면 롱원피스; 흰 코튼 롱 드레스; white cotton maxi dress | US | 베니스 비치 폴라로이드; Venice Beach Polaroid; 威尼斯海滩拍立得; 로드트립 빛샘; 빅서; 낙조; 긴 기장 | A plain white fine-cotton dress that falls to the ankles, its skirt blown out by the sea wind and faintly translucent where the low sun comes through. | item |
 | High-Waisted Bikini | 하이웨이스트 비키니; 레트로 비키니; 노란 투피스 수영복; yellow high-waist bikini; retro two-piece | US | 加州 골든아워; 캘리포니아 골든아워; California golden hour; 팜스프링스; 수영장; 여름; 수영복; swimsuit; 泳装; 水着 | A retro lemon-yellow high-waisted two-piece swimsuit with a plain bandeau top, its ribbed knit glowing saturated against blue water and white plaster. | item |
+| MA-1 Bomber Jacket | MA-1 항공점퍼; 엠에이원; 항공 점퍼; flight bomber jacket; nylon MA-1 | US | 남성; 맨즈웨어; 밀리터리; 스트리트; 가을 | A padded sage-olive or black flight nylon bomber with a ribbed knit collar, brass front zip, sleeve utility pocket and gathered seams. | item |
+| Harrington Jacket | 해링턴 재킷; 스윙톱; 스윙 톱; G9 재킷; blouson swingtop | US | 남성; 맨즈웨어; 클래식; 프레피; 봄가을 | A waist-length cotton-poplin zip jacket with a two-button stand collar, slanted buttoned pockets and raglan sleeves over a tartan lining. | item |
+| Henley Shirt | 헨리 셔츠; 헨리넥 긴팔; 와플 헨리넥; waffle henley; long-sleeve henley | US | 남성; 맨즈웨어; 아메리카나; 캐주얼; 사계절 | A long-sleeve waffle-knit cotton shirt with a round collarless neckline, three-button front placket and snug ribbed cuffs. | item |
+| Tailored Wool Overcoat | 테일러드 울 오버코트; 남자 롱코트; 체스터필드 코트; chesterfield coat; tailored overcoat | US | 남성; 맨즈웨어; 겨울; 포멀; 도시 | A structured knee-length charcoal or camel wool overcoat with sharp notch lapels, padded shoulders and straight vertical front drape. | item |
+| Ribbed Cotton Tank | 립 코튼 탱크탑; 남자 골지 나시; 슬리브리스 탑; mens ribbed tank; cotton undershirt | US | 남성; 맨즈웨어; 여름; 레이어드; 캐주얼 | A fitted white or heather-grey ribbed cotton sleeveless undershirt with wide shoulder straps and fine vertical texture clinging smoothly to the torso. | item |
+| Selvedge Denim Jeans | 셀비지 데님 진; 남자 생지 데님; 롤업 셀비지; selvedge jeans; indigo raw jeans | US | 남성; 맨즈웨어; 데님; 아메리카나; 긴 기장 | Straight-cut dark indigo denim jeans cuffed once at the ankle to expose the crisp red-and-white woven selvedge seam along the outseam. | item |
 
 ## FR
 
@@ -696,3 +722,6 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | Maillot deux pièces | 마이요 되 피에스; 투피스 수영복; 비키니; two-piece swimsuit; bikini | FR | 남프랑스 한여름 과노출; 南法盛夏过曝; Soleil du Midi; 남프랑스; 한여름; 해변; 수영복; 수영장; 니스; swimsuit; 泳装; 水着 | A two-piece swimsuit in a matte plain fabric with thin knotted ties, the cords and seams casting fine shadows on sunlit skin and the fabric drying lighter at the edges. | item |
 | Paréo | 파레오; 비치 랩; 비치 커버업; pareo; beach wrap; sarong | FR | 남프랑스 한여름 과노출; 南法盛夏过曝; Soleil du Midi; 남프랑스; 한여름; 해변; 수영복; 커버업 | A light cotton wrap tied at the hip over a swimsuit, thin enough that the sun glows through its weave and each gust lifts a corner. | item |
 | Tablier de lin | 타블리에 드 랭; 린넨 앞치마; 군청 앞치마; linen apron; ultramarine apron | FR | 베르메르; 페르메이르; Vermeer; 维米尔; 维米尔窗边光; 倒牛奶的女仆; 우유를 따르는 여인; The Milkmaid; 부엌; 군청색 | A deep ultramarine coarse apron tied at the waist, almost black in shade and clearly blue only along the folds the light reaches. | item |
+| Veste de travail | 프렌치 워크 재킷; 몰스킨 워크 재킷; 베스트 드 트라바이; French chore coat; moleskin work jacket | FR | 남성; 맨즈웨어; 워크웨어; 파리; 봄가을 | A boxy workwear chore jacket in brushed indigo cotton moleskin or twill with three open patch pockets and five dark corozo buttons. | item |
+| Pantalon large à pinces | 와이드 플리티드 팬츠; 프렌치 투턱 와이드 슬랙스; wide pleated trousers; wide-leg mens slacks | FR | 남성; 맨즈웨어; 테일러링; 모던; 긴 기장 | High-waisted wide-leg wool trousers with deep double front pleats that open into long vertical folds toward a full hem over the shoes. | item |
+| Caban en laine | 울 카방 코트; 프렌치 피코트; 더블 울 쇼트 코트; wool peacoat; melton caban | FR | 남성; 맨즈웨어; 겨울; 클래식; 파리 | A heavy navy melton-wool peacoat hitting mid-thigh with broad notched lapels, double-breasted anchor buttons and vertical handwarmer pockets. | item |
