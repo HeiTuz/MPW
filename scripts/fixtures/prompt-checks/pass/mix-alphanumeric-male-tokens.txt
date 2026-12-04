@@ -1,0 +1,35 @@
+A candid outdoor street photograph of a man in a quiet alley.
+
+## Identity Reference
+If an attached image is provided, the man in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep his own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, he is a 26-year-old East Asian man.
+
+## Hair and makeup
+센터 파트 — His hair parts cleanly in a 5:5 가르마 along the crown.
+삼일 수염 — A neat 3일 수염 dark stubble shadow covers his jaw and chin.
+
+## Expression
+담담한 눈빛 — His eyes stay calm with 미간이 편안하다.
+
+## Outfit
+헤비웨이트 티셔츠 — He wears a white 重磅纯棉T恤 beneath an open olive 军工装M65夹克.
+아우터 — Beside him hangs a folded N-1デッキジャケット over an M-51モッズコート.
+
+## Pose
+반측면 — His head turns into a 3/4侧颜 angle toward frame left.
+
+## Scene
+골목 — Old brick walls and やわらかい影 fill the quiet lane.
+
+## Light
+자연광 — Soft open shade with gentle 空気感 and a faint 캐치라이트 in each eye.
+
+## Optics
+필름 색감 — Clean 35mm film rendering with gently lifted 暗部 and natural 高光.
+
+## Camera
+바스트업 — Vertical 3:4 frame from the chest up on a 50mm lens.
+
+## Finish
+실사 — The whole frame reads as a real photograph.
+극사실 — Ultra-realistic 8K photographic detail.
+실사 촬영 — A real person photographed on location, never an illustration, anime frame, 3D render or plastic-skinned CGI.

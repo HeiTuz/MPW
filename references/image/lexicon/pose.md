@@ -117,6 +117,7 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 ## CN
 
 | 토큰 | 별칭 | 문화권 | 태그 | 화면에 보이는 모습 | 종류 |
+|---|---|---|---|---|---|
 | 抬起伞沿 | 伞沿; 抬伞; 우산 챙 들어올리기; 우산 들어 얼굴 드러내기; umbrella rim lift | CN | 비 오는 날; 우산; 시적; 손동작; 雨夜新宿; 비 오는 신주쿠 밤; 東京ノワール; 도쿄 누아르; 歌舞伎町ネオン; 가부키초 네온; 소품 필요 | One hand tilts the umbrella rim upward so the face comes out of its shadow toward the lens. | look |
 | 轻抚耳垂 | 轻抚耳垂珍珠; 摸耳垂; 귓불 만지기; 귀걸이 만지기; touching the earlobe | CN | 우아함; 무심; 손동작; 옆모습 | Two fingertips rest on the earlobe or an earring while the head turns slightly and the eyes stay cool and distant. | look |
 | 下楼梯 | 下楼梯俯冲; 俯冲步态; 계단 내려오기; 계단 내려오는 컷; descending stairs | CN | 계단; 동세; 당당함; 로우앵글; 장소:계단 | Caught mid-step down a staircase with one foot reaching for the next step and the body leaning forward, often seen from below. | look |
@@ -169,7 +170,6 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 露眼偷看 | 露一只眼; 팔 사이로 눈만 빼꼼; 눈만 보이는 포즈; peekaboo eye | KR, CN | 장난스러움; 귀여움; 엿보기; 엎드리기 | The arms wrap around the face resting on a table, hiding everything except one eye that looks over the forearm toward the lens. | look |
 | 青石阶梯驻足 | 石阶驻足; 이끼 낀 계단에 멈추기; 돌계단에 서기; pausing on mossy stone steps | CN | 산길; 고요; 계단; 서 있기; 장소:계단 | Both feet stop on a stone step with the body still and the head turned slightly toward the lens. | look |
 | 踏碎银杏落叶 | 踩银杏叶; 은행잎 밟기; 낙엽 밟으며 걷기; stepping on ginkgo leaves | CN | 가을; 낙엽; 걷기; 거리 | Walking through a thick layer of fallen yellow ginkgo leaves, the boots kicking a few leaves up with each step. | look |
-|---|---|---|---|---|---|
 | 45度角自拍 | 45度自拍; 45도 셀카; 45도 각도 셀카; 비스듬히 든 셀카; 45-degree selfie | KR, CN | 셀카; 일상; 활기; 거리; 아이폰 원본 셀카; 아이폰 셀카; iPhone native selfie | The phone is raised diagonally above eye level at about 45 degrees with the head tilted slightly toward it and the free hand relaxed. | look |
 | 倚门而立 | 이먼얼리; 문에 기대 서기; 문간에 기댐; leaning in a doorway | CN | 홍콩; 港风; 90년대; 실내; 영화적 | One shoulder rests on a door frame with the weight on one leg, the other foot crossed and the hands loose or in pockets. | look |
 | 二郎腿 | 跷二郎腿; 侧坐交叠; 다리 꼬기; 다리꼬기; 다리 꼬고 앉기; crossed legs seated | CN | 우아함; 여유; 실내; 앉기; 홍콩; 港风; 老钱风; 라오첸펑; 올드머니 | Seated with one thigh crossed over the other knee, the top foot hanging free and the hands resting on the knee or the seat. | look |
@@ -279,11 +279,11 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 ## JP
 
 | 토큰 | 별칭 | 문화권 | 태그 | 화면에 보이는 모습 | 종류 |
+|---|---|---|---|---|---|
 | あーん | 아앙; 아~ 해줘; 먹여주기; feeding; 喂食 | JP | 달콤함; 커플; 연인 시점; 손동작; 소품 필요 | One arm extends toward the lens offering a bite of food with the other hand cupped beneath it, the body leaning forward shyly. | look |
 | 指先と思索 | Index sur la tempe; 손끝 사색; 관자놀이에 검지; 생각하는 포즈; fingertips to the temple | JP, FR | 사색; 문학; 지적; 손동작 | The fingertips or one index finger rest lightly against the forehead or temple with the head lowered in thought. | look |
 | かかと直し | 靴の踵; 신발 뒤꿈치 고쳐 신기; 구두 뒤축 올리기; heel fix; 整理鞋跟 | JP | 균형; 일상; 동세; 서 있기 | Standing on one leg with the other knee bent back, one hand pulls up the heel of the shoe while the torso leans slightly forward. | look |
 | 頭上スマホ | 머리 위 폰; 머리 위로 폰 들기; phone overhead; 举机过顶 | JP | 셀카; 목선; 거울; 각도; ギャル; 갸루; 盛れる角度; 하이앵글 셀카 | The phone is raised high above the head and tilted down while the chin lifts, drawing the throat and jaw into a long line. | look |
-|---|---|---|---|---|---|
 | つんつん | 콕콕; 볼 콕; 콕 찌르기; poking; 戳脸颊 | JP | 장난; 귀여움; 일상; 손동작 | The index finger points straight out as if poking a cheek or the lens, the mouth pulled into a sly smile. | look |
 | バックショット | 백샷; 뒷모습 샷; 뒷모습; back shot; 背影 | JP | 실루엣; 미니멀; 전신; 뒷모습; 몸:등 | The back faces the lens with the shoulders level and the head turned slightly to one side, so the back of the outfit and the hair carry the frame. | look |
 | ひょっこり | 횻코리; 빼꼼; 빼꼼 포즈; peeking; 探头 | JP | 귀여움; 장난; 실내; 일상 | Only the head and one hand lean out from behind a wall, door edge or object as if peeking around a corner. | look |
@@ -386,6 +386,7 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 ## US
 
 | 토큰 | 별칭 | 문화권 | 태그 | 화면에 보이는 모습 | 종류 |
+|---|---|---|---|---|---|
 | Airborne Glance | mid-run glance; running leap glance; 달리다 돌아보기; 점프하며 돌아보기 | US | 활기; 웃음; 동세; 야외 | Both feet leave the ground mid-run while the face snaps back over one shoulder and the hair trails behind. | look |
 | Arms Folded Lean | arms crossed lean; 팔짱 끼고 기대기; 팔짱 기대 서기 | US | 차분함; 자신감; 기대기; 서 있기; Preppy; 프레피; 프레피룩; Western; 웨스턴; 서부; 울타리 | The arms fold across the chest while one shoulder leans against a fence, wall or post. | look |
 | Backseat Stand | standing in the backseat; 뒷좌석에서 일어서기; 오픈카 뒷좌석 환호 | US | 로드트립; 환희; 오픈카; 팔 들기; 장소:차 | Standing up on the rear seat of an open car with both arms raised overhead. | look |
@@ -448,7 +449,6 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | Wet Sand Stretch | barefoot stretch on wet sand; 젖은 모래 위 기지개; 맨발로 기지개 켜며 돌아보기 | US | 해변; 맨발; 노을; 동세; 장소:물가 | Barefoot on wet sand with one arm stretched up and the head glancing back over the shoulder. | look |
 | Window Rain Lean | leaning on a rainy window; 창가에 기대 비 보기; 유리창에 기대기 | US | 비; 우울; 실내; 기대기; 雨夜新宿; 비 오는 신주쿠 밤; 東京ノワール; 도쿄 누아르; 歌舞伎町ネオン; 가부키초 네온 | One shoulder rests on the window glass while the face turns toward the rain outside. | look |
 | Windshield Stand | standing in a convertible; 오픈카에 서서 앞유리 잡기; 오픈카에 서기 | US | 로드트립; 탐험; 당당함; 오픈카; 장소:차 | Standing up in an open car with both hands on the windshield frame and the gaze on the horizon. | look |
-|---|---|---|---|---|---|
 | Arm Over Chair Back | arm over chair; draped arm; 의자 등받이에 팔 걸치기; 팔 걸치기; Bras sur le dossier | US | 여유; 캐주얼; 카페; 앉기; Preppy; 프레피; 프레피룩; 클럽하우스; 다크 아카데미아; Dark Academia | One arm drapes over the back of a chair while the body sits turned sideways and relaxed. | look |
 | Arms Crossed | arms folded; crossed arms; 팔짱; 팔짱 끼기; 팔짱 포즈; Arms Crossed Chin Tucked; 팔짱 끼고 턱 당기기 | US | 자신감; 차분함; 도시; 서 있기 | Both arms fold firmly across the chest with the chin level and the weight settled evenly on both feet. | look |
 | Arms Outstretched | open arms; arms wide; 팔 벌리기; 양팔 벌리기; 양팔 펼치기 | US | 자유; 해방감; 야외; 바람; 뉴욕 쿨 그레이; 맨해튼 쿨 그레이; New York overcast cool grey; 纽约SOHO阴天冷调; 曼哈顿冷灰 | Both arms spread wide to the sides with the chest open, making a clean cross-shaped silhouette. | look |
@@ -523,6 +523,7 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 ## FR
 
 | 토큰 | 별칭 | 문화권 | 태그 | 화면에 보이는 모습 | 종류 |
+|---|---|---|---|---|---|
 | Abriter la flamme | cupped hands shelter; 손으로 불 가리기; 손으로 바람 막기 | FR | 바람; 손동작; 옆모습; 밤; Nouvelle Vague; 누벨바그; 프렌치 뉴웨이브; 담배 불 붙이기 | Both hands cup together in front of the face shielding a small flame, the shoulders curled in. | look |
 | Accroupie face à un chat | crouching to a cat; 고양이 앞에 쪼그려 앉기; 고양이와 눈 맞추기 | FR | 고양이; 다정함; 거리; 낮은 자세 | Crouched low with the knees together and one fingertip extended slowly toward a cat on the ground. | look |
 | Adossée à la vitrine | leaning on a shop window; 쇼윈도에 기대기; 가게 유리에 기대기 | FR | 거리; 아침; 기대기; 일상; Parisian Chic; 파리지앵 시크; 소품 필요 | The back rests against a shop window with one knee bent and the head turned slightly, often holding food or a cup. | look |
@@ -559,7 +560,6 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | Tremper les pieds | feet in water; 물에 발 담그기; 발 담그고 앉기 | FR | 여름; 물; 맨발; 앉기; 장소:물가 | Seated at the water's edge with the bare feet dipped to the ankles and ripples spreading. | look |
 | Un genou sur le canapé | knee on the sofa; 소파에 무릎 올리고 창밖 보기; 소파에 무릎 꿇고 돌아보기 | FR | 소파; 창가; 호기심; 실내; 장소:소파 | One knee rests on the sofa cushion while the torso twists to look out of the window behind it. | look |
 | Vérifier la circulation | checking traffic; 좌우 살피기; 차 확인하고 건너기 | FR | 거리; 횡단; 돌아보기; 서 있기 | Stopped at the curb with the head turned over the shoulder to check the road before crossing. | look |
-|---|---|---|---|---|---|
 | Jambes dans le vide | legs dangling; 다리 흔들며 앉기; 다리 늘어뜨리고 앉기 | FR | 여유; 강변; 휴식; 앉기; Preppy; 프레피; 프레피룩; 부두; 요트; 해안 | Seated on a high edge with both legs hanging free over the drop, one foot often swinging. | look |
 | Main en visière | hand visor; 손 차양; 손으로 햇빛 가리기; 햇빛 가리기; 掌心遮阳; Hand Shielding Sun | FR | 햇살; 여름; 야외; 손동작; Gorpcore; 고프코어; 山系 | One flat hand shades the brow while the eyes narrow and sunlight leaks around the fingers. | look |
 | Manteau jeté sur le dossier | coat over chair; 의자에 걸친 코트; coat drop | FR | 코트; 카페; 가을; 자연스러움; Parisian Chic; 파리지앵 시크 | A heavy coat is thrown over the chair back so the hem drapes in heavy vertical folds while the body sits slightly hunched. | look |

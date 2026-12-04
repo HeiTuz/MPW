@@ -191,7 +191,7 @@ Legwear 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다
 | 토큰 | 별칭 | 문화권 | 태그 | 화면에 보이는 모습 | 종류 |
 |---|---|---|---|---|---|
 | denier | 데니어; 데니아; D수; 旦尼尔; デニール | US | 두께; 소재; 스타킹; 사계절 | A thickness grade for hosiery: low numbers show the leg through a fine veil of nylon, high numbers turn the leg into an even solid color. | item |
-| 8 denier ultra-sheer | 8D; 8 데니어; 초박형 시어; 세컨드 스킨 스타킹; ultra sheer tights; Collant 8D invisible | US | 초박; 미니멀; 사계절; 무광; 스타킹류 | Near-invisible matte hosiery that leaves only a soft haze over the leg, with no sheen and no visible seam at the toe. | item |
+| 8 denier ultra-sheer | 8D; 8 데니어; 초박형 시어; 세컨드 스킨 스타킹; ultra sheer tights; Collant 8D invisible | US | 초박; 미니멀; 사계절; 무광; 스타킹류 | Near-invisible matte hosiery that leaves only a soft haze over the leg, with a matte finish and an invisible seamless toe. | item |
 | 15 denier semi-sheer | 15D; 15 데니어; 15D 스타킹; 세미 시어; Collant 15D noir classique; 15D 블랙 스타킹 | US | 오피스; 가을; 무광; 음영; 스타킹류 | Matte semi-sheer tights that let the leg show over the knee and shin while the sides of the leg fall into deeper tone, so the leg reads sculpted. | item |
 | 20 denier sheer | 20D; 20 데니어; 20D 스타킹; 20D 타이즈; 20 denier micro-compression; Collant 20D semi-opaque | US | 데일리; 가을; 무광; 중간 두께; 스타킹류 | Semi-sheer tights that diffuse light into an even soft haze, hiding small surface variations without turning opaque. | item |
 | 30 denier semi-opaque | 30D; 30 데니어; 세미 오파크; 30D 타이즈 | US | 가을겨울; 출근; 중간 두께; 무광; 스타킹류 | Semi-opaque tights with a soft matte finish that lets only a faint lighter tone through at the knee when stretched. | item |

@@ -220,6 +220,48 @@ const mutations = [
     expectOk: true,
     expectCode: "portrait/identity-leak",
   },
+  {
+    id: "gpt-female-his-pronoun-leak",
+    text: studio.replace("Her eyes meet the lens directly", "His eyes meet the lens directly"),
+    opts: {},
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "gpt-female-male-token-leak",
+    text: studio.replace("with 小脸", "with 조각미남 poise and 小脸"),
+    opts: {},
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "seedream-female-his-pronoun-and-token-leak",
+    text: "A studio portrait of a woman. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it. She wears 조각미남 tailoring while his hand rests at the collar.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "gpt-male-danah-tokens-leak",
+    text: selfie.replace("natural 8등신, 小头 and broad, level shoulders.", "단아한 고전미, 明艳挂 and 艶髪ロング poise."),
+    opts: {},
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "seedream-24-year-old-man-she-ratio-leak",
+    text: "A studio portrait of a 24-year-old Korean man against seamless gray paper. She stands straight with 直角肩 poise.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "seedream-an-east-asian-man-female-tokens-leak",
+    text: "A studio portrait of an East Asian man against seamless gray paper with 단아한 고전미, 明艳挂 and 艶髪ロング.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
 ];
 
 for (const m of mutations) {
@@ -228,5 +270,10 @@ for (const m of mutations) {
   const codes = [...res.errors, ...res.warnings].map((d) => d.code);
   assert.ok(codes.includes(m.expectCode), `${m.id}: expected ${m.expectCode}, got [${codes.join(", ")}]`);
 }
+
+// Inline alphanumeric male lexicon tokens must pass with 0 mix/unlisted or mix/line false positives.
+const alnumFixture = fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/mix-alphanumeric-male-tokens.txt"), "utf8");
+const alnumRes = checkText(alnumFixture, { profile: "native", surface: "s3", engine: "gpt-image" });
+assert.deepEqual([alnumRes.errors.length, alnumRes.warnings.length], [0, 0], `mix-alphanumeric-male-tokens triggered FP: ${JSON.stringify(alnumRes)}`);
 
 console.log(`invariant mutations: ${exampleFiles.length} examples 0 FP, ${mutations.length}/${mutations.length} blind-spot mutations caught`);

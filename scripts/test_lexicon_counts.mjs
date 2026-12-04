@@ -15,11 +15,24 @@ for (const line of block.split('\n').filter(l => /^\| .+\]\(lexicon\//.test(l)))
   const slug = cells[1].match(/\]\(lexicon\/([^)]+)\.md\)/)[1];
   const [total, ...perCulture] = cells.slice(2).map(Number);
   const actual = Object.fromEntries(CULTURES.map(c => [c, 0]));
+  const headerSeen = new Set();
+  const lines = read(`references/image/lexicon/${slug}.md`).split('\n');
   let section = null;
-  for (const row of read(`references/image/lexicon/${slug}.md`).split('\n')) {
+  for (let i = 0; i < lines.length; i++) {
+    const row = lines[i];
     if (/^## /.test(row)) { section = row.slice(3).trim(); continue; }
-    if (/^\| /.test(row) && !/^\| (토큰|---)/.test(row) && section in actual) actual[section]++;
+    if (/^\| 토큰 \|/.test(row)) {
+      assert.equal(lines[i + 1], '|---|---|---|---|---|---|', `${slug}.md:${i + 1}: section "${section}" table header must be immediately followed by |---|---|---|---|---|---|`);
+      if (section in actual) headerSeen.add(section);
+      continue;
+    }
+    if (/^\|-+(?:\|-+)*\|$/.test(row)) {
+      assert.ok(i > 0 && /^\| 토큰 \|/.test(lines[i - 1]), `${slug}.md:${i + 1}: stranded table separator mid-table under "${section}"`);
+      continue;
+    }
+    if (/^\| /.test(row) && section in actual) actual[section]++;
   }
+  for (const c of CULTURES) assert.ok(headerSeen.has(c), `${slug}.md: missing table header for ## ${c}`);
   assert.equal(total, Object.values(actual).reduce((a, b) => a + b, 0), `${slug}: total rows`);
   CULTURES.forEach((c, i) => assert.equal(perCulture[i], actual[c], `${slug}: ${c} rows`));
   checked++;

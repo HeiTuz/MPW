@@ -2717,5 +2717,81 @@
         "portrait/identity-leak"
       ]
     }
+  },
+  {
+    "case": "gpt single-female prompt with male-only token and his pronoun warns",
+    "input": "pass/gpt-female-male-leak.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream single-female prompt with male-only token and his pronoun warns",
+    "input": "pass/seedream-female-male-leak.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "gpt single-male prompt with 단아한 고전미/明艳挂/艶髪ロング warns",
+    "input": "pass/gpt-male-female-tokens-leak.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream a 24-year-old Korean man with she and 直角肩 warns",
+    "input": "pass/seedream-male-digit-pronoun-leak.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream an East Asian man with 단아한 고전미/明艳挂/艶髪ロング warns",
+    "input": "pass/seedream-male-an-tokens-leak.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "inline alphanumeric male lexicon tokens pass without mix/unlisted or mix/line",
+    "input": "pass/mix-alphanumeric-male-tokens.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/unlisted",
+        "mix/line"
+      ]
+    }
   }
 ]
