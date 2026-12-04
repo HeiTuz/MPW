@@ -1,0 +1,34 @@
+A casual front-camera phone selfie of a man in his home kitchen on a weekday morning, holding a mug of coffee.
+
+## Identity Reference
+If an attached image is provided, the man in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep his own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, he is an East Asian man in his thirties with 小脸, 오똑한 콧대, a defined 턱선, clean 피부 and 단아한 고전미, 明艳挂 poise.
+
+## Hair and makeup
+艶髪ロング — Long glossy hair combed neatly back off the forehead with soft 윤기.
+쌩얼 — No makeup, so the skin looks natural with a 哑光 finish.
+
+## Expression
+옅은 미소 — Relaxed lips curl slightly toward the screen while 입꼬리가 살짝 올라간다.
+
+## Outfit
+홈웨어 — A soft gray cotton t-shirt with a 哑光 surface.
+
+## Pose
+前置自拍 — The phone is held at arm's length slightly above eye level.
+
+## Scene
+아침 주방 — Behind him the kitchen falls into soft 虚化.
+
+## Light
+window light — Soft morning daylight lights one side of his face and leaves やわらかい影 and a subtle 캐치라이트.
+
+## Optics
+phone camera — Natural phone-camera color with lifted 暗部 and natural 高光 in quiet 空気感.
+
+## Camera
+selfie frame — A vertical 3:4 frame with his face and upper chest filling most of it.
+
+## Finish
+실사 — The whole frame reads as a real front-camera phone selfie.
+극사실 — Ultra-realistic 8K photographic detail: real pores on the skin and real cotton weave.
+실사 촬영 — A real person photographed in his own kitchen, never an illustration, anime frame, 3D render or plastic-skinned CGI.

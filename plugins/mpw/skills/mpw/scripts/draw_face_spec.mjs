@@ -539,7 +539,10 @@ function pronounsFor(genderId) {
 }
 
 function articleFor(phrase) {
-  return /^[aeiou]/i.test(phrase.trim()) ? 'an' : 'a';
+  const s = phrase.trim();
+  if (/^(?:eu|ukrain|uni(?:[a-z])|use|one\b|once\b|u[bcdfghjklmpqrstvwxyz][aeiou])/i.test(s)) return 'a';
+  if (/^(?:honest|hour|heir|honor)/i.test(s)) return 'an';
+  return /^[aeiou]/i.test(s) ? 'an' : 'a';
 }
 
 function joinList(items) {
@@ -585,7 +588,12 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
   const p = pronounsFor(t.gender.id);
   const usedMix = new Set();
   const isMale = t.gender.id === 'male' || t.gender.id === 'trans_man';
+  const isAndrogynous = t.gender.id === 'androgynous';
   const FEMALE_ONLY_MIX = new Set(['直角肩', '天鹅颈', '풍성한 여신 웨이브', '樱桃小口', '花瓣唇', '艶髪ロング']);
+  const MALE_ONLY_MIX = new Set([
+    '조각미남', '냉미남', '온미남', '청량미남',
+    '소년미', '귀공자상', '남자 웻 가르마', '남자 장발 하프업',
+  ]);
   const MALE_MIX_REMAP = new Map([
     ['냉미녀', '냉미남'],
     ['온미녀', '온미남'],
@@ -595,17 +603,29 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
     ['단아한 고전미', '귀공자상'],
     ['明艳挂', '조각미남'],
   ]);
-  const withMix = (trait, text) => {
-    if (!mix || !trait?.mix) return text;
-    let tok = trait.mix;
+  const resolveMixToken = (trait) => {
+    if (!mix || !trait?.mix) return null;
+    const tok = trait.mix;
     if (isMale) {
-      if (FEMALE_ONLY_MIX.has(tok)) return text;
-      tok = MALE_MIX_REMAP.get(tok) ?? tok;
+      if (FEMALE_ONLY_MIX.has(tok)) return null;
+      return MALE_MIX_REMAP.get(tok) ?? tok;
     }
-    if (usedMix.has(tok)) return text;
+    if (isAndrogynous) {
+      if (tok === '청순 무쌍 눈매') return '무쌍 눈매';
+      if (FEMALE_ONLY_MIX.has(tok) || MALE_MIX_REMAP.has(tok) || MALE_ONLY_MIX.has(tok)) return null;
+      return tok;
+    }
+    if (MALE_ONLY_MIX.has(tok)) return null;
+    return tok;
+  };
+  const withMix = (trait, text) => {
+    const tok = resolveMixToken(trait);
+    if (!tok || usedMix.has(tok)) return text;
     usedMix.add(tok);
     if (/^(a|an)\s+/i.test(text)) {
-      return text.replace(/^(a|an)\s+/i, `$1 ${tok} `);
+      const rest = text.replace(/^(a|an)\s+/i, '');
+      const phrase = `${tok} ${rest}`;
+      return `${articleFor(phrase)} ${phrase}`;
     }
     return `${tok} ${text}`;
   };
@@ -719,10 +739,29 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
   // 7. Hair, facial hair, ears & overall facial vibe (single "hair" head noun)
   const hairClauses = [`${p.Poss} natural hair is ${withMix(t.hair_color_texture, t.hair_color_texture.en)}`];
   if (include('facial_hair') && t.facial_hair.id !== 'none' && t.facial_hair.en) {
-    const fhMatch = /^(wearing|sporting)\s+(.+)$/i.exec(t.facial_hair.en);
-    const fhDesc = fhMatch
-      ? `${fhMatch[1]} ${withMix(t.facial_hair, fhMatch[2])}`
-      : withMix(t.facial_hair, t.facial_hair.en);
+    let fhDesc;
+    const fhTok = resolveMixToken(t.facial_hair);
+    if (fhTok && !usedMix.has(fhTok)) {
+      usedMix.add(fhTok);
+      if (t.facial_hair.id === 'three_day_stubble') {
+        fhDesc = `sporting a ${fhTok} dark stubble shadow along the upper lip, chin, and jaw`;
+      } else if (t.facial_hair.id === 'chevron_mustache') {
+        fhDesc = 'sporting a thick, straight-edged chevron mustache spanning the upper lip over a clean-shaven chin';
+      } else {
+        const fhMatch = /^(wearing|sporting)\s+(.+)$/i.exec(t.facial_hair.en);
+        if (fhMatch) {
+          const rest = fhMatch[2].replace(/^(a|an)\s+/i, '');
+          const phrase = `${fhTok} ${rest}`;
+          fhDesc = /^(a|an)\s+/i.test(fhMatch[2])
+            ? `${fhMatch[1]} ${articleFor(phrase)} ${phrase}`
+            : `${fhMatch[1]} ${phrase}`;
+        } else {
+          fhDesc = `${fhTok} ${t.facial_hair.en}`;
+        }
+      }
+    } else {
+      fhDesc = t.facial_hair.en;
+    }
     hairClauses.push(`${p.subj} ${p.isAre} ${fhDesc}`);
   }
   if (include('ear_shape')) hairClauses.push(`${p.subj} ${p.has} ${withMix(t.ear_shape, t.ear_shape.en)}`);
@@ -732,13 +771,43 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
   const exprKo = t.gaze_micro_mood.expr_ko || '표정이 담담하다';
   const openerLine = `A bright, softly lit studio casting bust-shot photograph of ${openerNoun}, framed from the chest up against a clean pale warm-white seamless studio paper backdrop.`;
 
-  const hairHead = (mix && t.hair_style_bust.mix) ? t.hair_style_bust.mix : 'face clear';
-  const hairDesc = withMix(t.hair_style_bust, t.hair_style_bust.en);
+  const formatHairDesc = (trait, tok) => {
+    if (!tok || usedMix.has(tok)) return trait.en;
+    usedMix.add(tok);
+    const en = trait.en;
+    if (trait.id === 'classic_pompadour_quiff') {
+      return en.replace(/^styled with\b/i, `styled in a ${tok} with`);
+    }
+    if (trait.id === 'waves_360_taper') {
+      return en.replace(/^clipped short and brushed flat into\b/i, `clipped short in ${tok}, brushed flat into`);
+    }
+    if (trait.id === 'mens_half_up_long') {
+      return en.replace(/^worn shoulder-length with\b/i, `worn in a ${tok} shoulder-length style with`);
+    }
+    const artMatch = /^((?:styled|cut|permed|clipped|worn)\s+in)\s+(an?)\s+(.+)$/i.exec(en);
+    if (artMatch) {
+      if (tok === 'French Crop' || tok === 'High Skin Fade') {
+        return `${artMatch[1]} ${articleFor(tok)} ${tok}, ${artMatch[2]} ${artMatch[3]}`;
+      }
+      const phrase = `${tok} ${artMatch[3]}`;
+      return `${artMatch[1]} ${articleFor(phrase)} ${phrase}`;
+    }
+    const bareMatch = /^((?:styled|cut|permed|clipped|worn)\s+in)\s+(.+)$/i.exec(en);
+    if (bareMatch) {
+      return `${bareMatch[1]} ${tok} ${bareMatch[2]}`;
+    }
+    return `${tok} ${en}`;
+  };
+
+  const resolvedHairMix = resolveMixToken(t.hair_style_bust);
   const foreheadClause = t.hair_style_bust.covers_forehead
     ? 'keeping the eyes and jawline clearly visible with clean 윤기.'
     : 'keeping the brows, eyes and jawline fully clear with clean 윤기.';
-  const hairSentence = `The hair is ${hairDesc}, ${foreheadClause}`;
-  const gptHairLine = `${hairHead} — The hair is ${(mix && t.hair_style_bust.mix) ? t.hair_style_bust.en : hairDesc}, ${foreheadClause}`;
+  const hairSentence = engine === 'seedream'
+    ? `The hair is ${formatHairDesc(t.hair_style_bust, resolvedHairMix)}, ${foreheadClause}`
+    : null;
+  const hairHead = resolvedHairMix ?? 'face clear';
+  const gptHairLine = `${hairHead} — The hair is ${t.hair_style_bust.en}, ${foreheadClause}`;
 
   const BUST_ANGLES = [
     {

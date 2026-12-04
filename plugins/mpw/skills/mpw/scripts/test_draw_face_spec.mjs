@@ -134,6 +134,21 @@ const LIGHT_IRIS = new Set(['slate_blue', 'cool_steel_grey', 'muted_olive_green'
 const BLONDE_RED_HAIR = new Set(['copper_ginger_loose_curl', 'honey_blonde_fine', 'dirty_blonde_wavy', 'warm_auburn_wavy']);
 const STRAIGHT_SMOOTH_HAIR = new Set(['jet_black_straight', 'soft_black_wavy', 'dark_espresso_fine', 'chestnut_brown_silky', 'ash_brown_straight']);
 
+const FEMALE_ONLY_MIX_RE = /直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀|단아한\s*고전미|明艳挂|艶髪ロング/u;
+const MALE_GENDERED_MIX_RE = /조각미남|냉미남|온미남|청량미남|소년미|귀공자상|남자\s*웻\s*가르마|남자\s*장발\s*하프업/u;
+const GRAMMAR_HYGIENE_RE = /\ban European\b|\ban Ukrainian\b|\ban [\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|\ba (?!eu|ukrain|uni[a-z]|use|one\b|once\b|u[bcdfghjklmpqrstvwxyz][aeiou])[aeiou]|  +|, ,|\.\.|with ,|and ,|\ba a\b|3일 수염 three-day|Chevron Mustache thick|\b(?:French Crop|High Skin Fade|Classic Pompadour|360 Waves) (?:styled|clipped)|they are\s*[.,;]/i;
+const MALE_ONLY_VIBES = new Set([
+  'sculpted_chiseled_male', 'noble_prince_refined', 'boyish_youth_fresh',
+  'dino_sculpted_charm', 'wolf_sharp_charisma', 'bear_warm_sturdy',
+]);
+const MALE_ONLY_HAIRS = new Set([
+  'classic_side_part_taper', 'ivy_league_short', 'two_block_pomade',
+  'spin_swallow_perm', 'wet_parted_fringe', 'french_crop_fade',
+  'high_skin_fade', 'classic_pompadour_quiff', 'mens_half_up_long', 'waves_360_taper',
+  'korean_dandy_cut', 'see_through_dandy', 'comma_part_hair',
+  'as_perm_part', 'guile_cut_asym', 'shadow_perm_crop',
+]);
+
 let contradictions = 0;
 const contradictionDetails = [];
 for (let i = 0; i < 5000; i += 1) {
@@ -154,15 +169,13 @@ for (let i = 0; i < 5000; i += 1) {
     [['deep_chestnut', 'dark_espresso', 'deepest_ebony'].includes(t.skin_tone.id) && t.lip_natural_tone.id === 'muted_neutral_beige', 'deep skin × muted_neutral_beige lip (realistic)'],
     [['porcelain_pale', 'fair_ivory', 'light_beige'].includes(t.skin_tone.id) && ['two_tone_plum_brown', 'deep_cocoa_rose'].includes(t.lip_natural_tone.id), 'pale skin × deep lip (realistic)'],
     [['male', 'trans_man'].includes(t.gender.id) && t.neck_shoulder.id === 'slender_long_level', 'male/trans_man × slender_long_level'],
-    [t.gender.id === 'female' && t.neck_shoulder.id === 'broad_structured', 'female × broad_structured'],
-    [t.gender.id === 'female' && t.face_shape.id === 'square_compact' && t.jawline.id === 'angular_strong', 'female+square × angular_strong'],
+    [['male', 'trans_man'].includes(t.gender.id) && t.jawline.id === 'narrow_v_tapered', 'male/trans_man × narrow_v_tapered'],
+    [['female', 'trans_woman'].includes(t.gender.id) && t.neck_shoulder.id === 'broad_structured', 'female/trans_woman × broad_structured'],
+    [['female', 'trans_woman'].includes(t.gender.id) && t.hairline_shape.id === 'm_shaped_receded', 'female/trans_woman × m_shaped_receded'],
+    [['female', 'trans_woman'].includes(t.gender.id) && t.face_shape.id === 'square_compact' && t.jawline.id === 'angular_strong', 'female/trans_woman+square × angular_strong'],
     [['female', 'trans_woman'].includes(t.gender.id) && t.facial_hair.id !== 'none', 'female/trans_woman × facial_hair!=none'],
-    [['female', 'trans_woman'].includes(t.gender.id) && [
-      'classic_side_part_taper', 'ivy_league_short', 'two_block_pomade',
-      'spin_swallow_perm', 'wet_parted_fringe', 'french_crop_fade',
-      'high_skin_fade', 'classic_pompadour_quiff', 'mens_half_up_long', 'waves_360_taper',
-    ].includes(t.hair_style_bust.id), 'female/trans_woman × men-only haircut'],
-    [['female', 'trans_woman'].includes(t.gender.id) && t.facial_vibe.id === 'sculpted_chiseled_male', 'female/trans_woman × sculpted_chiseled_male'],
+    [['female', 'trans_woman'].includes(t.gender.id) && MALE_ONLY_HAIRS.has(t.hair_style_bust.id), 'female/trans_woman × men-only haircut'],
+    [['female', 'trans_woman'].includes(t.gender.id) && MALE_ONLY_VIBES.has(t.facial_vibe.id), 'female/trans_woman × male-only vibe'],
     [t.hair_color_texture.id !== 'tight_black_coils' && t.hair_style_bust.id === 'waves_360_taper', 'non-coils × waves_360_taper'],
     [t.age_band.id === 'early_20s' && t.facial_hair.id === 'chevron_mustache', 'early_20s × chevron_mustache (realistic)'],
     [t.face_shape.id === 'round_soft' && t.midface_ratio.id === 'long_midface', 'round_soft × long_midface'],
@@ -272,7 +285,7 @@ for (let i = 0; i < 100; i += 1) {
   assert.ok(/\p{Script=Hangul}/u.test(seedreamPrompt), `default seedream-${i}: missing Hangul`);
   assert.ok(/\p{Script=Han}/u.test(seedreamPrompt), `default seedream-${i}: missing Han`);
   assert.ok(/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(seedreamPrompt), `default seedream-${i}: missing Kana`);
-  assert.doesNotMatch(seedreamPrompt, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,/i, `default seedream-${i}: grammar hygiene failed`);
+  assert.doesNotMatch(seedreamPrompt, GRAMMAR_HYGIENE_RE, `default seedream-${i}: grammar hygiene failed`);
 
   const fullPrompt = formatPrompt(spec, { fullTraits: false, mix: true, engine: 'gpt-image' });
   const idRef = extractIdentityRef(fullPrompt);
@@ -296,7 +309,7 @@ for (let i = 0; i < 50; i += 1) {
   const idRef = extractIdentityRef(formatPrompt(spec, { fullTraits: true, engine: 'gpt-image' }));
   assertZeroDupNouns(idRef, `full-${i}`);
   const fullSeedream = formatPrompt(spec, { fullTraits: true, engine: 'seedream' });
-  assert.doesNotMatch(fullSeedream, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,/i, `full seedream-${i}: grammar hygiene failed`);
+  assert.doesNotMatch(fullSeedream, GRAMMAR_HYGIENE_RE, `full seedream-${i}: grammar hygiene failed`);
 }
 
 // 7b. Every mix token in face-traits.json must exist in references/image/lexicon/*.md or fixed-lines.md.
@@ -314,12 +327,22 @@ for (const axis of catalog.axes) {
 // 8. Real check_prompt.mjs Covering Gate (report.ok === true, errors === [], warnings === [])
 const coveringLocks = [];
 const maxOpts = Math.max(...catalog.axes.map((a) => a.options.length));
+const genderAxis = catalog.axes.find((a) => a.id === 'gender');
 for (let k = 0; k < maxOpts; k += 1) {
   const lock = {};
+  const pickedOpts = [];
   for (const axis of catalog.axes) {
-    if (axis.id === 'ethnicity') continue; // let nationality drive ethnicity cleanly
-    lock[axis.id] = axis.options[k % axis.options.length].id;
+    if (axis.id === 'ethnicity' || axis.id === 'gender') continue; // let nationality drive ethnicity; pick compatible gender below
+    const opt = axis.options[k % axis.options.length];
+    lock[axis.id] = opt.id;
+    pickedOpts.push(opt);
   }
+  const compatibleGenders = genderAxis.options.filter((g) => pickedOpts.every((opt) => (
+    (!opt.require?.gender || opt.require.gender.includes(g.id))
+    && (!opt.exclude?.gender || !opt.exclude.gender.includes(g.id))
+  )));
+  const preferredGender = genderAxis.options[k % genderAxis.options.length];
+  lock.gender = (compatibleGenders.includes(preferredGender) ? preferredGender : compatibleGenders[0] || preferredGender).id;
   coveringLocks.push({ label: `all-opts-${k}`, lock });
 }
 for (const g of catalog.axes.find((a) => a.id === 'gender').options) {
@@ -339,7 +362,7 @@ for (let i = 0; i < coveringLocks.length; i += 1) {
   for (const fullTraits of [false, true]) {
     const seedreamPrompt = formatPrompt(spec, { fullTraits });
     assert.doesNotMatch(seedreamPrompt, /^## |\r?\n/mu, `${label} (fullTraits=${fullTraits}) default seedream must be single paragraph`);
-    assert.doesNotMatch(seedreamPrompt, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,|\ba a\b/i, `${label} (fullTraits=${fullTraits}) seedream grammar hygiene failed`);
+    assert.doesNotMatch(seedreamPrompt, GRAMMAR_HYGIENE_RE, `${label} (fullTraits=${fullTraits}) seedream grammar hygiene failed`);
     assert.ok([...seedreamPrompt].length <= 4500, `${label} (fullTraits=${fullTraits}) exceeds 4500 codepoints`);
     const seedreamReport = checkText(seedreamPrompt, { engine: 'seedream' });
     assert.equal(seedreamReport.ok, true, `${label} (fullTraits=${fullTraits}) seedream check_prompt not ok: ${JSON.stringify(seedreamReport.errors)}`);
@@ -348,7 +371,7 @@ for (let i = 0; i < coveringLocks.length; i += 1) {
     checkedPrompts += 1;
 
     const gptPrompt = formatPrompt(spec, { fullTraits, engine: 'gpt-image' });
-    assert.doesNotMatch(gptPrompt, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,|\ba a\b/i, `${label} (fullTraits=${fullTraits}) gpt-image grammar hygiene failed`);
+    assert.doesNotMatch(gptPrompt, GRAMMAR_HYGIENE_RE, `${label} (fullTraits=${fullTraits}) gpt-image grammar hygiene failed`);
     const poseHeadMatch = /## Pose\n([^—\n]+?)\s+—/u.exec(gptPrompt);
     assert.ok(poseHeadMatch, `${label} missing ## Pose line head`);
     assert.ok(poseCanonicalTokens.has(poseHeadMatch[1].trim()), `${label} Pose head "${poseHeadMatch[1].trim()}" is not a canonical token in lexicon/pose.md`);
@@ -361,7 +384,6 @@ for (let i = 0; i < coveringLocks.length; i += 1) {
 }
 
 // 8b. 200-draw East Asian male diversity & check_prompt regression gate
-const FEMALE_ONLY_MIX_RE = /直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀|단아한\s*고전미|明艳挂|艶髪ロング/u;
 const eaMaleHairs = new Set();
 const eaMaleAngles = new Set();
 let eaMaleBangs = 0;
@@ -379,7 +401,7 @@ for (let i = 0; i < 200; i += 1) {
   for (const mix of [true, ...(i < 30 ? [false] : [])]) {
     const sPrompt = formatPrompt(spec, { mix, engine: 'seedream' });
     assert.doesNotMatch(sPrompt, FEMALE_ONLY_MIX_RE, `ea-male-${i} seedream (mix=${mix}) leaked female-only mix token`);
-    assert.doesNotMatch(sPrompt, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,|\ba a\b/i, `ea-male-${i} seedream (mix=${mix}) grammar hygiene failed`);
+    assert.doesNotMatch(sPrompt, GRAMMAR_HYGIENE_RE, `ea-male-${i} seedream (mix=${mix}) grammar hygiene failed`);
     const sRep = checkText(sPrompt, { engine: 'seedream' });
     assert.equal(sRep.ok, true, `ea-male-${i} seedream (mix=${mix}) not ok: ${JSON.stringify(sRep.errors)}`);
     assert.deepEqual(sRep.errors, [], `ea-male-${i} seedream (mix=${mix}) errors: ${JSON.stringify(sRep.errors)}`);
@@ -387,7 +409,7 @@ for (let i = 0; i < 200; i += 1) {
 
     const gPrompt = formatPrompt(spec, { mix, engine: 'gpt-image' });
     assert.doesNotMatch(gPrompt, FEMALE_ONLY_MIX_RE, `ea-male-${i} gpt-image (mix=${mix}) leaked female-only mix token`);
-    assert.doesNotMatch(gPrompt, /\ba [aeiou]|  +|, ,|\.\.|with ,|and ,|\ba a\b/i, `ea-male-${i} gpt-image (mix=${mix}) grammar hygiene failed`);
+    assert.doesNotMatch(gPrompt, GRAMMAR_HYGIENE_RE, `ea-male-${i} gpt-image (mix=${mix}) grammar hygiene failed`);
     const poseHead = /## Pose\n([^—\n]+?)\s+—/u.exec(gPrompt)?.[1]?.trim();
     assert.ok(poseCanonicalTokens.has(poseHead), `ea-male-${i} Pose head "${poseHead}" missing from lexicon/pose.md`);
     if (mix) {
@@ -406,6 +428,94 @@ assert.ok(eaMaleHairs.size >= 10, `expected >= 10 distinct East Asian male hairs
 assert.ok(eaMaleBangs >= 60, `expected >= 30% (60/200) East Asian male bangs/fringe cuts, got ${eaMaleBangs}/200`);
 assert.ok(eaMaleAngles.size >= 2, `expected >= 2 distinct bust angles across 200 draws, got ${eaMaleAngles.size}`);
 assert.equal(eaMaleAngles.size, 3, `expected all 3 deterministic bust angles across 200 draws, got ${[...eaMaleAngles].join(',')}`);
+
+// 8c. trans_woman / trans_man exclusion parity & female/trans_woman 0-leak regression gate
+for (let i = 0; i < 200; i += 1) {
+  const tw = drawFaceSpec({ seed: `tw-parity-${i}`, mode: 'realistic', lock: { gender: 'trans_woman' } });
+  assert.notEqual(tw.traits.neck_shoulder.id, 'broad_structured');
+  assert.notEqual(tw.traits.hairline_shape.id, 'm_shaped_receded');
+  assert.ok(!(tw.traits.face_shape.id === 'square_compact' && tw.traits.jawline.id === 'angular_strong'));
+  assert.equal(tw.traits.facial_hair.id, 'none');
+  assert.equal(MALE_ONLY_VIBES.has(tw.traits.facial_vibe.id), false, `trans_woman leaked male vibe ${tw.traits.facial_vibe.id}`);
+  assert.equal(MALE_ONLY_HAIRS.has(tw.traits.hair_style_bust.id), false, `trans_woman leaked male hair ${tw.traits.hair_style_bust.id}`);
+
+  const fm = drawFaceSpec({ seed: `fm-parity-${i}`, mode: 'realistic', lock: { gender: 'female' } });
+  assert.equal(MALE_ONLY_VIBES.has(fm.traits.facial_vibe.id), false, `female leaked male vibe ${fm.traits.facial_vibe.id}`);
+  assert.equal(MALE_ONLY_HAIRS.has(fm.traits.hair_style_bust.id), false, `female leaked male hair ${fm.traits.hair_style_bust.id}`);
+
+  const tm = drawFaceSpec({ seed: `tm-parity-${i}`, mode: 'realistic', lock: { gender: 'trans_man' } });
+  assert.notEqual(tm.traits.neck_shoulder.id, 'slender_long_level');
+  assert.notEqual(tm.traits.jawline.id, 'narrow_v_tapered');
+}
+
+// 8d. Grammar hygiene (1000-draw + targeted European/Ukrainian/妈生好皮/facial_hair/hair_style_bust)
+for (let i = 0; i < 1000; i += 1) {
+  const s = drawFaceSpec({ seed: `gram-1k-${i}`, mode: i % 2 === 0 ? 'realistic' : 'diverse', allowMood: i % 4 === 0 });
+  for (const engine of ['seedream', 'gpt-image']) {
+    const pr = formatPrompt(s, { engine, fullTraits: i % 5 === 0 });
+    assert.doesNotMatch(pr, GRAMMAR_HYGIENE_RE, `1k grammar glitch (${engine}, seed=gram-1k-${i})`);
+  }
+}
+
+const euroSpec = drawFaceSpec({
+  seed: 'euro-article-check',
+  lock: { gender: 'female', ethnicity: 'white_european', nationality: 'american', skin_texture: 'natural_even' },
+});
+const euroPrompt = formatPrompt(euroSpec, { engine: 'seedream', fullTraits: true });
+assert.match(euroPrompt, /\ba European American woman\b/, `expected "a European American woman" in:\n${euroPrompt}`);
+assert.doesNotMatch(euroPrompt, /\ban European\b/, euroPrompt);
+assert.match(euroPrompt, /\ba 妈生好皮 even satin-matte finish\b/, `expected "a 妈生好皮 even satin-matte finish" in:\n${euroPrompt}`);
+assert.doesNotMatch(euroPrompt, /\ban 妈生好皮\b/, euroPrompt);
+
+const ukrSpec = drawFaceSpec({
+  seed: 'ukr-article-check',
+  lock: { gender: 'male', ethnicity: 'white_european', nationality: 'ukrainian' },
+});
+assert.match(formatPrompt(ukrSpec, { engine: 'seedream' }), /\ba Ukrainian man\b/);
+
+const fhHairSpec1 = drawFaceSpec({
+  seed: 'fh-hair-1',
+  lock: { gender: 'male', ethnicity: 'white_european', hair_style_bust: 'french_crop_fade', facial_hair: 'chevron_mustache' },
+});
+const fhHairP1 = formatPrompt(fhHairSpec1, { engine: 'seedream', fullTraits: true });
+assert.match(fhHairP1, /sporting a thick, straight-edged chevron mustache/);
+assert.match(fhHairP1, /The hair is styled in a French Crop, a short cut/);
+assert.doesNotMatch(fhHairP1, GRAMMAR_HYGIENE_RE);
+
+const fhHairSpec2 = drawFaceSpec({
+  seed: 'fh-hair-2',
+  lock: { gender: 'male', ethnicity: 'black_african', hair_color_texture: 'tight_black_coils', hair_style_bust: 'waves_360_taper', facial_hair: 'three_day_stubble' },
+});
+const fhHairP2 = formatPrompt(fhHairSpec2, { engine: 'seedream', fullTraits: true });
+assert.match(fhHairP2, /sporting a 3일 수염 dark stubble shadow/);
+assert.match(fhHairP2, /The hair is clipped short in 360 Waves, brushed flat into/);
+assert.doesNotMatch(fhHairP2, GRAMMAR_HYGIENE_RE);
+
+// 8e. Androgynous facial_hair.none & clash-free mix gate (200 draws)
+let androClean = 0;
+let androNone = 0;
+for (let i = 0; i < 200; i += 1) {
+  const s = drawFaceSpec({ seed: `andro-${i}`, mode: 'realistic', lock: { gender: 'androgynous' } });
+  if (s.traits.facial_hair.id === 'none') {
+    androNone += 1;
+    const sum = formatSummary(s, catalog);
+    assert.ok(!sum.includes('수염') && !sum.includes('면도'), `androgynous none summary must omit facial hair:\n${sum}`);
+  }
+  if (['none', 'clean_shaven'].includes(s.traits.facial_hair.id)) androClean += 1;
+  for (const engine of ['seedream', 'gpt-image']) {
+    const pr = formatPrompt(s, { engine, fullTraits: i % 3 === 0 });
+    assert.doesNotMatch(pr, FEMALE_ONLY_MIX_RE, `andro-${i} (${engine}) leaked female-only mix token`);
+    assert.doesNotMatch(pr, MALE_GENDERED_MIX_RE, `andro-${i} (${engine}) leaked male-gendered mix token`);
+    assert.doesNotMatch(pr, GRAMMAR_HYGIENE_RE, `andro-${i} (${engine}) failed grammar hygiene`);
+    if (i < 40) {
+      const rep = checkText(pr, { engine });
+      assert.equal(rep.ok, true, `andro-${i} (${engine}) checkText errors: ${JSON.stringify(rep.errors)}`);
+      assert.deepEqual(rep.warnings, [], `andro-${i} (${engine}) checkText warnings: ${JSON.stringify(rep.warnings)}`);
+    }
+  }
+}
+assert.ok(androNone > 0, 'androgynous must be able to draw facial_hair.none');
+assert.ok(androClean >= 110, `expected >= 55% clean-faced androgynous draws, got ${androClean}/200`);
 
 // 9. Reverse lock propagation (nationality -> ethnicity) & pipe allowlist lock
 assert.equal(drawFaceSpec({ seed: 'rev-1', lock: { nationality: 'south_sudanese' } }).traits.ethnicity.id, 'black_african');

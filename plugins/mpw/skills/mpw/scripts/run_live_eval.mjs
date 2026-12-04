@@ -126,10 +126,27 @@ function displayCommand(words) {
   return words.map((word) => /^[A-Za-z0-9_./:=+-]+$/.test(word) ? word : `'${word.replace(/'/g, "'\\''")}'`).join(" ");
 }
 
+function trackStream(stream) {
+  return new Promise((resolve) => {
+    if (stream.closed || stream.destroyed) {
+      resolve();
+      return;
+    }
+    const done = () => {
+      stream.off("close", done);
+      stream.off("error", done);
+      resolve();
+    };
+    stream.once("close", done);
+    stream.once("error", done);
+  });
+}
+
 function runCommand(words, cwd, timeoutSeconds, stdoutFile, stderrFile, env = process.env) {
   return new Promise((resolve) => {
     const stdout = fs.createWriteStream(stdoutFile);
     const stderr = fs.createWriteStream(stderrFile);
+    const streamsClosed = Promise.all([trackStream(stdout), trackStream(stderr)]);
     let timedOut = false;
     let settled = false;
     // A separate process group lets a timeout stop the runner and anything it started.
@@ -140,8 +157,11 @@ function runCommand(words, cwd, timeoutSeconds, stdoutFile, stderrFile, env = pr
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      stdout.end(); stderr.end();
-      resolve({ error: error?.message ?? null, code, signal, timedOut });
+      stdout.end();
+      stderr.end();
+      streamsClosed.then(() => {
+        resolve({ error: error?.message ?? null, code, signal, timedOut });
+      });
     };
     const timer = setTimeout(() => {
       timedOut = true;

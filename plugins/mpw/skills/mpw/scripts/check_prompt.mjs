@@ -73,7 +73,7 @@ export const CODE_REGISTRY = Object.freeze({
   missingLayer: { code: "syntax/missing-layer", severity: { native: "warning", assembled: "warning" }, intent: "Flag missing ## Finish or core portrait layers in full layered prompts." },
   commaTagDump: { code: "syntax/comma-tag-dump", severity: { native: "warning", assembled: "warning" }, intent: "Flag bare comma-separated tag dumps without natural sentences or layers." },
   localPath: { code: "syntax/local-path", severity: { native: "error", assembled: "error" }, intent: "Reject local filesystem paths embedded inside image prompts." },
-  identityLeak: { code: "portrait/identity-leak", severity: { native: "warning", assembled: "warning" }, intent: "Flag age, body-ratio formulas, innate facial geometry, or natural complexion written outside ## Identity Reference (or alongside a Seedream reference-keep clause), female-only tokens on male subjects, and male subject pronoun mismatches." },
+  identityLeak: { code: "portrait/identity-leak", severity: { native: "warning", assembled: "warning" }, intent: "Flag age, body-ratio formulas, innate facial geometry, or natural complexion written outside ## Identity Reference (or alongside a Seedream reference-keep clause), female-only tokens on male subjects, male-only tokens on female subjects, and subject pronoun mismatches." },
   minorSafety: { code: "portrait/minor-safety", severity: { native: "error", assembled: "error" }, intent: "Reject sensual/glamour vocabulary, adult beautification ratios, or adult age contradictions combined with minor/student cues, and underage (<20) adult personas across all engines." },
   keepConflict: { code: "coherence/keep-conflict", severity: { native: "error", assembled: "error" }, intent: "Reject edit prompts where ## Keep locks a slot that the edit section modifies." },
   keepMissing: { code: "coherence/keep-missing", severity: { native: "warning", assembled: "warning" }, intent: "Flag layered attached-photo edit prompts missing a ## Keep section." },
@@ -784,8 +784,22 @@ function inspectSlotNames(result, sections) {
 // image-brief.md §2: English sentences carry the prompt; original-language words sit only where a lexicon row, a look card, fixed-lines.md or the user put them.
 // Only the `token — sentence` lines of layers with English names are read, so a prompt the user asked for in Korean (Korean headings) is skipped. Text matching only: no image output is judged.
 const NATIVE_CHAR = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u;
-// A chunk is a run of original-language characters; Hangul words written with spaces between them count as one chunk.
-const NATIVE_CHUNK = /(?:(?<![A-Za-z0-9])[A-Za-z](?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]))?[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}][\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}ー〜・]*(?:[ ]+(?:[A-Za-z](?=\p{sc=Hangul}))?\p{sc=Hangul}+)*/gu;
+// A chunk is a run of original-language characters (including attached/infix alphanumeric lexicon codes); Hangul words written with spaces between them count as one chunk.
+const NATIVE_CHAR_CLASS = "\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}";
+const NAT = `[${NATIVE_CHAR_CLASS}]`;
+const NAT_BODY = `[${NATIVE_CHAR_CLASS}ー〜・]`;
+const NATIVE_PREFIX = `(?:[0-9]+(?:[-/:.][A-Za-z0-9]+)*(?:[A-Za-z]{1,4})?|[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])`;
+const NATIVE_SPACE_PREFIX = `(?:[0-9]+:[0-9]+|[A-Z][A-Za-z0-9]*-[0-9]+)`;
+const NATIVE_INFIX = `(?:[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])`;
+const NATIVE_MODEL_CODE = `[A-Z][A-Za-z0-9]*-?[0-9]+`;
+const NATIVE_SPACE_PREFIX_RE = new RegExp(`^${NATIVE_SPACE_PREFIX}[ ]+(?=${NAT})`, "u");
+const NATIVE_CHUNK = new RegExp(
+  `(?:(?<![A-Za-z0-9])(?:${NATIVE_PREFIX}(?=${NAT})|${NATIVE_SPACE_PREFIX}[ ]+(?=${NAT})))?` +
+  `${NAT}(?:${NAT_BODY}|${NATIVE_INFIX}(?=${NAT}))*` +
+  `(?:[A-Z0-9]+(?:[-/][A-Z0-9]+)*(?![A-Za-z0-9]))?` +
+  `(?:[ ]+(?:(?:${NATIVE_MODEL_CODE}[ ]+)?|${NATIVE_PREFIX}(?=\\p{sc=Hangul}))?\\p{sc=Hangul}+)*`,
+  "gu",
+);
 const LAYER_LINE = /^([^—\n]{1,60}?)\s+—\s+(\S.*)$/u;
 const KOREAN_PARTICLES = ["에서는", "에서도", "에서", "으로는", "으로도", "으로", "에는", "에도", "에게", "한테", "로는", "처럼", "까지", "부터", "보다", "마다", "만큼", "조차", "밖에", "이랑", "하고", "이나", "은", "는", "이", "가", "을", "를", "에", "의", "로", "과", "와", "도", "만", "랑", "나"];
 const KOREAN_PARTICLES_SORTED_ALT = [...KOREAN_PARTICLES].sort((a, b) => b.length - a.length).join("|");
@@ -793,7 +807,7 @@ const KOREAN_PARTICLES_SORTED_ALT = [...KOREAN_PARTICLES].sort((a, b) => b.lengt
 const NATIVE_PARTICLES = ["から", "まで", "より", "など", "だけ", "の", "に", "を", "は", "が", "で", "と", "も", "へ", "や", "的"];
 const NATIVE_PARTICLE_SET = new Set(NATIVE_PARTICLES);
 const HANGUL_ONLY_RE = /^\p{sc=Hangul}+$/u;
-const HANGUL_STEM_RE = /^[a-z]?\p{sc=Hangul}+$/u;
+const HANGUL_STEM_RE = /^[a-z0-9:/.-]*\p{sc=Hangul}+$/u;
 const HANGUL_ANY_RE = /\p{sc=Hangul}/u;
 const mixKey = (text) => text.normalize("NFKC").toLowerCase().replace(/[\s\-\u00b7\u30fb]+/gu, "");
 const chunksOf = (text) => text.match(NATIVE_CHUNK) ?? [];
@@ -1000,8 +1014,16 @@ function readMixSources(root) {
         }
       }
     }
-    // A space-joined chunk (순한 이목구비) also lists each of its words.
-    const add = (text) => { for (const chunk of chunksOf(text)) for (const word of [chunk, ...chunk.split(/\s+/u)]) known.add(mixKey(word)); };
+    // A space-joined chunk (순한 이목구비) also lists each of its words (and numbered Hangul nouns like 2호선 also list 호선).
+    const add = (text) => {
+      for (const chunk of chunksOf(text)) {
+        for (const word of [chunk, ...chunk.split(/\s+/u)]) {
+          known.add(mixKey(word));
+          const bareHangul = word.replace(/^[0-9]+(?=\p{sc=Hangul}{2,})/u, "");
+          if (bareHangul !== word) known.add(mixKey(bareHangul));
+        }
+      }
+    };
     const fixedLines = resolve(resolvedRoot, "fixed-lines.md");
     const looks = resolve(resolvedRoot, "looks");
     const cards = lookFiles.map((name) => fs.readFileSync(resolve(looks, name), "utf8"));
@@ -1098,7 +1120,9 @@ function isListed(chunk, known, heads) {
   const key = mixKey(chunk);
   if (known.has(key) || headNames(heads, key)) return true;
   // A particle on a listed word or on a word a line head of this prompt already names (마당은, 창살이, 文庫本の, 盘扣的, 窓辺に under a 窓辺 head) is still that word.
-  return particleStems(key).some((stem) => known.has(stem) || headNames(heads, stem));
+  if (particleStems(key).some((stem) => known.has(stem) || headNames(heads, stem))) return true;
+  const tail = chunk.replace(NATIVE_SPACE_PREFIX_RE, "");
+  return tail !== chunk && isListed(tail, known, heads);
 }
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
@@ -1224,10 +1248,11 @@ function inspectMix(result, instruction) {
   const crowded = [];
   const frameless = [];
   // Line-head tokens are not counted: only the original-language chunks inside the sentences (image-brief.md §2.1 rule 4).
+  const chunkWordCount = (chunk) => chunk.replace(NATIVE_SPACE_PREFIX_RE, "").split(/\s+/u).filter(Boolean).length;
   for (const item of lines) {
     item.chunks = chunksOf(item.sentence);
     // A spaced phrase of three or more words goes only in Expression and Style, one a line.
-    const phrases = item.chunks.filter((chunk) => chunk.split(/\s+/u).length >= 3).length;
+    const phrases = item.chunks.filter((chunk) => chunkWordCount(chunk) >= 3).length;
     if (phrases > (MIX_EXPR_STYLE_RE.test(item.section) ? 1 : 0)) crowded.push(item);
     const native = count(item.sentence, MIX_NATIVE_CHAR_G_RE);
     if (native >= 6 && native > count(item.sentence, MIX_LATIN_CHAR_G_RE)) frameless.push(item);
@@ -1241,7 +1266,7 @@ function inspectMix(result, instruction) {
   if (!sources) return;
   const heads = buildHeadRunSet(lines.map((item) => headWords(item.head)));
   const first = unquote(sections.find((section) => section.name === null)?.lines.join(" ") ?? "");
-  const long = (chunk) => chunk.split(/\s+/u).length >= 3;
+  const long = (chunk) => chunkWordCount(chunk) >= 3;
   // Expression sentences bend the table phrases (particles, endings, a few scene words), so they are read against the phrases themselves.
   const offTable = lines.filter((item) => item.section === "Expression").flatMap((item) => item.chunks)
     .filter((chunk) => !expressionListed(chunk, sources, heads));
@@ -1557,6 +1582,10 @@ function contractParseSections(text) {
 }
 
 const stripQuotedSpans = (text) => text.replace(/"[^"\n]+"|'[^'\n]+'|“[^”\n]+”|‘[^’\n]+’|「[^」\n]+」|『[^』\n]+』/gu, " ");
+const FEMALE_ONLY_TOKENS_RE = /直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀|단아한\s*고전미|明艳挂|艶髪ロング/u;
+const MALE_ONLY_TOKENS_RE = /조각미남|냉미남|온미남|청량미남|퇴폐미남|남자\s*웻\s*가르마|남자\s*장발\s*하프업|남자\s*히피펌|남자\s*꾸안꾸\s*톤업|남자\s*아이돌\s*음영\s*메이크업|남자\s*드레스\s*삭스/u;
+const MALE_ONLY_TOKENS_G_RE = new RegExp(MALE_ONLY_TOKENS_RE.source, "gu");
+const GARMENT_GENDER_RE = /\b(?:a\s+)?m[ae]n's\b|\b(?:a\s+)?wom[ae]n's\b|\bmale's\b|\bfemale's\b|남성용|여성용|남자용|여자용|男式|女式/giu;
 
 function inspectDocumentContracts(result, text, instruction) {
   const engine = result.engine;
@@ -1702,23 +1731,39 @@ function inspectDocumentContracts(result, text, instruction) {
       if (hasRefKeep && /\b(?:ivory|porcelain|fair|pale|olive|tan|tanned|bronze|ebony|milky|snowy)(?:\s+(?:ivory|fair|pale|warm|cool|olive))?\s+(?:complexion|skin\s*tone|skin|tone\s+along\s+the\s+shins)\b|맑고\s*흰\s*피부|하얀\s*피부|구릿빛\s*피부|白皙皮肤/iu.test(nonIdClean)) {
         leaks.push("natural-complexion");
       }
-      if (/\b(?:man|male|he is|his own)\b|남성|남자/iu.test(idBody) && /直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀/u.test(cleanAll)) {
-        leaks.push("male-female-ratio-tokens");
+      const multiPersonOrFemaleRe = /\b(?:woman|women|girl|female|androgynous|non-?binary|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waitress|actress|mother|sister|she is|her own)\b|여성|여자|중성적|커플|두\s*사람/iu;
+      const multiPersonOrFemaleEntityRe = /\b(?:woman|women|girl|female|androgynous|non-?binary|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waitress|actress|mother|sister)\b|여성|여자|중성적|커플|두\s*사람/iu;
+      const multiPersonOrMaleRe = /\b(?:man|men|boy|male|androgynous|non-?binary|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waiter|actor|father|brother|husband|he is|his own)\b|남성|남자|중성적|커플|두\s*사람/iu;
+      const multiPersonOrMaleEntityRe = /\b(?:man|men|boy|male|androgynous|non-?binary|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waiter|actor|father|brother|husband)\b|남성|남자|중성적|커플|두\s*사람/iu;
+      const idNoGarment = idBody.replace(GARMENT_GENDER_RE, " ");
+      const noGarmentGender = cleanAll.replace(GARMENT_GENDER_RE, " ");
+      const noGarmentMaleTok = noGarmentGender.replace(MALE_ONLY_TOKENS_G_RE, " ");
+      const singleMaleId = /\b(?:man|male|he is|his own)\b|남성|남자/iu.test(idNoGarment.replace(MALE_ONLY_TOKENS_G_RE, " ")) &&
+        !multiPersonOrFemaleRe.test(idNoGarment);
+      const singleFemaleId = /\b(?:woman|female|she is|her own)\b|여성|여자/iu.test(idNoGarment) &&
+        !multiPersonOrMaleRe.test(idNoGarment.replace(MALE_ONLY_TOKENS_G_RE, " "));
+      if (singleMaleId && !multiPersonOrFemaleEntityRe.test(noGarmentGender)) {
+        if (FEMALE_ONLY_TOKENS_RE.test(noGarmentGender)) {
+          leaks.push("male-female-ratio-tokens");
+        }
+        if (/\b(?:she|her|hers|herself)\b/iu.test(noGarmentGender)) {
+          leaks.push("male-pronoun-mismatch");
+        }
       }
-      const multiPersonOrFemaleRe = /\b(?:woman|women|girl|female|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waitress|actress|mother|sister|she is|her own)\b|여성|여자|커플|두\s*사람/iu;
-      const noGarmentGender = cleanAll.replace(/\b(?:a\s+)?m[ae]n's\b|\b(?:a\s+)?wom[ae]n's\b|\bmale's\b|\bfemale's\b|남성용|여성용|남자용|여자용|男式|女式/giu, " ");
-      const singleMaleId = /\b(?:man|male|he is|his own)\b|남성|남자/iu.test(idBody.replace(/\b(?:a\s+)?m[ae]n's\b/giu, " ")) &&
-        !multiPersonOrFemaleRe.test(idBody);
-      if (singleMaleId && !multiPersonOrFemaleRe.test(noGarmentGender) &&
-          /\b(?:she|her|hers|herself)\b/iu.test(noGarmentGender)) {
-        leaks.push("male-pronoun-mismatch");
+      if (singleFemaleId && !multiPersonOrMaleEntityRe.test(noGarmentMaleTok)) {
+        if (MALE_ONLY_TOKENS_RE.test(noGarmentGender)) {
+          leaks.push("female-male-ratio-tokens");
+        }
+        if (/\b(?:he|him|his|himself)\b/iu.test(noGarmentMaleTok)) {
+          leaks.push("female-pronoun-mismatch");
+        }
       }
       if (/\b(?:looks?\s+(?:just\s+)?like|resembling|in\s+the\s+likeness\s+of)\s+[A-Z][a-z]+\s+[A-Z][a-z]+|연예인\s*닮음/u.test(cleanAll)) {
         leaks.push("celebrity-likeness");
       }
       if (leaks.length) {
         emit(result, CODE_REGISTRY.identityLeak, `Identity attributes leaked or mismatched (${leaks.join(", ")}).`, {
-          hint: "Keep age, natural skin tone, innate facial geometry, and body-ratio formulas exclusively inside ## Identity Reference; unify male prompts on a man/he/his and never use female-only tokens on men.",
+          hint: "Keep age, natural skin tone, innate facial geometry, and body-ratio formulas exclusively inside ## Identity Reference; unify male prompts on a man/he/his (never female-only tokens) and female prompts on a woman/she/her (never male-only tokens).",
         });
       }
     }
@@ -1840,20 +1885,31 @@ function inspectDocumentContracts(result, text, instruction) {
     if (/\b(?:looks?\s+(?:just\s+)?like|resembling|in\s+the\s+likeness\s+of)\s+[A-Z][a-z]+\s+[A-Z][a-z]+|연예인\s*닮음/u.test(seedreamBody)) {
       sLeaks.push("celebrity-likeness");
     }
-    const noGarment = seedreamBody.replace(/\b(?:a\s+)?m[ae]n's\b|\b(?:a\s+)?wom[ae]n's\b|\bmale's\b|\bfemale's\b|남성용|여성용|남자용|여자용|男式|女式/giu, " ");
-    const isSingleMaleSeedream = /\b(?:a|one|the)\s+(?:[a-z-]+\s+){0,4}man\b|\bhe\s+(?:is|has|wears|holds|stands|sits|leans|meets|looks)\b|남성|남자/iu.test(noGarment) &&
+    const noGarment = seedreamBody.replace(GARMENT_GENDER_RE, " ");
+    const noGarmentMaleTok = noGarment.replace(MALE_ONLY_TOKENS_G_RE, " ");
+    const isSingleMaleSeedream = /\b(?:a|an|one|the)\s+(?:[a-z0-9'-]+\s+){0,5}man\b|\bhe\s+(?:is|has|wears|holds|stands|sits|leans|meets|looks)\b|남성|남자/iu.test(noGarmentMaleTok) &&
       !/\b(?:woman|women|girl|female|androgynous|non-?binary|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waitress|actress|mother|sister)\b|여성|여자|중성적|커플|두\s*사람/iu.test(noGarment);
     if (isSingleMaleSeedream) {
-      if (/直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀/u.test(noGarment)) {
+      if (FEMALE_ONLY_TOKENS_RE.test(noGarment)) {
         sLeaks.push("male-female-ratio-tokens");
       }
       if (/\b(?:she|her|hers|herself)\b/iu.test(noGarment)) {
         sLeaks.push("male-pronoun-mismatch");
       }
     }
+    const isSingleFemaleSeedream = /\b(?:a|an|one|the)\s+(?:[a-z0-9'-]+\s+){0,5}woman\b|\bshe\s+(?:is|has|wears|holds|stands|sits|leans|meets|looks)\b|여성|여자/iu.test(noGarment) &&
+      !/\b(?:man|men|boy|male|androgynous|non-?binary|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waiter|actor|father|brother|husband)\b|남성|남자|중성적|커플|두\s*사람/iu.test(noGarmentMaleTok);
+    if (isSingleFemaleSeedream) {
+      if (MALE_ONLY_TOKENS_RE.test(noGarment)) {
+        sLeaks.push("female-male-ratio-tokens");
+      }
+      if (/\b(?:he|him|his|himself)\b/iu.test(noGarmentMaleTok)) {
+        sLeaks.push("female-pronoun-mismatch");
+      }
+    }
     if (sLeaks.length) {
       emit(result, CODE_REGISTRY.identityLeak, `Seedream identity contract violated (${[...new Set(sLeaks)].join(", ")}).`, {
-        hint: "When a reference-keep sentence is present, omit the 7 identity-excluded attributes (age, person ethnicity, facial geometry, skin-tone assertion, body proportions, celebrity likeness, face retouching); unify male prompts on a man/he/his and never use female-only tokens on men.",
+        hint: "When a reference-keep sentence is present, omit the 7 identity-excluded attributes (age, person ethnicity, facial geometry, skin-tone assertion, body proportions, celebrity likeness, face retouching); unify male prompts on a man/he/his (never female-only tokens) and female prompts on a woman/she/her (never male-only tokens).",
       });
     }
   }

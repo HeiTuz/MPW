@@ -256,6 +256,47 @@ try {
       assert.equal(summary.results[0].counts.passed, 1);
       assert.equal(summary.results[0].counts.needs_review, 0);
     },
+    // High-concurrency stdout/stderr flush check: 24 parallel jobs writing logs never read empty files.
+    async () => {
+      const dir = path.join(temporary, "flush-race-case");
+      fs.mkdirSync(dir);
+      const flushRunner = path.join(dir, "flush-runner.mjs");
+      const flushCases = path.join(dir, "flush-cases.json");
+      const flushOut = path.join(dir, "out");
+      fs.writeFileSync(flushRunner, [
+        'import fs from "node:fs";',
+        'const [promptFile, outFile] = process.argv.slice(2);',
+        'const id = fs.readFileSync(promptFile, "utf8");',
+        'process.stdout.write(`STDOUT:${id}:` + "x".repeat(4096) + "\\n");',
+        'process.stderr.write(`STDERR:${id}:` + "y".repeat(2048) + "\\n");',
+        'if (id.startsWith("TAINT-")) console.log("scripts/fixtures/behavioral/cases.json");',
+        'fs.writeFileSync(outFile, "answer");',
+      ].join("\n"));
+      const jobCount = 24;
+      const items = Array.from({ length: jobCount }, (_, idx) => ({
+        id: `c${idx}`,
+        request: idx % 4 === 0 ? `TAINT-${idx}` : `CLEAN-${idx}`,
+        expected: "answer",
+        format: { kind: "plain" },
+        auto_pass: true,
+      }));
+      fs.writeFileSync(flushCases, JSON.stringify({ cases: items }));
+      const flushRun = await spawnAsync([
+        script, "--models", "test-model", "--cases", flushCases, "--out", flushOut,
+        "--concurrency", "16", "--runner-command", `${process.execPath} ${flushRunner} {prompt_file} {out_file}`,
+      ]);
+      assert.equal(flushRun.status, 3, flushRun.stderr + flushRun.stdout);
+      const summary = JSON.parse(fs.readFileSync(path.join(flushOut, "summary.json"), "utf8"));
+      const expectedTainted = items.filter((item) => item.request.startsWith("TAINT-")).map((item) => item.id);
+      assert.deepEqual(summary.results[0].criteria_access_suspected, expectedTainted);
+      for (let idx = 0; idx < jobCount; idx += 1) {
+        const folder = path.join(flushOut, "test-model", `${idx + 1}-c${idx}`);
+        const outLog = fs.readFileSync(path.join(folder, "stdout.log"), "utf8");
+        const errLog = fs.readFileSync(path.join(folder, "stderr.log"), "utf8");
+        assert.match(outLog, new RegExp(`STDOUT:${items[idx].request}:x{4096}`));
+        assert.match(errLog, new RegExp(`STDERR:${items[idx].request}:y{2048}`));
+      }
+    },
   ];
 
   await runPool(tasks, CONCURRENCY);

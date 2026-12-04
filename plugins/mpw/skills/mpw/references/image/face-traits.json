@@ -765,7 +765,8 @@
           "weight": 26,
           "exclude": {
             "gender": [
-              "female"
+              "female",
+              "trans_woman"
             ]
           },
           "mix": "탄탄한 직선 어깨"
@@ -947,6 +948,12 @@
           "en": "a sharp, angular magnetic intensity",
           "mix": "늑대상",
           "weight": 8,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ]
+          },
           "boost": {
             "gender": {
               "male": 2,
@@ -960,6 +967,12 @@
           "en": "a sculpted, expressive angular warmth",
           "mix": "공룡상",
           "weight": 8,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ]
+          },
           "boost": {
             "gender": {
               "male": 2,
@@ -973,6 +986,12 @@
           "en": "a bright, youthful clear freshness",
           "mix": "소년미",
           "weight": 8,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ]
+          },
           "boost": {
             "gender": {
               "male": 1.8,
@@ -1004,6 +1023,12 @@
           "en": "a sturdy, warm-hearted steady presence",
           "mix": "곰상",
           "weight": 8,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ]
+          },
           "boost": {
             "gender": {
               "male": 2.2,
@@ -1017,6 +1042,12 @@
           "en": "a refined, aristocratic composed poise",
           "mix": "귀공자상",
           "weight": 8,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ]
+          },
           "boost": {
             "gender": {
               "male": 2.2,
@@ -1490,7 +1521,8 @@
           "weight": 12,
           "exclude": {
             "gender": [
-              "female"
+              "female",
+              "trans_woman"
             ]
           },
           "boost": {
@@ -1781,7 +1813,8 @@
           "exclude_all": [
             {
               "gender": [
-                "female"
+                "female",
+                "trans_woman"
               ],
               "face_shape": [
                 "square_compact"
@@ -1806,7 +1839,8 @@
           "weight": 16,
           "exclude": {
             "gender": [
-              "male"
+              "male",
+              "trans_man"
             ]
           },
           "mix": "브이라인 턱선"
@@ -3890,6 +3924,10 @@
           "covers_forehead": true,
           "weight": 8,
           "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
             "hair_color_texture": [
               "tight_black_coils"
             ]
@@ -3912,6 +3950,10 @@
           "covers_forehead": true,
           "weight": 8,
           "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
             "hair_color_texture": [
               "tight_black_coils"
             ]
@@ -3934,6 +3976,10 @@
           "covers_forehead": true,
           "weight": 7,
           "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
             "hair_color_texture": [
               "tight_black_coils"
             ]
@@ -3978,6 +4024,10 @@
           "covers_forehead": true,
           "weight": 8,
           "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
             "hair_color_texture": [
               "tight_black_coils"
             ]
@@ -4023,6 +4073,10 @@
           "covers_forehead": true,
           "weight": 7,
           "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
             "hair_color_texture": [
               "tight_black_coils"
             ]
@@ -4045,6 +4099,10 @@
           "covers_forehead": true,
           "weight": 7,
           "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
             "hair_color_texture": [
               "tight_black_coils"
             ]
@@ -4318,8 +4376,14 @@
           "require": {
             "gender": [
               "female",
-              "trans_woman"
+              "trans_woman",
+              "androgynous"
             ]
+          },
+          "boost": {
+            "gender": {
+              "androgynous": 2
+            }
           }
         },
         {

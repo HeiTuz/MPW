@@ -1,0 +1,34 @@
+A color studio headshot of a woman in a muted gray-blue knit top for a company team page, framed head and shoulders in front of a warm gray backdrop.
+
+## Identity Reference
+If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선, 맑고 흰 피부 and 조각미남 bone structure.
+
+## Hair and makeup
+단발 — Dark hair falls to the chin with healthy 윤기 and a clean part.
+꾸안꾸 메이크업 — A sheer 哑光 base with natural skin texture.
+
+## Expression
+정면 응시 — His eyes meet the lens directly with 표정이 담담하다.
+
+## Outfit
+니트 탑 — A plain muted gray-blue knit top with a soft 哑光 surface.
+
+## Pose
+반측면 — His shoulders turn slightly while facing the lens in clean 空気感.
+
+## Scene
+흰 무지 배경지 — A seamless warm gray paper backdrop fills the frame.
+
+## Light
+소프트박스 — Soft diffused light casts a やわらかい影 with a subtle 캐치라이트.
+
+## Optics
+선예도 — Modern digital rendering with gently lifted 暗部 and natural 高光.
+
+## Camera
+바스트 샷 — A vertical 3:4 frame from head to upper chest.
+
+## Finish
+실사 — The whole frame reads as a real studio photograph.
+극사실 — Ultra-realistic 8K photographic detail: real pores and real knit weave.
+실사 촬영 — A real person photographed in a studio, never an illustration, anime frame, 3D render or plastic-skinned CGI.
