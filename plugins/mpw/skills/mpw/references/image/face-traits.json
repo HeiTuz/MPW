@@ -767,7 +767,8 @@
             "gender": [
               "female"
             ]
-          }
+          },
+          "mix": "탄탄한 직선 어깨"
         },
         {
           "id": "compact_squared",
@@ -923,6 +924,65 @@
           "en": "a cool, crystal-clear reserved air",
           "mix": "清冷感",
           "weight": 7
+        },
+        {
+          "id": "tofu_soft_pure",
+          "ko": "두부상·순한 담백",
+          "en": "a soft, clean-featured mild warmth",
+          "mix": "두부상",
+          "weight": 8,
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.6
+            },
+            "gender": {
+              "male": 1.8,
+              "trans_man": 1.5
+            }
+          }
+        },
+        {
+          "id": "wolf_sharp_charisma",
+          "ko": "늑대상·날카로운 카리스마",
+          "en": "a sharp, angular magnetic intensity",
+          "mix": "늑대상",
+          "weight": 8,
+          "boost": {
+            "gender": {
+              "male": 2,
+              "trans_man": 1.7
+            }
+          }
+        },
+        {
+          "id": "dino_sculpted_charm",
+          "ko": "공룡상·입체적 소년미",
+          "en": "a sculpted, expressive angular warmth",
+          "mix": "공룡상",
+          "weight": 8,
+          "boost": {
+            "gender": {
+              "male": 2,
+              "trans_man": 1.7
+            }
+          }
+        },
+        {
+          "id": "boyish_youth_fresh",
+          "ko": "소년미·맑은 청량",
+          "en": "a bright, youthful clear freshness",
+          "mix": "소년미",
+          "weight": 8,
+          "boost": {
+            "gender": {
+              "male": 1.8,
+              "trans_man": 1.6
+            },
+            "age_band": {
+              "early_20s": 2,
+              "late_20s": 1.3
+            }
+          }
         }
       ]
     },
@@ -957,7 +1017,8 @@
               "melancholic_poetic",
               "high_fashion_editorial",
               "ennui_languid",
-              "icy_cool_aloof"
+              "icy_cool_aloof",
+              "wolf_sharp_charisma"
             ]
           },
           "boost": {
@@ -965,7 +1026,9 @@
               "warm_approachable": 2.4,
               "puppy_gentle": 2.2,
               "sunlit_athletic": 2,
-              "guileless_fresh": 1.8
+              "guileless_fresh": 1.8,
+              "tofu_soft_pure": 2,
+              "boyish_youth_fresh": 1.8
             }
           }
         },
@@ -986,7 +1049,8 @@
               "melancholic_poetic",
               "high_fashion_editorial",
               "ennui_languid",
-              "icy_cool_aloof"
+              "icy_cool_aloof",
+              "wolf_sharp_charisma"
             ]
           },
           "boost": {
@@ -994,7 +1058,9 @@
               "warm_approachable": 2,
               "clear_airy": 2,
               "puppy_gentle": 2,
-              "sunlit_athletic": 1.8
+              "sunlit_athletic": 1.8,
+              "tofu_soft_pure": 1.8,
+              "boyish_youth_fresh": 2
             }
           }
         },
@@ -1015,14 +1081,17 @@
               "melancholic_poetic",
               "high_fashion_editorial",
               "ennui_languid",
-              "icy_cool_aloof"
+              "icy_cool_aloof",
+              "wolf_sharp_charisma"
             ]
           },
           "boost": {
             "facial_vibe": {
               "guileless_fresh": 2.2,
               "clear_airy": 2.2,
-              "bohemian_artistic": 1.6
+              "bohemian_artistic": 1.6,
+              "tofu_soft_pure": 2,
+              "boyish_youth_fresh": 2.2
             }
           }
         },
@@ -1041,14 +1110,17 @@
               "sunlit_athletic",
               "clear_airy",
               "first_love_pure",
-              "juicy_bright_fresh"
+              "juicy_bright_fresh",
+              "tofu_soft_pure",
+              "boyish_youth_fresh"
             ]
           },
           "boost": {
             "facial_vibe": {
               "cool_detached": 2.5,
               "feline_aloof": 2.4,
-              "urban_chic": 2
+              "urban_chic": 2,
+              "wolf_sharp_charisma": 2.2
             }
           }
         },
@@ -1067,14 +1139,18 @@
               "sunlit_athletic",
               "clear_airy",
               "first_love_pure",
-              "juicy_bright_fresh"
+              "juicy_bright_fresh",
+              "tofu_soft_pure",
+              "boyish_youth_fresh"
             ]
           },
           "boost": {
             "facial_vibe": {
               "sharp_intense": 2.8,
               "grounded_steady": 1.8,
-              "refined_intellectual": 1.6
+              "refined_intellectual": 1.6,
+              "wolf_sharp_charisma": 2.6,
+              "dino_sculpted_charm": 1.8
             }
           }
         },
@@ -1093,7 +1169,9 @@
               "sunlit_athletic",
               "clear_airy",
               "first_love_pure",
-              "juicy_bright_fresh"
+              "juicy_bright_fresh",
+              "tofu_soft_pure",
+              "boyish_youth_fresh"
             ]
           },
           "boost": {
@@ -1119,14 +1197,17 @@
               "sunlit_athletic",
               "clear_airy",
               "first_love_pure",
-              "juicy_bright_fresh"
+              "juicy_bright_fresh",
+              "tofu_soft_pure",
+              "boyish_youth_fresh"
             ]
           },
           "boost": {
             "facial_vibe": {
               "feline_aloof": 2,
               "bohemian_artistic": 2,
-              "cool_detached": 1.6
+              "cool_detached": 1.6,
+              "wolf_sharp_charisma": 1.6
             }
           }
         },
@@ -1620,7 +1701,8 @@
             "gender": {
               "male": 1.7
             }
-          }
+          },
+          "mix": "날렵한 턱선"
         },
         {
           "id": "narrow_v_tapered",
@@ -3064,13 +3146,16 @@
               "puppy_gentle",
               "sunlit_athletic",
               "first_love_pure",
-              "juicy_bright_fresh"
+              "juicy_bright_fresh",
+              "tofu_soft_pure",
+              "boyish_youth_fresh"
             ]
           },
           "boost": {
             "facial_vibe": {
               "melancholic_poetic": 1.8,
-              "cool_detached": 1.6
+              "cool_detached": 1.6,
+              "wolf_sharp_charisma": 1.6
             }
           }
         },
@@ -3190,6 +3275,31 @@
               "fair_ivory",
               "light_beige",
               "medium_warm"
+            ]
+          }
+        },
+        {
+          "id": "muted_neutral_beige",
+          "ko": "자연 무광 뉴트럴",
+          "en": "muted neutral beige-rose tone",
+          "weight": 16,
+          "boost": {
+            "gender": {
+              "male": 2.6,
+              "trans_man": 2.2
+            },
+            "skin_tone": {
+              "porcelain_pale": 1.6,
+              "fair_ivory": 1.6,
+              "light_beige": 1.8,
+              "medium_warm": 1.5
+            }
+          },
+          "realistic_exclude": {
+            "skin_tone": [
+              "deep_chestnut",
+              "dark_espresso",
+              "deepest_ebony"
             ]
           }
         }
@@ -3667,6 +3777,235 @@
               "androgynous": 1.6
             }
           }
+        },
+        {
+          "id": "korean_dandy_cut",
+          "ko": "댄디컷",
+          "en": "styled in a neat layered cut with tapered sides and a soft textured fringe resting lightly on the upper forehead",
+          "mix": "댄디컷",
+          "covers_forehead": true,
+          "weight": 8,
+          "exclude": {
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.7
+            },
+            "gender": {
+              "male": 2,
+              "trans_man": 1.6
+            }
+          }
+        },
+        {
+          "id": "see_through_dandy",
+          "ko": "시스루 댄디",
+          "en": "styled in a layered cut with tapered sides and thin, airy front wisps parted lightly across the upper forehead",
+          "mix": "시스루 댄디",
+          "covers_forehead": true,
+          "weight": 8,
+          "exclude": {
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.7
+            },
+            "gender": {
+              "male": 2,
+              "trans_man": 1.6
+            }
+          }
+        },
+        {
+          "id": "comma_part_hair",
+          "ko": "쉼표머리",
+          "en": "styled in an off-center parted cut with tapered sides where one front lock curves inward in a clean C-arc on the upper forehead while the other sweeps back",
+          "mix": "쉼표머리",
+          "covers_forehead": true,
+          "weight": 7,
+          "exclude": {
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.7
+            },
+            "gender": {
+              "male": 2,
+              "trans_man": 1.5
+            }
+          }
+        },
+        {
+          "id": "center_part_curtain",
+          "ko": "5:5 가르마 펌",
+          "en": "styled in a softly permed medium-short center part with airy root lift and outward-curving waves framing the temples",
+          "mix": "가르마 펌",
+          "covers_forehead": false,
+          "weight": 8,
+          "exclude": {
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.6
+            },
+            "gender": {
+              "male": 1.8,
+              "trans_man": 1.5
+            }
+          }
+        },
+        {
+          "id": "as_perm_part",
+          "ko": "애즈펌",
+          "en": "styled in a center-parted soft perm with tapered sides where arched front locks curve gently inward along the upper forehead, leaving a clean center gap",
+          "mix": "애즈펌",
+          "covers_forehead": true,
+          "weight": 8,
+          "exclude": {
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.7
+            },
+            "gender": {
+              "male": 2,
+              "trans_man": 1.6
+            }
+          }
+        },
+        {
+          "id": "medium_leaf_cut",
+          "ko": "리프컷",
+          "en": "cut in medium-long feathered layers flowing smoothly back past the ears and nape with soft parted locks framing the cheekbones",
+          "mix": "리프컷",
+          "covers_forehead": false,
+          "weight": 7,
+          "exclude": {
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.6
+            },
+            "gender": {
+              "male": 1.8,
+              "trans_man": 1.5,
+              "androgynous": 1.4
+            }
+          }
+        },
+        {
+          "id": "guile_cut_asym",
+          "ko": "가일컷",
+          "en": "styled in an asymmetric parted cut with tapered sides, one side brushed cleanly up and back while the opposite lock sweeps lightly onto the upper forehead",
+          "mix": "가일컷",
+          "covers_forehead": true,
+          "weight": 7,
+          "exclude": {
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.7
+            },
+            "gender": {
+              "male": 1.9,
+              "trans_man": 1.5
+            }
+          }
+        },
+        {
+          "id": "shadow_perm_crop",
+          "ko": "쉐도우펌",
+          "en": "permed in tousled S-shaped curls with crisp crown lift, tapered sides, and a soft textured fringe resting lightly on the upper forehead",
+          "mix": "쉐도우펌",
+          "covers_forehead": true,
+          "weight": 7,
+          "exclude": {
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.7
+            },
+            "gender": {
+              "male": 1.9,
+              "trans_man": 1.5
+            }
+          }
+        },
+        {
+          "id": "ivy_league_short",
+          "ko": "아이비리그컷",
+          "en": "styled in a crisp short tapered cut with closely trimmed sides and a lifted, brushed-up front leaving the forehead open",
+          "mix": "아이비리그컷",
+          "covers_forehead": false,
+          "weight": 9,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.6
+            },
+            "gender": {
+              "male": 2,
+              "trans_man": 1.6
+            }
+          }
+        },
+        {
+          "id": "two_block_pomade",
+          "ko": "투블럭 포마드",
+          "en": "styled in a two-tiered cut with closely buzzed temples and nape beneath a fuller top combed neatly back off the forehead",
+          "mix": "투블럭",
+          "covers_forehead": false,
+          "weight": 9,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.6
+            },
+            "gender": {
+              "male": 2,
+              "trans_man": 1.6
+            }
+          }
         }
       ]
     },
@@ -3797,7 +4136,16 @@
               "slicked_back_undercut",
               "collarbone_layered_cut_tucked",
               "chin_length_straight_bob_tucked",
-              "shoulder_length_soft_waves_behind_ears"
+              "shoulder_length_soft_waves_behind_ears",
+              "korean_dandy_cut",
+              "see_through_dandy",
+              "comma_part_hair",
+              "center_part_curtain",
+              "as_perm_part",
+              "guile_cut_asym",
+              "shadow_perm_crop",
+              "ivy_league_short",
+              "two_block_pomade"
             ]
           }
         }

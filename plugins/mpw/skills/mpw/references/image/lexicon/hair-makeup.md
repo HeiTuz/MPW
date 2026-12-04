@@ -173,6 +173,20 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 과즙 블러셔 | 과즙 볼터치; juicy peach-apricot blush | KR | 메이크업; 볼; 상큼; 생기 | Translucent apricot-pink blush swept across the high cheeks for a sunlit, lively flush. | look |
 | 풍성한 여신 웨이브 | 여신 웨이브; 海藻发; voluminous glossy long waves | KR | 헤어; 웨이브; 풍성; 우아 | Thick, glossy long waves falling with airy body behind the shoulders. | look |
 | 잔머리 페이스라인 | 잔머리 컷; 胎毛刘海; wispy hairline framing | KR | 헤어; 잔머리; 자연; 바스트 | Delicate, fine hairline wisps curving lightly along the temples and forehead edge. | look |
+| 댄디컷 | 댄디 컷; dandy cut; 男士纹理短发 | KR | 헤어; 남성; 단정; 숏컷; 데일리 | Neat layered short men's hair with tapered sides and a soft textured fringe resting lightly across the forehead above the brows. | look |
+| 시스루 댄디 | 시스루 댄디컷; 시스루 덮머리; see-through dandy cut; 轻薄刘海短发 | KR | 헤어; 남성; 앞머리; 시스루; 데일리 | Layered dandy cut featuring thin, airy front wisps that part slightly to reveal glimpses of the forehead and eyebrows beneath. | look |
+| 쉼표머리 | 쉼표 머리; 6:4 쉼표머리; comma hair; 逗号刘海 | KR | 헤어; 남성; 앞머리; 6:4; 아이돌 | Off-center parted men's hair where one side of the front fringe curves inward into a defined comma-shaped C-hook over the forehead while the other side sweeps cleanly back. | look |
+| 가르마 펌 | 가르마펌; 5:5 가르마 펌; parted perm; 分头烫 | KR | 헤어; 남성; 가르마; 펌; 웨이브 | Softly permed medium-short hair parted cleanly down the middle or slightly off-center, with airy volume at the roots and gentle outward-curving waves framing the temples. | look |
+| 애즈펌 | 애즈 펌; as perm; 括号刘海烫 | KR | 헤어; 남성; 가르마; 펌; 데일리 | Center-parted men's perm where the front strands arch upward at the roots and curve inward toward the brows like soft parentheses, leaving a narrow sliver of forehead visible. | look |
+| 리프컷 | 리프 컷; 남자 리프컷; leaf cut; 微分长碎发 | KR | 헤어; 남성; 장발; 레이어드; 웨이브 | Medium-long men's layered cut with feathered tips that flow backward past the ears and nape like tapered leaf blades, keeping the front parted softly along the cheekbones. | look |
+| 가일컷 | 가일 컷; guile cut; 盖尔发型 | KR | 헤어; 남성; 반올백; 7:3; 시크 | Asymmetric parted men's style with one side brushed smoothly up and back off the forehead while the opposite fringe drops in a clean curved sweep across the brow. | look |
+| 쉐도우펌 | 쉐도우 펌; shadow perm; 纹理摩根烫 | KR | 헤어; 남성; 펌; 볼륨; 텍스처 | Layered short men's perm with tousled S-shaped curls and crisp root lift that create irregular pockets of shadow and airy fullness through the crown and fringe. | look |
+| 드롭컷 | 드롭 컷; drop cut; 前刺短发 | KR | 헤어; 남성; 숏컷; 스포티; 시크 | Short cropped men's cut with tightly tapered sides and textured forward-pointing spikes at the crown that taper toward the center forehead. | look |
+| 아이비리그컷 | 아이비리그 컷; ivy league cut; 常春藤短发 | KR | 헤어; 남성; 숏컷; 단정; 클래식 | Short tapered sides paired with a slightly longer brushed-up top, styled with crisp forward-lifted front hair that cleanly exposes the forehead. | look |
+| 투블럭 | 투블럭 컷; 투블럭컷; two-block cut; 两侧铲青 | KR | 헤어; 남성; 숏컷; 깔끔; 데일리 | Two-tiered men's haircut with closely buzzed temples and nape underneath a fuller, layered crown that rests cleanly over the shorter perimeter. | look |
+| 포마드 | 포마드 헤어; pomade slick hair; 油头 | KR | 헤어; 남성; 포마드; 올백; 클래식 | Side-parted or swept-back hair smoothed with glossy pomade into clean comb lines and a structured, high-sheen silhouette that leaves the forehead bare. | look |
+| 무쌍 눈매 | 깔끔한 무쌍; 동양 무쌍; clean monolid eyes; 单眼皮眼型 | KR | 눈매; 무쌍; 깔끔; 남성; 바스트 | Smooth, uncreased monolid upper eyelids with crisp lash-line definition, clear inner corners, and an understated horizontal eye contour. | look |
+| 날렵한 턱선 | 조각 턱선; 선명한 하관; sculpted crisp jawline; 利落下颌线 | KR | 윤곽; 턱선; 입체; 남성; 바스트 | A crisply defined mandibular angle and clean lower-jaw edge catching a sharp shadow transition along the neck plane. | look |
 
 ## CN
 
@@ -347,6 +361,10 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 海藻发 | 미역머리; voluminous glossy long waves | CN | 헤어; 웨이브; 풍성; 윤기 | Abundant, glossy long dark waves cascading with thick, fluid volume past the shoulders. | look |
 | 直角发际线 | 직각헤어라인; crisp squared hairline | CN | 헤어라인; 이마; 세련; 바스트 | A clean, softly squared hairline framing the forehead with even temple corners. | look |
 | 胎毛刘海 | 잔머리 뱅; wispy baby-hair fringe | CN | 헤어; 잔머리; 자연; 바스트 | Fine, airy wisps along the hairline softening the forehead contour without hiding the brows. | look |
+| 微分碎盖 | 미분쇄개; 시스루 텍스처 크롭; textured wispy crop | CN | 헤어; 남성; 앞머리; 레이어드; 청춘 | Softly layered men's crop with a light center-to-temple separation in the wispy fringe and tapered sideburns hugging the ears. | look |
+| 韩式逗号刘海 | 한국식 쉼표 앞머리; Korean comma bangs | CN | 헤어; 남성; 앞머리; 쉼표; 트렌드 | Side-parted bangs with one sculpted C-curved lock dipping over the brow like a comma while the opposite side sweeps smoothly back toward the temple. | look |
+| 三七分背头 | 7:3 슬릭백; 7:3 side-swept slick back | CN | 헤어; 남성; 올백; 7:3; 시크 | Seven-to-three parted hair combed cleanly backward with light crown height and satin hold, keeping the hairline open and structured. | look |
+| 寸头渐变 | 페이드 버즈컷; fade buzz cut | CN | 헤어; 남성; 숏컷; 버즈컷; 깔끔 | Ultra-short buzzed top blending through a smooth gradient fade down the temples and nape, highlighting the head shape and hairline. | look |
 
 ## JP
 
@@ -496,6 +514,9 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 遠心顔 | 원심안; wide-set airy facial balance | JP | 윤곽; 눈간격; 청순; 동안 | Slightly wide-set eyes creating an open, airy mid-face balance and calm softness. | look |
 | 面長バランス | 긴 얼굴 비례; elongated mature facial proportion | JP | 윤곽; 비율; 성숙; 시크 | An elongated vertical facial proportion giving a poised, mature editorial silhouette. | look |
 | 童顔バランス | 동안 비례; compact youthful facial proportion | JP | 윤곽; 비율; 동안; 아동·학생 | A compact, rounded facial proportion with shorter mid-face and soft cheek fullness. | look |
+| マッシュヘア | 머쉬룸 컷; 매쉬 헤어; mushroom bowl-layered cut | JP | 헤어; 남성; 숏컷; 둥근실루엣; 데일리 | Rounded, softly layered bowl-silhouette haircut whose full fringe and curved side volume frame the eyes and ears in a clean arc. | look |
+| センターパート | 센터 파트; 5:5 센터 파트; center-parted curtain hair | JP | 헤어; 남성; 가르마; 5:5; 시크 | Medium-short hair split along a crisp center part, with light root lift and sweeping front strands falling smoothly down both cheekbones. | look |
+| アップバング | 업뱅; 앞머리 올린 숏컷; lifted-fringe short cut | JP | 헤어; 남성; 숏컷; 올린머리; 청량 | Short textured haircut with the front fringe lifted upward and slightly outward off the forehead, keeping the eyebrows and upper face open. | look |
 
 ## US
 
@@ -644,6 +665,9 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | sun-kissed freckle bridge | natural nose-bridge freckles; 콧등 주근깨 | US | 피부; 주근깨; 자연; 바스트 | A light, natural scatter of warm freckles crossing the nose bridge and upper cheeks. | look |
 | editorial bone structure | high-fashion bone structure; 에디토리얼 골격 | US | 윤곽; 골격; 하이패션; 바스트 | Distinctive, sculptural facial bone geometry with crisp jawline, brow ridge, and cheekbone planes. | look |
 | feline upturned outer corners | upturned fox-eye corners; 올라간 눈꼬리 | US | 눈매; 고양이상; 시크; 바스트 | Naturally upturned outer eye corners lending a crisp, self-possessed gaze. | look |
+| Textured Crop Fade | 텍스처 크롭 페이드; 크롭 페이드; 纹理渐变短发 | US | 헤어; 남성; 페이드; 크롭; 스트리트 | Choppy, textured short top cut into a tight skin-to-taper fade along the sides and back, with a short, uneven fringe resting high on the forehead. | look |
+| Curtain Bangs Men | 남자 커튼뱅; 남성 커튼 뱅; 男士中分窗帘刘海 | US | 헤어; 남성; 앞머리; 5:5; 캐주얼 | Medium-length men's hair parted near the center so long, loosely tousled front sections sweep outward along the temples and cheekbones. | look |
+| Modern Taper Fade | 모던 테이퍼 페이드; 테이퍼 페이드; 现代渐变修剪 | US | 헤어; 남성; 페이드; 깔끔; 데일리 | Neat longer length on top paired with cleanly graduated short tapers around the sideburns and nape for a crisp silhouette above the collar. | look |
 
 ## FR
 

@@ -99,6 +99,12 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 황금비율 실루엣 | 8등신 비율; 头身比; balanced long proportions | KR | 체형; 비율; 전신; 에디토리얼 | Tall, balanced full-body proportions with a compact head-to-shoulder ratio and elongated leg line. | look |
 | 여리여리한 쇄골선 | 가녀린 쇄골; 锁骨窝; delicate collarbone line | KR | 체형; 쇄골; 여리여리; 바스트 | Delicate collarbones and soft shoulder hollows framed cleanly by an open neckline. | look |
 | 탄탄한 직선 어깨 | 넓은 직각 어깨; structured broad shoulders | KR | 체형; 어깨선; 직선; 남성 | Broad, level shoulders with structured athletic posture and clean horizontal line across the upper chest. | look |
+| 주머니에 손 넣기 | 바지 주머니 손; 한 손 주머니; hands in trouser pockets; casual pocket stance | KR | 남성; 맨즈웨어; 서 있기; 시크; 손동작 | One or both hands slide deep into trouser or coat pockets while the jacket hem pulls back slightly and the shoulders drop into a relaxed line. | look |
+| 넥타이 풀기 | 타이 풀기; 넥타이 느슨하게 풀기; loosening a necktie; tie pull | KR | 남성; 맨즈웨어; 수트; 손동작; 퇴근 | One hand grips the tie knot at the throat and tugs it down a fraction with the top shirt button unfastened while the gaze looks slightly aside. | look |
+| 재킷 어깨 걸치기 | 어깨에 재킷 걸치기; 코트 어깨에 걸치기; jacket slung over shoulder; coat over shoulder | KR | 남성; 맨즈웨어; 서 있기; 여유; 손동작 | One or two fingers hook the collar of a jacket slung behind one shoulder, letting the garment hang down the back while the other arm hangs loose. | look |
+| 소매 걷어 올리기 | 셔츠 소매 걷기; 팔뚝 드러내며 걷기; rolling up shirt sleeves; sleeve roll | KR | 남성; 맨즈웨어; 셔츠; 손동작; 일상 | Head slightly lowered as both hands fold a crisp shirt cuff up past the forearm, revealing the wrist and watch while the jaw stays relaxed. | look |
+| 벽에 한쪽 어깨 기대기 | 한쪽 어깨 벽 기대기; 비스듬히 벽 기대기; one-shoulder wall lean; casual shoulder lean | KR | 남성; 맨즈웨어; 기대기; 거리; 여유 | One shoulder blade and upper arm press against a concrete or brick wall with the torso angled three-quarters and the outer knee slightly bent. | look |
+| 넓게 앉아 팔꿈치 얹기 | 무릎에 팔꿈치 얹고 앉기; 넓게 벌려 앉기; wide-knee seated lean; elbows on thighs | KR | 남성; 맨즈웨어; 앉은 자세; 여유; 실내 | Seated forward on a bench or chair with the knees set wide apart, both forearms resting across the thighs and the hands loosely clasped between them. | look |
 
 ## CN
 
@@ -253,6 +259,8 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 柯基臀 | 웰시코기엉덩이; rounded lifted hip curve | CN | 체형; 힙라인; 곡선; 측면 | A compact, high-set rounded hip curve with soft fullness in tailored denim or activewear. | look |
 | 漫画手 | 만화손; slender long fingers; comic hands | CN | 손동작; 손가락; 디테일; 클로즈업 | Long, slender fingers with straight knuckles and narrow palms resting lightly near the face or collar. | look |
 | 钢琴手 | 피아노손; pianist hands; elongated fingers | CN | 손동작; 손가락; 우아; 클로즈업 | Elongated, straight pianist fingers with clean nail beds held with poised, unhurried grace. | look |
+| 单手插西裤兜 | 한 손 슬랙스 주머니; 西裤单手插兜; one hand in trouser pocket; tailored trouser pocket stance | CN | 남성; 맨즈웨어; 서 있기; 도시; 여유 | One hand tucks cleanly into a pleated trouser pocket while the opposite arm hangs straight down and the suit jacket opens along one hip. | look |
+| 整理西装袖口 | 수트 소매 정리; 커프스 만지기; adjusting suit cuffs; cuff check | CN | 남성; 맨즈웨어; 수트; 손동작; 포멀 | One hand reaches across the waist to straighten the shirt cuff peeking out beneath a tailored jacket sleeve while the shoulders remain level. | look |
 
 ## JP
 
@@ -352,6 +360,8 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 華奢シルエット | 여리여리한 실루엣; delicate slender frame | JP | 체형; 실루엣; 여리여리; 전신 | A light, narrow body silhouette with slender wrists, collarbones, and airy garment drape. | look |
 | 小顔バランス | 작은 얼굴 비율; compact head-to-body ratio | JP | 체형; 비율; 소두; 전신 | A compact head proportion relative to level shoulders that makes the overall stature read tall and poised. | look |
 | しなやかな腕 | 유연하고 가는 팔선; lithe slender arms | JP | 체형; 팔선; 우아; 포즈 | Lithe, slender arms held in an unhurried, fluid line without stiff elbow tension. | look |
+| ポケットイン立ち | 포켓인 스탠스; 주머니 손 넣고 서기; standing hands in pockets; pocket stand | JP | 남성; 맨즈웨어; 서 있기; 거리; 미니멀 | Standing upright with feet slightly apart and both thumbs hooked out of wide trouser pockets, the coat hanging straight behind the arms. | look |
+| 襟元を直す | 옷깃 만지기; 라펠 매만지기; adjusting collar; collar straighten | JP | 남성; 맨즈웨어; 손동작; 아우터; 차분 | Two fingers lightly touch and straighten the edge of a shirt or coat collar near the collarbone while the chin stays level. | look |
 
 ## US
 
@@ -480,6 +490,9 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | Reverse Chair Sit | 의자 거꾸로 앉기; 등받이 안고 앉기; 의자 뒤집어 앉기; straddling a chair backward | US | 의자; 앉기; 캐주얼; 실내 | Straddling a chair with the chest toward the backrest, the forearms stacked on its top rail and the chin resting on them. | look |
 | sculpted collarbones | defined clavicles; 쇄골 라인 | US | 체형; 쇄골; 에디토리얼; 바스트 | Crisply defined collarbones catching soft studio rim light above a minimalist neckline. | look |
 | runway neck elongation | elongated runway neck; 런웨이 목선 | US | 체형; 목선; 하이패션; 포즈 | An upright, elongated neck carriage with shoulders pressed down and chin held calmly level. | look |
+| Relaxed Shoulder Lean | 편안한 어깨 기대기; 한쪽 어깨 벽 기대기; casual shoulder wall lean; relaxed wall lean | US | 남성; 맨즈웨어; 기대기; 거리; 여유 | One shoulder leans casually against a doorframe or brick wall with ankles crossed or weight shifted onto one heel and arms resting loose. | look |
+| Seated Elbows on Knees | 무릎 위 팔꿈치 앉기; 앞으로 숙여 앉기; elbows on knees sit; leaning forward seated | US | 남성; 맨즈웨어; 앉기; 실내; 여유 | Seated on a low bench or chair edge with knees spread slightly apart, both elbows braced on the thighs and fingers loosely laced forward. | look |
+| Adjusting Jacket Lapel | 재킷 라펠 정리; 재킷 깃 잡기; lapel adjust; fixing blazer lapel | US | 남성; 맨즈웨어; 수트; 손동작; 도시 | One hand lifts to smooth the edge of a blazer lapel near the chest while the other arm rests at the side and the shoulders stay squared. | look |
 
 ## FR
 
