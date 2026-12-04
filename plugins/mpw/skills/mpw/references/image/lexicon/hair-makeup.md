@@ -187,6 +187,21 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 포마드 | 포마드 헤어; pomade slick hair; 油头 | KR | 헤어; 남성; 포마드; 올백; 클래식 | Side-parted or swept-back hair smoothed with glossy pomade into clean comb lines and a structured, high-sheen silhouette that leaves the forehead bare. | look |
 | 무쌍 눈매 | 깔끔한 무쌍; 동양 무쌍; clean monolid eyes; 单眼皮眼型 | KR | 눈매; 무쌍; 깔끔; 남성; 바스트 | Smooth, uncreased monolid upper eyelids with crisp lash-line definition, clear inner corners, and an understated horizontal eye contour. | look |
 | 날렵한 턱선 | 조각 턱선; 선명한 하관; sculpted crisp jawline; 利落下颌线 | KR | 윤곽; 턱선; 입체; 남성; 바스트 | A crisply defined mandibular angle and clean lower-jaw edge catching a sharp shadow transition along the neck plane. | look |
+| 스핀스왈로펌 | 스핀 스왈로 펌; 스핀스왈로; spin swallow perm; 锡纸纹理烫 | KR | 헤어; 남성; 펌; 텍스처; 스트리트 | Twisted men's perm with jagged, angular strand clumps pointing in varied directions for dry, spiky crown volume and an irregular textured fringe. | look |
+| 남자 히피펌 | 남성 히피펌; 남자 젤리펌; men's hippie perm; 男士嬉皮羊毛卷 | KR | 헤어; 남성; 펌; 컬; 빈티지 | Medium-length men's hair permed from root to tip into tight, springy spiral ringlets that expand outward around the forehead, ears, and nape. | look |
+| 다운펌 | 남자 다운펌; 옆머리 다운펌; side down perm; 贴服压鬓烫 | KR | 헤어; 남성; 펌; 깔끔; 데일리 | Men's side and temple hair chemically pressed flat against the scalp behind the ears while the crown keeps natural lift, creating a narrow head silhouette. | look |
+| 볼륨펌 | 남자 볼륨펌; 내추럴 볼륨펌; volume perm; 空气蓬松烫 | KR | 헤어; 남성; 펌; 볼륨; 데일리 | Short-to-medium men's hair with soft root lift at the crown and gentle C-curved movement through the fringe, giving a rounded, airy profile. | look |
+| 스왓컷 | 스왓 컷; 남자 스왓컷; swat cut; 利落平头短刺 | KR | 헤어; 남성; 숏컷; 스포티; 시크 | Ultra-short men's military-inspired crop with closely buzzed temples and a slightly longer, textured top brushed forward into a crisp, even forehead line. | look |
+| 세미 멀릿 | 남자 세미 멀릿; 소프트 멀릿; semi mullet; 韩系微长尾狼尾 | KR | 헤어; 남성; 멀릿; 레이어드; 트렌드 | Layered men's cut with trimmed tapered sides around the ears, textured crown volume, and feathered nape locks extending lightly down the back of the neck. | look |
+| 남자 장발 하프업 | 남자 반묶음; 남자 하프업; 장발 반묶음; men's half-up long hair; 男士半扎长发 | KR | 헤어; 남성; 장발; 반묶음; 무드 | Shoulder-length men's hair with the upper section pulled back into a small knot or tie at the crown while loose layered strands fall around the neck and jaw. | look |
+| 남자 웻 가르마 | 남자 웨트 가르마; 젖은 가르마 펌; men's wet parted hair; 男士湿发分头 | KR | 헤어; 남성; 가르마; 젖은머리; 아이돌 | Center- or off-center-parted men's hair styled with glossing gel into separated, damp-looking locks that curve along the temples and cheekbones with crisp specular highlights. | look |
+| 스킨 페이드 | 스킨페이드; 바버 스킨 페이드; skin fade; 渐变青皮剃边 | KR | 헤어; 남성; 페이드; 바버; 숏컷 | Men's haircut shaved down to bare skin around the lower temples and nape, blending smoothly upward into denser hair at the parietal ridge. | look |
+| 버즈 탈색 | 탈색 버즈컷; 금발 버즈컷; 백금 버즈컷; bleached buzz cut; 漂白寸头 | KR | 헤어; 남성; 버즈컷; 탈색; 스트리트 | Evenly clipped ultra-short men's buzz cut bleached to pale platinum or icy blonde, emphasizing the skull contour and crisp hairline. | look |
+| 3일 수염 | 삼일 수염; 짧은 수염; 거뭇한 수염; 3-day stubble; 三天短胡茬 | KR | 수염; 남성; 그루밍; 내추럴; 바스트 | Short, evenly trimmed dark stubble covering the upper lip, chin, and lower jaw in a coarse, low-contrast shadow with shaved upper cheeks. | look |
+| 깔끔한 구레나룻 | 정돈된 구레나룻; 테이퍼 구레나룻; neat tapered sideburns; 利落修剪鬓角 | KR | 그루밍; 남성; 구레나룻; 단정; 바스트 | Crisply edged, tapered sideburns trimmed cleanly in front of the ears and aligned level with the mid-ear line against bare cheek skin. | look |
+| 남자 결눈썹 | 남성 결눈썹; 남자 브로우 결; men's feathered brows; 男士野生毛流眉 | KR | 눈썹; 남성; 그루밍; 자연; 바스트 | Full, straight men's eyebrows brushed upward and outward with clear gel so individual coarse hairs stay distinct and neatly aligned along the brow bone. | look |
+| 남자 꾸안꾸 톤업 | 남자 톤업 베이스; 남자 내추럴 베이스; men's sheer tone-up skin; 男士自然素颜底妆 | KR | 메이크업; 남성; 베이스; 자연; 데일리 | Ultra-thin matte-satin base that evens redness around the nose and chin while leaving natural skin texture, pores, and matte lip tone intact. | look |
+| 남자 아이돌 음영 메이크업 | 남자 아이돌 메이크업; 남자 음영 아이메이크업; male idol contoured makeup; 男团立体修容妆 | KR | 메이크업; 남성; 아이돌; 음영; 무대 | Cool grey-brown shading swept softly into the eye sockets, nasal bridge sides, and lower lash line, paired with a sheer muted-rose lip balm and matte skin. | look |
 
 ## CN
 
@@ -365,6 +380,14 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 韩式逗号刘海 | 한국식 쉼표 앞머리; Korean comma bangs | CN | 헤어; 남성; 앞머리; 쉼표; 트렌드 | Side-parted bangs with one sculpted C-curved lock dipping over the brow like a comma while the opposite side sweeps smoothly back toward the temple. | look |
 | 三七分背头 | 7:3 슬릭백; 7:3 side-swept slick back | CN | 헤어; 남성; 올백; 7:3; 시크 | Seven-to-three parted hair combed cleanly backward with light crown height and satin hold, keeping the hairline open and structured. | look |
 | 寸头渐变 | 페이드 버즈컷; fade buzz cut | CN | 헤어; 남성; 숏컷; 버즈컷; 깔끔 | Ultra-short buzzed top blending through a smooth gradient fade down the temples and nape, highlighting the head shape and hairline. | look |
+| 狼尾鲻鱼头 | 鲻鱼头; 狼尾发; 울프컷 멀릿; wolf mullet; 울프 멀릿 | CN | 헤어; 남성; 멀릿; 레이어드; 트렌드 | Shaggy layered men's cut with choppy volume over the crown, trimmed sides around the ears, and tapered longer strands trailing down the nape. | look |
+| 法式前刺短发 | 前刺短发; 남자 전츠 머리; 프렌치 스파이크 크롭; French spiky crop | CN | 헤어; 남성; 숏컷; 스포티; 깔끔 | Short men's crop with closely tapered sides and textured top strands styled upward and forward into crisp, separated spikes above the forehead. | look |
+| 湿发中分 | 男士湿发中分; 웻 센터파트; wet center-parted hair | CN | 헤어; 남성; 가르마; 젖은머리; 시크 | Medium-length men's hair divided along a center part and combed with wet-look gel into glossy, dark clumped strands draping past the brow bone. | look |
+| 男士羊毛卷 | 男款羊毛卷; 남자 양모 컬; men's tight wool curls | CN | 헤어; 남성; 펌; 컬; 복고 | Short-to-medium men's hair permed into dense, springy small curls from roots to ends, forming a fluffy rounded halo around the forehead and temples. | look |
+| 港风三七分 | 男士港风三七分; 홍콩풍 7:3 가르마; 90s Hong Kong men's 7:3 part | CN | 헤어; 남성; 가르마; 港风; 복고 | Full, softly swept 1990s Hong Kong men's hair with a deep 7:3 part, natural crown lift, and a thick curved wave falling casually across one brow. | look |
+| 清爽胡茬 | 短胡茬; 깔끔한 수염 그늘; clean short stubble | CN | 수염; 남성; 그루밍; 깔끔; 바스트 | Closely clipped, even dark stubble along the chin, upper lip, and lower jaw with sharply shaved cheek and neck boundaries. | look |
+| 英气剑眉 | 男士剑眉; 남자 검미 눈썹; bold straight sword brows | CN | 눈썹; 남성; 그루밍; 시크; 바스트 | Thick, straight men's brows angled slightly upward toward crisp tapered tails, showing dense natural hair texture across the brow ridge. | look |
+| 男团清冷妆 | 清冷男团妆; 남자 아이돌 청냉 메이크업; cool-toned male idol makeup | CN | 메이크업; 남성; 아이돌; 쿨톤; 무대 | Semi-matte pale base with cool taupe-grey eye socket shading, softly elongated lower lash definition, and a muted desaturated berry-nude lip. | look |
 
 ## JP
 
@@ -517,6 +540,13 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | マッシュヘア | 머쉬룸 컷; 매쉬 헤어; mushroom bowl-layered cut | JP | 헤어; 남성; 숏컷; 둥근실루엣; 데일리 | Rounded, softly layered bowl-silhouette haircut whose full fringe and curved side volume frame the eyes and ears in a clean arc. | look |
 | センターパート | 센터 파트; 5:5 센터 파트; center-parted curtain hair | JP | 헤어; 남성; 가르마; 5:5; 시크 | Medium-short hair split along a crisp center part, with light root lift and sweeping front strands falling smoothly down both cheekbones. | look |
 | アップバング | 업뱅; 앞머리 올린 숏컷; lifted-fringe short cut | JP | 헤어; 남성; 숏컷; 올린머리; 청량 | Short textured haircut with the front fringe lifted upward and slightly outward off the forehead, keeping the eyebrows and upper face open. | look |
+| メンズスパイラルパーマ | 男性スパイラルパーマ; 남자 스파이럴펌; men's spiral perm; 男士螺旋烫 | JP | 헤어; 남성; 펌; 컬; 에디토리얼 | Medium-length men's hair wound into defined vertical spiral coils that fall with airy separation around the ears, jawline, and forehead. | look |
+| ツイスパ | ツイストスパイラルパーマ; 트위스트 스파이럴 펌; twist-spiral perm; 扭转螺旋烫 | JP | 헤어; 남성; 펌; 텍스처; 스트리트 | Layered men's perm combining twisted strands with loose vertical spiral waves, producing crisp jagged curl bundles and airy crown height. | look |
+| ウルフマッシュ | マッシュウルフ; 울프 머쉬; wolf mash cut; 狼尾蘑菇头 | JP | 헤어; 남성; 멀릿; 레이어드; 트렌드 | Rounded bowl-layered mash top with eye-skimming fringe paired with thinned, spiky layered tails extending smoothly past the collar at the nape. | look |
+| メンズロングヘア | 男の長髪; 남자 장발; men's long hair; 男士长发 | JP | 헤어; 남성; 장발; 내추럴; 시크 | Shoulder-length or longer men's hair worn loose with natural layers or tucked behind one ear, framing the jaw and neck cleanly. | look |
+| ウェットセンターパート | 濡れ髪センターパート; 웻 센터 파트; wet center part; 湿发中分男 | JP | 헤어; 남성; 가르마; 젖은머리; 모드 | Center-parted men's hair worked with gloss oil into separated, wet-sheen strands curving smoothly down both cheeks. | look |
+| 無精髭 | ぶしょうひげ; 무정수염; 자라난 턱수염; unshaven stubble; 沧桑胡茬 | JP | 수염; 남성; 그루밍; 내추럴; 무드 | Uneven multi-day beard stubble scattered naturally across the chin, upper lip, and lower jaw for a raw, unpolished texture. | look |
+| ナチュラル整え眉 | メンズ整え眉; 내추럴 정돈 눈썹; 자연 남성 눈썹; groomed natural men's brows; 男士自然修眉 | JP | 눈썹; 남성; 그루밍; 깔끔; 데일리 | Naturally dense men's eyebrows with stray perimeter hairs cleaned up along the brow bone while keeping full width and visible strand grain. | look |
 
 ## US
 
@@ -668,6 +698,14 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | Textured Crop Fade | 텍스처 크롭 페이드; 크롭 페이드; 纹理渐变短发 | US | 헤어; 남성; 페이드; 크롭; 스트리트 | Choppy, textured short top cut into a tight skin-to-taper fade along the sides and back, with a short, uneven fringe resting high on the forehead. | look |
 | Curtain Bangs Men | 남자 커튼뱅; 남성 커튼 뱅; 男士中分窗帘刘海 | US | 헤어; 남성; 앞머리; 5:5; 캐주얼 | Medium-length men's hair parted near the center so long, loosely tousled front sections sweep outward along the temples and cheekbones. | look |
 | Modern Taper Fade | 모던 테이퍼 페이드; 테이퍼 페이드; 现代渐变修剪 | US | 헤어; 남성; 페이드; 깔끔; 데일리 | Neat longer length on top paired with cleanly graduated short tapers around the sideburns and nape for a crisp silhouette above the collar. | look |
+| French Crop | 프렌치 크롭; 텍스처 프렌치 크롭; 法式平头碎盖 | US | 헤어; 남성; 크롭; 페이드; 스트리트 | Short men's cut with tightly faded sides and a forward-brushed textured top ending in a blunt, straight horizontal fringe high on the forehead. | look |
+| High Skin Fade | 하이 스킨 페이드; 하이 페이드; 高位光面渐变 | US | 헤어; 남성; 페이드; 바버; 숏컷 | Barber cut shaved to bare skin high up around the temples and crown ridge, transitioning sharply into denser hair on top. | look |
+| Classic Pompadour | 클래식 퐁파두르; 퐁파두르; 经典庞毕度背头 | US | 헤어; 남성; 포마드; 클래식; 바버 | Tapered sides supporting a tall, rounded wave of front hair swept upward and backward off the forehead with smooth pomade sheen. | look |
+| Textured Quiff | 텍스처 퀴프; 퀴프 헤어; 纹理飞机头 | US | 헤어; 남성; 숏컷; 볼륨; 데일리 | Tapered men's cut with longer, dry-textured front hair lifted upward and slightly back into an airy, finger-styled crest above the forehead. | look |
+| Man Bun Undercut | 맨번 언더컷; 상투 언더컷; 男士丸子头铲青 | US | 헤어; 남성; 장발; 언더컷; 스트리트 | Long top hair pulled back tightly into a compact bun at the crown above closely buzzed temples and nape. | look |
+| 360 Waves | 360 웨이브; 브러시 웨이브; 360度贴头皮水波纹 | US | 헤어; 남성; 웨이브; 바버; 스트리트 | Short, close-cropped coiled hair brushed flat into concentric, glossy ripple ridges radiating outward from the crown. | look |
+| Short Boxed Beard | 숏 박스드 비어드; 깔끔한 박스 수염; 利落修边短络腮胡 | US | 수염; 남성; 그루밍; 바버; 바스트 | Full, closely trimmed beard shaped with razor-sharp cheek lines and squared-off jawline edges connecting cleanly into the mustache. | look |
+| Chevron Mustache | 쉐브론 콧수염; 굵은 일자 콧수염; 雪佛龙厚八字胡 | US | 수염; 남성; 콧수염; 레트로; 바스트 | Thick, straight-edged mustache spanning the upper lip and angling down slightly at the mouth corners, worn over a clean-shaven chin and jaw. | look |
 
 ## FR
 
@@ -743,3 +781,9 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | teint de porcelaine | 도자기 안색; porcelain complexion finish | FR | 피부; 도자기; 밝음; 클래식 | A luminous, finely even porcelain complexion finish with quiet matte elegance. | look |
 | bonne mine | 건강한 혈색; healthy sunlit cheek glow | FR | 피부; 혈색; 자연; 프렌치 | A subtle, natural warm flush across the cheeks as if returning from fresh outdoor air. | look |
 | sourcils broussailleux | 자연 풍성 눈썹; feathered full French brows | FR | 눈썹; 풍성; 자연; 프렌치 | Unplucked, full natural eyebrows with soft feathery movement and effortless structure. | look |
+| Coupe courte dégradée | 데그라데 남성 숏컷; 프렌치 남성 숏컷; men's French taper cut; 法式男士渐变短发 | FR | 헤어; 남성; 숏컷; 단정; 파리 | Cleanly scissor-tapered men's haircut with softly graduated sides around the ears and slightly longer, finger-combed texture across the crown. | look |
+| Cheveux mi-longs coiffés arrière | 프렌치 남성 장발 올백; 미디엄 스웹트백; men's swept-back medium hair; 法式男士中长背头 | FR | 헤어; 남성; 장발; 클래식; 파리 | Medium-length men's hair combed loosely backward away from the forehead with natural volume and soft, wavy ends tucked behind the ears. | look |
+| Coupe César texturée | 세자르 컷; 프렌치 시저 컷; textured French Caesar cut; 法式纹理凯撒短发 | FR | 헤어; 남성; 숏컷; 앞머리; 도시 | Short men's crop with tapered sides and choppy, dry-textured top layers pushed forward into a short, uneven brow-clearing fringe. | look |
+| Barbe de trois jours | 바르브 드 트루아 주르; 프렌치 3일 수염; French three-day stubble; 法式三天胡茬 | FR | 수염; 남성; 그루밍; 내추럴; 파리 | Short, softly uncontrived dark stubble covering the jaw, chin, and upper lip evenly for a relaxed French grooming finish. | look |
+| Moustache fine rétro | 프렌치 레트로 콧수염; 얇은 콧수염; thin retro French mustache; 法式复古细胡 | FR | 수염; 남성; 콧수염; 레트로; 파리 | Narrow, neatly trimmed mustache following the upper lip border with clean-shaven cheeks and chin, evoking classic French cinema. | look |
+| Teint mat naturel homme | 남성 내추럴 매트 피부; 프렌치 남자 스킨; men's natural matte skin; 法式男士自然哑光肌 | FR | 메이크업; 남성; 베이스; 매트; 내추럴 | Bare-looking men's complexion with light shine-control powder along the forehead and nose while keeping natural pores, skin tone variation, and matte lips visible. | look |

@@ -983,6 +983,65 @@
               "late_20s": 1.3
             }
           }
+        },
+        {
+          "id": "deer_gentle_pure",
+          "ko": "사슴상·맑고 순수한",
+          "en": "a clear, wide-eyed gentle aura",
+          "mix": "사슴상",
+          "weight": 7
+        },
+        {
+          "id": "fox_sharp_charm",
+          "ko": "여우상·날렵한 매력",
+          "en": "a sleek, sharp-eyed magnetic charm",
+          "mix": "여우상",
+          "weight": 7
+        },
+        {
+          "id": "bear_warm_sturdy",
+          "ko": "곰상·듬직하고 포근한",
+          "en": "a sturdy, warm-hearted steady presence",
+          "mix": "곰상",
+          "weight": 8,
+          "boost": {
+            "gender": {
+              "male": 2.2,
+              "trans_man": 1.8
+            }
+          }
+        },
+        {
+          "id": "noble_prince_refined",
+          "ko": "귀공자상·단정 품격",
+          "en": "a refined, aristocratic composed poise",
+          "mix": "귀공자상",
+          "weight": 8,
+          "boost": {
+            "gender": {
+              "male": 2.2,
+              "trans_man": 1.8
+            }
+          }
+        },
+        {
+          "id": "sculpted_chiseled_male",
+          "ko": "조각미남·선명한 입체감",
+          "en": "a crisply sculpted, chiseled masculine presence",
+          "mix": "조각미남",
+          "weight": 8,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ]
+          },
+          "boost": {
+            "gender": {
+              "male": 2,
+              "trans_man": 1.8
+            }
+          }
         }
       ]
     },
@@ -1018,7 +1077,10 @@
               "high_fashion_editorial",
               "ennui_languid",
               "icy_cool_aloof",
-              "wolf_sharp_charisma"
+              "wolf_sharp_charisma",
+              "fox_sharp_charm",
+              "noble_prince_refined",
+              "sculpted_chiseled_male"
             ]
           },
           "boost": {
@@ -1028,7 +1090,9 @@
               "sunlit_athletic": 2,
               "guileless_fresh": 1.8,
               "tofu_soft_pure": 2,
-              "boyish_youth_fresh": 1.8
+              "boyish_youth_fresh": 1.8,
+              "bear_warm_sturdy": 2,
+              "deer_gentle_pure": 1.8
             }
           }
         },
@@ -1050,7 +1114,10 @@
               "high_fashion_editorial",
               "ennui_languid",
               "icy_cool_aloof",
-              "wolf_sharp_charisma"
+              "wolf_sharp_charisma",
+              "fox_sharp_charm",
+              "noble_prince_refined",
+              "sculpted_chiseled_male"
             ]
           },
           "boost": {
@@ -1060,7 +1127,9 @@
               "puppy_gentle": 2,
               "sunlit_athletic": 1.8,
               "tofu_soft_pure": 1.8,
-              "boyish_youth_fresh": 2
+              "boyish_youth_fresh": 2,
+              "deer_gentle_pure": 1.8,
+              "bear_warm_sturdy": 1.8
             }
           }
         },
@@ -1082,7 +1151,10 @@
               "high_fashion_editorial",
               "ennui_languid",
               "icy_cool_aloof",
-              "wolf_sharp_charisma"
+              "wolf_sharp_charisma",
+              "fox_sharp_charm",
+              "noble_prince_refined",
+              "sculpted_chiseled_male"
             ]
           },
           "boost": {
@@ -1091,7 +1163,9 @@
               "clear_airy": 2.2,
               "bohemian_artistic": 1.6,
               "tofu_soft_pure": 2,
-              "boyish_youth_fresh": 2.2
+              "boyish_youth_fresh": 2.2,
+              "deer_gentle_pure": 2.2,
+              "bear_warm_sturdy": 1.6
             }
           }
         },
@@ -1112,7 +1186,9 @@
               "first_love_pure",
               "juicy_bright_fresh",
               "tofu_soft_pure",
-              "boyish_youth_fresh"
+              "boyish_youth_fresh",
+              "deer_gentle_pure",
+              "bear_warm_sturdy"
             ]
           },
           "boost": {
@@ -1120,7 +1196,10 @@
               "cool_detached": 2.5,
               "feline_aloof": 2.4,
               "urban_chic": 2,
-              "wolf_sharp_charisma": 2.2
+              "wolf_sharp_charisma": 2.2,
+              "fox_sharp_charm": 2.2,
+              "noble_prince_refined": 1.8,
+              "sculpted_chiseled_male": 1.8
             }
           }
         },
@@ -1141,7 +1220,9 @@
               "first_love_pure",
               "juicy_bright_fresh",
               "tofu_soft_pure",
-              "boyish_youth_fresh"
+              "boyish_youth_fresh",
+              "deer_gentle_pure",
+              "bear_warm_sturdy"
             ]
           },
           "boost": {
@@ -1150,7 +1231,10 @@
               "grounded_steady": 1.8,
               "refined_intellectual": 1.6,
               "wolf_sharp_charisma": 2.6,
-              "dino_sculpted_charm": 1.8
+              "dino_sculpted_charm": 1.8,
+              "sculpted_chiseled_male": 2.4,
+              "fox_sharp_charm": 2,
+              "noble_prince_refined": 1.6
             }
           }
         },
@@ -1171,14 +1255,17 @@
               "first_love_pure",
               "juicy_bright_fresh",
               "tofu_soft_pure",
-              "boyish_youth_fresh"
+              "boyish_youth_fresh",
+              "deer_gentle_pure",
+              "bear_warm_sturdy"
             ]
           },
           "boost": {
             "facial_vibe": {
               "melancholic_poetic": 2.8,
               "bohemian_artistic": 1.8,
-              "classic_dignified": 1.4
+              "classic_dignified": 1.4,
+              "noble_prince_refined": 1.8
             }
           }
         },
@@ -1199,7 +1286,9 @@
               "first_love_pure",
               "juicy_bright_fresh",
               "tofu_soft_pure",
-              "boyish_youth_fresh"
+              "boyish_youth_fresh",
+              "deer_gentle_pure",
+              "bear_warm_sturdy"
             ]
           },
           "boost": {
@@ -1207,7 +1296,9 @@
               "feline_aloof": 2,
               "bohemian_artistic": 2,
               "cool_detached": 1.6,
-              "wolf_sharp_charisma": 1.6
+              "wolf_sharp_charisma": 1.6,
+              "fox_sharp_charm": 1.8,
+              "noble_prince_refined": 1.5
             }
           }
         },
@@ -1700,6 +1791,10 @@
           "boost": {
             "gender": {
               "male": 1.7
+            },
+            "facial_vibe": {
+              "sculpted_chiseled_male": 2,
+              "noble_prince_refined": 1.5
             }
           },
           "mix": "날렵한 턱선"
@@ -2350,7 +2445,8 @@
           "boost": {
             "facial_vibe": {
               "clear_airy": 1.8,
-              "puppy_gentle": 1.7
+              "puppy_gentle": 1.7,
+              "deer_gentle_pure": 2.2
             }
           },
           "mix": "小鹿眼"
@@ -2363,7 +2459,8 @@
           "boost": {
             "facial_vibe": {
               "feline_aloof": 2.2,
-              "urban_chic": 1.7
+              "urban_chic": 1.7,
+              "fox_sharp_charm": 2.2
             }
           },
           "mix": "狐狸眼"
@@ -2418,7 +2515,8 @@
             "facial_vibe": {
               "feline_aloof": 2.2,
               "sharp_intense": 1.8,
-              "urban_chic": 1.8
+              "urban_chic": 1.8,
+              "fox_sharp_charm": 2
             }
           },
           "mix": "狐狸眼"
@@ -3128,7 +3226,9 @@
           "boost": {
             "facial_vibe": {
               "warm_approachable": 1.8,
-              "puppy_gentle": 1.8
+              "puppy_gentle": 1.8,
+              "deer_gentle_pure": 1.6,
+              "bear_warm_sturdy": 1.8
             }
           },
           "mix": "微笑唇"
@@ -3148,14 +3248,18 @@
               "first_love_pure",
               "juicy_bright_fresh",
               "tofu_soft_pure",
-              "boyish_youth_fresh"
+              "boyish_youth_fresh",
+              "deer_gentle_pure",
+              "bear_warm_sturdy"
             ]
           },
           "boost": {
             "facial_vibe": {
               "melancholic_poetic": 1.8,
               "cool_detached": 1.6,
-              "wolf_sharp_charisma": 1.6
+              "wolf_sharp_charisma": 1.6,
+              "fox_sharp_charm": 1.6,
+              "sculpted_chiseled_male": 1.6
             }
           }
         },
@@ -4006,6 +4110,197 @@
               "trans_man": 1.6
             }
           }
+        },
+        {
+          "id": "semi_mullet_wolf",
+          "ko": "세미 멀릿·울프",
+          "en": "styled in a layered semi-mullet cut with textured crown volume, feathered nape locks along the back of the neck, and soft bangs resting lightly on the upper forehead",
+          "mix": "세미 멀릿",
+          "covers_forehead": true,
+          "weight": 8,
+          "exclude": {
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.6
+            },
+            "gender": {
+              "male": 1.8,
+              "trans_man": 1.5,
+              "androgynous": 1.3
+            }
+          }
+        },
+        {
+          "id": "spin_swallow_perm",
+          "ko": "스핀스왈로펌",
+          "en": "permed in twisted, jagged strand clumps with spiky crown volume, closely trimmed sides, and an irregular textured fringe resting lightly on the upper forehead",
+          "mix": "스핀스왈로펌",
+          "covers_forehead": true,
+          "weight": 7,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.7
+            },
+            "gender": {
+              "male": 1.9,
+              "trans_man": 1.5
+            }
+          }
+        },
+        {
+          "id": "wet_parted_fringe",
+          "ko": "남자 웻 가르마",
+          "en": "styled in a sleek parted cut with tapered sides and separated, damp-looking front locks curving softly along the upper forehead and temples",
+          "mix": "남자 웻 가르마",
+          "covers_forehead": true,
+          "weight": 7,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "east_asian": 1.7
+            },
+            "gender": {
+              "male": 1.9,
+              "trans_man": 1.5
+            }
+          }
+        },
+        {
+          "id": "french_crop_fade",
+          "ko": "프렌치 크롭 페이드",
+          "en": "styled in a short cut with tightly faded sides and a forward-brushed textured top ending in a blunt horizontal fringe high on the forehead",
+          "mix": "French Crop",
+          "covers_forehead": true,
+          "weight": 8,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ]
+          },
+          "boost": {
+            "gender": {
+              "male": 2,
+              "trans_man": 1.6
+            }
+          }
+        },
+        {
+          "id": "high_skin_fade",
+          "ko": "하이 스킨 페이드",
+          "en": "styled in a crisp barber cut faded cleanly down to the scalp high around the temples and sides, transitioning sharply into fuller crown volume off the forehead",
+          "mix": "High Skin Fade",
+          "covers_forehead": false,
+          "weight": 8,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ]
+          },
+          "boost": {
+            "gender": {
+              "male": 2,
+              "trans_man": 1.6
+            }
+          }
+        },
+        {
+          "id": "classic_pompadour_quiff",
+          "ko": "클래식 폼파두르·퀴프",
+          "en": "styled with cleanly tapered sides supporting a tall, sculpted front wave swept upward and back off the forehead",
+          "mix": "Classic Pompadour",
+          "covers_forehead": false,
+          "weight": 7,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "gender": {
+              "male": 2,
+              "trans_man": 1.6
+            }
+          }
+        },
+        {
+          "id": "mens_half_up_long",
+          "ko": "남자 장발 하프업",
+          "en": "worn shoulder-length with the upper section pulled back cleanly off the forehead and temples into a small knot at the crown while loose layered locks drape behind the ears",
+          "mix": "남자 장발 하프업",
+          "covers_forehead": false,
+          "weight": 6,
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ],
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "boost": {
+            "gender": {
+              "male": 1.8,
+              "trans_man": 1.5,
+              "androgynous": 1.4
+            }
+          }
+        },
+        {
+          "id": "waves_360_taper",
+          "ko": "360 웨이브 테이퍼",
+          "en": "clipped short and brushed flat into concentric ripple ridges radiating cleanly from the crown with a sharp temple taper clear of the forehead",
+          "mix": "360 Waves",
+          "covers_forehead": false,
+          "weight": 8,
+          "require": {
+            "hair_color_texture": [
+              "tight_black_coils"
+            ]
+          },
+          "exclude": {
+            "gender": [
+              "female",
+              "trans_woman"
+            ]
+          },
+          "boost": {
+            "ethnicity": {
+              "black_african": 2.8,
+              "mixed_heritage": 1.6
+            },
+            "gender": {
+              "male": 2.2,
+              "trans_man": 1.6
+            }
+          }
         }
       ]
     },
@@ -4090,6 +4385,39 @@
               "early_20s"
             ]
           }
+        },
+        {
+          "id": "three_day_stubble",
+          "ko": "3일 수염",
+          "en": "sporting a three-day dark stubble shadow along the upper lip, chin, and jaw",
+          "mix": "3일 수염",
+          "weight": 18,
+          "require": {
+            "gender": [
+              "male",
+              "trans_man",
+              "androgynous"
+            ]
+          }
+        },
+        {
+          "id": "chevron_mustache",
+          "ko": "클래식 콧수염",
+          "en": "sporting a thick, straight-edged mustache spanning the upper lip over a clean-shaven chin",
+          "mix": "Chevron Mustache",
+          "weight": 8,
+          "require": {
+            "gender": [
+              "male",
+              "trans_man",
+              "androgynous"
+            ]
+          },
+          "realistic_exclude": {
+            "age_band": [
+              "early_20s"
+            ]
+          }
         }
       ]
     },
@@ -4145,7 +4473,13 @@
               "guile_cut_asym",
               "shadow_perm_crop",
               "ivy_league_short",
-              "two_block_pomade"
+              "two_block_pomade",
+              "spin_swallow_perm",
+              "french_crop_fade",
+              "high_skin_fade",
+              "classic_pompadour_quiff",
+              "waves_360_taper",
+              "mens_half_up_long"
             ]
           }
         }

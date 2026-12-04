@@ -1842,7 +1842,7 @@ function inspectDocumentContracts(result, text, instruction) {
     }
     const noGarment = seedreamBody.replace(/\b(?:a\s+)?m[ae]n's\b|\b(?:a\s+)?wom[ae]n's\b|\bmale's\b|\bfemale's\b|남성용|여성용|남자용|여자용|男式|女式/giu, " ");
     const isSingleMaleSeedream = /\b(?:a|one|the)\s+(?:[a-z-]+\s+){0,4}man\b|\bhe\s+(?:is|has|wears|holds|stands|sits|leans|meets|looks)\b|남성|남자/iu.test(noGarment) &&
-      !/\b(?:woman|women|girl|female|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waitress|actress|mother|sister)\b|여성|여자|커플|두\s*사람/iu.test(noGarment);
+      !/\b(?:woman|women|girl|female|androgynous|non-?binary|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waitress|actress|mother|sister)\b|여성|여자|중성적|커플|두\s*사람/iu.test(noGarment);
     if (isSingleMaleSeedream) {
       if (/直角肩|天鹅颈|풍성한\s*여신\s*웨이브|청순\s*무쌍\s*눈매|樱桃小口|花瓣唇|과즙상|初恋脸|냉미녀|온미녀/u.test(noGarment)) {
         sLeaks.push("male-female-ratio-tokens");
