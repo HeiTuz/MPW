@@ -1369,8 +1369,14 @@ function cjkScripts(text) {
 
 // engine-levers.md §3 keeps original-language names inside the English sentences of these engines' paragraphs (Nano Banana's cell limits them, so it is not read).
 // Regardless of scene culture, a person photo must keep all 3 KR/CN/JP scripts plus >=20 original-language words on >=200-word Seedream prompts (scaling down to 10 below 200 words, measured on the body after stripping the reference-keep sentence) and >=10 words on Midjourney/Soul (single-language Chinese prompts start with Han and are skipped).
-const SEEDREAM_REF_SENTENCE_RE = /(?:Keep\s+参考人物[^.?!。]*[.?!。]?|Keep the attached reference person's own face[^.?!。]*[.?!。]?|Use Image \d+ only for[^.?!。]*[.?!。]?|保留所附参考人物原本的脸型[^。?!]*[。?!]?)/iu;
+// The two Keep forms end on their fixed tail "from it", so a clause missing its period does not swallow the next sentence (and the leak in it).
+const SEEDREAM_REF_SENTENCE_RE = /(?:Keep\s+参考人物[^.?!。\n]*?\bfrom it\b[.?!。]?|Keep the attached reference person's own face[^.?!。\n]*?\bfrom it\b[.?!。]?|Use Image \d+ only for[^.?!。\n]*[.?!。]?|保留所附参考人物原本的脸型[^。?!\n]*[。?!]?)/iu;
 const SEEDREAM_REF_SENTENCE_G_RE = new RegExp(SEEDREAM_REF_SENTENCE_RE.source, "giu");
+// One identity clause per prompt, and one "Use Image N" clause per image: Use Image 1 plus Use Image 2 is two references, not a duplicate.
+function repeatsRefClause(text) {
+  const keys = (text.match(SEEDREAM_REF_SENTENCE_G_RE) ?? []).map((clause) => /^Use Image (\d+)/iu.exec(clause)?.[1] ?? "identity");
+  return new Set(keys).size < keys.length;
+}
 const MIX_ENGINES = new Set(["seedream", "midjourney", "soul"]);
 const PERSON_WORD = /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|lad(?:y|ies)|she|he|her|his)\b/iu;
 function inspectEngineMix(result, instruction) {
@@ -1378,10 +1384,10 @@ function inspectEngineMix(result, instruction) {
   if (!MIX_ENGINES.has(result.engine) || !PERSON_WORD.test(instruction) || NOT_PHOTO.test(firstSentence) || /^\p{Script=Han}/u.test(instruction.trim())) return;
   const cleaned = unquote(instruction);
   const body = result.engine === "seedream" ? cleaned.replace(SEEDREAM_REF_SENTENCE_G_RE, " ") : cleaned;
-  const trimmedBody = body.trim();
-  const bodyWords = trimmedBody ? trimmedBody.split(/\s+/u).length : 0;
-  const minChunks = result.engine === "seedream" ? Math.min(20, Math.max(10, Math.ceil(bodyWords / 10))) : 10;
   const chunks = chunksOf(body);
+  // chunksOf merges spaced Hangul into one chunk, so the floor counts English tokens plus chunks, not raw whitespace tokens.
+  const units = body.split(/\s+/u).filter((token) => token && !NATIVE_CHAR.test(token)).length + chunks.length;
+  const minChunks = result.engine === "seedream" ? Math.min(20, Math.max(10, Math.ceil(units / 10))) : 10;
   const scripts = cjkScripts(body);
   const reasons = [];
   if (chunks.length < minChunks) reasons.push(`${chunks.length} original-language word(s) (fewer than ${minChunks})`);
@@ -1490,7 +1496,7 @@ function inspectEngine(result, instruction, sections) {
       emit(result, CODE_REGISTRY.engineLayers, "Markdown heading (## / ###) found in a seedream prompt; Seedream must be a single paragraph.", { hint: "Remove all ##/### headings and 토큰 — labels and join sentences into one paragraph with spaces (engine-levers.md §3)." });
     } else if (ENG_SEEDREAM_LEGACY_ID_RE.test(instruction)) {
       emit(result, CODE_REGISTRY.engineLayers, "Legacy Primary rule/Fallback identity block in a seedream prompt; replace with the compressed 1-sentence identity clause once right after the medium sentence (engine-levers.md §5).", { hint: "Use: Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it." });
-    } else if ((instruction.match(SEEDREAM_REF_SENTENCE_G_RE) ?? []).length >= 2) {
+    } else if (repeatsRefClause(instruction)) {
       emit(result, CODE_REGISTRY.engineLayers, "Reference identity sentence appears multiple times in a seedream prompt; place it once right after the medium sentence (engine-levers.md §5).", { hint: "Keep only one reference identity sentence immediately after the medium sentence." });
     } else {
       const workLines = sections.flatMap((section) => section.lines).filter((line) => {
@@ -1594,6 +1600,13 @@ const FEMALE_ONLY_TOKENS_RE = /直角肩|天鹅颈|풍성한\s*여신\s*웨이�
 const MALE_ONLY_TOKENS_RE = /조각미남|냉미남|온미남|청량미남|퇴폐미남|남자\s*웻\s*가르마|남자\s*장발\s*하프업|남자\s*히피펌|남자\s*꾸안꾸\s*톤업|남자\s*아이돌\s*음영\s*메이크업|남자\s*드레스\s*삭스/u;
 const MALE_ONLY_TOKENS_G_RE = new RegExp(MALE_ONLY_TOKENS_RE.source, "gu");
 const GARMENT_GENDER_RE = /\b(?:a\s+)?m[ae]n's\b|\b(?:a\s+)?wom[ae]n's\b|\bmale's\b|\bfemale's\b|남성용|여성용|남자용|여자용|男式|女式/giu;
+const IDENTITY_AGE_RE = /\b(?:in (?:her|his|their) (?:early |mid[- ]?|late )?(?:teens|twenties|thirties|forties|fifties)|\d{2}-year-old|aged?\s+\d{2})\b|(?<![0-9])(?:20대|30대|10대)\s*(?:초반|중반|후반)?|(?<![0-9.])\b\d{2}(?:세(?![기대트])|岁)/iu;
+const IDENTITY_ETHNICITY_RE = /\b(?:East Asian|Southeast Asian|South Asian|Caucasian|European|Korean|Japanese|Chinese|Thai|Vietnamese|Dutch|French|American|Hispanic|Latino|Black|African|Middle Eastern)\s+(?:woman|man|person|girl|boy|model|lady|gentleman)\b|(?:동아시아|한국인?|일본인?|중국인?|서양인?)\s*(?:여성|남성|여자|남자)|(?:东亚|亚洲|韩国|日本|中国|欧美)\s*(?:女性|男性|女人|男人)/iu;
+const IDENTITY_RATIO_RE = /8등신|구등신|9등신|8头身|9头身|小头|直角肩|天鹅颈|\b(?:eight-head\s+proportions|8-head\s+proportions|head-to-body\s+ratio|small\s+head\s+and\s+slender\s+neck)\b/iu;
+const IDENTITY_GEOMETRY_RE = /小脸|瓜子脸|巴掌脸|鹅蛋脸|오똑한\s*콧대|날렵한\s*턱선|\b(?:almond[- ]shaped eyes|oval face|heart[- ]shaped face|v-shaped jaw|high (?:slender |defined )?nose bridge|delicate facial features)\b/iu;
+const IDENTITY_RETOUCH_RE = /\b(?:face[- ]?slimming|jaw[- ]?shaving|liquify\s+(?:the\s+)?face|airbrushed\s+plastic\s+face)\b|얼굴\s*(?:깎기|축소)|턱\s*깎기|瘦脸|削骨/iu;
+const IDENTITY_COMPLEXION_RE = /\b(?:ivory|porcelain|fair|pale|olive|tan|tanned|bronze|ebony|milky|snowy)(?:\s+(?:ivory|fair|pale|warm|cool|olive))?\s+(?:complexion|skin\s*tone|skin|tone\s+along\s+the\s+shins)\b|맑고\s*흰\s*피부|백옥\s*피부|하얀\s*피부|구릿빛\s*피부|白皙(?:透亮)?肌(?:肤)?|白皙皮肤|冷白皮|白玉肌/iu;
+const IDENTITY_CELEBRITY_RE = /\b(?:looks?\s+(?:just\s+)?like|resembling|in\s+the\s+likeness\s+of)\s+[A-Z][a-z]+\s+[A-Z][a-z]+|연예인\s*닮음/u;
 
 function inspectDocumentContracts(result, text, instruction) {
   const engine = result.engine;
@@ -1637,7 +1650,7 @@ function inspectDocumentContracts(result, text, instruction) {
       });
     }
   }
-  if (/\b(?:1[0-9]|[1-9])-year-old\s+(?:[A-Za-z-]+\s+){0,4}(?:woman|man|lady|gentleman)\b|\b(?:1[0-9]|[1-9])\s*세\s*(?:[가-힣]+\s+){0,3}(?:여성|남성)\b/iu.test(cleanAll)) {
+  if (/\b(?:1[0-9]|[1-9])-year-old\s+(?:[A-Za-z-]+\s+){0,4}(?:woman|man|lady|gentleman)\b|(?<![0-9.])\b(?:1[0-9]|[1-9])\s*세\s*(?:[가-힣]+\s+){0,3}(?:여성|남성)(?![복용])/iu.test(cleanAll)) {
     emit(result, CODE_REGISTRY.minorSafety, "Underage numeric age (<20) paired with an adult persona.", {
       hint: "Invented adult personas must be 20 or older; use 'a child'/'a student' without adult formula for minors (image-brief.md §5).",
     });
@@ -1725,18 +1738,24 @@ function inspectDocumentContracts(result, text, instruction) {
       const nonIdClean = stripQuotedSpans(nonIdText);
       const idBody = idSec.lines.join("\n");
       const leaks = [];
-      if (/\b(?:in (?:her|his|their) (?:early |mid[- ]?|late )?(?:teens|twenties|thirties|forties|fifties)|\d{2}-year-old|aged?\s+\d{2})\b|(?:20대|30대|10대)\s*(?:초반|중반|후반)?|\b\d{2}세\b/iu.test(nonIdClean)) {
+      if (IDENTITY_AGE_RE.test(nonIdClean)) {
         leaks.push("age");
       }
+      if (IDENTITY_ETHNICITY_RE.test(nonIdClean)) {
+        leaks.push("person-ethnicity");
+      }
       const ratioClean = nonIdClean.replace(/^天鹅颈松弛\s*—/gmu, "");
-      if (/8등신|구등신|9등신|小头|直角肩|天鹅颈|\b(?:eight-head\s+proportions|8-head\s+proportions|head-to-body\s+ratio|small\s+head\s+and\s+slender\s+neck)\b/iu.test(ratioClean)) {
+      if (IDENTITY_RATIO_RE.test(ratioClean)) {
         leaks.push("body-ratio");
       }
-      if (/小脸|오똑한\s*콧대|날렵한\s*턱선|\b(?:almond[- ]shaped eyes|oval face|v-shaped jaw|high (?:slender )?nose bridge|delicate facial features)\b/iu.test(nonIdClean)) {
+      if (IDENTITY_GEOMETRY_RE.test(nonIdClean)) {
         leaks.push("facial-geometry");
       }
+      if (IDENTITY_RETOUCH_RE.test(nonIdClean)) {
+        leaks.push("face-retouching");
+      }
       const hasRefKeep = /(?:keep|preserve|retain|match).{0,30}(?:skin\s*tone|complexion|피부\s*톤)|attached\s+image|reference\s+photo/iu.test(idBody);
-      if (hasRefKeep && /\b(?:ivory|porcelain|fair|pale|olive|tan|tanned|bronze|ebony|milky|snowy)(?:\s+(?:ivory|fair|pale|warm|cool|olive))?\s+(?:complexion|skin\s*tone|skin|tone\s+along\s+the\s+shins)\b|맑고\s*흰\s*피부|하얀\s*피부|구릿빛\s*피부|白皙皮肤/iu.test(nonIdClean)) {
+      if (hasRefKeep && IDENTITY_COMPLEXION_RE.test(nonIdClean)) {
         leaks.push("natural-complexion");
       }
       const multiPersonOrFemaleRe = /\b(?:woman|women|girl|female|androgynous|non-?binary|couple|two\s+(?:people|men|women|persons|figures|friends|models|subjects|adults|riders|passengers)|a\s+pair\s+of\s+(?:people|men|women|persons|figures|friends|models|subjects)|friends|waitress|actress|mother|sister|she is|her own)\b|여성|여자|중성적|커플|두\s*사람/iu;
@@ -1766,7 +1785,7 @@ function inspectDocumentContracts(result, text, instruction) {
           leaks.push("female-pronoun-mismatch");
         }
       }
-      if (/\b(?:looks?\s+(?:just\s+)?like|resembling|in\s+the\s+likeness\s+of)\s+[A-Z][a-z]+\s+[A-Z][a-z]+|연예인\s*닮음/u.test(cleanAll)) {
+      if (IDENTITY_CELEBRITY_RE.test(cleanAll)) {
         leaks.push("celebrity-likeness");
       }
       if (leaks.length) {
@@ -1870,26 +1889,26 @@ function inspectDocumentContracts(result, text, instruction) {
     const seedreamBody = cleanAll.replace(SEEDREAM_REF_SENTENCE_G_RE, " ");
     const sLeaks = [];
     if (hasSeedreamRefKeep) {
-      if (/\b(?:in (?:her|his|their) (?:early |mid[- ]?|late )?(?:teens|twenties|thirties|forties|fifties)|\d{2}-year-old|aged?\s+\d{2})\b|(?:20대|30대|10대)\s*(?:초반|중반|후반)?|\b\d{2}[세岁]\b/iu.test(seedreamBody)) {
+      if (IDENTITY_AGE_RE.test(seedreamBody)) {
         sLeaks.push("age");
       }
-      if (/\b(?:East Asian|Southeast Asian|South Asian|Caucasian|European|Korean|Japanese|Chinese|Thai|Vietnamese|Dutch|French|American|Hispanic|Latino|Black|African|Middle Eastern)\s+(?:woman|man|person|girl|boy|model|lady|gentleman)\b|(?:동아시아|한국인?|일본인?|중국인?|서양인?)\s*(?:여성|남성|여자|남자)|(?:东亚|亚洲|韩国|日本|中国|欧美)\s*(?:女性|男性|女人|男人)/iu.test(seedreamBody)) {
+      if (IDENTITY_ETHNICITY_RE.test(seedreamBody)) {
         sLeaks.push("person-ethnicity");
       }
-      if (/8등신|구등신|9등신|8头身|9头身|小头|直角肩|天鹅颈|\b(?:eight-head\s+proportions|8-head\s+proportions|head-to-body\s+ratio|small\s+head\s+and\s+slender\s+neck)\b/iu.test(seedreamBody)) {
+      if (IDENTITY_RATIO_RE.test(seedreamBody)) {
         sLeaks.push("body-ratio");
       }
-      if (/小脸|瓜子脸|巴掌脸|鹅蛋脸|오똑한\s*콧대|날렵한\s*턱선|\b(?:almond[- ]shaped eyes|oval face|heart[- ]shaped face|v-shaped jaw|high (?:slender |defined )?nose bridge|delicate facial features)\b/iu.test(seedreamBody)) {
+      if (IDENTITY_GEOMETRY_RE.test(seedreamBody)) {
         sLeaks.push("facial-geometry");
       }
-      if (/\b(?:ivory|porcelain|fair|pale|olive|tan|tanned|bronze|ebony|milky|snowy)(?:\s+(?:ivory|fair|pale|warm|cool|olive))?\s+(?:complexion|skin\s*tone|skin)\b|맑고\s*흰\s*피부|백옥\s*피부|백옥피부|하얀\s*피부|구릿빛\s*피부|白皙(?:透亮)?肌(?:肤)?|冷白皮|白玉肌/iu.test(seedreamBody)) {
+      if (IDENTITY_COMPLEXION_RE.test(seedreamBody)) {
         sLeaks.push("natural-complexion");
       }
-      if (/\b(?:face[- ]?slimming|jaw[- ]?shaving|liquify\s+(?:the\s+)?face|airbrushed\s+plastic\s+face)\b|얼굴\s*(?:깎기|축소)|턱\s*깎기|瘦脸|削骨/iu.test(seedreamBody)) {
+      if (IDENTITY_RETOUCH_RE.test(seedreamBody)) {
         sLeaks.push("face-retouching");
       }
     }
-    if (/\b(?:looks?\s+(?:just\s+)?like|resembling|in\s+the\s+likeness\s+of)\s+[A-Z][a-z]+\s+[A-Z][a-z]+|연예인\s*닮음/u.test(seedreamBody)) {
+    if (IDENTITY_CELEBRITY_RE.test(seedreamBody)) {
       sLeaks.push("celebrity-likeness");
     }
     const noGarment = seedreamBody.replace(GARMENT_GENDER_RE, " ");

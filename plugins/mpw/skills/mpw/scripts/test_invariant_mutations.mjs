@@ -283,13 +283,95 @@ const mutations = [
     expectOk: true,
     expectCode: "mix/thin",
   },
+  {
+    id: "minor-korean-underage-with-particle",
+    text: "17세 한국 여성이 카페 창가에 앉아 있다.",
+    opts: {},
+    expectOk: false,
+    expectCode: "portrait/minor-safety",
+  },
+  {
+    id: "minor-korean-underage-bare",
+    text: "17세 여성",
+    opts: {},
+    expectOk: false,
+    expectCode: "portrait/minor-safety",
+  },
+  {
+    id: "gpt-korean-chinese-age-leak",
+    text: studio.replace("## Pose\n", "## Pose\n기대기 — 그녀는 22세, leaning beside a window (22岁).\n"),
+    opts: {},
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+    expectMessageIncludes: "age",
+  },
+  {
+    id: "seedream-korean-chinese-age-leak",
+    text: fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/seedream-age-leak-korean-chinese.txt"), "utf8"),
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+    expectMessageIncludes: "age",
+  },
+  {
+    id: "seedream-unterminated-ref-comma-leak",
+    text: fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/seedream-unterminated-ref-comma-leak.txt"), "utf8"),
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+    expectMessageIncludes: "body-ratio",
+  },
+  {
+    id: "seedream-unterminated-ref-newline-leak",
+    text: fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/seedream-unterminated-ref-newline-leak.txt"), "utf8"),
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+    expectMessageIncludes: "age",
+  },
+  {
+    id: "gpt-ethnicity-leak-parity",
+    text: studio.replace("## Pose\n", "## Pose\n기대기 — A Korean woman leans calmly on the backdrop edge.\n"),
+    opts: {},
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+    expectMessageIncludes: "person-ethnicity",
+  },
+  {
+    id: "gpt-retouching-leak-parity",
+    text: studio.replace("## Pose\n", "## Pose\n기대기 — Subtle face-slimming and airbrushed plastic face polish.\n"),
+    opts: {},
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+    expectMessageIncludes: "face-retouching",
+  },
+  {
+    id: "gpt-widened-geometry-and-complexion-parity",
+    text: studio.replace("## Pose\n", "## Pose\n기대기 — Framed with 瓜子脸, 8头身, and 冷白皮 glow.\n"),
+    opts: {},
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+    expectMessageIncludes: "facial-geometry",
+  },
+  {
+    id: "seedream-dup-image1-ref",
+    text: fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/seedream-dup-image1-ref.txt"), "utf8"),
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "coherence/engine-layers",
+  },
 ];
 
 for (const m of mutations) {
   const res = checkText(m.text, { profile: "native", surface: "s3", engine: "gpt-image", ...m.opts });
   assert.equal(res.ok, m.expectOk, `${m.id}: expected ok=${m.expectOk}, got ${JSON.stringify(res)}`);
-  const codes = [...res.errors, ...res.warnings].map((d) => d.code);
+  const diags = [...res.errors, ...res.warnings];
+  const codes = diags.map((d) => d.code);
   assert.ok(codes.includes(m.expectCode), `${m.id}: expected ${m.expectCode}, got [${codes.join(", ")}]`);
+  if (m.expectMessageIncludes) {
+    const matched = diags.some((d) => d.code === m.expectCode && d.message.includes(m.expectMessageIncludes));
+    assert.ok(matched, `${m.id}: expected ${m.expectCode} message to include "${m.expectMessageIncludes}", got ${JSON.stringify(diags)}`);
+  }
 }
 
 // Inline alphanumeric male lexicon tokens must pass with 0 mix/unlisted or mix/line false positives.
@@ -297,11 +379,33 @@ const alnumFixture = fs.readFileSync(path.join(root, "scripts/fixtures/prompt-ch
 const alnumRes = checkText(alnumFixture, { profile: "native", surface: "s3", engine: "gpt-image" });
 assert.deepEqual([alnumRes.errors.length, alnumRes.warnings.length], [0, 0], `mix-alphanumeric-male-tokens triggered FP: ${JSON.stringify(alnumRes)}`);
 
-// Canonical 67-char hybrid Seedream reference clause (long 20+ body and short ~80-word proportional body) must pass with 0 errors and 0 warnings.
-for (const cleanFile of ["seedream-hybrid-ref-clean.txt", "seedream-short-body-proportional-mix.txt"]) {
+// Canonical 67-char hybrid Seedream reference clause (long 20+ body, short ~80-word body, Korean-heavy 239-word body, and distinct Use Image 1/2) must pass with 0 errors and 0 warnings.
+for (const cleanFile of [
+  "seedream-hybrid-ref-clean.txt",
+  "seedream-short-body-proportional-mix.txt",
+  "seedream-korean-heavy-mix-pass.txt",
+  "seedream-two-ref-images-clean.txt",
+]) {
   const txt = fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass", cleanFile), "utf8");
   const cleanRes = checkText(txt, { profile: "native", surface: "s3", engine: "seedream" });
   assert.deepEqual([cleanRes.errors.length, cleanRes.warnings.length], [0, 0], `${cleanFile} triggered FP: ${JSON.stringify(cleanRes)}`);
+}
+
+// Sub-reason fixture verification: each of the 8 identity-leak sub-reason fixtures must fire its exact sub-reason.
+for (const [engine, file, subReason] of [
+  ["gpt-image", "gpt-identity-leak-ethnicity.txt", "person-ethnicity"],
+  ["gpt-image", "gpt-identity-leak-retouching.txt", "face-retouching"],
+  ["gpt-image", "gpt-identity-leak-geometry.txt", "facial-geometry"],
+  ["gpt-image", "gpt-identity-leak-celebrity.txt", "celebrity-likeness"],
+  ["gpt-image", "gpt-identity-leak-male-pronoun.txt", "male-pronoun-mismatch"],
+  ["seedream", "seedream-identity-leak-complexion.txt", "natural-complexion"],
+  ["seedream", "seedream-identity-leak-celebrity.txt", "celebrity-likeness"],
+  ["seedream", "seedream-identity-leak-retouching.txt", "face-retouching"],
+]) {
+  const txt = fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass", file), "utf8");
+  const subRes = checkText(txt, { profile: "native", surface: "s3", engine });
+  const hit = subRes.warnings.some((w) => w.code === "portrait/identity-leak" && w.message.includes(subReason));
+  assert.ok(hit, `${file} (${engine}): expected portrait/identity-leak sub-reason "${subReason}", got ${JSON.stringify(subRes.warnings)}`);
 }
 
 console.log(`invariant mutations: ${exampleFiles.length} examples 0 FP, ${mutations.length}/${mutations.length} blind-spot mutations caught`);
