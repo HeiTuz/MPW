@@ -21,23 +21,23 @@
 
 인물이 나오는 새 이미지는 층 문안으로 먼저 쓰고([image-brief.md](image-brief.md), 룩 카드가 있으면 카드와 [fixed-lines.md](fixed-lines.md)), [engine-levers.md](engine-levers.md) §3의 Seedream 행에 맞춰 **`##` 제목·층 라벨·줄바꿈 없는 한 문단**으로 펴서 §5의 Seedream 칸 문구를 붙인다. 장면의 문장 순서는 엔진 표가, 입력 사진에서 가져올 요소는 아래 §인물 참조 배정이 정한다.
 
-- 층 문안의 Identity 조건은 단일 인물 새 사진일 때 `Image 1` 대신 압축된 정체성 1문장(`Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it.`)으로 뭉개고, 매체를 밝히는 첫 문장 바로 뒤에 한 번만 둔다. `##` 제목·층 라벨(`토큰 — 문장`)·줄바꿈은 쓰지 않고 공백으로 이어 한 문단으로 편다. 2장 이상의 참조를 구분해야 할 때만 아래 §인물 참조 배정대로 `Image 1`, `Image 2`를 쓴다.
+- 층 문안의 Identity 조건은 단일 인물 새 사진일 때 `Image 1` 대신 압축된 정체성 1문장(`Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it.`; 기존 영어·중문 1문장 꼴도 호환)으로 뭉개고, 매체를 밝히는 첫 문장 바로 뒤에 한 번만 둔다. `##` 제목·층 라벨(`토큰 — 문장`)·줄바꿈은 쓰지 않고 공백으로 이어 한 문단으로 편다. 2장 이상의 참조를 구분해야 할 때만 아래 §인물 참조 배정대로 `Image 1`, `Image 2`를 쓴다.
 - 정체성 제외 범위는 7가지(나이, 사람에 붙은 인종·국적, 생김새의 모양과 크기, 피부색 단정, 체형·키·등신, 특정인 닮음, 얼굴을 깎거나 뭉개는 보정)뿐이며, 화장·머리·표정·렌즈·빛·의상은 스타일이라 원본대로 쓴다. 남성 스타일은 주어 통일(`a man, he, his`)을 유지한다.
 - 몸 비율은 참조가 없을 때만 머리·어깨·목의 관계로 쓴다. 등신 숫자만 단독으로 쓰지 않는다.
 - 비율은 `size` 파라미터로 넘긴다. 설정이 없는 채팅 표면에서만 끝에 한 번 쓴다.
-- 길이는 **4,500자 이하**(글자 수 기준, 바이트 병기; [surfaces.md](surfaces.md) §0-1) 및 영어 600단어 미만으로 줄인다. 줄이는 순서는 engine-levers.md §3이다. 원어 이름·낱말은 같은 곳의 원어 규칙대로 영어 문장 안에 남기고 단어로 센다.
+- 길이는 **4,500자 이하**(글자 수 기준, 바이트 병기; [surfaces.md](surfaces.md) §0-1) 및 영어 600단어 미만으로 줄인다. 줄이는 순서는 engine-levers.md §3이다. 원어 이름·낱말은 같은 곳의 원어 규칙대로 영어 문장 안에 남기고 단어로 센다. 인물 사진은 참조 유지 문장을 제외한 본문에 200단어 이상 최소 20개 이상의 원어 낱말과 한·중·일 3종 문자(200단어 미만은 10개 하한까지 비례 완화)를 유지한다.
 
 여러 카드를 섞을 때는 각 카드에서 요청한 요소를 먼저 고른다. 예를 들어 야간 한옥 장면에 낮 사진의 필터를 쓰면 필터에서 발색·입자를 가져오고 빛의 시간대는 야간으로 둔다. 포즈 카드가 몸의 방향을 정했으면 표정 카드에서는 눈과 입의 움직임만 가져온다. 한 값에 두 지시가 겹치면 [image-brief.md](image-brief.md) §4의 우선순위를 따른다.
 
 원어는 선택한 요소에 붙인다. 한옥에서 旗袍를 입고 文庫本을 든 장면이면 세 이름을 각 대상에 한 번씩 연결한다. 어느 인물인지, 어디에 있는지, 무엇을 가져올지는 대상 표면의 문장 언어로 쓴다. 카드의 지역이 인물 참조의 얼굴이나 피부톤을 정하지 않는다. 원어 누락 검사는 충돌을 해소한 층 문안을 `--source`로 받는다. 같은 장면을 얼굴 참조와 함께 한 문단으로 쓰면 다음과 같다.
 
 ```text
-A chest-up documentary photograph. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it. She wears a deep green 旗袍 with a high collar and holds a small 文庫本 at chest height in a 한옥 courtyard with timber posts and a curved tiled roof.
+A chest-up documentary photograph. Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it. She wears a deep green 旗袍 with a high collar and holds a small 文庫本 at chest height in a 한옥 courtyard with timber posts and a curved tiled roof.
 ```
 
 ## 인물 참조 배정
 
-작성자는 출력에 등장할 사람마다 **어느 입력의 누구를 어느 자리에 그릴지** 먼저 정한다. 단일 인물 참조이거나 참조 유무를 열어 두는 새 사진은 `Image 1` 대신 압축된 정체성 1문장(`Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it.`)을 매체 문장 바로 뒤에 한 번만 둔다. **2장 이상의 서로 다른 참조**(의상 1번 + 모델 2번, 커플 개별 참조 등)를 구분해야 할 때만 실제 첨부 순서대로 `Image 1`, `Image 2` 번호를 쓴다. 사진에서 연출을 추출할 때 그 사진을 얼굴 참조로도 쓸지는 사용자의 용도를 따른다. 둘 이상의 대응이 가능하고 결과가 달라지면 사진 번호와 대상만 확인한다. 아래 문장은 작성 예시이며 얼굴 일치율을 측정한 결과는 없다.
+작성자는 출력에 등장할 사람마다 **어느 입력의 누구를 어느 자리에 그릴지** 먼저 정한다. 단일 인물 참조이거나 참조 유무를 열어 두는 새 사진은 `Image 1` 대신 압축된 정체성 1문장(`Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it.`)을 매체 문장 바로 뒤에 한 번만 둔다. **2장 이상의 서로 다른 참조**(의상 1번 + 모델 2번, 커플 개별 참조 등)를 구분해야 할 때만 실제 첨부 순서대로 `Image 1`, `Image 2` 번호를 쓴다. 사진에서 연출을 추출할 때 그 사진을 얼굴 참조로도 쓸지는 사용자의 용도를 따른다. 둘 이상의 대응이 가능하고 결과가 달라지면 사진 번호와 대상만 확인한다. 아래 문장은 작성 예시이며 얼굴 일치율을 측정한 결과는 없다.
 
 - 얼굴 참조가 있는 사람은 그 사람의 얼굴형·이목구비의 상대적 비율·본래 피부톤을 가져온다. 얼굴 보존이 핵심이면 눈·코·입의 모양도 원본에 맞춘다고 쓴다. 새 얼굴 특징을 지어내지 않는다. 표정과 빛은 새 장면에서 정한다. 같은 사람의 여러 각도는 한 인물에 묶는다. 한 사진에 여러 명이면 원본에서의 위치와 결과에서의 위치를 각각 적는다.
 - 의상·포즈·스타일용 사진에서는 지정한 요소만 가져온다. 체형이나 헤어까지 보존해 달라는 요청은 그 대상에 연결한다. 보존할 얼굴·체형을 바꾸는 기본 미화·등신 문구는 뺀다.

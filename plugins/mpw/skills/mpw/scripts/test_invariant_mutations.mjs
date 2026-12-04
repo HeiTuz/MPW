@@ -262,6 +262,27 @@ const mutations = [
     expectOk: true,
     expectCode: "portrait/identity-leak",
   },
+  {
+    id: "seedream-hybrid-ref-identity-leak",
+    text: fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/seedream-hybrid-ref-identity-leak.txt"), "utf8"),
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "portrait/identity-leak",
+  },
+  {
+    id: "seedream-hybrid-ref-duplicated",
+    text: fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/seedream-hybrid-ref-dup.txt"), "utf8"),
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "coherence/engine-layers",
+  },
+  {
+    id: "seedream-long-body-thin-mix",
+    text: fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/seedream-long-body-thin-mix.txt"), "utf8"),
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "mix/thin",
+  },
 ];
 
 for (const m of mutations) {
@@ -275,5 +296,12 @@ for (const m of mutations) {
 const alnumFixture = fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/mix-alphanumeric-male-tokens.txt"), "utf8");
 const alnumRes = checkText(alnumFixture, { profile: "native", surface: "s3", engine: "gpt-image" });
 assert.deepEqual([alnumRes.errors.length, alnumRes.warnings.length], [0, 0], `mix-alphanumeric-male-tokens triggered FP: ${JSON.stringify(alnumRes)}`);
+
+// Canonical 67-char hybrid Seedream reference clause (long 20+ body and short ~80-word proportional body) must pass with 0 errors and 0 warnings.
+for (const cleanFile of ["seedream-hybrid-ref-clean.txt", "seedream-short-body-proportional-mix.txt"]) {
+  const txt = fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass", cleanFile), "utf8");
+  const cleanRes = checkText(txt, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.deepEqual([cleanRes.errors.length, cleanRes.warnings.length], [0, 0], `${cleanFile} triggered FP: ${JSON.stringify(cleanRes)}`);
+}
 
 console.log(`invariant mutations: ${exampleFiles.length} examples 0 FP, ${mutations.length}/${mutations.length} blind-spot mutations caught`);

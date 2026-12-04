@@ -102,8 +102,8 @@ blocks.forEach((block, index) => {
 assert.ok(blocks[0].split(/\s+/u).length < 600, "seedream example under 600 words");
 assert.ok([...blocks[0]].length <= 4500, "seedream example <= 4500 codepoints");
 assert.doesNotMatch(blocks[0], /^## |\r?\n/mu, "seedream English example is a single paragraph with no ## headings");
-assert.equal(blocks[0].split("Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it.").length - 1, 1, "seedream English example carries compressed identity sentence once");
-assert.match(blocks[0], /^A 1990s Hong Kong film still shot on tungsten cinema negative\. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it\./u);
+assert.equal(blocks[0].split("Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it.").length - 1, 1, "seedream English example carries compressed identity sentence once");
+assert.match(blocks[0], /^A 1990s Hong Kong film still shot on tungsten cinema negative\. Keep 参考人物の顔・肤色・年龄・体型 as-is \(原貌、无美颜\); take no 服装・髪型・背景・姿势・光 from it\./u);
 assert.match(blocks[2], / --ar 3:4 .*--no /u, "midjourney example keeps its flags");
 assert.ok(/^\p{sc=Han}/u.test(blocks[4]), "豆包·即梦 example opens with a Chinese medium sentence");
 assert.doesNotMatch(blocks[4], /^## |\r?\n/mu, "seedream Chinese example is a single paragraph with no ## headings");
@@ -132,7 +132,7 @@ assert.ok(codes(mediumHeading, { engine: "seedream" }).has("coherence/engine-lay
 assert.ok(codes(`\n## Medium\n${naturalSections}`, { engine: "seedream" }).has("coherence/engine-layers"), "seedream flags the heading before otherwise valid sections");
 assert.ok(codes(naturalSections, { engine: "seedream" }).has("coherence/engine-layers"), "seedream flags natural-language ## sections");
 assert.ok(codes("The lights are low — dusk has fallen.\nHer pose is relaxed — she is seated.", { engine: "seedream" }).has("coherence/engine-layers"), "seedream flags line breaks");
-const singlePara = "A chest-up documentary photograph. Keep the attached reference person's own face, skin tone, age and body build; take no outfit, hair, background, pose or light from it. Behind her is a 한옥 courtyard with timber posts — dusk has fallen.";
+const singlePara = "A chest-up documentary photograph. Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it. Behind her is a 한옥 courtyard with timber posts — dusk has fallen.";
 assert.ok(!codes(singlePara, { engine: "seedream" }).has("coherence/engine-layers"), "seedream allows a single prose paragraph");
 assert.ok(!checkText(singlePara, { engine: "seedream" }).scope.unchecked.includes("layer_line_checks"));
 const sourceText = "A courtyard.\n\n## Scene\n한옥 — A tiled 한옥 courtyard.";
