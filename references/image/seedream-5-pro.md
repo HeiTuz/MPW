@@ -32,7 +32,7 @@
 원어는 선택한 요소에 붙인다. 한옥에서 旗袍를 입고 文庫本을 든 장면이면 세 이름을 각 대상에 한 번씩 연결한다. 어느 인물인지, 어디에 있는지, 무엇을 가져올지는 대상 표면의 문장 언어로 쓴다. 카드의 지역이 인물 참조의 얼굴이나 피부톤을 정하지 않는다. 원어 누락 검사는 충돌을 해소한 층 문안을 `--source`로 받는다. 같은 장면을 얼굴 참조와 함께 한 문단으로 쓰면 다음과 같다.
 
 ```text
-A chest-up documentary photograph. Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it. She wears a deep green 旗袍 with a high collar and holds a small 文庫本 at chest height in a 한옥 courtyard with timber posts and a curved tiled roof.
+A chest-up 실사 documentary photograph. Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it. She wears a deep green 旗袍 with a high collar and holds a small 文庫本 at chest height in a 한옥 courtyard with timber posts and a curved tiled roof. Overcast 柔和漫射光 leaves only faint やわらかい影 under the eaves, with natural 空気感, 低饱和 color and real 피부결. A vertical バストアップ frame at 눈높이 촬영 eye level keeps crisp 선예도 on the face.
 ```
 
 ## 인물 참조 배정

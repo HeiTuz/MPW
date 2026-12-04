@@ -312,6 +312,31 @@ for (let i = 0; i < 50; i += 1) {
   assert.doesNotMatch(fullSeedream, GRAMMAR_HYGIENE_RE, `full seedream-${i}: grammar hygiene failed`);
 }
 
+// 7a. Full-traits Seedream prompts keep headroom under the 600-word Seedream limit.
+const sweepGenders = catalog.axes.find((a) => a.id === 'gender').options.map((o) => o.id);
+const longestSeedream = { words: 0, label: '', prompt: '' };
+const sweepCases = [{ seed: 'w-11486', mode: 'realistic', gender: 'male' }];
+for (let i = 0; i < 2000; i += 1) {
+  sweepCases.push({ seed: `w-${i}`, mode: i % 2 ? 'diverse' : 'realistic', gender: sweepGenders[i % sweepGenders.length] });
+}
+for (const { seed, mode, gender } of sweepCases) {
+  const spec = drawFaceSpec({ seed, mode, lock: { gender }, catalog });
+  const prompt = formatPrompt(spec, { engine: 'seedream', mix: true, fullTraits: true });
+  const words = prompt.trim().split(/\s+/u).length;
+  if (words > longestSeedream.words) Object.assign(longestSeedream, { words, label: `${seed} ${mode} ${gender}`, prompt });
+  if (seed === 'w-11486') {
+    const rep = checkText(prompt, { engine: 'seedream' });
+    assert.equal(rep.ok, true, `w-11486 seedream check_prompt not ok: ${JSON.stringify(rep.errors)}`);
+    assert.deepEqual(rep.errors, [], `w-11486 seedream check_prompt errors: ${JSON.stringify(rep.errors)}`);
+    assert.deepEqual(rep.warnings, [], `w-11486 seedream check_prompt warnings: ${JSON.stringify(rep.warnings)}`);
+  }
+}
+assert.ok(longestSeedream.words < 590, `full-traits seedream too long: ${longestSeedream.words} words (${longestSeedream.label})`);
+const longestReport = checkText(longestSeedream.prompt, { engine: 'seedream' });
+assert.equal(longestReport.ok, true, `longest full-traits seedream (${longestSeedream.label}) not ok: ${JSON.stringify(longestReport.errors)}`);
+assert.deepEqual(longestReport.errors, [], `longest full-traits seedream (${longestSeedream.label}) errors: ${JSON.stringify(longestReport.errors)}`);
+assert.deepEqual(longestReport.warnings, [], `longest full-traits seedream (${longestSeedream.label}) warnings: ${JSON.stringify(longestReport.warnings)}`);
+
 // 7b. Every mix token in face-traits.json must exist in references/image/lexicon/*.md or fixed-lines.md.
 const lexDir = path.resolve(here, '../references/image/lexicon');
 const allLex = [

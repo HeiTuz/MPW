@@ -2868,5 +2868,232 @@
         "coherence/engine-layers"
       ]
     }
+  },
+  {
+    "case": "Korean underage adult persona with attached particle rejected",
+    "input": "fail/minor-korean-underage-particle.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "portrait/minor-safety"
+      ]
+    }
+  },
+  {
+    "case": "Korean underage adult persona without trailing ASCII rejected",
+    "input": "fail/minor-korean-underage-bare.txt",
+    "args": [],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "portrait/minor-safety"
+      ]
+    }
+  },
+  {
+    "case": "Korean adult age 27세 with particle does not trigger minor-safety",
+    "input": "pass/minor-korean-adult-age-clean.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "portrait/minor-safety"
+      ]
+    }
+  },
+  {
+    "case": "gpt Korean and Chinese numeric age leaks warn portrait/identity-leak",
+    "input": "pass/gpt-age-leak-korean-chinese.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream Korean and Chinese numeric age leaks warn portrait/identity-leak",
+    "input": "pass/seedream-age-leak-korean-chinese.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream unterminated reference clause followed by comma leak still catches identity-leak",
+    "input": "pass/seedream-unterminated-ref-comma-leak.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream unterminated reference clause followed by newline leak still catches identity-leak",
+    "input": "pass/seedream-unterminated-ref-newline-leak.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak",
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "seedream Korean-heavy 239-word body with 15 chunks across 3 scripts passes mix/thin",
+    "input": "pass/seedream-korean-heavy-mix-pass.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "mix/thin",
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "seedream distinct Use Image 1 and Use Image 2 clauses do not trigger duplicate engine-layers",
+    "input": "pass/seedream-two-ref-images-clean.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "seedream duplicate Use Image 1 clauses warn coherence/engine-layers",
+    "input": "pass/seedream-dup-image1-ref.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "gpt identity leak person-ethnicity warns",
+    "input": "pass/gpt-identity-leak-ethnicity.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "gpt identity leak face-retouching warns",
+    "input": "pass/gpt-identity-leak-retouching.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "gpt identity leak facial-geometry warns",
+    "input": "pass/gpt-identity-leak-geometry.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "gpt identity leak celebrity-likeness warns",
+    "input": "pass/gpt-identity-leak-celebrity.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "gpt identity leak male-pronoun-mismatch warns",
+    "input": "pass/gpt-identity-leak-male-pronoun.txt",
+    "args": [],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream identity leak natural-complexion warns",
+    "input": "pass/seedream-identity-leak-complexion.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream identity leak celebrity-likeness warns",
+    "input": "pass/seedream-identity-leak-celebrity.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
+  },
+  {
+    "case": "seedream identity leak face-retouching warns",
+    "input": "pass/seedream-identity-leak-retouching.txt",
+    "args": [
+      "--engine",
+      "seedream"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "portrait/identity-leak"
+      ]
+    }
   }
 ]
