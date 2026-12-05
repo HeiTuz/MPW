@@ -73,7 +73,7 @@ GPT Image 층 문안에서 옮길 때(인물 새 이미지를 층 문안으로 �
 
 ## 카메라·렌즈·필름·조명 선택 로직
 
-사용자가 장비를 지정했거나 장비 외형 자체가 요구일 때만 목적에 맞는 카메라 시스템 하나를 고른다. 그 밖에는 카메라·렌즈 열을 쓰지 않는다. 조명 장비나 세팅이 미지정이면 이마부터 턱까지의 밝기·남는 그림자를 쓴다. `clamshell lighting`처럼 장비 배치를 부르는 말은 빼고 화면 결과를 쓴다. 필름 스톡별 결과 어휘가 더 필요하면 [editorial/photo-results.md](editorial/photo-results.md) §필름 스톡 결과를 본다.
+사용자가 장비를 지정했거나 장비 외형 자체가 요구일 때만 목적에 맞는 카메라 시스템 하나를 고른다. 그 밖에는 카메라·렌즈 열을 쓰지 않는다. 조명 장비나 세팅이 미지정이면 이마부터 턱까지의 밝기·남는 그림자를 쓴다. `clamshell lighting`처럼 장비 배치를 부르는 말은 빼고 화면 결과를 쓴다. 블록 밖에 해설을 붙일 때도 피한 장비명을 예시로 직접 인용하지 않는다. 필름 스톡별 결과 어휘가 더 필요하면 [editorial/photo-results.md](editorial/photo-results.md) §필름 스톡 결과를 본다.
 
 | 목적 | 카메라 | 렌즈 | 필름/질감 | 조명 골격 |
 |---|---|---|---|---|
@@ -90,7 +90,7 @@ GPT Image 층 문안에서 옮길 때(인물 새 이미지를 층 문안으로 �
 - 렌즈 의도: 24mm 환경 왜곡 / 28mm 에너지 스트리트 / 35mm 다큐 친밀 / 50mm 중립 시네마틱 / 65mm 정제 에디토리얼 / 80–85mm 패션 압축 / 100–120mm 뷰티·디테일 / 아나모픽 40–75mm 수평 플레어. 얼굴 비율 왜곡이 허용되지 않으면 24/28mm 금지.
 - 장비를 쓸 때는 컷당 카메라 바디·주 렌즈 각각 최대 1개. 빛의 방향과 경도는 요청이나 관측 실패를 구분할 때만 명시한다.
 - 질감은 소재 특정으로: `brushed wool fibers, dense satin highlights, translucent organza layering, creased technical nylon, cracked patent leather, visible denim twill, natural skin pores, flyaway hair strands`.
-- 필름 스톡 언어는 색 반응·그레인 제어이지 물리 필름 프레임 허가가 아니다. 보더리스는 상표명 없이 발색으로 쓴다(예: `warm natural skin tones, fine grain, softly lifted blacks`). 상표명을 넣으면 필름 테두리·각인이 그려진 실측이 있다(§실측 법칙 3).
+- 필름 스톡 언어는 색 반응·그레인 제어이지 물리 필름 프레임 허가가 아니다. 보더리스는 상표명 없이 발색으로 쓴다(예: `warm natural skin tones, fine grain, softly lifted blacks`). 상표명을 넣으면 필름 테두리·각인이 그려진 실측이 있다(§실측 법칙 3). 블록 밖 해설에서도 피한 필름 상표명과 장비명을 예시로 인용하지 말고 선택한 색·빛·입자 결과만 설명한다.
 
 ## 이미지 모드
 
