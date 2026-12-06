@@ -12,6 +12,7 @@ These files are original, text-only native prompt examples for distinct requests
 | fashion-campaign-reference.prompt.txt | A trench coat campaign photo with two attached images: image 1 is the model, image 2 is the product |
 | male-tailored-editorial.prompt.txt | A studio fashion editorial portrait of a man in tailored charcoal wool suiting; uses the male default Identity Reference and male lexicon tokens |
 | seedream-cafe-portrait.prompt.txt | A Seedream 5.5 single-paragraph 35mm film cafe portrait using the 67-char hybrid identity-preservation clause and KR/CN/JP lexicon terms |
+| seedream-p45-eyewear-catalog.prompt.txt | A Seedream 5.5 studio eyewear and wool knit catalog portrait shot on Hasselblad 503CW + 80mm + Phase One P45 CCD with negative fill, stripbox, and owner-bound physical materials |
 | nano-banana-editorial-portrait.prompt.txt | A Nano Banana 2 editorial portrait using an imperative verb opener, single face-reference role sentence, Background/Midground/Foreground structure, and affirmative photorealism (`--engine nano-banana`) |
 | gemini-omni-ref-video.prompt.txt | A Gemini Omni Flash reference-to-video motion clip assigning explicit style-key, character-sheet, and plate roles in plain English for silent external narration (`--engine gemini-omni`) |
 

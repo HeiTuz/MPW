@@ -76,6 +76,11 @@
 | 시퀸 sequin | 작은 원판마다 키를 따로 받아 경계가 분명한 점광이 흩어지고, 몸이 움직이면 반짝이는 자리가 옮겨 간다 (관측 2026-10, 출처 2건) | 샴페인 시퀸 탑, `each sequin catching the key as its own crisp point`, 불투명 안감 위 고른 원판 결 |
 | 페이크 퍼 faux fur | 긴 털끝이 빛을 받아 윤곽이 부드럽게 번지고 털 사이 깊은 곳은 어둡게 가라앉는다 (관측 2026-10, 출처 1건) | 오버사이즈 페이크 퍼 재킷, `long pile with lit tips softening the outline`, 부푼 칼라 볼륨 |
 | 홀로그램 글리터 holographic glitter | 플래시를 받으면 플레이크마다 각도에 따라 초록·라임·파랑으로 다른 색이 튀고, 빛이 빗나간 자리는 은회색으로 가라앉는다 (관측 2026-10, 출처 1건) | 실버 홀로그램 글리터 탑, `each glitter flake returning a different hue as the flash hits`, 어두운 배경 앞 단일 플래시 |
+| 아세테이트 acetate | 폴리싱 표면에 좁고 선명한 정반사 띠가 흐르고 클리어 코트 아래로 깊은 색이 남는다 | 블랙 아세테이트 뿔테, `crisp narrow specular ribbon along the beveled brow bar`, 깊은 불투명 블랙 |
+| 광학 유리·AR 렌즈 optical glass | 눈동자와 속눈썹을 흐림 없이 투과시키고 사광 가장자리에 옅은 녹보라 무반사 광택이 얹힌다 | 무도수 클리어 렌즈, `sharp iris transmission beneath a faint green-violet anti-reflective sheen` |
+| 브러시드 메탈 brushed metal | 미세 헤어라인 방향을 따라 하이라이트가 긴 새틴 띠로 늘어나고 모따기 모서리만 점광이 튄다 | 브러시드 스틸 시계 케이스, `stretched satin highlight bands with crisp chamfer glints` |
+| 연마 석재 honed stone | 거울 반사 없이 빛이 고르게 흩어지고 광물 결·미세 기공에 부드러운 저광택 반사가 남는다 | 혼드 석회암 플린스, `quiet low-sheen diffuse bounce across mineral veins and tiny pits` |
+| 유약 세라믹 glazed ceramic | 곡면 유약층에 스튜디오 광원이 매끈하게 휘어 비치고 투명층 아래 원토 반점이 비쳐 보인다 | 유약 스톤웨어 컵, `curved specular reflection over a glassy glaze with mineral speckles beneath` |
 
 ## 조명 레시피
 
@@ -94,6 +99,8 @@
 | 커튼 역광 실루엣 | `low sun behind sheer curtains, the sheers glowing like lanterns, the face held in shadow` | 얼굴은 깊은 그늘에 이목구비만 희미하게 남고 머리카락·어깨·허리 가장자리에 호박색 rim이 그어짐, 커튼 직조는 rim을 받은 곳에서만 보임 (관측 2026-10, 출처 1건) | 해 질 녘 실내 실루엣 |
 | 젖은 모래 반사광 | `cold twilight sky as the only source, wet sand bouncing a faint second fill upward` | 그림자 경계가 없고 턱·쇄골 아래가 아래쪽에서 살짝 열림, 하이라이트가 낮게 눌린 청회색 화면 (관측 2026-10, 출처 1건) | 해 질 녘 빈 해변 |
 | 수관 사이 부분광 | `sun breaking through the canopy as one warm patch across the cheek and eyes, the rest of the face in soft shade` | 볼과 눈 위에만 따뜻한 빛 조각이 앉고 나머지 얼굴은 부드러운 그늘, 뒤의 잎은 둥근 금빛 보케 (관측 2026-10, 출처 1건) | 가을 나무 아래 근접 인물 |
+| 네거티브 필 + 스트립박스 | `diffused softbox key on camera left, black negative fill opposite, narrow stripbox rim` | 그림자 쪽 반사를 끊어 아세테이트·금속·어두운 니트의 윤곽 대비와 정반사 띠를 선명하게 세움 | 아이웨어·상업 카탈로그 |
+| 스크림·그레이징 텍스처 | `overhead diffusion scrim with low-angle grazing side light` | 금속·세라믹 곡면에는 긴 그라데이션 하이라이트를, 니트·가죽·석재 표면에는 미세 요철 그림자를 분리 | 제품 히어로·소재 클로즈업 |
 
 ## 시즌·로케이션 무드
 

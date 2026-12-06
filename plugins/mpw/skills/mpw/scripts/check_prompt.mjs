@@ -1995,6 +1995,13 @@ function inspectDocumentContracts(result, text, instruction) {
       hint: "Use viewer/frame coordinates ('frame left'/'frame right') in mirror selfies (image-brief.md §12.1).",
     });
   }
+  const nonNegative3d = cleanAll.replace(/\b(?:not|never|no)\s+(?:an?\s+|any\s+)?(?:illustration|anime(?:\s+frame)?|cartoon|3d\s+render|plastic(?:-skinned)?\s+cgi|cgi|3d\s+model)[^.\n]*/giu, " ");
+  const isExplicit3d = /\b(?:3d\s+render|cgi\s+render|blender|unreal\s+engine|octane\s+render|redshift|cinema\s*4d|maya|game\s+asset|3d\s+model)\b/iu.test(nonNegative3d);
+  if (!isExplicit3d && /\b(?:openpbr|pbr\s+(?:shader|material|workflow|texture)|brdf|ggx|subsurface\s+scattering|sss\s+(?:shader|weight|radius)|ambient\s+occlusion|normal\s+map|bump\s+map|roughness\s*[:=]?\s*0?\.\d+|metallic\s*[:=]?\s*0?\.\d+|ior\s*[:=]?\s*1\.\d+|specular\s+lobe)\b/iu.test(cleanAll)) {
+    emit(result, CODE_REGISTRY.opticsContract, "3D/OpenPBR shader jargon leaked into a still photography prompt.", {
+      hint: "Translate shader parameters into visible photographic light response (specular ribbon, matte diffuse, edge fuzz, faint AR reflection) bound to the owning layer (editorial/photo-results.md §재질·마감).",
+    });
+  }
 }
 
 const VIDEO_ENGINES = new Set(["video", "seedance", "grok-video", "genjutsu", "gemini-omni", "veo"]);

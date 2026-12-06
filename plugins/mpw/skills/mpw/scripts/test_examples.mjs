@@ -13,6 +13,7 @@ const examples = fs.readdirSync(examplesDir)
 
 const ENGINE_BY_EXAMPLE = {
   "seedream-cafe-portrait.prompt.txt": "seedream",
+  "seedream-p45-eyewear-catalog.prompt.txt": "seedream",
   "nano-banana-editorial-portrait.prompt.txt": "nano-banana",
   "gemini-omni-ref-video.prompt.txt": "gemini-omni",
 };

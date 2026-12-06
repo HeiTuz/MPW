@@ -15,8 +15,8 @@
 <!-- lexicon-counts:start -->
 | 층 | 파일 | 행 수 | KR | CN | JP | US | FR |
 |---|---|---|---|---|---|---|---|
-| Optics | [lexicon/optics.md](lexicon/optics.md) | 506 | 43 | 56 | 193 | 177 | 37 |
-| Light | [lexicon/light.md](lexicon/light.md) | 330 | 64 | 79 | 58 | 85 | 44 |
+| Optics | [lexicon/optics.md](lexicon/optics.md) | 509 | 43 | 56 | 193 | 180 | 37 |
+| Light | [lexicon/light.md](lexicon/light.md) | 336 | 70 | 79 | 58 | 85 | 44 |
 | Pose | [lexicon/pose.md](lexicon/pose.md) | 597 | 107 | 157 | 102 | 132 | 99 |
 | Outfit | [lexicon/outfit.md](lexicon/outfit.md) | 765 | 177 | 135 | 194 | 135 | 124 |
 | Legwear | [lexicon/legwear.md](lexicon/legwear.md) | 278 | 49 | 52 | 68 | 73 | 36 |
