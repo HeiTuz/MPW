@@ -35,6 +35,7 @@ class LintInvariantSmokeTests(unittest.TestCase):
             errors = []
             lint.check_version_digits(version, errors)
             self.assertEqual(1, len(errors), version)
+            self.assertIn("4.1.9 -> 4.2.0", errors[0], version)
 
     def test_i0_rejects_universal_2000_character_rule(self):
         for sentence in (
@@ -504,6 +505,28 @@ drifted rule\n"""
             errors = []
             lint.check_named_anchors(root, errors)
         self.assertTrue(any("[I23]" in error and "compiler.md" in error for error in errors), errors)
+
+    def test_i24_rejects_plugins_dir_in_canonical_repo(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "agents" / "plugin").mkdir(parents=True)
+            errors = []
+            lint.check_no_committed_plugin_build(root, errors)
+            self.assertEqual([], errors)
+
+            (root / "plugins" / "mpw").mkdir(parents=True)
+            errors = []
+            lint.check_no_committed_plugin_build(root, errors)
+            self.assertEqual(1, len(errors))
+            self.assertIn("[I24]", errors[0])
+            self.assertIn("build_plugin.mjs", errors[0])
+
+        with tempfile.TemporaryDirectory() as directory:
+            non_canonical = Path(directory)
+            (non_canonical / "plugins" / "mpw").mkdir(parents=True)
+            errors = []
+            lint.check_no_committed_plugin_build(non_canonical, errors)
+            self.assertEqual([], errors)
 
 
 if __name__ == "__main__":

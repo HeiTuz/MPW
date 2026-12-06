@@ -59,6 +59,24 @@ function createRelease(version, notesFile, distTag) {
   console.log("created GitHub Release " + tag);
 }
 
+export function validateReleasePreconditions({
+  workingTreeDirty,
+  head,
+  sourceTag,
+  sourceTagCommit,
+  distTag,
+  distTagExists,
+  lintExitCode = 0,
+  push = false,
+  originAheadCount = 0,
+}) {
+  if (workingTreeDirty) throw new Error("working tree is not clean");
+  if (!sourceTagCommit || sourceTagCommit !== head) throw new Error("HEAD must be tagged " + sourceTag);
+  if (distTagExists) throw new Error(distTag + " already exists");
+  if (lintExitCode !== 0) throw new Error("lint.py failed — fix lint errors and pass npm test before releasing");
+  if (push && originAheadCount > 0) throw new Error("HEAD is behind or diverged from origin/main — sync main before releasing");
+}
+
 function main(argv = process.argv.slice(2)) {
   const { push, notesFile: rawNotes } = parseArgs(argv);
   const notesFile = rawNotes && path.resolve(rawNotes);
@@ -66,13 +84,30 @@ function main(argv = process.argv.slice(2)) {
   const version = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version;
   const sourceTag = "v" + version;
   const distTag = "mpw-plugin-v" + version;
-  if (git(["status", "--porcelain"]).stdout.trim()) throw new Error("working tree is not clean");
+  const workingTreeDirty = Boolean(git(["status", "--porcelain"]).stdout.trim());
   const head = git(["rev-parse", "HEAD"]).stdout.trim();
   const tagged = git(["rev-parse", sourceTag + "^{commit}"], { allowFail: true });
-  if (tagged.status !== 0 || tagged.stdout.trim() !== head) throw new Error("HEAD must be tagged " + sourceTag);
-  if (git(["rev-parse", "-q", "--verify", "refs/tags/" + distTag], { allowFail: true }).status === 0) throw new Error(distTag + " already exists");
+  const sourceTagCommit = tagged.status === 0 ? tagged.stdout.trim() : null;
+  const distTagExists = git(["rev-parse", "-q", "--verify", "refs/tags/" + distTag], { allowFail: true }).status === 0;
+  const lintRun = spawnSync("python3", [path.join("scripts", "lint.py")], { cwd: root, encoding: "utf8" });
+  let originAheadCount = 0;
+  if (push) {
+    git(["fetch", "origin", "main", DIST_BRANCH], { allowFail: true });
+    const count = git(["rev-list", "--count", "HEAD..origin/main"], { allowFail: true });
+    if (count.status === 0) originAheadCount = Number(count.stdout.trim()) || 0;
+  }
+  validateReleasePreconditions({
+    workingTreeDirty,
+    head,
+    sourceTag,
+    sourceTagCommit,
+    distTag,
+    distTagExists,
+    lintExitCode: lintRun.status ?? 1,
+    push,
+    originAheadCount,
+  });
 
-  if (push) git(["fetch", "origin", DIST_BRANCH], { allowFail: true });
   const worktree = fs.mkdtempSync(path.join(os.tmpdir(), "mpw-dist-"));
   const hasLocal = git(["rev-parse", "-q", "--verify", "refs/heads/" + DIST_BRANCH], { allowFail: true }).status === 0;
   const hasRemote = git(["rev-parse", "-q", "--verify", "refs/remotes/origin/" + DIST_BRANCH], { allowFail: true }).status === 0;
