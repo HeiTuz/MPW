@@ -23,7 +23,7 @@ try {
     }
     assert.match(runWriterTool(skill, { helper: "read_look", args: [rubric, "--outline", "--full"] }), /cannot read/);
     assert.equal(fs.existsSync(path.join(skill, "scripts/fixtures")), false);
-    assert.match(runWriterTool(skill, { helper: "read_refs", args: ["--bundle", "research"] }), /references\/research.md/);
+    assert.match(runWriterTool(skill, { helper: "read_refs", args: ["--bundle", "map"] }), /references\/reading-map\.md/);
     assert.match(runWriterTool(skill, { helper: "check_prompt", args: ["--engine","seedream"], stdin: "Her book.", source: "## Props\n文庫本 — A 文庫本." }), /mix\/dropped/);
     assert.match(runWriterTool(skill, { helper: "shell", args: [] }), /Invalid/);
     // Observe exactly what the model endpoint receives when it asks for the hidden rubric.

@@ -1,7 +1,7 @@
 {
   "name": "mpw",
-  "version": "4.9.5",
-  "description": "거친 요청을 결과·검증까지 닫힌 프롬프트로 바꾸는 작성·검토 스킬",
+  "version": "5.0.0",
+  "description": "이미지·영상 생성·편집 요청을 대상 모델·표면에 맞는 실행 프롬프트로 컴파일하는 스킬",
   "author": {
     "name": "HeiTuz",
     "url": "https://github.com/HeiTuz"
@@ -11,9 +11,10 @@
   "license": "MIT",
   "keywords": [
     "prompt",
-    "prompt-writing",
-    "delegation",
     "image-prompt",
+    "video-prompt",
+    "seedream",
+    "gpt-image",
     "korean"
   ]
 }

@@ -11,6 +11,10 @@ const examples = fs.readdirSync(examplesDir)
   .filter((name) => name.endsWith(".prompt.txt"))
   .sort();
 
+const ENGINE_BY_EXAMPLE = {
+  "seedream-cafe-portrait.prompt.txt": "seedream",
+};
+
 if (examples.length === 0) {
   console.error("FAIL: no examples/*.prompt.txt files found");
   process.exit(1);
@@ -18,10 +22,11 @@ if (examples.length === 0) {
 
 for (const name of examples) {
   const file = path.join(examplesDir, name);
+  const engine = ENGINE_BY_EXAMPLE[name] ?? "gpt-image";
   const result = spawnSync(process.execPath, [
     validator,
     "--profile", "native",
-    "--engine", "gpt-image",
+    "--engine", engine,
     "--surface", "s3",
   ], {
     cwd: root,

@@ -103,30 +103,6 @@ class LintInvariantSmokeTests(unittest.TestCase):
                 )
                 self.assertEqual([], errors)
 
-    def test_i18_requires_single_prompt_graph_canon(self):
-        graph = "\n".join((
-            "PromptGraphIR/v0",
-            "### 3-1. Extract",
-            "### 3-2. Resolve",
-            "### 3-3. Validate/Assemble",
-            "### 3-4. Serialize",
-            "### 3-5. Evaluate",
-            "PG-SERIALIZE-LEAK",
-        ))
-        errors = []
-        lint.check_prompt_graph_canon({"references/prompt-graph.md": graph}, errors)
-        self.assertEqual([], errors)
-
-        errors = []
-        lint.check_prompt_graph_canon(
-            {
-                "references/prompt-graph.md": graph,
-                "references/new-public-file.md": "PromptGraphIR/v0",
-            },
-            errors,
-        )
-        self.assertTrue(any("[I18]" in error for error in errors), errors)
-
     def test_i19_pins_seed_direct_wrapper_and_version_boundaries(self):
         texts = {
             "references/image/seedream-5-pro.md": (
@@ -193,7 +169,7 @@ class LintInvariantSmokeTests(unittest.TestCase):
 
     def test_i1_rejects_runtime_name_in_core(self):
         texts = {name: "safe text" for name in lint.CORE_RUNTIME_NAME_FILES}
-        texts["references/templates.md"] = "Codex 전용 규칙"
+        texts["references/templates/common.md"] = "Codex 전용 규칙"
         errors = []
         lint.check_runtime_names(texts, errors)
         self.assertTrue(any("[I1]" in error for error in errors), errors)

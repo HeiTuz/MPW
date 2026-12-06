@@ -125,7 +125,7 @@ class FrontmatterParserTests(unittest.TestCase):
 metadata:
   version: "2.28.0"
   model_claims_reviewed_at: "2026-09-06"
-  role_routing_reviewed_at: "2026-09-06"
+  platform_roster_reviewed_at: "2026-09-06"
 '''
         fallback_version, fallback = lint.parse_frontmatter(frontmatter, use_yaml=False)
         yaml_version, yaml_metadata = lint.parse_frontmatter(frontmatter, use_yaml=True)
@@ -141,7 +141,7 @@ metadata:
         frontmatter = """version: 2.12.0
 metadata:
   model_claims_reviewed_at: \"2026-07-07\"
-  role_routing_reviewed_at: 2026-07-10
+  platform_roster_reviewed_at: 2026-07-10
 model_claims_reviewed_at: 2031-01-01
 """
         _, fallback = lint.parse_frontmatter(frontmatter, use_yaml=False)
@@ -156,14 +156,14 @@ metadata:
   # 검증 스탬프
   model_claims_reviewed_at: 2026-07-07  # 주석
 """
-        keep = "  role_routing_reviewed_at: \"2026-07-10\"\n"
+        keep = "  platform_roster_reviewed_at: \"2026-07-10\"\n"
         frontmatter += "\n" + keep + "updated: 2026-07-16\n"
         _, fallback = lint.parse_frontmatter(frontmatter, use_yaml=False)
         _, yaml_metadata = lint.parse_frontmatter(frontmatter, use_yaml=True)
-        review = {field: yaml_metadata.get(field) for field in lint.REVIEW_STAMP_FIELDS}
+        review = {field: yaml_metadata.get(field) for field in (*lint.REVIEW_STAMP_FIELDS, "platform_roster_reviewed_at")}
         self.assertEqual(fallback, review)
         self.assertEqual(fallback["model_claims_reviewed_at"], "2026-07-07")
-        self.assertEqual(fallback["role_routing_reviewed_at"], "2026-07-10")
+        self.assertEqual(fallback["platform_roster_reviewed_at"], "2026-07-10")
 
 
 class ExpiryWarningTests(unittest.TestCase):

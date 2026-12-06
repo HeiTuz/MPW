@@ -1,8 +1,8 @@
 {
   "name": "mpw",
-  "displayName": "MPW — Prompt Writer",
-  "version": "4.9.5",
-  "description": "거친 요청을 결과·검증까지 닫힌 프롬프트로 바꾸는 작성·검토 스킬",
+  "displayName": "MPW — Visual Prompt Compiler",
+  "version": "5.0.0",
+  "description": "이미지·영상 생성·편집 요청을 대상 모델·표면에 맞는 실행 프롬프트로 컴파일하는 스킬",
   "author": {
     "name": "HeiTuz",
     "url": "https://github.com/HeiTuz"
@@ -12,8 +12,8 @@
   "license": "MIT",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
-    "이 작업을 위임하는 프롬프트를 작성해줘",
-    "이 프롬프트를 검토하고 다듬어줘",
-    "이 이미지 요청을 생성용 프롬프트로 바꿔줘"
+    "이 이미지 요청을 GPT Image 생성 프롬프트로 바꿔줘",
+    "이 이미지 프롬프트를 검토하고 다듬어줘",
+    "이 프롬프트를 Seedream 5.5용으로 변환해줘"
   ]
 }

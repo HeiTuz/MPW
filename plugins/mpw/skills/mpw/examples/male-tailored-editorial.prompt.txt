@@ -1,0 +1,51 @@
+A color studio fashion editorial photograph of a man in a charcoal tailored wool blazer and straight trousers standing against a seamless pale gray-white backdrop.
+
+## Identity Reference
+If an attached image is provided, the man in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep his own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, he is a 24-year-old East Asian man with 小脸, 오똑한 콧대, a defined 턱선, clean 피부 and a lean build. In either case he has natural 8등신, 小头 and broad, level shoulders.
+
+## Hair and makeup
+남자 웻 가르마 — Medium-length dark hair parted slightly off center and styled back with light gel into separated locks along the temples with healthy 윤기.
+남자 결눈썹 — Full, straight eyebrows brushed neatly upward along the brow bone so individual coarse hairs stay distinct.
+남자 꾸안꾸 톤업 — Ultra-thin 哑光 base that evens slight redness around the nose while keeping natural pores, skin texture, and uncolored lips intact.
+
+## Expression
+담백한 시선 — Relaxed brows with 미간이 편안하다 and a steady, level gaze directed straight toward the lens.
+턱선 힘준 진지한 표정 — The jaw sits lightly set with flat, unsmiling lips while 표정이 담담하다.
+
+## Outfit
+오버핏 블레이저 — A dropped-shoulder single-breasted blazer in matte charcoal suiting wool with wide notch lapels and a clean vertical front drape over a crisp white dress shirt.
+슬랙스 — Matching straight-leg charcoal wool-blend trousers sitting at the natural waist with a sharp 칼주름 down each leg.
+针织领带 — A narrow dark olive knitted silk tie tucked behind the blazer lapel, its textured weave breaking light into a fine 哑光 grid.
+
+## Props and nails
+가죽 드레스 워치 — A slim silver-toned watch on a dark brown crocodile-grained leather strap peeking neatly beneath the left cuff, its crystal holding one crisp 高光.
+
+## Pose
+单手插西裤兜 — His right hand tucks cleanly into the trouser pocket while the left arm hangs straight beside the blazer edge.
+반측면 — His torso angles a quarter turn toward frame left while his shoulders stay broad and level and his chin turns back toward the lens.
+
+## Style
+미니멀 테일러링 — Restrained editorial suiting in charcoal, slate, cream, and deep olive with clean unbranded fronts in quiet 低饱和 harmony.
+냉미남 — Crisp jawline structure and cool, understated poise without theatrical styling.
+
+## Scene
+프라이빗 스튜디오 화보 — A quiet photo studio with a seamless pale warm-gray paper backdrop curving smoothly into the floor in clean 空気感.
+低饱和米白墙面 — Empty, 哑光 studio planes with no props or clutter behind the figure.
+
+## Light
+소프트박스 — A large diffused bank at camera left and slightly above sculpts the cheekbones and nose bridge while casting やわらかい影 across the far cheek.
+천장 확산광 — A dim overhead fill lifts the 暗部 along the charcoal wool lapels so fabric weave stays readable.
+catchlight — One small rectangular glint from the main studio light sits in the upper corner of each eye.
+
+## Optics
+선예도 — Fine edges such as hair strands, shirt collar, and wool suiting weave render crisp and clearly separated with accurate slate-gray color.
+数码噪点 — Very fine 噪点 sits only in the 最暗部 of the backdrop, while skin highlights roll off cleanly without 过曝.
+
+## Camera
+니샷 — A vertical 3:4 frame from just above his hair to mid-thigh, keeping the full blazer drape and trouser crease in view.
+自然透视 — Shot at eye level with a 标准至中长焦 lens so facial proportions stay true and the backdrop softens into gentle 虚化.
+
+## Finish
+실사 — The whole frame reads as a real studio fashion editorial photograph.
+극사실 — Ultra-realistic 8K photographic detail: real pores on the skin, real wool suiting weave, and fine stitch lines along the lapel.
+실사 촬영 — A real person photographed in a studio, never an illustration, anime frame, 3D render or plastic-skinned CGI.

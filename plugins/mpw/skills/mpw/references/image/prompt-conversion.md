@@ -1,6 +1,6 @@
 # 이미지·영상 프롬프트의 엔진 간 변환
 
-기존 이미지·영상 프롬프트를 다른 엔진·표면용으로 옮기는 요청("미드저니용으로 바꿔줘", "이걸 Nano Banana에 맞게", "Seedance 프롬프트로")에 적용한다. 텍스트 모델 간 변환은 [../model-playbooks.md](../model-playbooks.md) §공통 적응 규칙, 생성된 이미지에서 프롬프트를 복원하는 일은 [from-image.md](from-image.md) §4 소관이다. 각 엔진의 문법·파라미터는 [model-routing.md](model-routing.md) §6의 어댑터와 [surfaces.md](surfaces.md)가 정본이며 이 파일은 옮기는 절차만 정한다.
+기존 이미지·영상 프롬프트를 다른 엔진·표면용으로 옮기는 요청("미드저니용으로 바꿔줘", "이걸 Nano Banana에 맞게", "Seedance 프롬프트로")에 적용한다. 생성된 이미지에서 프롬프트를 복원하는 일은 [from-image.md](from-image.md) §4 소관이며, 비시각 텍스트 모델 간 프롬프트 변환은 MPW의 이미지·영상 범위 밖이다. 각 엔진의 문법·파라미터는 [model-routing.md](model-routing.md) §6의 어댑터와 [surfaces.md](surfaces.md)가 정본이며 이 파일은 옮기는 절차만 정한다.
 
 ## 1. 기준과 대상 확정
 
