@@ -181,6 +181,8 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 퍼티그 팬츠 | 남자 퍼티그 팬츠; 베이커 팬츠; 밀리터리 면바지; fatigue pants; olive baker pants | KR | 남성; 맨즈웨어; 사계절; 밀리터리; 긴 기장 | Olive-drab cotton sateen utility trousers with large rectangular front patch pockets, buttoned rear flap pockets and straight wide legs. | item |
 | 페니 로퍼 | 남자 페니 로퍼; 가죽 로퍼; 코도반 로퍼; mens penny loafers; leather loafers | KR | 남성; 맨즈웨어; 사계절; 구두; 프레피 | Low-cut slip-on dress shoes in glossy dark-brown or black calfskin with a hand-sewn apron toe, notched keeper strap across the vamp and stacked leather heel. | item |
 | 남자 한복 두루마기 | 한복 두루마기; 두루마기; 남자 두루마기; durumagi; Korean men's overcoat | KR | 남성; 맨즈웨어; 전통; 한복; 긴 기장 | A traditional Korean men's knee-to-calf-length outer coat worn over jeogori and baji, with a crisp white collar strip, crossed front tied with long cloth ribbons and wide straight sleeves. | item |
+| 니트 울 잔털 퍼즈 | 울 잔털; 니트 기모 산란; 캐시미어 직조결; knit wool fuzz; wool fiber halo; 针织绒毛质感 | KR | 재질; 니트; 울; 퍼즈; 직조; 의류; P45 | Grazing light lifts fine fuzzy wool fibers into a soft tactile edge along knitted collars and shoulders while individual yarn twists stay clearly resolved. | look |
+| 풀그레인 가죽 모공결 | 풀그레인 레더; 천연 가죽결; 베지터블 가죽 질감; full-grain leather texture; pebbled leather sheen; 头层牛皮质感 | KR | 재질; 가죽; 레더; 모공결; 상업 제품; 의류; P45 | Natural pebbled leather grain catches a restrained satin sheen along folded creases and stitched edges while keeping matte micro-valleys in the unpolished hide. | look |
 
 ## CN
 

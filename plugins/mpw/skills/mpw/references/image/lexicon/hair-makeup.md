@@ -202,6 +202,7 @@ Hair and makeup 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 남자 결눈썹 | 남성 결눈썹; 남자 브로우 결; men's feathered brows; 男士野生毛流眉 | KR | 눈썹; 남성; 그루밍; 자연; 바스트 | Full, straight men's eyebrows brushed upward and outward with clear gel so individual coarse hairs stay distinct and neatly aligned along the brow bone. | look |
 | 남자 꾸안꾸 톤업 | 남자 톤업 베이스; 남자 내추럴 베이스; men's sheer tone-up skin; 男士自然素颜底妆 | KR | 메이크업; 남성; 베이스; 자연; 데일리 | Ultra-thin matte-satin base that evens redness around the nose and chin while leaving natural skin texture, pores, and matte lip tone intact. | look |
 | 남자 아이돌 음영 메이크업 | 남자 아이돌 메이크업; 남자 음영 아이메이크업; male idol contoured makeup; 男团立体修容妆 | KR | 메이크업; 남성; 아이돌; 음영; 무대 | Cool grey-brown shading swept softly into the eye sockets, nasal bridge sides, and lower lash line, paired with a sheer muted-rose lip balm and matte skin. | look |
+| 피부결 모공 투과광 | 피부 모공 서브서피스; 자연 피부결 투과; skin pore translucency; bare skin depth; 自然毛孔通透感 | KR | 재질; 피부결; 모공; 서브서피스; 사실적; P45 | Soft studio side light gives bare skin gentle warmth and depth along the cheek and ear rim while fine natural pores and delicate skin texture stay cleanly readable. | look |
 
 ## CN
 

@@ -555,4 +555,39 @@ await Promise.all([
   }),
   run(['--q', nonsense]).then((res) => assert.ok(!res.stdout.includes(ROWS_ARE_CANDIDATES), 'no rows, no candidate line')),
   run(['--q', 'walking', '--layers', 'pose', '--json']).then((res) => assert.ok(!res.stdout.includes(ROWS_ARE_CANDIDATES), 'JSON output is unchanged')),
+
+  // 503CW P45 medium-format CCD & physically-based material vocabulary: positive top-3 hits and zero baseline rank-1 regressions
+  (async () => {
+    for (const q of ['503CW P45', '핫셀 P45', '페이즈원 P45', '80mm CCD', '중형 CCD']) {
+      const d = await runJson(['--q', q, '--json']);
+      const top3 = (d.layers.optics || []).slice(0, 3).map((m) => m.token);
+      assert.ok(top3.includes('503CW P45'), `${q} must rank 503CW P45 in optics top 3 (got ${top3.join(', ')})`);
+    }
+    const materialCases = [
+      ['광택 아세테이트', 'props-nails', '광택 아세테이트 코트'],
+      ['무반사 광학 렌즈', 'props-nails', '무반사 광학 렌즈 투과'],
+      ['브러시드 메탈', 'props-nails', '브러시드 메탈 헤어라인'],
+      ['유약 세라믹', 'props-nails', '유약 세라믹 광택층'],
+      ['니트 울 잔털', 'outfit', '니트 울 잔털 퍼즈'],
+      ['풀그레인 가죽', 'outfit', '풀그레인 가죽 모공결'],
+      ['피부결 모공', 'hair-makeup', '피부결 모공 투과광'],
+      ['연마 석재', 'scene', '연마 석재 매트 질감'],
+    ];
+    for (const [q, layer, token] of materialCases) {
+      const d = await runJson(['--q', q, '--layers', layer, '--json']);
+      const top3 = (d.layers[layer] || []).slice(0, 3).map((m) => m.token);
+      assert.ok(top3.includes(token), `${q} [${layer}] must include ${token} in top 3 (got ${top3.join(', ')})`);
+    }
+    const baselineConfusables = [
+      ['CCD 카메라', 'CCD 카메라'],
+      ['Hasselblad 503CW Provia', 'Hasselblad 503CW'],
+      ['Phase One IQ4', 'Phase One IQ4'],
+      ['스튜디오 화보', 'マミヤ RB67'],
+    ];
+    for (const [q, expectedFirst] of baselineConfusables) {
+      const d = await runJson(['--q', q, '--json']);
+      const first = d.layers.optics?.[0]?.token;
+      assert.equal(first, expectedFirst, `baseline rank-1 optics regression on "${q}": got ${first}`);
+    }
+  })(),
 ]);
