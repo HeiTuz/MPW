@@ -163,6 +163,12 @@
 | 피부 실패조건 짝 | `skin undertone preserved under split lighting` — 색온도가 갈린 조명에서 피부톤이 죽지 않게 같이 적는다 |
 | 로고·워터마크 의도 | `clean, brand-free, copy-free finish` — 나머지는 [§실패 축](#실패-축의-결과형-재서술) |
 
+### 물리 재질 소유 층 바인딩
+
+- 물리 재질 묘사는 **`Optics`에 몰아넣지 않고 해당 대상의 소유 층**에 직접 붙인다(`Props and nails`: 아세테이트 코트·AR 광학 렌즈·브러시드 메탈·유약 세라믹, `Outfit`: 니트 울 퍼즈·풀그레인 가죽, `Hair and makeup`: 피부결·모공 투과광, `Scene`: 연마 석재).
+- `Hair and makeup`과 `Optics`·`Finish`에 피부 모공 문구를 중복 배치하지 않는다(`portrait/skin-repeat` 방지).
+- 실사 사진 프롬프트에 3D 셰이더 파라미터(`OpenPBR`, `BRDF`, `GGX`, `IOR 1.5`, `roughness 0.2`, `subsurface scattering`, `ambient occlusion`, `normal map`)를 직접 적지 말고, 눈에 보이는 반사 띠·잔털·무광 확산·미세 투과 결과로 번역해 쓴다.
+
 ## 장르 조합
 <!-- dict:genre_combo -->
 

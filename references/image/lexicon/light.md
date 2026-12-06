@@ -70,6 +70,12 @@ Light 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 흐린 날 확산광 | 흐린 날 자연광; 오버캐스트 라이트; overcast diffused light; 阴天漫射光 | KR | 흐림; 부드러운 그림자; 균일한 빛 | Cloud cover turns the entire sky into a huge softbox, wrapping faces and clothes in even shadowless daylight with clean neutral color. | look |
 | 노을 측광 | 해질녘 옆빛; 석양 사광; sunset side light; 夕阳侧光 | KR | 노을; 오후; 따뜻함; 긴 그림자 | Low orange-gold sun rakes across from one side, warming one cheek and shoulder brightly while stretching long cool shadows to the other side. | look |
 | 네온 반사광 | 네온 빛 반사; 젖은 바닥 네온; neon spill reflection; 霓虹反光 | KR | 밤; 비; 골목; 색광 | Colored magenta, cyan or red sign light reflects off rain-slick asphalt and shop glass, tinting the lower jawline and wet coat folds. | look |
+| 네거티브 필 | 네거티브필; 블랙 플래그; 빛 차단판; negative fill; black flag; 负补光 | KR | 스튜디오; 대비; 그림자 조각; 재질; P45 | A matte black flag positioned opposite the key absorbs stray bounce light, deepening shadow-side falloff and sharpening specular edges across dark fabric, acetate and metal. | gear |
+| 스트립박스 | 스트립 소프트박스; 스트립 라이트; stripbox; strip softbox; 长条柔光箱 | KR | 스튜디오; 림라이트; 하이라이트 띠; 재질; P45 | A tall narrow strip softbox draws a crisp linear specular ribbon along beveled rims, curved glass, glazed ceramics and shoulder contours while keeping background spill tight. | gear |
+| 스크림 확산광 | 스크림 디퓨저; 오버헤드 스크림; diffusion scrim; overhead scrim; 柔光屏漫射 | KR | 스튜디오; 확산광; 그라데이션; 상업 제품; P45 | A wide translucent diffusion scrim turns a hard head into a smooth graduated highlight band that glides evenly across brushed metal, watch cases and curved glassware. | gear |
+| 그레이징 라이트 | 레이킹 라이트; 사광 텍스처 조명; grazing light; raking light; 掠射光 | KR | 측면 사광; 질감 강조; 미세 요철; 재질; P45 | Low-angle directional light skims almost parallel across the surface, lifting fine wool fibers, pebbled leather grain, stone pits and skin texture into crisp micro-relief. | look |
+| 클램쉘 라이트 | 클램쉘 뷰티 라이트; 상하 대칭 뷰티광; clamshell lighting; clamshell light; 贝壳光 | KR | 뷰티; 정면광; 그림자 완화; 인물; P45 | An angled overhead key paired with a soft lower reflector opens shadows under the eyes and jaw while keeping natural skin texture and twin stacked catchlights intact. | look |
+| 뷰티 디쉬 | 뷰티디시; 뷰티 디시 키라이트; beauty dish; 雷达罩 | KR | 뷰티; 스튜디오; 선명한 대비; 원형 눈빛; P45 | A parabolic beauty dish produces crisper shadow transitions and stronger facial micro-contrast than a softbox, with one compact round catchlight in each eye. | gear |
 
 ## CN
 

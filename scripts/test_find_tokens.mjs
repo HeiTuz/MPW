@@ -578,6 +578,29 @@ await Promise.all([
       const top3 = (d.layers[layer] || []).slice(0, 3).map((m) => m.token);
       assert.ok(top3.includes(token), `${q} [${layer}] must include ${token} in top 3 (got ${top3.join(', ')})`);
     }
+    const opticsCompanions = [
+      ['120mm 마크로', 'Zeiss Makro-Planar 120mm f/4'],
+      ['H3DII', 'Hasselblad H3DII-39'],
+      ['Leaf Aptus', 'Leaf Aptus-II'],
+    ];
+    for (const [q, token] of opticsCompanions) {
+      const d = await runJson(['--q', q, '--layers', 'optics', '--json']);
+      const top3 = (d.layers.optics || []).slice(0, 3).map((m) => m.token);
+      assert.ok(top3.includes(token), `${q} [optics] must include ${token} in top 3 (got ${top3.join(', ')})`);
+    }
+    const studioLightCases = [
+      ['네거티브 필', '네거티브 필'],
+      ['스트립박스', '스트립박스'],
+      ['스크림 확산광', '스크림 확산광'],
+      ['그레이징 라이트', '그레이징 라이트'],
+      ['클램쉘 라이트', '클램쉘 라이트'],
+      ['뷰티 디쉬', '뷰티 디쉬'],
+    ];
+    for (const [q, token] of studioLightCases) {
+      const d = await runJson(['--q', q, '--layers', 'light', '--json']);
+      const top3 = (d.layers.light || []).slice(0, 3).map((m) => m.token);
+      assert.ok(top3.includes(token), `${q} [light] must include ${token} in top 3 (got ${top3.join(', ')})`);
+    }
     const baselineConfusables = [
       ['CCD 카메라', 'CCD 카메라'],
       ['Hasselblad 503CW Provia', 'Hasselblad 503CW'],

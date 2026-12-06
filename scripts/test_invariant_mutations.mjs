@@ -13,6 +13,7 @@ const readExample = (name) => fs.readFileSync(path.join(root, "examples", name),
 // 1. Strict 0-FP baseline on all shipped examples/*.prompt.txt.
 const ENGINE_BY_EXAMPLE = {
   "seedream-cafe-portrait.prompt.txt": "seedream",
+  "seedream-p45-eyewear-catalog.prompt.txt": "seedream",
   "nano-banana-editorial-portrait.prompt.txt": "nano-banana",
   "gemini-omni-ref-video.prompt.txt": "gemini-omni",
 };
@@ -429,6 +430,14 @@ const mutations = [
     expectOk: true,
     expectCode: "coherence/veo-dialogue-quotes",
   },
+  {
+    id: "seedream-openpbr-shader-jargon-caught",
+    text: "A studio portrait shot on Hasselblad 503CW with OpenPBR acetate coat roughness 0.15, IOR 1.50 and subsurface scattering on skin.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "coherence/optics-contract",
+    expectMessageIncludes: "3D/OpenPBR shader jargon",
+  },
 ];
 
 for (const m of mutations) {
@@ -489,6 +498,16 @@ for (const [engine, text] of [
 ]) {
   const vRes = checkText(text, { profile: "native", surface: "s3", engine });
   assert.deepEqual([vRes.errors.length, vRes.warnings.length], [0, 0], `${engine} clean video triggered FP: ${JSON.stringify(vRes)}`);
+}
+
+// Explicit 3D Blender product render must NOT trigger still-photo 3D/OpenPBR shader-jargon warning.
+{
+  const explicit3dRes = checkText(
+    "A 3D render in Blender Cycles of a fluted glass serum bottle on stone, PBR shader with roughness 0.18 and IOR 1.52 under studio key light.",
+    { profile: "native", surface: "s3", engine: "gpt-image" },
+  );
+  const shaderWarn = explicit3dRes.warnings.filter((w) => w.code === "coherence/optics-contract");
+  assert.equal(shaderWarn.length, 0, `explicit 3D render triggered shader warning: ${JSON.stringify(shaderWarn)}`);
 }
 
 console.log(`invariant mutations: ${exampleFiles.length} examples 0 FP, ${mutations.length}/${mutations.length} blind-spot mutations caught`);
