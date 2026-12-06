@@ -117,4 +117,29 @@ const d = computeSingleVariableDiff("abcXYZdef", "abc12def");
 assert.equal(d.control_span, "XYZ");
 assert.equal(d.treatment_span, "12");
 
-console.log("calibration_pairs PASS: 6 single-variable A/B pairs validated with deterministic JSONL manifest.");
+// Validate Seedream 5.5 503CW P45 + physical material blind A/B pairs
+const p45PairsPath = path.join(root, "scripts", "fixtures", "calibration", "p45-material-pairs.json");
+const resP45 = buildCalibrationPairs({ pairsPath: p45PairsPath });
+assert.equal(resP45.ok, true, `p45 calibration build failed: ${resP45.problems.join("; ")}`);
+assert.deepEqual(resP45.problems, []);
+assert.equal(resP45.count, 2);
+assert.deepEqual(
+  resP45.pairs.map((p) => p.id),
+  ["seedream-503cw-p45-ccd-vs-standard-digital", "seedream-openpbr-eyewear-coat-ar-vs-plain"],
+);
+for (const pair of resP45.pairs) {
+  assert.ok(pair.diff.prefix_chars + pair.diff.suffix_chars > 0, `${pair.id} shared baseline`);
+  assert.ok(pair.diff.shared_ratio >= 0.45, `${pair.id} single-variable shared_ratio=${pair.diff.shared_ratio}`);
+  const prefix = pair.control.text.slice(0, pair.diff.prefix_chars);
+  const suffix = pair.diff.suffix_chars > 0 ? pair.control.text.slice(-pair.diff.suffix_chars) : "";
+  assert.equal(prefix + pair.diff.control_span + suffix, pair.control.text, `${pair.id} control span reconstruction`);
+  assert.equal(prefix + pair.diff.treatment_span + suffix, pair.treatment.text, `${pair.id} treatment span reconstruction`);
+  for (const armName of ["control", "treatment"]) {
+    const arm = pair[armName];
+    assert.equal(arm.validation.ok, true, `${pair.id} ${armName} validation.ok`);
+    assert.deepEqual(arm.validation.errors, [], `${pair.id} ${armName} zero errors`);
+    assert.deepEqual(arm.validation.warnings, [], `${pair.id} ${armName} zero warnings`);
+  }
+}
+
+console.log("calibration_pairs PASS: 6 core + 2 P45/material single-variable A/B pairs validated.");

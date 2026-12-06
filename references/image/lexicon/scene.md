@@ -224,6 +224,7 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 박석 | 박석 마당; 궁궐 박석; uneven granite paving | KR | 고궁; 부분; 바닥; 석조 | Rough, thin granite slabs of uneven size laid edge to edge across a palace courtyard, their surfaces pitted and the gaps between them dark. | item |
 | 단청 | 궁궐 단청; 단청 문양; dancheong | KR | 고궁; 부분; 처마; 색 | Bands and patterns of green, blue, red and yellow painted along the timber eaves, beams and brackets of a palace or temple. | item |
 | 기둥 | 궁궐 기둥; 붉은 기둥; vermilion pillar | KR | 고궁; 부분; 목구조; 붉은색 | Tall round timber pillars painted vermilion, standing in a row on stone bases under the eaves of a palace hall. | item |
+| 연마 석재 매트 질감 | 혼드 스톤; 매트 대리석 질감; 석재 미세 기공; honed stone matte; matte marble texture; 哑光石材肌理 | KR | 재질; 석재; 대리석; 매트; 건축; 상업 제품; P45 | Honed matte stone and limestone diffuse studio light evenly across mineral veins and tiny natural pits, leaving a quiet low-sheen bounce with no mirror glare. | look |
 
 ## CN
 

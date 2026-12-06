@@ -15,16 +15,16 @@
 <!-- lexicon-counts:start -->
 | 층 | 파일 | 행 수 | KR | CN | JP | US | FR |
 |---|---|---|---|---|---|---|---|
-| Optics | [lexicon/optics.md](lexicon/optics.md) | 504 | 43 | 56 | 193 | 175 | 37 |
+| Optics | [lexicon/optics.md](lexicon/optics.md) | 506 | 43 | 56 | 193 | 177 | 37 |
 | Light | [lexicon/light.md](lexicon/light.md) | 330 | 64 | 79 | 58 | 85 | 44 |
 | Pose | [lexicon/pose.md](lexicon/pose.md) | 597 | 107 | 157 | 102 | 132 | 99 |
-| Outfit | [lexicon/outfit.md](lexicon/outfit.md) | 763 | 175 | 135 | 194 | 135 | 124 |
+| Outfit | [lexicon/outfit.md](lexicon/outfit.md) | 765 | 177 | 135 | 194 | 135 | 124 |
 | Legwear | [lexicon/legwear.md](lexicon/legwear.md) | 278 | 49 | 52 | 68 | 73 | 36 |
 | Style | [lexicon/style.md](lexicon/style.md) | 728 | 150 | 86 | 159 | 186 | 147 |
-| Hair and makeup | [lexicon/hair-makeup.md](lexicon/hair-makeup.md) | 761 | 196 | 181 | 154 | 154 | 76 |
+| Hair and makeup | [lexicon/hair-makeup.md](lexicon/hair-makeup.md) | 762 | 197 | 181 | 154 | 154 | 76 |
 | Expression | [lexicon/expression.md](lexicon/expression.md) | 413 | 105 | 82 | 86 | 63 | 77 |
-| Props and nails | [lexicon/props-nails.md](lexicon/props-nails.md) | 645 | 99 | 129 | 182 | 123 | 112 |
-| Scene | [lexicon/scene.md](lexicon/scene.md) | 1139 | 218 | 217 | 248 | 257 | 199 |
+| Props and nails | [lexicon/props-nails.md](lexicon/props-nails.md) | 649 | 103 | 129 | 182 | 123 | 112 |
+| Scene | [lexicon/scene.md](lexicon/scene.md) | 1140 | 219 | 217 | 248 | 257 | 199 |
 | Camera | [lexicon/camera.md](lexicon/camera.md) | 126 | 28 | 30 | 25 | 20 | 23 |
 | Camera motion | [lexicon/camera-motion.md](lexicon/camera-motion.md) | 28 | 6 | 6 | 6 | 5 | 5 |
 | Subject motion | [lexicon/subject-motion.md](lexicon/subject-motion.md) | 28 | 6 | 6 | 6 | 5 | 5 |
