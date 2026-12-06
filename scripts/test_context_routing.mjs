@@ -32,7 +32,7 @@ const ceilings = {
   'gpt-image-portrait': 18000,
   'gpt-image-edit': 21400,
   video: 22000,
-  'video-i2v': 24000,
+  'video-i2v': 22800,
   'seedream-portrait': 24000,
   map: 4000,
 };

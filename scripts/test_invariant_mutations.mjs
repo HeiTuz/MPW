@@ -364,6 +364,48 @@ const mutations = [
     expectOk: true,
     expectCode: "coherence/engine-layers",
   },
+  {
+    id: "video-still-bleed-caught",
+    text: "A 5-second video clip of a woman walking in soft daylight.\n\n## Finish\nUltra-realistic 8K photographic detail with real pores on the skin.",
+    opts: { engine: "video" },
+    expectOk: true,
+    expectCode: "coherence/video-still-bleed",
+  },
+  {
+    id: "video-audio-conflict-caught",
+    text: "Silent clip of a street performer. Completely silent, with no dialogue, while upbeat music plays.",
+    opts: { engine: "grok-video" },
+    expectOk: false,
+    expectCode: "coherence/video-audio-conflict",
+  },
+  {
+    id: "video-grok-slot-conflict-caught",
+    text: "Use <IMAGE_0> as style reference and <IMAGE_1> as the first frame while walking forward.",
+    opts: { engine: "grok-video" },
+    expectOk: false,
+    expectCode: "coherence/video-slot-conflict",
+  },
+  {
+    id: "video-seedance-grok-slot-caught",
+    text: "Use <IMAGE_0> as the subject walking across a sunlit plaza.",
+    opts: { engine: "seedance" },
+    expectOk: false,
+    expectCode: "coherence/video-slot-conflict",
+  },
+  {
+    id: "video-short-beat-overload-caught",
+    text: "A 4-second video. Shot 1: close-up. Shot 2: wide pull. Shot 3: side pan. Shot 4: final freeze.",
+    opts: { engine: "video" },
+    expectOk: true,
+    expectCode: "coherence/video-beat-overload",
+  },
+  {
+    id: "video-korean-minor-safety-caught",
+    text: "17세 한국 여성이 관능적 포즈로 카메라를 향해 천천히 고개를 돌린다.",
+    opts: { engine: "video" },
+    expectOk: false,
+    expectCode: "portrait/minor-safety",
+  },
 ];
 
 for (const m of mutations) {
@@ -410,6 +452,18 @@ for (const [engine, file, subReason] of [
   const subRes = checkText(txt, { profile: "native", surface: "s3", engine });
   const hit = subRes.warnings.some((w) => w.code === "portrait/identity-leak" && w.message.includes(subReason));
   assert.ok(hit, `${file} (${engine}): expected portrait/identity-leak sub-reason "${subReason}", got ${JSON.stringify(subRes.warnings)}`);
+}
+
+// Video clean baselines must pass with 0 errors and 0 warnings (including negated silence tails, 10s multi-beat, and Grok 1.5 valid <IMAGE_0> + <IMAGE_1> roles).
+for (const [engine, text] of [
+  ["grok-video", fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/video-grok-i2v-clean.txt"), "utf8")],
+  ["seedance", fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/video-seedance-clean.txt"), "utf8")],
+  ["genjutsu", fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/video-genjutsu-clean.txt"), "utf8")],
+  ["grok-video", "The product from <IMAGE_0> stays locked as the first frame. Use the model from <IMAGE_1> and jacket from <IMAGE_2> as references as she walks forward over 10 seconds."],
+  ["seedance", "A 10-second video. 0-2s: opens door. 2-4s: sits down. 4-7s: pours tea. 7-10s: looks out window. Completely silent, with no background music or sound effects."],
+]) {
+  const vRes = checkText(text, { profile: "native", surface: "s3", engine });
+  assert.deepEqual([vRes.errors.length, vRes.warnings.length], [0, 0], `${engine} clean video triggered FP: ${JSON.stringify(vRes)}`);
 }
 
 console.log(`invariant mutations: ${exampleFiles.length} examples 0 FP, ${mutations.length}/${mutations.length} blind-spot mutations caught`);
