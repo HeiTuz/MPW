@@ -430,9 +430,11 @@ assert.deepEqual(partitionChunks(["one chunk"], 3), [1], "a single chunk lands i
     "gpt-image-edit-structured": 18000,
     "gpt-image-extract": 48000,
     video: 22000,
+    "video-i2v": 24000,
     map: 4000,
     "image-prompt-conversion": 18000,
     "image-other-engine": 20000,
+    "seedream-portrait": 24000,
   };
   assert.deepEqual(Object.keys(BUNDLE_BYTE_CEILINGS).sort(), Object.keys(BUNDLES).sort(), "BUNDLE_BYTE_CEILINGS covers every bundle");
   for (const [name, ceiling] of Object.entries(BUNDLE_BYTE_CEILINGS)) {

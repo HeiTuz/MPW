@@ -58,12 +58,26 @@ export const BUNDLES = {
   "gpt-image-extract": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~3", "references/image/image-brief.md#12"],
   // 영상 생성.
   video: ["references/image/surfaces.md#0", "references/image/lanes.md#영상 공통 규칙,이미지 슬롯 기본값", "references/image/model-routing.md#6"],
+  // 영상 I2V·첫 프레임·모션 변환 (1파트).
+  "video-i2v": [
+    "references/image/surfaces.md#0",
+    "references/image/lanes.md#영상 공통 규칙,이미지 슬롯 기본값",
+    "references/image/from-image.md#1.2",
+    "references/image/video-prompt-workflow.md#참조 준비와 클립별 입력 순서,참조 역할을 나누는 예,시작 이미지와 움직임을 나누는 예",
+  ],
   // 묶음 밖의 판단: 읽기 지도 표를 읽고 그 행의 절만 이어 읽는다.
   map: ["references/reading-map.md"],
   // 이미지·영상 프롬프트의 엔진 간 변환. §6 색인이 가리키는 엔진 어댑터 절을 덧붙인다.
   "image-prompt-conversion": ["references/image/prompt-conversion.md", "references/image/bundle-compact.md#6", "references/image/model-routing.md#6"],
   // 다른 엔진(Seedream·Nano Banana·Midjourney·Soul)을 지정한 새 이미지. 4-매크로 압축 계약 + 타 엔진 로어링 표(1파트).
   "image-other-engine": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~4,6"],
+  // Seedream 인물·다중 참조 새 이미지 (1파트).
+  "seedream-portrait": [
+    "references/image/surfaces.md#0",
+    "references/image/bundle-compact.md#1~3,6",
+    "references/image/seedream-5-pro.md#인물 생성,인물 참조 배정,다중 이미지 권한",
+    "references/image/seedream-5-5.md#생성·참조 이미지",
+  ],
 };
 
 export function parseHeadings(text) {

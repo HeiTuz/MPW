@@ -48,7 +48,9 @@ metadata:
 | 사진(첨부 이미지) 추출 프롬프트 | `gpt-image-extract` (타 엔진은 `references/image/engine-levers.md` 추가, 문법은 `map`. 생성물 재컴파일은 `references/image/from-image.md#4.2,4.4,4.5` 추가) |
 | 대상 미정·GPT Image 원본 편집 | `gpt-image-edit` (구조 이미지는 `gpt-image-edit-structured`). 참조 역할·관찰은 `references/image/from-image.md#1` 추가 |
 | 다른 엔진을 지정한 새 이미지 | `image-other-engine` ([bundle-compact.md](references/image/bundle-compact.md) §6 로어링 표·어댑터 색인 포함) |
+| Seedream 인물·다중 참조 새 이미지 | `seedream-portrait` |
 | 영상 생성 | `video` |
+| 영상 I2V·첫 프레임·모션 변환 | `video-i2v` |
 | 그 밖의 판단(덱·엔진 문법·참조·캐릭터시트·얼굴 생성·합성·호출 배선·기계 형식) | `map` ([reading-map.md](references/reading-map.md) 표). 해당 행 인자만 이어 실행 |
 | 이미지·영상 프롬프트의 엔진 간 변환 | `image-prompt-conversion` 뒤에 [model-routing.md](references/image/model-routing.md) §6 색인이 가리키는 엔진 어댑터 절 |
 

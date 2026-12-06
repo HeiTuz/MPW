@@ -11,11 +11,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readExample = (name) => fs.readFileSync(path.join(root, "examples", name), "utf8");
 
 // 1. Strict 0-FP baseline on all shipped examples/*.prompt.txt.
+const ENGINE_BY_EXAMPLE = {
+  "seedream-cafe-portrait.prompt.txt": "seedream",
+};
 const exampleFiles = fs.readdirSync(path.join(root, "examples")).filter((f) => f.endsWith(".prompt.txt")).sort();
-assert.ok(exampleFiles.length >= 6);
+assert.ok(exampleFiles.length >= 8);
 for (const file of exampleFiles) {
-  const res = checkText(readExample(file), { profile: "native", surface: "s3", engine: "gpt-image" });
-  assert.deepEqual([res.errors.length, res.warnings.length], [0, 0], `${file} triggered FP: ${JSON.stringify(res)}`);
+  const engine = ENGINE_BY_EXAMPLE[file] ?? "gpt-image";
+  const res = checkText(readExample(file), { profile: "native", surface: "s3", engine });
+  assert.deepEqual([res.errors.length, res.warnings.length], [0, 0], `${file} (${engine}) triggered FP: ${JSON.stringify(res)}`);
 }
 
 const studio = readExample("studio-portrait.prompt.txt");

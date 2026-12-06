@@ -223,6 +223,26 @@ for (const [query, token] of [['한옥 마당', '마당'], ['창호지', '창호
   assert.ok(search({ terms: [query] }).flatMap((l) => l.matches.map((m) => m.token)).includes(token), `${query} -> ${token}`);
 }
 
+// Fashion & eyewear brand rows resolve cleanly via KR/CN/JP/EN aliases without cross-layer duplicates.
+for (const [query, token, layer] of [
+  ['디올', 'Dior', 'style'],
+  ['셀린느', 'Celine', 'style'],
+  ['생로랑', 'Saint Laurent', 'style'],
+  ['보테가 베네타', 'Bottega Veneta', 'style'],
+  ['로에베', 'Loewe', 'style'],
+  ['구찌', 'Gucci', 'style'],
+  ['더로우', 'The Row', 'style'],
+  ['마르지엘라', 'Maison Margiela', 'style'],
+  ['아크네 스튜디오', 'Acne Studios', 'style'],
+  ['렉토', 'Recto', 'style'],
+  ['우영미', 'Wooyoungmi', 'style'],
+  ['꼼데가르송', 'コムデギャルソン', 'outfit'],
+  ['요지 야마모토', 'ヨウジヤマモト', 'outfit'],
+  ['젠틀몬스터', 'Gentle Monster', 'props-nails'],
+]) {
+  assert.ok(tokensOf([query], { layers: [layer] }).includes(token), `${query} -> ${token} (${layer})`);
+}
+
 const partRows = loadAll().flatMap((l) => l.rows.filter((r) => r.tags.includes('부분')).map((r) => ({ ...r, layer: l.slug })));
 const runJson = async (args) => JSON.parse((await run(args)).stdout);
 const firstCandidates = async (q) => (await runJson(['--q', q, '--json'])).candidates;
