@@ -60,7 +60,7 @@ metadata:
 
 결과와 핵심 조건을 앞에 쓴다. GPT Image·대상 미정 생성·편집은 단순해도 [image-brief.md](references/image/image-brief.md) 층 모양(매체 첫 줄 + `## 층`, 새 사진 끝은 `## Finish`, 그림·3D 제외)을 쓰고, 타 엔진은 층 문안 뒤 그 엔진 배열로 편다. 난수 도구 없는 랜덤은 ‘창작 변주’로 명시한다. 생성은 층별 시각 결과, 편집은 변경점·입력 역할·보존 조건, 영상은 주어·동작·카메라·시간 순서·소리를 쓴다. 정확 카피·대사는 원문 유지, 입력이 이미 전달하는 외형은 되풀이하지 않는다. 배제는 [surface-contracts.md](references/image/surface-contracts.md) §4, 색명은 HEX 병기 금지(같은 문서 §4.1). 좌우 특징은 [from-image.md](references/image/from-image.md) §3.3, `/키워드`는 [common.md](references/templates/common.md) §사진 연출의 슬래시 키워드를 따른다.
 
-출력 직전 **누락·추가·모순**을 확인한다: 행동·산출물 수·형식·언어·정확 문자열·변경/보존 범위. 기본 인물은 fixed-lines 행·수치와 대조한다. 원어는 줄 머리에 두고 뒤에는 별칭 대신 보이는 결과부터 쓴다. 검수 목록은 출력하지 않는다. 독립 컷은 각각 공통 조건을 포함하고 한 컷 요구를 나누지 않는다. 길이 상한·측정 요청은 실측한다([surfaces.md](references/image/surfaces.md) §0-1). **전역 2000자 하드라인은 없다.** 파라미터로 전달한 값만 본문에서 생략한다. 검토는 누락·충돌만 짚고 미지정 연출을 결함으로 세지 않는다. 미실행 생성의 품질·동일성 검증을 주장하지 않는다. 영상 프롬프트는 `node scripts/check_prompt.mjs --engine video|seedance|grok-video|genjutsu`로 점검한다.
+출력 직전 **누락·추가·모순**을 확인한다: 행동·산출물 수·형식·언어·정확 문자열·변경/보존 범위. 기본 인물은 fixed-lines 행·수치와 대조한다. 원어는 줄 머리에 두고 뒤에는 별칭 대신 보이는 결과부터 쓴다. 검수 목록은 출력하지 않는다. 독립 컷은 각각 공통 조건을 포함하고 한 컷 요구를 나누지 않는다. 길이 상한·측정 요청은 실측한다([surfaces.md](references/image/surfaces.md) §0-1). **전역 2000자 하드라인은 없다.** 파라미터로 전달한 값만 본문에서 생략한다. 검토는 누락·충돌만 짚고 미지정 연출을 결함으로 세지 않는다. 미실행 생성의 품질·동일성 검증을 주장하지 않는다. 영상 프롬프트는 `node scripts/check_prompt.mjs --engine video|seedance|grok-video|genjutsu`로 점검한다. Seedream·Soul 평탄화는 `node scripts/lower_prompt.mjs --engine seedream|soul`로 실행한다.
 
 ## Output format
 
