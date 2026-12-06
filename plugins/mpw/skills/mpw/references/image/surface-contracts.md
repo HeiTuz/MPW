@@ -260,7 +260,7 @@ Grok 전용 공통 prompt 문자 상한·최적 단어수는 확인한 가이드
 
 ### 4.7 Seedream 5.5 — ModelArk 직접 API
 
-BytePlus 글로벌은 `dola-seedream-5-5-261028`, Volcengine 중국 Ark는 `doubao-seedream-5-5-261028`을 쓴다. UI·Higgsfield 등 래퍼는 실제 모델 ID와 필드를 확인한다. 기존 Seedream 5 Pro, 미지정 이미지 경로와 S1 계약은 유지한다. 자연어는 [seedream-5-5.md](seedream-5-5.md), 근거는 [surface-evidence.md](surface-evidence.md) §7을 따른다.
+BytePlus 글로벌은 `dola-seedream-5-5-261028`, Volcengine 중국 Ark는 `doubao-seedream-5-5-261028`을 쓴다. UI·Higgsfield 등 래퍼는 실제 모델 ID와 필드를 확인한다. 기존 Seedream 5 Pro 계약과 S1 계약은 유지하며, 미지정 이미지 기본 작성 경로는 [surfaces.md](surfaces.md) §0을 따른다. 자연어는 [seedream-5-5.md](seedream-5-5.md), 근거는 [surface-evidence.md](surface-evidence.md) §7을 따른다.
 
 - **생성과 편집:** 크기 프리셋은 `1K`·`1.5K`·`2K`다. 다중 참조는 최대 10장이다. 여러 차례 이어 편집할 때만 직전 결과를 다음 `image`로 넣는다. 투명 출력이 필요 없는 누적 편집에는 공식 가이드가 RGB 입력과 `background: opaque`를 권장한다.
 - **RGBA:** 텍스트 생성·참조 이미지 편집에서 `background: transparent`와 `output_format: png`를 함께 사용한다. 입력에 알파 채널이 없어도 된다. `jpeg`와 투명 출력은 함께 쓸 수 없다.

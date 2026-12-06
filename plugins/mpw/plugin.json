@@ -1,7 +1,7 @@
 {
   "name": "mpw",
   "displayName": "MPW — Visual Prompt Compiler",
-  "version": "5.2.1",
+  "version": "5.2.2",
   "description": "이미지·영상 생성·편집 요청을 대상 모델·표면에 맞는 실행 프롬프트로 컴파일하는 스킬",
   "author": {
     "name": "HeiTuz",
@@ -12,8 +12,8 @@
   "license": "MIT",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
-    "이 이미지 요청을 GPT Image 생성 프롬프트로 바꿔줘",
+    "이 이미지 요청을 프롬프트로 만들어줘",
     "이 이미지 프롬프트를 검토하고 다듬어줘",
-    "이 프롬프트를 Seedream 5.5용으로 변환해줘"
+    "이 프롬프트를 GPT Image용으로 변환해줘"
   ]
 }

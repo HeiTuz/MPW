@@ -333,7 +333,7 @@ CORE_RUNTIME_NAME_FILES = core_runtime_name_files(ROOT)
 # path or removed mention makes its entry stale and therefore fails.
 PLAIN_PATH_WHITELIST = {
     # Generated export artifact, deliberately absent from the canonical tree.
-    ("README.md", "HANDOFF.md"),
+    ("docs/grok-bot.md", "HANDOFF.md"),
     ("references/adapters.md", "HANDOFF.md"),
 }
 # These operational references are deliberately not dispatched from the compact

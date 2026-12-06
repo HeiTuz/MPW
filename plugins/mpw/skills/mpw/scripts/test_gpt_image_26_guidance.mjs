@@ -15,8 +15,8 @@ const routing = extractSection(read('references/image/model-routing.md'), '4').b
 const defaults = extractSection(read('references/image/surfaces.md'), '0').body;
 const api = extractSection(contracts, '4.5').body;
 
-assert.match(defaults, /2026-09-23 사용자 지정/);
-assert.match(defaults, /ChatGPT 웹에서 GPT Image 2\.5/);
+assert.match(defaults, /2026-12-07 사용자 지정/);
+assert.match(defaults, /Seedream 5\.5/);
 assert.match(routing, /기본 생성 모델은 `gpt-image-2\.5-sunburst`/);
 const explicit26 = routing.indexOf('분기 A-2.');
 const fallback25 = routing.indexOf('분기 B.');

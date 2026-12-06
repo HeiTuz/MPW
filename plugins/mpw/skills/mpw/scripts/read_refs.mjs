@@ -35,15 +35,15 @@ import { fileURLToPath } from "node:url";
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export const BUNDLES = {
-  // 대상 미정·GPT Image 새 이미지(사람이 주인공이 아닐 때). 4-매크로 압축 계약(bundle-compact.md) + surfaces.md §0으로 1파트에 담는다. 도해·슬라이드·UI·만화·로고는 -structured.
+  // GPT Image 지정 새 이미지(사람이 주인공이 아닐 때). 4-매크로 압축 계약(bundle-compact.md) + surfaces.md §0으로 1파트에 담는다. 도해·슬라이드·UI·만화·로고는 -structured.
   "gpt-image-new": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~3,5"],
   "gpt-image-new-structured": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~3,5", "references/image/surface-contracts.md#3.4"],
-  // 대상 미정·GPT Image 인물·셀피·패션 화보 새 이미지. 4-매크로 압축 계약 + 인물 압축 본보기(1파트).
+  // GPT Image 지정 인물·셀피·패션 화보 새 이미지. 4-매크로 압축 계약 + 인물 압축 본보기(1파트).
   "gpt-image-portrait": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~4"],
-  // 대상 미정·GPT Image 원본 편집(image-brief §1·§2.1·§6~§9 + 편집 패턴 §3.3). 참조 사진의 역할·관찰이 필요하면 from-image.md#1을 덧붙인다.
+  // GPT Image 지정 원본 편집(image-brief §1·§2.1·§6~§9 + 편집 패턴 §3.3). 참조 사진의 역할·관찰이 필요하면 from-image.md#1을 덧붙인다.
   "gpt-image-edit": ["references/image/surfaces.md#0", "references/image/image-brief.md#1,2.1,6,7,8,9", "references/image/surface-contracts.md#3.3"],
   "gpt-image-edit-structured": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0,2", "references/image/image-brief.md#7,8", "references/image/surface-contracts.md#3.3,3.4"],
-  // 대상 미정·GPT Image로 사진(첨부 이미지)을 보고 그 사진을 다시 만들 프롬프트를 쓸 때. 4-매크로 압축 계약 + §12 추출 정본.
+  // 사진(첨부 이미지)을 보고 그 사진을 다시 만들 프롬프트를 쓸 때. 4-매크로 압축 계약 + §12 추출 정본(대상 미정·Seedream 5.5는 lower_prompt.mjs --engine seedream으로 평탄화).
   "gpt-image-extract": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~3", "references/image/image-brief.md#12"],
   // 영상 생성.
   video: ["references/image/surfaces.md#0", "references/image/lanes.md#영상 공통 규칙,이미지 슬롯 기본값", "references/image/model-routing.md#6"],
@@ -58,14 +58,26 @@ export const BUNDLES = {
   map: ["references/reading-map.md"],
   // 이미지·영상 프롬프트의 엔진 간 변환. §6 색인이 가리키는 엔진 어댑터 절을 덧붙인다.
   "image-prompt-conversion": ["references/image/prompt-conversion.md", "references/image/bundle-compact.md#6", "references/image/model-routing.md#6"],
-  // 다른 엔진(Seedream·Nano Banana·Midjourney·Soul)을 지정한 새 이미지. 4-매크로 압축 계약 + 타 엔진 로어링 표(1파트).
+  // 기본(Seedream 5.5) 외 다른 엔진(Nano Banana·Midjourney·Soul)을 지정한 새 이미지. 4-매크로 압축 계약 + 타 엔진 로어링 표(1파트).
   "image-other-engine": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~4,6"],
-  // Seedream 인물·다중 참조 새 이미지 (1파트).
+  // 대상 미정·Seedream 5.5(기본) 비인물 새 이미지 (1파트).
+  "seedream-new": [
+    "references/image/surfaces.md#0",
+    "references/image/bundle-compact.md#1~3,6",
+    "references/image/seedream-5-5.md",
+  ],
+  // 대상 미정·Seedream 5.5(기본) 인물·다중 참조 새 이미지 (1파트).
   "seedream-portrait": [
     "references/image/surfaces.md#0",
     "references/image/bundle-compact.md#1~3,6",
     "references/image/seedream-5-pro.md#인물 생성,인물 참조 배정,다중 이미지 권한",
     "references/image/seedream-5-5.md#생성·참조 이미지",
+  ],
+  // 대상 미정·Seedream 5.5(기본) 원본 편집·누적 편집·투명 자산·레이어 분리 (1파트).
+  "seedream-edit": [
+    "references/image/surfaces.md#0",
+    "references/image/seedream-5-5.md",
+    "references/image/seedream-5-pro.md#인물 참조 배정,다중 이미지 권한",
   ],
   // Nano Banana 인물·참조 새 이미지 (1파트).
   "nano-banana-portrait": [

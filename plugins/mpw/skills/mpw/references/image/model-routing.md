@@ -132,8 +132,8 @@
 
 모델 선택 후 해당 어댑터의 적용 표면을 확인하고, 파라미터는 [surfaces.md](surfaces.md)와 실제 호출 계약을 따른다.
 
-- [engine-levers.md](engine-levers.md) — 효과 × 엔진 표와 층 → 엔진 배열표. 다른 엔진을 지정한 새 이미지와 모든 엔진 간 변환이 거치는 공통 단계(GPT Image 층 문안을 그 엔진 형식으로 펴고 매체·얼굴·몸 비율·입자·실사 장치를 붙인다). 엔진 문법의 세부는 아래 각 어댑터가 정본이다.
-- [gpt-image-2-5.md](gpt-image-2-5.md) — **기본 엔진.** GPT Image 2.5 규칙이 있는 절을 상황별로 가리키는 진입점. 대상 미정 이미지 문안도 여기서 시작한다.
+- [engine-levers.md](engine-levers.md) — 효과 × 엔진 표와 층 → 엔진 배열표. 기본 대상인 Seedream 5.5 한 문단 평탄화와 다른 엔진 지정 시 변환이 거치는 공통 단계(층 문안을 그 엔진 형식으로 펴고 매체·얼굴·몸 비율·입자·실사 장치를 붙인다). 엔진 문법의 세부는 아래 각 어댑터가 정본이다.
+- [gpt-image-2-5.md](gpt-image-2-5.md) — GPT Image 2.5(ChatGPT 웹 포함)를 별도로 지정한 요청의 규칙 절 진입점.
 - [gpt-image-2-6.md](gpt-image-2-6.md) — GPT Image 2.6을 명시한 요청의 공통 문안·직접 API 설정 진입점. 기존 2.5 기본값이나 Higgsfield 로스터를 바꾸지 않는다.
 - [nano-banana.md](nano-banana.md) — Google Gemini 이미지의 서술형 작성 구조, 참조 역할, 편집·글자의 엔진 고유 방식, 촬영 용어 엔진 예외와 한계. 모델은 지정이 없으면 Nano Banana 2(`gemini-3.1-flash-image`), 복잡한 지시·정확한 글자·4K는 Pro(`gemini-3-pro-image`), 속도·비용 우선은 2 Lite(`gemini-3.1-flash-lite-image`), 대량 저지연 1024px는 Nano Banana(`gemini-2.5-flash-image`). 확인일은 [surface-evidence.md](surface-evidence.md) §7.
 - [flux.md](flux.md) — FLUX·FLUX.2·Kontext의 지정 표면별 자연어·편집 문법.
@@ -142,7 +142,7 @@
 - [grok-imagine.md](grok-imagine.md) — Grok 이미지·영상 자연어 작성. Imagine UI·대화형 이미지 도구·직접 API·래퍼 경계를 구분한다. Higgsfield 모델 선택은 위 §1·§2 소관이며, 대화·리서치용 텍스트 프롬프트는 MPW의 이미지·영상 범위 밖이다.
 - [../midjourney-identity.md](../midjourney-identity.md) — 일반 Image Prompt·V8 Edit Model·V7 Omni의 입력 역할과 문법. 지정 버전을 유지하며 목적에 맞는 참조 기능을 선택한다.
 - [seedream-5-pro.md](seedream-5-pro.md) — BytePlus ModelArk direct Seedream 5 Pro의 자연어·다중 이미지·`<point>`/`<bbox>` 인터랙티브 편집 문법. Higgsfield `seedream_v5_pro`에는 런타임 기능 확인 없이 좌표·파라미터를 복사하지 않는다.
-- [seedream-5-5.md](seedream-5-5.md) — Seedream 5.5 지정 시에만 쓰는 자연어·누적 편집·투명 자산·레이어 문법. 직접 API 설정은 [surface-contracts.md](surface-contracts.md) §4.7을 따른다.
+- [seedream-5-5.md](seedream-5-5.md) — **기본 이미지 엔진.** 대상 미정 이미지의 기본 작성 경로이자 Seedream 5.5 자연어·누적 편집·투명 자산·레이어 문법. 직접 API 설정은 [surface-contracts.md](surface-contracts.md) §4.7을 따른다.
 - [seedream-character-reference-sheets.md](seedream-character-reference-sheets.md) — 3×3 identity 입력을 단일 베이스·1×4 전신 시트로 바꾸는 구도·체형·헤어 차폐 규칙.
 - [seedance-2.md](seedance-2.md) — BytePlus ModelArk direct Seedance 2.0의 멀티모달 참조·편집·연장·트랙 연결 문법. 2.5 규칙을 자동 상속하지 않는다.
 - [seedance-2-5.md](seedance-2-5.md) — Dreamina 웹 Seedance 2.5의 멀티레퍼런스·장편·편집·연장·키프레임·스토리보드·클레이 렌더러 붙여넣기 문법. ModelArk API 계약이 아니다.

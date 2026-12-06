@@ -33,9 +33,9 @@ export function pluginInterface() {
     capabilities: ["Read"],
     websiteURL: REPOSITORY,
     defaultPrompt: [
-      "이 이미지 요청을 GPT Image 생성 프롬프트로 바꿔줘",
+      "이 이미지 요청을 프롬프트로 만들어줘",
       "이 이미지 프롬프트를 검토하고 다듬어줘",
-      "이 프롬프트를 Seedream 5.5용으로 변환해줘",
+      "이 프롬프트를 GPT Image용으로 변환해줘",
     ],
     brandColor: "#1D4ED8",
     composerIcon: "./assets/icon.png",

@@ -434,7 +434,9 @@ assert.deepEqual(partitionChunks(["one chunk"], 3), [1], "a single chunk lands i
     map: 4000,
     "image-prompt-conversion": 18000,
     "image-other-engine": 20000,
+    "seedream-new": 18000,
     "seedream-portrait": 24000,
+    "seedream-edit": 14000,
     "nano-banana-portrait": 22000,
   };
   assert.deepEqual(Object.keys(BUNDLE_BYTE_CEILINGS).sort(), Object.keys(BUNDLES).sort(), "BUNDLE_BYTE_CEILINGS covers every bundle");

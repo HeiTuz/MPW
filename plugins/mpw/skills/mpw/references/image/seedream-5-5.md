@@ -1,6 +1,6 @@
-# Seedream 5.5 — 생성·편집·레이어 분리
+# Seedream 5.5 — 기본 이미지 엔진(생성·편집·레이어 분리)
 
-Seedream 5.5를 지정한 요청에 사용한다. 직접 API 설정은 [surface-contracts.md](surface-contracts.md) §4.7에서 실제 호출 표면을 확인할 때만 읽는다. 기존 Seedream 5 Pro와 미지정 이미지의 기본 경로는 [model-routing.md](model-routing.md)를 따른다. 공식 근거와 확인 범위는 [surface-evidence.md](surface-evidence.md) §7에 있다.
+MPW 이미지 프롬프트의 기본 대상이다(2026-12-07 사용자 지정, 정본: [surfaces.md](surfaces.md) §0). 대상을 따로 정하지 않은 이미지 요청은 자동으로 Seedream 5.5 한 문단 자연어(4,500자 이하)로 출력하고, GPT Image·Nano Banana·Midjourney·Soul 등 다른 엔진은 별도 요청이 있을 때만 컴파일한다. 직접 API 설정은 [surface-contracts.md](surface-contracts.md) §4.7에서 실제 호출 표면을 확인할 때만 읽는다. 기존 Seedream 5 Pro와 전체 라우팅은 [model-routing.md](model-routing.md)를 따른다. 공식 근거와 확인 범위는 [surface-evidence.md](surface-evidence.md) §7에 있다.
 
 ## 생성·참조 이미지
 

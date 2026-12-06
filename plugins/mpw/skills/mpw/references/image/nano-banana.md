@@ -1,6 +1,6 @@
 # Nano Banana (Google Gemini 이미지) — 이미지 프롬프트
 
-`Nano Banana` / `나노바나나` / `Gemini 이미지`가 지정되고 산출물이 이미지일 때 읽는다. 대상이 정해지지 않았으면 이 파일이 아니라 기본 경로인 [gpt-image-2-5.md](gpt-image-2-5.md)를 따른다. 공식 근거와 확인일은 [surface-evidence.md](surface-evidence.md) §7에 있다. 실행·참조 업로드는 현재 실행 어댑터 소관이다.
+`Nano Banana` / `나노바나나` / `Gemini 이미지`가 지정되고 산출물이 이미지일 때 읽는다. 대상이 정해지지 않았으면 이 파일이 아니라 기본 경로인 [seedream-5-5.md](seedream-5-5.md)([surfaces.md](surfaces.md) §0)를 따른다. 공식 근거와 확인일은 [surface-evidence.md](surface-evidence.md) §7에 있다. 실행·참조 업로드는 현재 실행 어댑터 소관이다.
 
 ## 모델
 
