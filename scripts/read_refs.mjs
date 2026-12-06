@@ -4,7 +4,6 @@
 //
 //   node scripts/read_refs.mjs references/image/surfaces.md#0 references/image/surface-contracts.md#3.2
 //   node scripts/read_refs.mjs "references/templates/common.md#기준 원문과 누적 수정"
-//   node scripts/read_refs.mjs "references/model-playbooks.md#역할·권한 라우팅~Surface-matched evidence"
 //   node scripts/read_refs.mjs --toc references/image/lanes.md
 //   node scripts/read_refs.mjs --bundle gpt-image-portrait references/image/from-image.md#1
 //   node scripts/read_refs.mjs --bundles
@@ -59,22 +58,8 @@ export const BUNDLES = {
   "gpt-image-extract": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~3", "references/image/image-brief.md#12"],
   // 영상 생성.
   video: ["references/image/surfaces.md#0", "references/image/lanes.md#영상 공통 규칙,이미지 슬롯 기본값", "references/image/model-routing.md#6"],
-  // 실행 작업·자동화 지시.
-  delegation: ["references/templates/delegation.md"],
-  // 팀 작업 지시: 위임 계약 + TEAM 골격 + 역할·권한 라우팅.
-  team: [
-    "references/templates/delegation.md",
-    "references/templates/team.md",
-    "references/model-playbooks.md#역할·권한 라우팅~Surface-matched evidence",
-  ],
   // 묶음 밖의 판단: 읽기 지도 표를 읽고 그 행의 절만 이어 읽는다.
   map: ["references/reading-map.md"],
-  // 요청한 판단에만 읽기 범위를 맞춘다. 목록 처리는 필요한 묶음에 덧붙인다.
-  research: ["references/templates/model.md#리서치", "references/research.md"],
-  extraction: ["references/templates/model.md#추출·분류"],
-  batch: ["references/templates/model.md#목록·일괄 처리"],
-  // 텍스트 모델 적응·변환. 색인이 가리키는 공급자의 날짜 절을 덧붙인다.
-  "text-model-adapt": ["references/model-playbooks.md#공통 적응 규칙,공급자 색인"],
   // 이미지·영상 프롬프트의 엔진 간 변환. §6 색인이 가리키는 엔진 어댑터 절을 덧붙인다.
   "image-prompt-conversion": ["references/image/prompt-conversion.md", "references/image/bundle-compact.md#6", "references/image/model-routing.md#6"],
   // 다른 엔진(Seedream·Nano Banana·Midjourney·Soul)을 지정한 새 이미지. 4-매크로 압축 계약 + 타 엔진 로어링 표(1파트).

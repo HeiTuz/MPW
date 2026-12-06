@@ -6,10 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 이 레포가 무엇인가
 
-MPW(프롬프트 작성 스킬)의 **정본이자 유일한 실제 트리**다. 산출물은 코드가 아니라 문서 규칙(`SKILL.md` + `references/**`)이고, `scripts/`는 그 규칙을 검사·컴파일·빌드·배포하는 도구다. 배포 형식은 플러그인 하나(`mpw@heituz`)다.
+MPW(이미지·영상 프롬프트 컴파일러 스킬)의 **정본이자 유일한 실제 트리**다. 산출물은 코드가 아니라 문서 규칙(`SKILL.md` + `references/**`)이고, `scripts/`는 그 규칙을 검사·컴파일·빌드·배포하는 도구다. 배포 형식은 플러그인 하나(`mpw@heituz`)다.
 
 - `SKILL.md` — 디스패치 커널. 요청 판정·읽을 자료 안내만 두고 상세는 `references/`로 내린다(커널 비대화 금지).
-- `references/` — 규칙 본문. 축별 정본 배치는 `AGENTS.md` 하드라인 1번 목록이 정한다(예: 실행 표면 S1/S2/S3는 `references/image/surfaces.md`, 조립 구조는 `references/prompt-graph.md`, 런타임 제품명은 `references/adapters.md`에만).
+- `references/` — 규칙 본문. 축별 정본 배치는 `AGENTS.md` 하드라인 1번 목록이 정한다(예: 실행 표면 S1/S2/S3는 `references/image/surfaces.md`, 런타임 제품명은 `references/adapters.md`에만).
 - `contracts/v1/*.schema.json` — S1 기계 계약 값(ar·size·quality enum)의 정본. 문서는 이 값을 복제하지 않는다. 선택적 외부 소비자 미러 갱신은 `references/contracts.md` 절차와 `scripts/sync_contracts.py`.
 - `agents/plugin/` — 플러그인 표면 오버레이. `agents/plugin/SKILL.md`는 정본 `SKILL.md`와 본문이 같고 frontmatter(`host_surface: plugin`, `canonical_source`)와 상단 호스트 통합 블록만 다르다. **정본 `SKILL.md`를 고치면 이 파일 본문도 동기화해야 한다.**
 - `scripts/compile_*.py` — 이미지 핸드오프·변형·의류·가드너 레시피 컴파일러(계약 스키마 소비자).
@@ -37,12 +37,6 @@ node scripts/check_install_parity.mjs    # 릴리스 뒤 Codex·Claude 플러그
 `scripts/run_tests.mjs`는 `scripts/` 안의 `test_` 접두 파일을 자동 수집하므로 새 테스트는 이름 규칙만 맞추면 스위트에 들어간다. 실패는 끝까지 누적해 마지막에 요약한다.
 
 지원 범위와 과거 외부 연동 지원 종료는 `references/contracts.md` §지원 범위가 정본이다. 과거 교차진단은 `tools/legacy/README.md`를 따라 수동 실행하며 일반 테스트·배포에는 포함하지 않는다.
-
-기본 doctrine 검사는 MPW 로스터·스키마·길이 계약을 점검한다. 기본 reminder state를 건드리지 않도록 새 `--state`로 돌리고 finding을 읽는다. 빈 stdout을 외부 연동·실제 생성 품질의 증거로 읽지 않는다. 과거 외부 진단은 `--legacy-integrations`로 명시적으로 분리한다:
-
-```sh
-python3 scripts/prompt_writing_doctrine_check.py --state "$(mktemp -d)/backlog.json"
-```
 
 ## 편집할 때 자주 걸리는 것
 

@@ -298,10 +298,10 @@ for (const [name, targets] of Object.entries(BUNDLES)) {
   });
   assert.equal(result.text, originalChunks.join("\n"), "standalone bundle output remains unchanged: " + name);
 }
-assert.deepEqual(expandBundles(["--bundle", "video", "a.md#1", "--bundle=delegation"]).targets, [
+assert.deepEqual(expandBundles(["--bundle", "video", "a.md#1", "--bundle=gpt-image-new"]).targets, [
   ...BUNDLES.video,
   "a.md#1",
-  ...BUNDLES.delegation,
+  ...BUNDLES["gpt-image-new"],
 ]);
 assert.deepEqual(expandBundles(["--bundle", "nope"]).unknown, ["nope"]);
 
@@ -395,7 +395,7 @@ assert.deepEqual(partitionChunks(["one chunk"], 3), [1], "a single chunk lands i
     assert.equal((await runCli(["--bundle", "gpt-image-portrait", "--part", "4/3"])).status, 2, "n above m exits 2");
   });
   enqueueCli(async () => {
-    const small = await runCli(["--bundle", "batch", "--part", "3/3"]);
+    const small = await runCli(["--bundle", "map", "--part", "3/3"]);
     assert.equal(small.status, 0, small.stderr);
     assert.match(small.stdout, /^part 3 of 3, last part/);
   });
@@ -430,13 +430,7 @@ assert.deepEqual(partitionChunks(["one chunk"], 3), [1], "a single chunk lands i
     "gpt-image-edit-structured": 18000,
     "gpt-image-extract": 48000,
     video: 22000,
-    delegation: 4000,
-    team: 14000,
     map: 4000,
-    research: 7500,
-    extraction: 3000,
-    batch: 1500,
-    "text-model-adapt": 4000,
     "image-prompt-conversion": 18000,
     "image-other-engine": 20000,
   };

@@ -37,10 +37,6 @@ ROOT = pathlib.Path(__file__).absolute().parent.parent
 FILES = [
     "SKILL.md",
     "references/templates/common.md",
-    "references/templates/delegation.md",
-    "references/templates/contract.md",
-    "references/templates/model.md",
-    "references/model-playbooks.md",
     "references/adapters.md",
     "references/image/surfaces.md",
     "references/image/surface-contracts.md",
@@ -281,7 +277,7 @@ NAMED_ANCHORS = {
     ),
 }
 OWNED_EXCLUDED_DIRS = frozenset({"node_modules", "docs-internal", "__pycache__", "build"})
-REVIEW_STAMP_FIELDS = ("model_claims_reviewed_at", "role_routing_reviewed_at")
+REVIEW_STAMP_FIELDS = ("model_claims_reviewed_at",)
 LINK_PATTERN = re.compile(r"(?<!!)\[[^\]]*\]\(([^\n)]+)\)")
 PLAIN_PATH_PATTERN = re.compile(
     r"(?<![\w/{*/])((?:\.\.?/)*(?:(?:[A-Za-z0-9_-]+/)+)?[A-Za-z0-9_-]+\.(?:md|py))(?![\w/}*])"
@@ -345,9 +341,7 @@ PLAIN_PATH_WHITELIST = {
 # must not silently remain here.
 # 고아 레퍼런스 화이트리스트 — 도달 불가능하지만 공개 문서 목적인 파일들만 기록.
 # 현재 비어있음: 모든 문서가 도달 가능해야 함(장기 미사용은 git 청소 대상).
-# templates.md는 외부 소비자(prompt-knowledge-gardener 등)가 참조하는 호환 인덱스로
-# 의도적으로 커널 링크 그래프 밖에 둔다.
-ORPHAN_REFERENCE_WHITELIST = {"references/templates.md"}
+ORPHAN_REFERENCE_WHITELIST = set()
 
 
 def fail(msgs):
@@ -616,7 +610,7 @@ def check_measurement_near_misses(f, s, errors):
         )
 
 
-def check_universal_2000_regression(text, errors, filename="references/templates.md"):
+def check_universal_2000_regression(text, errors, filename="SKILL.md"):
     """I0: must not turn a surface-specific limit into a universal constant."""
     if "2000" not in text:
         return
@@ -692,27 +686,6 @@ def check_s2_parameter_redefinition(text, errors, filename):
                 return
 
 
-def check_prompt_graph_canon(texts, errors):
-    """I18: transient PromptGraph lifecycle has one documentation authority."""
-    canonical = "references/prompt-graph.md"
-    graph = texts.get(canonical, "")
-    markers = (
-        "PromptGraphIR/v0",
-        "### 3-1. Extract",
-        "### 3-2. Resolve",
-        "### 3-3. Validate/Assemble",
-        "### 3-4. Serialize",
-        "### 3-5. Evaluate",
-        "PG-SERIALIZE-LEAK",
-    )
-    for marker in markers:
-        if marker not in graph:
-            errors.append(f"{canonical}: [I18] prompt graph canon missing {marker!r}")
-    owners = [name for name, text in texts.items() if "PromptGraphIR/v0" in text]
-    if owners != [canonical]:
-        errors.append(f"[I18] PromptGraphIR/v0 must be defined only in {canonical}; found {owners}")
-
-
 def check_seed_engine_boundaries(texts, errors):
     """I19: direct/wrapper boundaries and the Seedance 2.5 gate stay explicit.
 
@@ -760,8 +733,6 @@ def check_runtime_names(texts, errors):
         # receive the strict canonical scan; overlay bodies are checked by I14.
         if f == "SKILL.md" and HOST_SURFACE_LINE_RE.search(scan_text):
             continue
-        if f == "references/model-playbooks.md":
-            scan_text = scan_text.split("\n## 호환 노트", 1)[0]
         if not RUNTIME_NAME_FAST_RE.search(scan_text):
             continue
         for needle, pat in RUNTIME_NAME_CHECKS:
@@ -1566,9 +1537,9 @@ def main():
         except Exception as e:
             errors.append(f"package.json version check failed: {e}")
 
-    # I0 — templates, SKILL, and references/** (except the surface-contract files) may describe
+    # I0 — SKILL and references/** (except the surface-contract files) may describe
     # a surface-specific 2000-character contract, never a universal prompt constant.
-    check_targets = ["references/templates.md", "SKILL.md"]
+    check_targets = ["SKILL.md"]
     check_targets += [f for f in texts.keys() if f.startswith("references/") and f not in {
         "references/image/surfaces.md",
         "references/image/surface-contracts.md",
@@ -1588,7 +1559,6 @@ def main():
         }:
             check_s2_parameter_redefinition(s, errors, f)
 
-    check_prompt_graph_canon(stamp_texts, errors)
     check_seed_engine_boundaries(stamp_texts, errors)
 
     check_contract_index_table(ROOT, errors, text_cache=text_cache)
@@ -1633,11 +1603,6 @@ def main():
             errors.append(f"{f}: lookalike letters {sorted(found_bad)}")
 
     # canonical single definitions
-    delegation = texts.get("references/templates/delegation.md", "")
-    if delegation.count("게이트 필요성 테스트** —") != 1:
-        errors.append("gate necessity test must be defined exactly once in references/templates/delegation.md")
-    if skill.count("게이트 필요성 테스트** —") != 0:
-        errors.append("gate necessity test must not be defined in SKILL.md (delegation.md owns it)")
     tm = texts.get("references/templates/common.md", "")
     if tm.count("추론 불가 슬롯 — 질문이 필요한 기준 (정본)") != 1:
         errors.append("non-inferable slot canon must appear exactly once in references/templates/common.md")

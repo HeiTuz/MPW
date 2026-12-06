@@ -17,7 +17,7 @@ export const PLUGIN_NAME = "mpw";
 export const PLUGIN_REL = path.join("plugins", PLUGIN_NAME);
 const REPOSITORY = "https://github.com/HeiTuz/MPW";
 const AUTHOR = { name: "HeiTuz", url: "https://github.com/HeiTuz" };
-const KEYWORDS = ["prompt", "prompt-writing", "delegation", "image-prompt", "korean"];
+const KEYWORDS = ["prompt", "image-prompt", "video-prompt", "seedream", "gpt-image", "korean"];
 
 function readPackage(sourceRoot) {
   return JSON.parse(fs.readFileSync(path.join(sourceRoot, "package.json"), "utf8"));
@@ -25,17 +25,17 @@ function readPackage(sourceRoot) {
 
 export function pluginInterface() {
   return {
-    displayName: "MPW — Prompt Writer",
-    shortDescription: "거친 요청을 결과·검증까지 닫힌 프롬프트로 바꾸는 작성·검토 스킬",
-    longDescription: "작업지시·시스템·자동화·팀 작업·업무·디자인·이미지·영상 프롬프트를 새로 작성하거나 검토·퇴고하고, 대상 모델·도구에 맞게 변환한다. 부분 수정은 지정한 축만 바꾸고 나머지 원문을 보존한다. 정본은 github.com/HeiTuz/MPW이다.",
+    displayName: "MPW — Visual Prompt Compiler",
+    shortDescription: "이미지·영상 생성·편집 요청을 대상 모델·표면에 맞는 실행 프롬프트로 컴파일하는 스킬",
+    longDescription: "GPT Image·Seedream·Soul·Midjourney·Nano Banana·Flux·Seedance·Grok·Genjutsu 등 이미지·영상 모델용 프롬프트를 새로 작성하거나 검토·퇴고하고, 대상 엔진·표면에 맞게 변환한다. 부분 수정은 지정한 축만 바꾸고 나머지 원문을 보존한다. 정본은 github.com/HeiTuz/MPW이다.",
     developerName: "HeiTuz",
     category: "Productivity",
     capabilities: ["Read"],
     websiteURL: REPOSITORY,
     defaultPrompt: [
-      "이 작업을 위임하는 프롬프트를 작성해줘",
-      "이 프롬프트를 검토하고 다듬어줘",
-      "이 이미지 요청을 생성용 프롬프트로 바꿔줘",
+      "이 이미지 요청을 GPT Image 생성 프롬프트로 바꿔줘",
+      "이 이미지 프롬프트를 검토하고 다듬어줘",
+      "이 프롬프트를 Seedream 5.5용으로 변환해줘",
     ],
     brandColor: "#1D4ED8",
     composerIcon: "./assets/icon.png",

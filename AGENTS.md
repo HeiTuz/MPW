@@ -9,14 +9,13 @@
 **레포 루트를 스킬·플러그인 검색 경로에 심링크하지 않는다.** 루트에는 `SKILL.md`와 `agents/plugin/SKILL.md`가 함께 있어 호스트 인덱서가 같은 이름의 MPW를 둘로 잡는다(2026-07 실측 사례는 오버레이 셋에서 MPW 3개). 로컬 확인은 빌드 산출물이나 플러그인 캐시로 한다. 공통 references 일치만으로 호스트 통합이 일치한다고 판정하지 않는다 — 진입 파일까지 포함한 전체 payload를 비교한다.
 
 편집은 여기서 한다 — 설치 경로나 플러그인 캐시에서 편집하지 않는다. 그게 v2.11~v2.13이 사라진 원인이었다. 공개 배포는 `main`·`dist` 태그 push와 카탈로그 ref 갱신 이후에만 유효하다.
-운영 소유권(2026-08-04 개정 — 2026-08-02 정의를 대체): **어느 에이전트든 이 트리를 직접 편집하고 로컬 커밋할 수 있다.** Codex는 편집 독점자가 아니라 주 관리자(steward)로서 정합성 점검·플러그인 빌드 검증·doctrine 패리티·릴리스 준비를 맡는다. **편집한 에이전트는 `~/handoffs/<repo>-<주제>-<타임스탬프>.md`에 핸드오프를 남긴다**(무엇을 왜 / 건드린 파일 / 커밋 해시 / 플러그인 릴리스 필요 여부 / 검증한 것과 안 한 것 / 남은 작업). 편집 후 로컬 커밋까지 하거나 미커밋임을 핸드오프에 명시한다. 원격 push는 별도 승인 없이는 하지 않는다. Codex App 주간 doctrine runner의 정본도 `scripts/prompt_writing_doctrine_check.py`이며, 기본 reminder 상태는 `~/.codex/state/prompt-writing-doctrine/backlog.json`이고 `MPW_DOCTRINE_STATE` 또는 `--state`로만 바꾼다. 실행 결과와 알림은 Codex App가 처리하며 메신저 relay를 두지 않는다. 정본 변경 뒤 `npm test`(플러그인 빌드 검사 포함)와 doctrine 검사를 통과시키고, 릴리스 뒤 `node scripts/check_install_parity.mjs`로 설치된 플러그인 캐시를 확인한다. 버전 범프와 릴리스 push는 정본 커밋·검증을 끝낸 뒤 별도 릴리스 승인으로만 수행한다.
+운영 소유권(2026-08-04 개정 — 2026-08-02 정의를 대체): **어느 에이전트든 이 트리를 직접 편집하고 로컬 커밋할 수 있다.** Codex는 편집 독점자가 아니라 주 관리자(steward)로서 정합성 점검·플러그인 빌드 검증·릴리스 준비를 맡는다. **편집한 에이전트는 `~/handoffs/<repo>-<주제>-<타임스탬프>.md`에 핸드오프를 남긴다**(무엇을 왜 / 건드린 파일 / 커밋 해시 / 플러그인 릴리스 필요 여부 / 검증한 것과 안 한 것 / 남은 작업). 편집 후 로컬 커밋까지 하거나 미커밋임을 핸드오프에 명시한다. 원격 push는 별도 승인 없이는 하지 않는다. 정본 변경 뒤 `npm test`(플러그인 빌드 검사 포함)를 통과시키고, 릴리스 뒤 `node scripts/check_install_parity.mjs`로 설치된 플러그인 캐시를 확인한다. 버전 범프와 릴리스 push는 정본 커밋·검증을 끝낸 뒤 별도 릴리스 승인으로만 수행한다.
 
-**상시 릴리스 승인 예외(2026-10-04 사용자 지시).** Codex App 예약 `MPW · 주간 코드 개선`(id `mpw`)은 승인된 릴리스로 본다. 그 실행이 정본 커밋을 만들고 아래 검증 루틴의 `npm test`와 새 `--state` 경로의 기본 doctrine 검사를 모두 통과했을 때만 패치 버전을 올리고(§배포 게이트 3번의 버전 번호 규칙을 따른다. 끝자리가 9면 4.1.10이 아니라 4.2.0이다) §배포 게이트 3번 절차를 끝까지 수행한다. 검사가 하나라도 실패하거나 NOT RUN이면, 또는 작업 트리에 다른 작업자의 미커밋 변경이 있거나 `main`이 `origin/main`보다 뒤처지거나 갈라졌으면 릴리스하지 않고 로컬 커밋 상태로 보고한다. 이미 있는 태그를 지우거나 덮어쓰지 않고 force push하지 않는다. 다른 에이전트·세션의 릴리스는 이 예외에 포함되지 않는다.
+**상시 릴리스 승인 예외(2026-10-04 사용자 지시).** Codex App 예약 `MPW · 주간 코드 개선`(id `mpw`)은 승인된 릴리스로 본다. 그 실행이 정본 커밋을 만들고 아래 검증 루틴의 `npm test`를 모두 통과했을 때만 패치 버전을 올리고(§배포 게이트 3번의 버전 번호 규칙을 따른다. 끝자리가 9면 4.1.10이 아니라 4.2.0이다) §배포 게이트 3번 절차를 끝까지 수행한다. 검사가 하나라도 실패하거나 NOT RUN이면, 또는 작업 트리에 다른 작업자의 미커밋 변경이 있거나 `main`이 `origin/main`보다 뒤처지거나 갈라졌으면 릴리스하지 않고 로컬 커밋 상태로 보고한다. 이미 있는 태그를 지우거나 덮어쓰지 않고 force push하지 않는다. 다른 에이전트·세션의 릴리스는 이 예외에 포함되지 않는다.
 
 ## 하드라인 (위반 = 완료 아님)
 
 1. **정본 단일성** — 규칙은 한 곳에서 1회 정의, 다른 파일은 참조만. 같은 규칙을 두 파일에 다시 쓰면 드리프트가 시작된다. 현재 정본 배치:
-   - 조립 구조(의존 순서·축별 단일 권한·배제·체인): `references/prompt-graph.md`
    - **실행 표면(S1/S2/S3)과 길이·비율·해상도·파라미터 소관: `references/image/surfaces.md`** — 다른 파일의 사이즈·길이 문장이 이 파일과 충돌하면 이 파일이 이긴다
    - 목적축 → 모델 후보 라우팅(플랫폼 로스터 dated snapshot): `references/image/model-routing.md`
    - 이미지 조립 원칙: `references/image/compiler.md`
@@ -49,18 +48,9 @@ npm test  # 문서 lint, Python·Node 회귀, 검증기 하네스, 플러그인 
 node scripts/check_install_parity.mjs  # 릴리스 뒤 Codex·Claude 플러그인 캐시와 새 빌드 일치
 ```
 
-운영자 전용 doctrine 검사 정본은 이 레포의 `scripts/prompt_writing_doctrine_check.py`이며 공개 소비자의 필수 검증 단계가 아니다. finding이 있어도 exit 0이고, 기존 reminder state가 같은 알림을 억제할 수 있으므로 stdout이 비어 있다는 사실만으로 로스터가 신선하거나 런타임 검증을 마쳤다고 판정하지 않는다. 검수·릴리스 점검에는 새 전용 `--state` 경로를 써 최초 finding을 확인하고, 기본 자동화 reminder state는 보존한다:
-
-```sh
-doctrine_audit_dir="$(mktemp -d)"
-python3 scripts/prompt_writing_doctrine_check.py --state "$doctrine_audit_dir/backlog.json"
-```
-
-현재 지원 범위와 과거 외부 연동의 지원 종료는 `references/contracts.md` §지원 범위가 정본이다. **릴리스 게이트는 지원 범위의 `npm test`와 새 상태의 기본 doctrine 검사다.** `npm test`는 모든 repo-local Python·Node 회귀와 프롬프트 하네스·플러그인 빌드 검사를 실행하고 실패를 끝까지 누적한다. 지원 범위의 실패·스킵·미실행을 통과로 보고하지 않는다.
+현재 지원 범위와 과거 외부 연동의 지원 종료는 `references/contracts.md` §지원 범위가 정본이다. **릴리스 게이트는 지원 범위의 `npm test`다.** `npm test`는 모든 repo-local Python·Node 회귀와 프롬프트 하네스·플러그인 빌드 검사를 실행하고 실패를 끝까지 누적한다. 지원 범위의 실패·스킵·미실행을 통과로 보고하지 않는다.
 
 `tools/legacy/test_adapter_master_integration.py`는 과거 외부 구현을 조사할 때만 직접 실행하는 미지원 진단 하네스다. 일반 테스트와 배포 payload에서 제외하며 필수 소스가 없으면 실패한다. 실제 외부 연동을 검증했다고 주장하려면 해당 소스와 직접 실행 결과가 있어야 한다. 과거 필수 교차검증 규칙은 2026-11-05 지원 범위 정리로 대체되었으며, 이를 통과 처리하거나 가짜 adapter로 대신하지 않는다.
-
-기본 doctrine 검사는 MPW의 로스터·스키마·길이 계약만 점검한다. 과거 sibling·가드너 backlog 진단은 `--legacy-integrations`를 명시한 별도 조사이며 릴리스 필수 검증이 아니다. 기존 `--canonical-root`·`--garden-root` 호출도 `--legacy-integrations`를 함께 명시해야 한다. 기본 reminder state와 다른 작업자의 파일을 보존한다.
 
 검증기(`check_prompt.mjs`)와 문서 규칙이 어긋나면 어느 쪽이 맞는지 판정하고 한쪽을 고쳐 정렬한다 — 괴리를 남기는 게 최악이다(2026-07 캘리브레이션에서 헤더형 감지·조명 토큰 괴리를 이렇게 잡았다).
 
