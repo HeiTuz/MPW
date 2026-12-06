@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Search the per-layer token tables in references/image/lexicon/*.md. No dependencies, no data file: the tables are parsed directly.
-// usage: node scripts/find_tokens.mjs --q "신중식,찻집" [--layers outfit,scene,camera] [--culture KR|CN|JP|US|FR] [--limit 6] [--json] [--aliases] [--random N]
+// usage: node scripts/find_tokens.mjs --q "신중식,찻집" [--layers outfit,scene,camera] [--mode still|video|all] [--culture KR|CN|JP|US|FR] [--limit 6] [--json] [--aliases] [--random N]
 // A query that names a look (왕가위, 港风, 홍콩 영화) also prints a "## Look card" block first: read that card before the layer rows.
 // A query that only touches a card's "do not call" words (필카 감성, 폴라로이드), or shares two or more cues (비 오는 밤, 네온) with a card's summary, names and facts, prints a "## Look card candidates" block with one-line summaries instead.
 // Rows print without their aliases (the search still matches them); --aliases adds them.
@@ -16,7 +16,10 @@ import { drawPortraitOptions } from './draw_portrait_options.mjs';
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 export const LEXICON_DIR = path.resolve(scriptsDir, '..', 'references', 'image', 'lexicon');
 export const LOOKS_DIR = path.resolve(scriptsDir, '..', 'references', 'image', 'looks');
-export const SLUGS = ['optics', 'light', 'pose', 'outfit', 'legwear', 'style', 'hair-makeup', 'expression', 'props-nails', 'scene', 'camera'];
+export const STILL_SLUGS = ['optics', 'light', 'pose', 'outfit', 'legwear', 'style', 'hair-makeup', 'expression', 'props-nails', 'scene', 'camera'];
+export const VIDEO_SLUGS = ['camera-motion', 'subject-motion', 'audio-cue'];
+export const SLUGS = [...STILL_SLUGS, ...VIDEO_SLUGS];
+export const MODES = { still: STILL_SLUGS, video: VIDEO_SLUGS, all: SLUGS };
 export const CULTURES = ['KR', 'CN', 'JP', 'US', 'FR'];
 const COLS = 6;
 const CACHE_VERSION = 1;
@@ -782,8 +785,10 @@ export function findLookCandidates(terms, called = [], dir = LOOKS_DIR) {
 
 // Returns [{slug, title, matches:[row+score]}] with every match (sorted); callers cut to a limit or draw at random.
 // `cards` are the look cards the query called (findLookCards); their matched names feed expandTerms.
-export function search({ terms, layers = SLUGS, culture = null, dir = LEXICON_DIR, cards = [] }) {
-  const pickedSlugs = SLUGS.filter((slug) => layers.includes(slug));
+export function search({ terms, layers = null, mode = 'all', culture = null, dir = LEXICON_DIR, cards = [] }) {
+  const allowedLayers = MODES[mode] ?? SLUGS;
+  const targetLayers = layers ?? allowedLayers;
+  const pickedSlugs = allowedLayers.filter((slug) => targetLayers.includes(slug));
   const bundles = pickedSlugs.map((slug) => getLayerBundle(slug, dir));
   const { lookNameTags } = getLooksBundle(LOOKS_DIR);
   const base = terms.map(norm).filter(Boolean);
@@ -977,7 +982,7 @@ export function formatJson(results, terms, cards = [], candidates = [], parts = 
 }
 
 function parseArgs(argv) {
-  const opts = { q: null, layers: SLUGS, culture: null, limit: 6, json: false, aliases: false, random: 0 };
+  const opts = { q: null, mode: 'all', layers: null, culture: null, limit: 6, json: false, aliases: false, random: 0 };
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
     if (flag === '--json') { opts.json = true; continue; }
@@ -985,14 +990,18 @@ function parseArgs(argv) {
     const value = argv[++i];
     if (value === undefined) throw new Error(`${flag} needs a value`);
     if (flag === '--q') opts.q = value;
+    else if (flag === '--mode') opts.mode = value.toLowerCase();
     else if (flag === '--layers') opts.layers = value.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
     else if (flag === '--culture') opts.culture = value.toUpperCase();
     else if (flag === '--limit') opts.limit = Number(value);
     else if (flag === '--random') opts.random = Number(value);
     else throw new Error(`unknown flag ${flag}`);
   }
-  const bad = opts.layers.filter((l) => !SLUGS.includes(l));
-  if (bad.length) throw new Error(`unknown layer ${bad.join(',')} (use ${SLUGS.join(', ')})`);
+  if (!Object.hasOwn(MODES, opts.mode)) throw new Error(`--mode must be one of ${Object.keys(MODES).join('|')}`);
+  const allowedLayers = MODES[opts.mode];
+  opts.layers ??= allowedLayers;
+  const bad = opts.layers.filter((l) => !allowedLayers.includes(l));
+  if (bad.length) throw new Error(`unknown layer ${bad.join(',')} (use ${allowedLayers.join(', ')})`);
   if (opts.culture && !CULTURES.includes(opts.culture)) throw new Error(`--culture must be one of ${CULTURES.join('|')}`);
   if (!Number.isInteger(opts.limit) || opts.limit < 1) throw new Error('--limit must be a positive integer');
   if (!Number.isInteger(opts.random) || opts.random < 0) throw new Error('--random must be a non-negative integer');
