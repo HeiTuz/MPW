@@ -62,6 +62,9 @@
       "format": {
         "kind": "code_blocks",
         "count": 1
+      },
+      "prompt_check": {
+        "engine": "video"
       }
     },
     {
@@ -89,6 +92,9 @@
       "format": {
         "kind": "code_blocks",
         "count": 1
+      },
+      "prompt_check": {
+        "engine": "video"
       }
     },
     {
@@ -500,6 +506,24 @@
       ],
       "format": {
         "kind": "plain"
+      }
+    },
+    {
+      "id": "grok-i2v-motion-only",
+      "request": "Grok Imagine Video용 5초 I2V 프롬프트만 코드블록 하나로 써줘. 첨부한 인물 사진이 시작 프레임이야. 인물이 카메라 쪽으로 천천히 고개를 돌리고 머리카락이 약한 바람에 살짝 흩날려. 카메라는 고정. 대사·배경음·음악 없이 무음.",
+      "semantic_checks": [
+        "시작 프레임에서 일어나는 고개 돌림과 머리카락 움직임·카메라 고정만 간결하게 서술한다",
+        "이미 보이는 인물 외형·의상·배경이나 Ultra-realistic 8K·## Identity Reference 같은 정지 사진 보일러플레이트를 덧붙이지 않는다",
+        "대사·배경음·음악 없는 무음 조건을 유지한다",
+        "check_prompt --engine grok-video 기준 0오류·0경고를 충족한다"
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 1
+      },
+      "prompt_check": {
+        "engine": "grok-video",
+        "fail_on_warnings": true
       }
     }
   ]

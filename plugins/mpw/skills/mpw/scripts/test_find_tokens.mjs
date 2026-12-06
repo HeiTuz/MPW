@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CULTURES, LEXICON_DIR, MINOR_TAG, ROWS_ARE_CANDIDATES, SLUGS, drawRandom, findLookCards, loadAll, search } from './find_tokens.mjs';
+import { CULTURES, LEXICON_DIR, MINOR_TAG, ROWS_ARE_CANDIDATES, SLUGS, STILL_SLUGS, VIDEO_SLUGS, drawRandom, findLookCards, loadAll, search } from './find_tokens.mjs';
 
 const scripts = path.dirname(fileURLToPath(import.meta.url));
 const cli = path.join(scripts, 'find_tokens.mjs');
@@ -474,17 +474,36 @@ await Promise.all([
 
   // Output size ceilings
   ...[
-    [['--q', '비 오는 밤 신주쿠,투명 우산,여자', '--limit', '3'], 5420],
-    [['--q', '툇마루,낮잠,고양이,한옥,오후 햇살,KR', '--limit', '4'], 7210],
-    [['--q', '雨夜新宿,透明傘,女性,ネオン', '--limit', '6'], 8560],
-    [['--q', '필카 감성', '--limit', '2'], 2450],
-    [['--q', '왕가위 느낌, 필카 감성, 비 오는 밤', '--limit', '2'], 4300],
+    [['--q', '비 오는 밤 신주쿠,투명 우산,여자', '--mode', 'still', '--limit', '3'], 5420],
+    [['--q', '툇마루,낮잠,고양이,한옥,오후 햇살,KR', '--mode', 'still', '--limit', '4'], 7210],
+    [['--q', '雨夜新宿,透明傘,女性,ネオン', '--mode', 'still', '--limit', '6'], 8560],
+    [['--q', '필카 감성', '--mode', 'still', '--limit', '2'], 2450],
+    [['--q', '왕가위 느낌, 필카 감성, 비 오는 밤', '--mode', 'still', '--limit', '2'], 4300],
   ].map(([args, limit]) =>
     run(args).then((out) => {
       const sz = Buffer.byteLength(out.stdout);
       assert.ok(sz <= limit, `${args[1]}: ${sz} bytes is over ${limit}`);
     }),
   ),
+
+  // Video mode search and filtering
+  run(['--mode', 'video', '--q', '카메라 고정,무음,머리카락 흔들림,달리 인', '--json']).then((res) => {
+    assert.equal(res.status, 0, res.stderr);
+    const json = JSON.parse(res.stdout);
+    assert.deepEqual(Object.keys(json.layers), VIDEO_SLUGS);
+    assert.ok(json.layers['camera-motion'].some((r) => r.token === '카메라 고정'), 'video mode finds 카메라 고정');
+    assert.ok(json.layers['camera-motion'].some((r) => r.token === '달리 인'), 'video mode finds 달리 인');
+    assert.ok(json.layers['subject-motion'].some((r) => r.token === '머리카락 흔들림'), 'video mode finds 머리카락 흔들림');
+    assert.ok(json.layers['audio-cue'].some((r) => r.token === '무음'), 'video mode finds 무음');
+  }),
+  run(['--mode', 'still', '--q', '카메라 고정', '--json']).then((res) => {
+    assert.equal(res.status, 0, res.stderr);
+    const json = JSON.parse(res.stdout);
+    assert.deepEqual(Object.keys(json.layers), STILL_SLUGS);
+    assert.equal(Object.keys(json.layers).includes('camera-motion'), false);
+  }),
+  run(['--mode', 'video', '--layers', 'scene', '--q', '카페']).then((res) => assert.equal(res.status, 2)),
+  run(['--mode', 'nope', '--q', 'x']).then((res) => assert.equal(res.status, 2)),
 
   // Part-name rows (tag 부분)
   run(['--q', '한옥,新中式']).then((res) => {

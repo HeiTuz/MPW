@@ -1,0 +1,1 @@
+Replace only the jacket on the right-side dancer in the source video with the black leather jacket from the wardrobe reference image. Keep the dancer's face, trousers, wristwatch, choreography, camera framing, and timing unchanged.

@@ -1,0 +1,165 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { checkText } from "./check_prompt.mjs";
+import { lowerPrompt } from "./lower_prompt.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const scriptPath = path.join(root, "scripts", "lower_prompt.mjs");
+const checkerPath = path.join(root, "scripts", "check_prompt.mjs");
+
+const SEEDREAM_KEEP_CLAUSE =
+  "Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it.";
+
+const EXAMPLE_SPECS = [
+  {
+    file: "examples/studio-portrait.prompt.txt",
+    personaSnippet: "22-year-old East Asian woman",
+  },
+  {
+    file: "examples/daily-selfie.prompt.txt",
+    personaSnippet: "East Asian man in his thirties",
+  },
+  {
+    file: "examples/male-tailored-editorial.prompt.txt",
+    personaSnippet: "24-year-old East Asian man",
+  },
+];
+
+for (const spec of EXAMPLE_SPECS) {
+  const fullPath = path.join(root, spec.file);
+  const layerText = fs.readFileSync(fullPath, "utf8");
+
+  // 1. Seedream --ref keep
+  const sKeep = lowerPrompt(layerText, { engine: "seedream", ref: "keep" });
+  assert.equal(sKeep.engine, "seedream");
+  assert.equal(sKeep.ref, "keep");
+  assert.ok(sKeep.words < 600, `${spec.file} seedream keep words=${sKeep.words} must be < 600`);
+  assert.ok(sKeep.codepoints <= 4500, `${spec.file} seedream keep codepoints <= 4500`);
+  assert.doesNotMatch(sKeep.prompt, /^## |\r?\n/mu, `${spec.file} seedream keep has no ## or newlines`);
+  assert.ok(sKeep.prompt.includes(SEEDREAM_KEEP_CLAUSE), `${spec.file} seedream keep includes 67-char clause`);
+  assert.equal(sKeep.validation.ok, true, `${spec.file} seedream keep validation.ok`);
+  assert.deepEqual(sKeep.validation.errors, [], `${spec.file} seedream keep errors`);
+  assert.deepEqual(sKeep.validation.warnings, [], `${spec.file} seedream keep warnings`);
+
+  const keepCheck = checkText(sKeep.prompt, {
+    engine: "seedream",
+    surface: "s3",
+    sourceText: layerText,
+  });
+  assert.equal(keepCheck.ok, true);
+  assert.deepEqual(keepCheck.errors, []);
+  assert.deepEqual(keepCheck.warnings, []);
+
+  // Also test CLI --source check end-to-end
+  const cliCheck = spawnSync(
+    process.execPath,
+    [checkerPath, "--engine", "seedream", "--surface", "s3", "--source", fullPath],
+    { cwd: root, encoding: "utf8", input: sKeep.prompt },
+  );
+  assert.equal(cliCheck.status, 0, `${spec.file} CLI check_prompt --source failed: ${cliCheck.stdout}`);
+  const cliReport = JSON.parse(cliCheck.stdout);
+  assert.equal(cliReport.ok, true);
+  assert.deepEqual(cliReport.errors, []);
+  assert.deepEqual(cliReport.warnings, []);
+
+  // 2. Seedream --ref none
+  const sNone = lowerPrompt(layerText, { engine: "seedream", ref: "none" });
+  assert.equal(sNone.ref, "none");
+  assert.ok(sNone.words < 600, `${spec.file} seedream none words=${sNone.words} must be < 600`);
+  assert.doesNotMatch(sNone.prompt, /参考人物/u, `${spec.file} seedream none omits 参考人物 clause`);
+  assert.doesNotMatch(sNone.prompt, /If an attached image/iu, `${spec.file} seedream none omits attached branch`);
+  assert.ok(sNone.prompt.includes(spec.personaSnippet), `${spec.file} seedream none preserves default persona`);
+  assert.equal(sNone.validation.ok, true);
+  assert.deepEqual(sNone.validation.errors, []);
+  assert.deepEqual(sNone.validation.warnings, []);
+
+  // 3. Soul (--ref keep and --ref none)
+  for (const ref of ["keep", "none"]) {
+    const soulRes = lowerPrompt(layerText, { engine: "soul", ref });
+    assert.equal(soulRes.engine, "soul");
+    assert.ok(soulRes.bytes <= 2000, `${spec.file} soul (${ref}) bytes=${soulRes.bytes} must be <= 2000`);
+    assert.doesNotMatch(soulRes.prompt, /^## |\r?\n/mu, `${spec.file} soul (${ref}) single paragraph`);
+    assert.doesNotMatch(soulRes.prompt, /\b(?:Kodak|Portra|Fujifilm|Fuji|Ilford|CineStill)\b/iu, `${spec.file} soul (${ref}) no film brands`);
+    assert.doesNotMatch(soulRes.prompt, /\b(?:never|not)\s+an?\s+illustration\b/iu, `${spec.file} soul (${ref}) no anti-CG tail`);
+    assert.equal(soulRes.validation.ok, true, `${spec.file} soul (${ref}) ok`);
+    assert.deepEqual(soulRes.validation.errors, [], `${spec.file} soul (${ref}) errors`);
+    assert.deepEqual(soulRes.validation.warnings, [], `${spec.file} soul (${ref}) warnings`);
+  }
+}
+
+// Film brand stripping test for Soul
+const filmLayerPrompt = fs
+  .readFileSync(path.join(root, "examples/studio-portrait.prompt.txt"), "utf8")
+  .replace(
+    "clean digital color — Natural, accurate color with gently lifted 暗部; the knit stays blue-gray and the skin keeps its cool, even tone.",
+    "Kodak Portra 400 — Shot on Kodak Portra 400 and Fujifilm Pro 400H with gently lifted 暗部; warm analog film color without CineStill 800T or Ilford HP5 grain.",
+  );
+const soulFilmRes = lowerPrompt(filmLayerPrompt, { engine: "soul", ref: "keep" });
+assert.doesNotMatch(soulFilmRes.prompt, /\b(?:Kodak|Portra|Fujifilm|Pro 400H|CineStill|Ilford)\b/iu);
+assert.equal(soulFilmRes.validation.ok, true);
+assert.deepEqual(soulFilmRes.validation.errors, []);
+
+// CLI tests: --json with file arg, stdin input, --help, invalid option
+const jsonCli = spawnSync(
+  process.execPath,
+  [scriptPath, "--engine", "seedream", "--json", "examples/studio-portrait.prompt.txt"],
+  { cwd: root, encoding: "utf8" },
+);
+assert.equal(jsonCli.status, 0, jsonCli.stderr);
+const parsedCli = JSON.parse(jsonCli.stdout);
+assert.equal(parsedCli.engine, "seedream");
+assert.equal(parsedCli.ref, "keep");
+assert.ok(parsedCli.words < 600);
+assert.equal(parsedCli.validation.ok, true);
+assert.deepEqual(parsedCli.validation.errors, []);
+assert.deepEqual(parsedCli.validation.warnings, []);
+
+const stdinCli = spawnSync(
+  process.execPath,
+  [scriptPath, "--engine", "soul", "--ref", "none"],
+  {
+    cwd: root,
+    encoding: "utf8",
+    input: fs.readFileSync(path.join(root, "examples/daily-selfie.prompt.txt"), "utf8"),
+  },
+);
+assert.equal(stdinCli.status, 0, stdinCli.stderr);
+assert.ok(Buffer.byteLength(stdinCli.stdout.trim(), "utf8") <= 2000);
+assert.match(stdinCli.stdout, /East Asian man in his thirties/u);
+
+const helpCli = spawnSync(process.execPath, [scriptPath, "--help"], { cwd: root, encoding: "utf8" });
+assert.equal(helpCli.status, 0);
+assert.match(helpCli.stdout, /--engine seedream\|soul/u);
+
+const badCli = spawnSync(process.execPath, [scriptPath, "--engine", "bogus"], { cwd: root, encoding: "utf8", input: "x" });
+assert.equal(badCli.status, 1);
+
+// Edge cases: quoted copy suppresses blanket "on-screen text" ban; low-res camcorder suppresses skin pores
+const quotedLayer = fs
+  .readFileSync(path.join(root, "examples/daily-selfie.prompt.txt"), "utf8")
+  .replace(
+    "아침 주방 — Behind him the kitchen falls into soft 虚化: a kettle and a cutting board on the counter and pale cabinet doors.",
+    '아침 주방 — Behind him the kitchen falls into soft 虚化 with a small magnet reading "GOOD MORNING" legible and appearing once on the pale cabinet door.',
+  );
+const quotedSeedream = lowerPrompt(quotedLayer, { engine: "seedream", ref: "keep" });
+assert.doesNotMatch(quotedSeedream.prompt, /\bno on-screen text\b/iu);
+assert.equal(quotedSeedream.validation.ok, true);
+assert.deepEqual(quotedSeedream.validation.errors, []);
+
+const camcorderLayer = fs
+  .readFileSync(path.join(root, "examples/daily-selfie.prompt.txt"), "utf8")
+  .replace("A casual front-camera phone selfie", "A 480-line VHS camcorder still")
+  .replace(
+    "극사실 — Ultra-realistic 8K photographic detail: real pores on the skin, real weave in the cotton, real steam off the coffee.",
+    "native resolution — Soft edges and smeared fine texture, the resolution of a 480-line camcorder.",
+  );
+const camcorderSeedream = lowerPrompt(camcorderLayer, { engine: "seedream", ref: "keep" });
+assert.doesNotMatch(camcorderSeedream.prompt, /\breal skin pores\b/iu);
+assert.equal(camcorderSeedream.validation.ok, true);
+assert.deepEqual(camcorderSeedream.validation.errors, []);
+
+console.log("lower_prompt PASS: 3 examples x (seedream keep/none, soul keep/none), film-brand strip, edge cases, and CLI checks.");

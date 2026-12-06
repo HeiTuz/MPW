@@ -430,7 +430,7 @@ assert.deepEqual(partitionChunks(["one chunk"], 3), [1], "a single chunk lands i
     "gpt-image-edit-structured": 18000,
     "gpt-image-extract": 48000,
     video: 22000,
-    "video-i2v": 24000,
+    "video-i2v": 22800,
     map: 4000,
     "image-prompt-conversion": 18000,
     "image-other-engine": 20000,

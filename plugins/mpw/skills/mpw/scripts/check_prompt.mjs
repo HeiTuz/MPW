@@ -83,6 +83,10 @@ export const CODE_REGISTRY = Object.freeze({
   finishConflict: { code: "coherence/finish-conflict", severity: { native: "warning", assembled: "warning" }, intent: "Flag Finish medium/resolution mismatches, light facts leaked into Finish, or avoided Korean CG phrasing." },
   finishAntiCg: { code: "coherence/finish-anti-cg", severity: { native: "error", assembled: "error" }, intent: "Reject anti-illustration/anti-CGI Finish lines that contradict a non-photo opener." },
   opticsContract: { code: "coherence/optics-contract", severity: { native: "warning", assembled: "warning" }, intent: "Flag dual grain/noise, Kelvin numbers in Light/Optics, multi-frame collages, cross-engine lever bleed, mirror selfie subject-relative left/right, or Soul beauty tokens." },
+  videoStillBleed: { code: "coherence/video-still-bleed", severity: { native: "warning", assembled: "warning" }, intent: "Flag still-photo-only boilerplate such as 8K pores, ## Identity Reference, or ## Finish leaked into a video prompt." },
+  videoAudioConflict: { code: "coherence/video-audio-conflict", severity: { native: "error", assembled: "error" }, intent: "Reject silence cues paired with affirmative spoken dialogue, music, or sound effects." },
+  videoSlotConflict: { code: "coherence/video-slot-conflict", severity: { native: "error", assembled: "error" }, intent: "Reject malformed or conflicting first-frame/reference <IMAGE_N> slot roles in video prompts." },
+  videoBeatOverload: { code: "coherence/video-beat-overload", severity: { native: "warning", assembled: "warning" }, intent: "Flag short clips (<=5s) packed with 4 or more explicit numbered shots or timestamp beats." },
 });
 
 const BANNED_MJ_FLAGS = ["no", "ar", "p", "stylize", "v", "sref", "seed"];
@@ -156,7 +160,7 @@ export function parseFlags(args) {
     "--profile": ["native", "assembled"],
     "--surface": ["s1", "s2", "s3"],
     "--channel": ["unbounded", "bounded"],
-    "--engine": ["gpt-image", "unknown", "midjourney", "higgsfield", "seedream", "nano-banana", "soul"],
+    "--engine": ["gpt-image", "unknown", "midjourney", "higgsfield", "seedream", "nano-banana", "soul", "video", "seedance", "grok-video", "genjutsu"],
   };
   const valued = new Set([...Object.keys(choices), "--manifest", "--channel-limit", "--file", "--source"]);
   const reject = (message, details) => errors.push(diagnostic(CODE_REGISTRY.flag.code, message, details));
@@ -372,7 +376,7 @@ function inspectCopy(result, quotes, instruction) {
     }
   }
   if (byValue.size > 1 && !COPY_ROLES_RE.test(instruction)) emit(result, CODE_REGISTRY.roleMissing, "Distinct copy strings have no stated role or placement.", { hint: "Assign each distinct copy string a role or placement such as headline, caption, top, or bottom." });
-  if ((labeled || quotes.length > 0) && !COPY_GUARD_RE.test(instruction)) emit(result, CODE_REGISTRY.guardMissing, "Rendered text has no legibility or single-render instruction.", { hint: "State that the rendered text is legible and appears once, e.g. 'legible and appears once'." });
+  if ((labeled || (!VIDEO_ENGINES.has(result.engine) && quotes.length > 0)) && !COPY_GUARD_RE.test(instruction)) emit(result, CODE_REGISTRY.guardMissing, "Rendered text has no legibility or single-render instruction.", { hint: "State that the rendered text is legible and appears once, e.g. 'legible and appears once'." });
 }
 
 function snippets(pattern, text) {
@@ -1666,7 +1670,7 @@ function inspectDocumentContracts(result, text, instruction) {
   }
 
   // Non-GPT native engine syntax parity (placeholders, weights, section signs)
-  if (profile === "native" && engine !== "gpt-image") {
+  if (profile === "native" && engine !== "gpt-image" && !VIDEO_ENGINES.has(engine)) {
     if (/\{\{[^}]+\}\}|\[(?:INSERT|TODO|TBD|PLACEHOLDER|YOUR[_ ][^\]]+|SUBJECT\d*)\]/iu.test(cleanAll)) {
       emit(result, CODE_REGISTRY.placeholder, `Unresolved placeholder in ${engine} prompt.`, {
         hint: "Replace every placeholder token with concrete visual text before delivery.",
@@ -1983,6 +1987,116 @@ function inspectDocumentContracts(result, text, instruction) {
   }
 }
 
+const VIDEO_ENGINES = new Set(["video", "seedance", "grok-video", "genjutsu"]);
+const VIDEO_STILL_BLEED_CHECKS = [
+  { label: "Ultra-realistic 8K", re: /\bUltra-realistic\s+8K\b/iu },
+  { label: "8K photographic detail", re: /\b8K\s+photographic\s+detail\b/iu },
+  { label: "real pores on the skin", re: /\breal\s+pores\s+on\s+the\s+skin\b/iu },
+  { label: "still-photo ## Identity Reference / ## Finish heading", re: /^##\s+(?:Identity Reference|Finish)\b/imu },
+  { label: "frozen pose", re: /\bfrozen\s+pose\b/iu },
+];
+const VIDEO_SILENCE_RE = /\b(?:completely\s+silent|no\s+audio|no\s+sound|without\s+(?:any\s+)?sound|no\s+dialogue(?:\s*(?:or|,|and)\s*(?:ambient\s+sound|music))?|mute|silent\s+clip)\b|무음|소리\s*없이|대사와\s*음악\s*없이|오디오\s*없음/iu;
+const VIDEO_NEGATED_AUDIO_EN_RE = /\b(?:with\s+no|without|no)\s+(?:(?!(?:\b(?:but|however|yet|while|instead|except)\b|[.!?\n;]))[\s\S])*?(?:dialogue|ambient\s+sound|background\s+music|music|audio|sound\s+effects?|sound|narration|voiceover|sfx)\b(?:\s*(?:,|or|and|nor)\s*(?:ambient\s+sound|background\s+music|music|audio|sound\s+effects?|sound|narration|voiceover|sfx|dialogue)\b)*/giu;
+const VIDEO_NEGATED_AUDIO_KO_RE = /(?:대사와\s*음악|배경\s*음악|배경음|효과음|내레이션|대사|음악|소리|오디오)(?:과|와|이나|나|,|\s)*(?:대사와\s*음악|배경\s*음악|배경음|효과음|내레이션|대사|음악|소리|오디오)?\s*(?:없이|없음)/giu;
+const VIDEO_AFFIRMATIVE_AUDIO_RE = /\b(?:dialogue\s*:|(?:says|speaks|whispers|shouts)\s+["“]|voiceover\b|narration\b|upbeat\s+music\b|background\s+music\b|soundtrack\b|music\s+plays\b|bgm\b|sound\s+effects?\b|ambient\s+footsteps\b)\b|배경\s*음악|배경음|효과음|내레이션/giu;
+const VIDEO_MALFORMED_IMAGE_TAG_RE = /<IMAGE_(?![0-9]+>)[^>]*>/gu;
+const VIDEO_IMAGE_TAG_G_RE = /<IMAGE_(\d+)>/gu;
+const VIDEO_REF_ONLY_RE = /\b(?:character\s+reference|style\s+reference|ref(?:erence)?\s+only|reference\s+image)\b/iu;
+const VIDEO_FIRST_FRAME_RE = /\b(?:first\s+frame|starting\s+frame)\b/iu;
+const VIDEO_CLAUSE_SPLIT_RE = /[,;]|\b(?:and|while|with|but)\b/giu;
+const VIDEO_BEAT_MARKER_G_RE = /\b(?:Shot|Scene|Cut)\s*\d+\b|\b\d+(?:\.\d+)?s?\s*[-–~]\s*\d+(?:\.\d+)?s\b|\b\d+(?:\.\d+)?s\s*[-–~]\s*\d+(?:\.\d+)?s?\b/giu;
+const VIDEO_TIMESTAMP_RANGE_G_RE = /\b\d+(?:\.\d+)?s?\s*[-–~]\s*\d+(?:\.\d+)?s?\b/giu;
+const VIDEO_SHORT_CLIP_RE = /\b(?:[1-5])\s*(?:-|\s)?seconds?\b|(?<![-–~.\d])\b[1-5]s\b(?![-–~])|(?<![0-9.])[1-5]초/iu;
+
+function lastClause(text) {
+  const parts = text.split(VIDEO_CLAUSE_SPLIT_RE);
+  return parts.at(-1) ?? "";
+}
+
+function firstClause(text) {
+  return text.split(VIDEO_CLAUSE_SPLIT_RE)[0] ?? "";
+}
+
+function inspectVideo(result, text) {
+  const stillBleedHits = VIDEO_STILL_BLEED_CHECKS.filter((item) => item.re.test(text)).map((item) => item.label);
+  if (stillBleedHits.length) {
+    emit(result, CODE_REGISTRY.videoStillBleed, `Still-photo boilerplate leaked into video prompt (${stillBleedHits.join(", ")}).`, {
+      evidence: stillBleedHits,
+      hint: "Remove still-photo-only boilerplate (8K pores, ## Identity Reference, ## Finish, frozen pose) and describe temporal motion instead.",
+    });
+  }
+
+  if (VIDEO_SILENCE_RE.test(text)) {
+    const remainingAudio = text
+      .replace(VIDEO_NEGATED_AUDIO_EN_RE, " ")
+      .replace(VIDEO_NEGATED_AUDIO_KO_RE, " ");
+    const audioHits = snippets(VIDEO_AFFIRMATIVE_AUDIO_RE, remainingAudio);
+    if (audioHits.length) {
+      emit(result, CODE_REGISTRY.videoAudioConflict, `Silence cue conflicts with affirmative audio (${[...new Set(audioHits)].slice(0, 3).join(" | ")}).`, {
+        evidence: [...new Set(audioHits)].slice(0, 3),
+        hint: "Either remove the silence cue or remove the spoken dialogue, music, or sound effects so audio direction does not contradict itself.",
+      });
+    }
+  }
+
+  if (result.engine === "seedance") {
+    const grokTags = snippets(/<IMAGE_\d+>/gu, text);
+    if (grokTags.length) {
+      emit(result, CODE_REGISTRY.videoSlotConflict, `Grok <IMAGE_N> tag(s) used in Seedance prompt (${[...new Set(grokTags)].join(" | ")}).`, {
+        evidence: [...new Set(grokTags)],
+        hint: "Use Dreamina @Image N syntax or plain reference descriptions instead of Grok <IMAGE_N> tags in Seedance prompts.",
+      });
+    }
+  } else {
+    const malformed = snippets(VIDEO_MALFORMED_IMAGE_TAG_RE, text);
+    if (malformed.length) {
+      emit(result, CODE_REGISTRY.videoSlotConflict, `Malformed <IMAGE_...> slot tag (${[...new Set(malformed)].join(" | ")}).`, {
+        evidence: [...new Set(malformed)],
+        hint: "Use exact numbered tags (<IMAGE_0> for first frame, <IMAGE_1>+ for reference images).",
+      });
+    } else if (result.engine === "grok-video" || result.engine === "video") {
+      let image0RefOnly = false;
+      let laterFirstFrame = false;
+      for (const sentence of text.split(/[.!?\n]+/u)) {
+        const matches = [...sentence.matchAll(VIDEO_IMAGE_TAG_G_RE)];
+        if (!matches.length) continue;
+        for (let i = 0; i < matches.length; i += 1) {
+          const match = matches[i];
+          const num = Number(match[1]);
+          const prevEnd = i === 0 ? 0 : matches[i - 1].index + matches[i - 1][0].length;
+          const nextStart = i + 1 < matches.length ? matches[i + 1].index : sentence.length;
+          const left = lastClause(sentence.slice(prevEnd, match.index));
+          const right = firstClause(sentence.slice(match.index + match[0].length, nextStart));
+          const localClause = `${left} ${match[0]} ${right}`;
+          if (num === 0 && VIDEO_REF_ONLY_RE.test(localClause)) image0RefOnly = true;
+          if (num >= 1 && VIDEO_FIRST_FRAME_RE.test(localClause)) laterFirstFrame = true;
+        }
+      }
+      if (laterFirstFrame) {
+        const detail = image0RefOnly
+          ? "<IMAGE_0> is labeled as a reference-only image while <IMAGE_1>+ is claimed as the first/starting frame."
+          : "<IMAGE_1>+ is labeled as the first/starting frame instead of <IMAGE_0>.";
+        emit(result, CODE_REGISTRY.videoSlotConflict, detail, {
+          hint: "In Grok Video 1.5, <IMAGE_0> is the first-frame image slot and <IMAGE_1>+ are reference images.",
+        });
+      }
+    }
+  }
+
+  const durationText = text.replace(VIDEO_TIMESTAMP_RANGE_G_RE, " ");
+  if (VIDEO_SHORT_CLIP_RE.test(durationText)) {
+    const beats = new Set(
+      [...text.matchAll(VIDEO_BEAT_MARKER_G_RE)].map((match) => match[0].toLowerCase().replace(/\s+/gu, " ").trim()),
+    );
+    if (beats.size >= 4) {
+      emit(result, CODE_REGISTRY.videoBeatOverload, `Short clip (<=5s) packs ${beats.size} explicit shot/timestamp beats.`, {
+        evidence: [...beats].slice(0, 6),
+        hint: "Keep a <=5s clip to 1–3 clear sequential beats or extend clip duration.",
+      });
+    }
+  }
+}
+
 export function checkText(input, options = {}) {
   const result = textResult(options);
   const text = input.startsWith("\uFEFF") ? input.slice(1) : input;
@@ -1995,6 +2109,19 @@ export function checkText(input, options = {}) {
     emit(result, CODE_REGISTRY.empty, "The prompt has no depictable content or nonempty quoted copy.", {
       hint: "Provide non-empty visual content or quoted copy to render.",
     });
+    return result;
+  }
+  if (VIDEO_ENGINES.has(result.engine)) {
+    if (structured) {
+      emit(result, CODE_REGISTRY.structured, "A structured request body is not a natural-language video prompt.", {
+        hint: "Provide natural-language prompt text here, or use --manifest for JSONL rows.",
+      });
+      return result;
+    }
+    inspectCopy(result, quotes, instruction);
+    inspectSyntax(result, instruction);
+    inspectDocumentContracts(result, text, instruction);
+    inspectVideo(result, text);
     return result;
   }
   const words = text.trim().split(/\s+/u).length;
@@ -2278,7 +2405,7 @@ export const USAGE = `usage: node scripts/check_prompt.mjs [<prompt-file> | --fi
   The result is JSON (ok, errors, warnings); the exit code is 1 when ok is false.
   --profile native|assembled     native (default) is a natural-language prompt; assembled is machine-assembled handoff text
   --surface s1|s2|s3             the execution surface
-  --engine gpt-image|unknown|midjourney|higgsfield|seedream|nano-banana|soul
+  --engine gpt-image|unknown|midjourney|higgsfield|seedream|nano-banana|soul|video|seedance|grok-video|genjutsu
   --channel unbounded|bounded    --channel-limit <bytes>  (UTF-8 bytes; default S3 channel: 10000; bounded: 2000)
   --source <layer-prompt-file>   with --engine seedream|midjourney|soul: the GPT Image layer prompt this flattened prompt was made from; its original-language names must survive (nano-banana: accepted, not read)
   --manifest <file>              check a JSON-lines manifest instead of one prompt

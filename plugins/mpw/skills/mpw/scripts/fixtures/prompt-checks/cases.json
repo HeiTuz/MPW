@@ -3095,5 +3095,141 @@
         "portrait/identity-leak"
       ]
     }
+  },
+  {
+    "case": "clean grok-video silent I2V prompt passes with no video warnings",
+    "input": "pass/video-grok-i2v-clean.txt",
+    "args": [
+      "--engine",
+      "grok-video"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/video-still-bleed",
+        "coherence/video-audio-conflict",
+        "coherence/video-slot-conflict",
+        "coherence/video-beat-overload"
+      ]
+    }
+  },
+  {
+    "case": "clean seedance video prompt passes with no video warnings",
+    "input": "pass/video-seedance-clean.txt",
+    "args": [
+      "--engine",
+      "seedance"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/video-still-bleed",
+        "coherence/video-audio-conflict",
+        "coherence/video-slot-conflict",
+        "coherence/video-beat-overload",
+        "coherence/engine-layers"
+      ]
+    }
+  },
+  {
+    "case": "clean genjutsu video prompt passes with no video warnings",
+    "input": "pass/video-genjutsu-clean.txt",
+    "args": [
+      "--engine",
+      "genjutsu"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/video-still-bleed",
+        "coherence/video-audio-conflict",
+        "coherence/video-slot-conflict",
+        "coherence/video-beat-overload"
+      ]
+    }
+  },
+  {
+    "case": "video still-photo boilerplate warns coherence/video-still-bleed",
+    "input": "pass/video-still-bleed.txt",
+    "args": [
+      "--engine",
+      "video"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/video-still-bleed"
+      ]
+    }
+  },
+  {
+    "case": "video silence plus affirmative audio fails coherence/video-audio-conflict",
+    "input": "fail/video-audio-conflict.txt",
+    "args": [
+      "--engine",
+      "video"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "coherence/video-audio-conflict"
+      ]
+    }
+  },
+  {
+    "case": "grok-video <IMAGE_0> reference vs <IMAGE_1> first frame fails coherence/video-slot-conflict",
+    "input": "fail/video-slot-conflict-grok.txt",
+    "args": [
+      "--engine",
+      "grok-video"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "coherence/video-slot-conflict"
+      ]
+    }
+  },
+  {
+    "case": "seedance Grok <IMAGE_0> tag fails coherence/video-slot-conflict",
+    "input": "fail/video-slot-conflict-seedance.txt",
+    "args": [
+      "--engine",
+      "seedance"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "coherence/video-slot-conflict"
+      ]
+    }
+  },
+  {
+    "case": "short <=5s clip with 4 timestamp beats warns coherence/video-beat-overload",
+    "input": "pass/video-beat-overload.txt",
+    "args": [
+      "--engine",
+      "video"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/video-beat-overload"
+      ]
+    }
+  },
+  {
+    "case": "video underage minor safety fails portrait/minor-safety",
+    "input": "fail/video-minor-safety.txt",
+    "args": [
+      "--engine",
+      "video"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "portrait/minor-safety"
+      ]
+    }
   }
 ]
