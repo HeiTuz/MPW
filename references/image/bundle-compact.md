@@ -1,10 +1,10 @@
 # 이미지 프롬프트 4-매크로 압축 계약
 
-이 문서는 GPT Image 새 이미지·인물·추출 및 타 엔진 로어링 번들의 단일 진입 요약 계약이다. 이 번들로 13층·고정 몫·로어링 규칙이 이미 완결되므로, 사진 추출(§12)·다중 컷 시리즈 비교·특정 엔진 어댑터처럼 별도 명시가 없는 한 `image-brief.md`·`fixed-lines.md`·`common.md`를 추가 호출해 다시 펼치지 않는다. 상세 근거·예외·전체 예시는 정본([image-brief.md](image-brief.md), [fixed-lines.md](fixed-lines.md), [engine-levers.md](engine-levers.md), [layer-lexicon.md](layer-lexicon.md))을 필요할 때만 절 단위로 읽는다.
+이 문서는 기본 대상인 Seedream 5.5와 GPT Image·타 엔진 로어링 번들이 공통으로 쓰는 13층 IR·고정 몫·로어링 단일 진입 요약 계약이다. 이 번들로 13층·고정 몫·로어링 규칙이 이미 완결되므로, 사진 추출(§12)·다중 컷 시리즈 비교·특정 엔진 어댑터처럼 별도 명시가 없는 한 `image-brief.md`·`fixed-lines.md`·`common.md`를 추가 호출해 다시 펼치지 않는다. 상세 근거·예외·전체 예시는 정본([image-brief.md](image-brief.md), [fixed-lines.md](fixed-lines.md), [engine-levers.md](engine-levers.md), [layer-lexicon.md](layer-lexicon.md))을 필요할 때만 절 단위로 읽는다.
 
 ## 0. 4-매크로 지도와 13층 정준 구조
 
-GPT Image 새 이미지·인물·추출 문안은 **첫 줄 1문장(매체 이름 + 피사체 + 장소 + 핵심 빛)** 뒤에 아래 순서대로 정준 `## <층 이름>` 헤딩을 둔다. 각 층(단 `Identity Reference`는 조건문 1문단)은 2~6줄의 `토큰 — 영어 시각 묘사 문장.`으로 쓴다. 쉼표 태그 나열과 포괄 헤딩(`## Person`, `## Details`, `## Quality`, `## Style notes`, `## Constraints`, `## Negative`)은 금지한다. GPT Image 2.6 표면·파라미터 분기는 [surface-contracts.md](surface-contracts.md) §4.5를 따른다.
+새 이미지·인물·추출 문안의 13층 장면 IR 구조다(대상 미정은 이 IR을 Seedream 5.5 한 문단으로 펴서 출력하고, GPT Image 2.5·2.6을 지정했을 때만 층 헤딩 그대로 출력). **첫 줄 1문장(매체 이름 + 피사체 + 장소 + 핵심 빛)** 뒤에 아래 순서대로 정준 `## <층 이름>` 헤딩을 둔다. 각 층(단 `Identity Reference`는 조건문 1문단)은 2~6줄의 `토큰 — 영어 시각 묘사 문장.`으로 쓴다. 쉼표 태그 나열과 포괄 헤딩(`## Person`, `## Details`, `## Quality`, `## Style notes`, `## Constraints`, `## Negative`)은 금지한다. GPT Image 2.6 표면·파라미터 분기는 [surface-contracts.md](surface-contracts.md) §4.5를 따른다.
 
 | 매크로 그룹 | 정준 `## 층` 순서 | 소유권과 핵심 불변식 |
 |---|---|---|
@@ -23,7 +23,7 @@ GPT Image 새 이미지·인물·추출 문안은 **첫 줄 1문장(매체 이�
   - 메이크업은 `--layers hair-makeup`으로 찾아 부분 보정은 기존 줄에 합치고 전체 룩은 겹치는 `blush`·`lip` 고정 몫을 끈다. 한 부위 수정은 [image-brief.md](image-brief.md) §7.
   - 정확한 11개 슬러그: `optics, light, pose, outfit, legwear, style, hair-makeup, expression, props-nails, scene, camera`
   - 룩 카드: `find_tokens`가 `## Look card`를 출력하면 `node scripts/read_look.mjs <slug> --outline` → `--branch <X>` 순으로 읽는다(요청이 카드보다 우선, 카드 규칙이 필요하면 `references/image/image-brief.md#룩 카드`).
-  - **필수 검증**: 산출 전 `node scripts/check_prompt.mjs`(비-GPT 엔진은 `--engine <대상>`)로 후보를 검사해 모든 에러와 경고를 제거한다.
+  - **필수 검증**: 산출 전 `node scripts/check_prompt.mjs --engine seedream`(GPT Image 지정 시 `--engine gpt-image`, 타 엔진은 `--engine <대상>`)으로 후보를 검사해 모든 에러와 경고를 제거한다.
 
 | 구분 | 자주 쓰는 문장 속 낱말 (영어 문장 안 삽입) |
 |---|---|
@@ -131,7 +131,7 @@ Kodak Portra 400 — Muted cool-warm balance with creamy 高光 on the glaze and
 
 | 대상 엔진 | 형식·길이 상한 | 얼굴 고정 | 배제·anti-CG | 금지 사항 | 어댑터 경로 (`read_refs`) |
 |---|---|---|---|---|---|
-| **Seedream** | 첫 문장 매체 선언 + `##` 헤딩·층 라벨·줄바꿈 없는 한 문단. **4,500자 이하**(영어 600단어 미만 권장) | `Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it.` (매체 문장 뒤 1회) | 문장 끝 자연어 anti-CG 허용 | `##` 헤딩·줄바꿈·`--ar`/`--no`·`토큰 — 문장` 금지, 저해상 캠코더에 모공 금지 | `references/image/seedream-5-5.md` 또는 `seedream-5-pro.md` |
+| **Seedream (5.5 기본)** | 첫 문장 매체 선언 + `##` 헤딩·층 라벨·줄바꿈 없는 한 문단. **4,500자 이하**(영어 600단어 미만 권장) | `Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it.` (매체 문장 뒤 1회) | 문장 끝 자연어 anti-CG 허용 | `##` 헤딩·줄바꿈·`--ar`/`--no`·`토큰 — 문장` 금지, 저해상 캠코더에 모공 금지 | `references/image/seedream-5-5.md` 또는 `seedream-5-pro.md` |
 | **Nano Banana** | 배경 → 중경 → 전경 → 카메라/광학 3~4문단 영어 산문(`##` 헤딩 금지) | 짧은 영어 참조 문구(`Use the attached photo for her face...`) | 긍정 매체 선언(`a real photograph of a real person`), `never illustration/CGI` 금지 | `##` 헤딩·`--` 플래그·부정 텍스트 금지 | `references/image/nano-banana.md` |
 | **Soul 2** | **2,000자 이내** 단일 밀도 문단(`##` 헤딩 금지) | 피사체 묘사 + 호출 파라미터 Soul ID | 긍정 매체 선언(`a real photograph`), 구어 금지문 금지 | **필름 브랜드명 금지**(`Kodak`/`Portra`/`Fujifilm`/`CineStill`/`Ilford`/`Vision3` → 테두리 유발), `flawless/porcelain/glass skin` 금지, `--` 금지 | `references/image/soul-v2-director.md#산출 형식~실측 법칙,최종 체크` |
 | **Midjourney** | **1,500자 이내** 단일 압축 구절 + 말미 플래그(`--ar W:H --raw --no illustration, anime, cgi, text, watermark`). `##` 헤딩 금지 | 비율·CJK 핵심 단서 유지 + `--oref`/`--sref` | 모든 배제는 `--no` 안으로(본문 `never illustration` 금지) | `##` 헤딩 금지, 원하는 사물 단어와 충돌하는 `--no` 금지 | `references/midjourney-identity.md#5,6` |

@@ -1,6 +1,6 @@
-# GPT Image 2.5 — 기본 이미지 엔진 진입점
+# GPT Image 2.5 — 명시된 모델의 진입점
 
-MPW의 이미지 프롬프트 기본 대상이다. 사용자가 모델·도구를 지정하지 않으면 ChatGPT 웹의 GPT Image 2.5로 생성·편집할 자연어를 기준으로 쓴다(정본: [surfaces.md](surfaces.md) §0). 이 파일은 규칙을 새로 정하지 않고, 흩어져 있는 GPT Image 2.5 규칙을 상황별로 가리킨다. 다른 엔진을 지정했으면 [model-routing.md](model-routing.md) §6의 엔진별 가이드를 연다.
+GPT Image(2.5·ChatGPT 웹 포함)를 별도로 지정한 생성·편집 요청에 사용한다. 대상 미정 이미지의 기본 대상은 Seedream 5.5이며 정본은 [surfaces.md](surfaces.md) §0이다. 이 파일은 규칙을 새로 정하지 않고, 흩어져 있는 GPT Image 2.5 규칙을 상황별로 가리킨다. 다른 엔진을 지정했으면 [model-routing.md](model-routing.md) §6의 엔진별 가이드를 연다.
 
 | 상황 | 읽을 곳 |
 |---|---|

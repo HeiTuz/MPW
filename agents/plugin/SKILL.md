@@ -43,17 +43,19 @@ metadata:
 
 ## 필요한 자료만 읽는다
 
-**이 파일만으로 완성 가능하면 바로 쓰되, 해당 형식·표면 규칙은 먼저 확인한다.** 그대로 재출력·한 줄 단순 확인에는 묶음을 붙이지 않는다. 대상 엔진이 정해졌으면 후보 탐색을 생략하고, 부분 수정은 바뀌는 조건의 절만 읽는다(한 층 수정은 `references/image/image-brief.md#7`과 해당 층; 전체 정제·교정은 부분 수정이 아님). 이미 읽은 절은 변경·절단 시에만 다시 읽고 링크만으로 전부를 펼치지 않는다. 읽기는 `node scripts/read_refs.mjs`(`#A,B`, `#A~B`, `--toc`, `--bundles`, Node 없으면 `bun`)를 쓰며, N파트면 `--part 1/N`~`N/N`을 한 메시지에서 병렬 호출한다(사진 Read도 함께).
+**이 파일만으로 완성 가능하면 바로 쓰되, 해당 형식·표면 규칙은 먼저 확인한다.** 그대로 재출력·한 줄 단순 확인에는 묶음을 붙이지 않는다. 대상 엔진이 정해졌으면 후보 탐색을 생략하고, 부분 수정은 바뀌는 조건의 절만 읽는다(한 층 수정은 `references/image/image-brief.md#7`과 해당 층; 전체 정제·교정은 부분 수정이 아님). 이미 읽은 절은 변경·절단 시에만 다시 읽고 링크만으로 전부를 펼치지 않는다. 읽기는 `node scripts/read_refs.mjs`(`#A,B`, `#A~B`, `--toc`, `--bundles`, 또는 `bun`), N파트면 `--part 1/N`~`N/N`을 병렬 호출(사진 Read 포함).
 
 | 요청 | `node scripts/read_refs.mjs --bundle` 뒤에 붙일 묶음 이름 |
 |---|---|
-| 대상 미정·GPT Image 비인물 새 이미지 | `gpt-image-new` (도해·슬라이드·UI·만화·로고는 `gpt-image-new-structured`, 덱은 [slides.md](references/slides.md) 추가) |
-| 대상 미정·GPT Image 인물 새 이미지 | `gpt-image-portrait` |
-| 첨부 사진 추출 프롬프트 | `gpt-image-extract` (타 엔진은 `references/image/engine-levers.md` 추가, 문법은 `map`. 생성물 재컴파일은 `references/image/from-image.md#4.2,4.4,4.5` 추가) |
-| 대상 미정·GPT Image 원본 편집 | `gpt-image-edit` (구조 이미지는 `gpt-image-edit-structured`). 참조 역할·관찰은 `references/image/from-image.md#1` 추가 |
-| 다른 엔진을 지정한 새 이미지 | `image-other-engine` ([bundle-compact.md](references/image/bundle-compact.md) §6 로어링 표·어댑터 색인 포함) |
-| Seedream·Nano Banana 인물·참조 새 이미지 | `seedream-portrait` / `nano-banana-portrait` |
-| 영상 생성 | `video` (지정 엔진 어댑터 `references/image/grok-imagine.md`·`seedance-2-5.md`·`minimax-h3.md`·`higgsfield-genjutsu.md`·`gemini-omni.md` 중 1개만 같은 호출에 추가; `map` 재조회 불필요) |
+| 대상 미정·Seedream 5.5 인물·참조 새 이미지 | `seedream-portrait` |
+| 대상 미정·Seedream 5.5 비인물 새 이미지 | `seedream-new` (덱은 [slides.md](references/slides.md) 추가) |
+| 대상 미정·Seedream 5.5 원본 편집·투명·레이어 | `seedream-edit` (참조 역할·관찰은 `references/image/from-image.md#1` 추가) |
+| 첨부 사진 추출 프롬프트 | `gpt-image-extract` (기본 Seedream 5.5 평탄화; 타 엔진은 `references/image/engine-levers.md`·`map`, 재컴파일은 `references/image/from-image.md#4.2,4.4,4.5`) |
+| GPT Image 지정 새 이미지(비인물·인물) | `gpt-image-new` (도해·슬라이드·UI·만화·로고는 `gpt-image-new-structured`) / `gpt-image-portrait` |
+| GPT Image 지정 원본 편집 | `gpt-image-edit` (구조 이미지는 `gpt-image-edit-structured`) |
+| Nano Banana 인물·참조 새 이미지 | `nano-banana-portrait` |
+| 그 밖의 엔진을 지정한 새 이미지 | `image-other-engine` ([bundle-compact.md](references/image/bundle-compact.md) §6 로어링 표·어댑터 색인 포함) |
+| 영상 생성 | `video` (어댑터 `references/image/grok-imagine.md`·`seedance-2-5.md`·`minimax-h3.md`·`higgsfield-genjutsu.md`·`gemini-omni.md` 중 1개 추가; `map` 불필요) |
 | 영상 I2V·첫 프레임·모션 변환 | `video-i2v` (위 지정 엔진 어댑터 1개 추가) |
 | 그 밖의 판단(덱·문법·참조·캐릭터시트·얼굴·합성·배선·기계 형식) | `map` ([reading-map.md](references/reading-map.md) 표). 해당 행 인자만 이어 실행 |
 | 엔진 간 프롬프트 변환 | `image-prompt-conversion` 뒤에 [model-routing.md](references/image/model-routing.md) §6 색인이 가리키는 엔진 어댑터 절 |
@@ -62,9 +64,9 @@ metadata:
 
 ## 작성과 검수
 
-결과와 핵심 조건을 앞에 쓴다. GPT Image·대상 미정 생성·편집은 [image-brief.md](references/image/image-brief.md) 층 모양(매체 첫 줄 + `## 층`, 새 사진 끝 `## Finish`, 그림·3D 제외)으로 쓰고, 타 엔진은 층 문안 뒤 그 엔진 배열로 편다. 난수 도구 없는 랜덤은 ‘창작 변주’로 적는다. 생성은 층별 시각 결과, 편집은 변경점·입력 역할·보존 조건, 영상은 주어·동작·카메라·시간 순서·소리를 쓴다. 정확 카피·대사는 유지하고 입력이 이미 전달하는 외형은 되풀이하지 않는다. 배제는 [surface-contracts.md](references/image/surface-contracts.md) §4, 색명은 HEX 병기 금지(같은 문서 §4.1), 좌우 특징은 [from-image.md](references/image/from-image.md) §3.3, `/키워드`는 [common.md](references/templates/common.md) §사진 연출의 슬래시 키워드를 따른다.
+결과·핵심 조건을 앞에 쓴다. 미지정 이미지는 **Seedream 5.5**([seedream-5-5.md](references/image/seedream-5-5.md), `##`·라벨·줄바꿈 없는 한 문단 4,500자 이하)로 출력하고, 타 모델은 별도 요청 시에만 컴파일한다. 새 이미지는 [image-brief.md](references/image/image-brief.md) 층 IR 구상 뒤 Seedream 5.5로 펴고(GPT Image 지정 시 `매체 첫 줄 + ## 층`, 새 사진 끝 `## Finish`, 그림·3D 제외; 타 엔진은 해당 배열), 편집·투명·레이어는 엔진 규칙을 따른다. 난수 도구 없는 랜덤은 ‘창작 변주’로 적는다. 생성은 시각 결과, 편집은 변경점·입력 역할·보존 조건, 영상은 주어·동작·카메라·시간 순서·소리를 쓴다. 정확 카피·대사는 유지하고 입력이 이미 전달하는 외형은 되풀이하지 않는다. 배제는 [surface-contracts.md](references/image/surface-contracts.md) §4, 색명은 HEX 병기 금지(같은 문서 §4.1), 좌우 특징은 [from-image.md](references/image/from-image.md) §3.3, `/키워드`는 [common.md](references/templates/common.md) §사진 연출의 슬래시 키워드를 따른다.
 
-출력 직전 **누락·추가·모순**(행동·산출물 수·형식·언어·정확 문자열·변경/보존 범위)을 확인한다. 기본 인물은 fixed-lines 행·수치와 대조하고, 원어는 줄 머리에 두며 뒤에는 별칭 대신 보이는 결과부터 쓴다. 검수 목록은 출력하지 않는다. 독립 컷은 각각 공통 조건을 포함하고 한 컷 요구를 나누지 않는다. 길이 상한·측정 요청은 실측한다([surfaces.md](references/image/surfaces.md) §0-1). **전역 2000자 하드라인은 없다.** 파라미터 전달 값만 본문에서 생략한다. 검토는 누락·충돌만 짚고 미지정 연출을 결함으로 세지 않는다. 미실행 생성의 품질·동일성 검증을 주장하지 않는다. 점검: `node scripts/check_prompt.mjs --engine video|seedance|grok-video|genjutsu|gemini-omni|veo`, 평탄화: `node scripts/lower_prompt.mjs --engine seedream|soul|nano-banana`.
+출력 직전 **누락·추가·모순**(행동·산출물 수·형식·언어·정확 문자열·변경/보존 범위)을 확인한다. 기본 인물은 fixed-lines 행·수치와 대조하고, 원어는 줄 머리에 두며 뒤에는 별칭 대신 보이는 결과부터 쓴다. 검수 목록은 출력하지 않는다. 독립 컷은 각각 공통 조건을 포함하고 한 컷 요구를 나누지 않는다. 길이 상한·측정 요청은 실측한다([surfaces.md](references/image/surfaces.md) §0-1). **전역 2000자 하드라인은 없다.** 파라미터 전달 값만 본문에서 생략한다. 검토는 누락·충돌만 짚고 미지정 연출을 결함으로 세지 않는다. 미실행 생성의 품질·동일성 검증을 주장하지 않는다. 점검: `node scripts/check_prompt.mjs --engine seedream|gpt-image|video|seedance|grok-video|genjutsu|gemini-omni|veo`, 평탄화: `node scripts/lower_prompt.mjs --engine seedream|soul|nano-banana`.
 
 ## Output format
 

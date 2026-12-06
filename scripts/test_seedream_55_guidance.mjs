@@ -11,9 +11,17 @@ function textFor(target) {
 
 const routing = textFor('references/image/model-routing.md#6');
 assert.match(routing, /\[seedream-5-pro\.md\]\(seedream-5-pro\.md\)/);
-assert.match(routing, /\[seedream-5-5\.md\]\(seedream-5-5\.md\).*5\.5 지정 시에만/);
+assert.match(routing, /\[seedream-5-5\.md\]\(seedream-5-5\.md\).*기본 이미지 엔진/);
 for (const bundle of ['gpt-image-new', 'gpt-image-edit']) {
-  assert.doesNotMatch(readTargets(BUNDLES[bundle]).text, /dola-seedream-5-5|Seedream 5\.5 — 생성/);
+  assert.doesNotMatch(readTargets(BUNDLES[bundle]).text, /dola-seedream-5-5|Seedream 5\.5 — 기본/);
+}
+const defaults = textFor('references/image/surfaces.md#0');
+assert.match(defaults, /2026-12-07 사용자 지정/);
+assert.match(defaults, /Seedream 5\.5/);
+for (const bundle of ['seedream-new', 'seedream-edit', 'seedream-portrait']) {
+  const res = readTargets(BUNDLES[bundle]);
+  assert.equal(res.error, undefined, bundle);
+  assert.match(res.text, /Seedream 5\.5/, bundle);
 }
 
 const editing = textFor('references/image/seedream-5-5.md#원본 편집');
