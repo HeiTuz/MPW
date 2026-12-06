@@ -11,11 +11,11 @@ const defaultCases = path.join(root, "scripts/fixtures/behavioral/cases.json");
 const checker = path.join(root, "scripts/check_behavioral_responses.py");
 
 function parseArgs(argv) {
-  const options = { cases: defaultCases, out: null, concurrency: 2, timeout: 300, dryRun: false, runnerCommand: null, reviews: null, ids: null, models: null };
+  const options = { cases: defaultCases, out: null, concurrency: 2, timeout: 300, dryRun: false, runner: null, runnerCommand: null, reviews: null, ids: null, models: null };
   for (let index = 0; index < argv.length; index += 1) {
     const key = argv[index];
     if (key === "--dry-run") { options.dryRun = true; continue; }
-    const names = { "--models": "models", "--cases": "cases", "--ids": "ids", "--out": "out", "--concurrency": "concurrency", "--timeout": "timeout", "--runner-command": "runnerCommand", "--reviews": "reviews" };
+    const names = { "--models": "models", "--cases": "cases", "--ids": "ids", "--out": "out", "--concurrency": "concurrency", "--timeout": "timeout", "--runner": "runner", "--runner-command": "runnerCommand", "--reviews": "reviews" };
     if (!Object.hasOwn(names, key) || index + 1 >= argv.length || argv[index + 1].startsWith("--")) throw new Error(`unknown option or missing value: ${key}`);
     options[names[key]] = argv[++index];
   }
@@ -30,6 +30,9 @@ function parseArgs(argv) {
     options[key] = Number(options[key]);
     if (!Number.isSafeInteger(options[key]) || options[key] < 1) throw new Error(`--${key} must be a positive integer`);
   }
+  if (options.runner !== null && !["chat", "agy"].includes(options.runner)) throw new Error("--runner must be chat or agy");
+  if (options.runner !== null && options.runnerCommand !== null) throw new Error("--runner and --runner-command cannot be combined");
+  options.runner = options.runner ?? "chat";
   if (options.runnerCommand !== null && !options.runnerCommand.trim()) throw new Error("--runner-command must not be empty");
   if (options.reviews && options.models.length > 1) throw new Error("--reviews holds one model's semantic verdicts; run each model separately with its own review file");
   options.cases = path.resolve(options.cases);
@@ -116,10 +119,13 @@ function promptFor(item) {
 }
 
 function runnerSpec(options, values) {
-  if (options.runnerCommand === null) {
-    return [process.execPath, path.join(root, "scripts/live_eval_writer.mjs"), values.model, values.skill, values.prompt_file, values.out_file];
+  if (options.runnerCommand !== null) {
+    return commandWords(options.runnerCommand).map((word) => word.replace(/\{(model|prompt_file|out_file|cwd)\}/g, (_, key) => values[key]));
   }
-  return commandWords(options.runnerCommand).map((word) => word.replace(/\{(model|prompt_file|out_file|cwd)\}/g, (_, key) => values[key]));
+  if (options.runner === "agy") {
+    return [process.execPath, path.join(root, "scripts/live_eval_agy.mjs"), values.model, values.prompt_file, values.out_file, values.cwd, String(options.timeout)];
+  }
+  return [process.execPath, path.join(root, "scripts/live_eval_writer.mjs"), values.model, values.skill, values.prompt_file, values.out_file];
 }
 
 function displayCommand(words) {
@@ -209,6 +215,63 @@ async function main() {
   }
 }
 
+function traceTokens(trace) {
+  const usage = trace.usage && typeof trace.usage === "object" ? trace.usage : null;
+  const input = usage?.input_tokens ?? usage?.prompt_tokens ?? trace.prompt_tokens ?? 0;
+  const output = usage?.output_tokens ?? usage?.completion_tokens ?? trace.completion_tokens ?? 0;
+  const total = usage?.total_tokens ?? trace.total_tokens ?? (input + output);
+  return {
+    input: typeof input === "number" ? input : 0,
+    output: typeof output === "number" ? output : 0,
+    total: typeof total === "number" ? total : 0,
+  };
+}
+
+function roundMetric(value, decimals = 4) {
+  return Number(value.toFixed(decimals));
+}
+
+function summarizeTelemetry(traced) {
+  const tracedCases = traced.length;
+  const readSkillCount = traced.filter((r) => Boolean(r.trace.read_skill)).length;
+  const totalReadRefsCalls = traced.reduce((sum, r) => sum + (r.trace.read_refs_calls ?? 0), 0);
+  const totalCheckPromptCalls = traced.reduce((sum, r) => sum + (r.trace.check_prompt_calls ?? 0), 0);
+  const checkPromptCases = traced.filter((r) => (r.trace.check_prompt_calls ?? 0) > 0).length;
+  const totalDurationMs = traced.reduce((sum, r) => sum + (r.trace.duration_ms ?? r.trace.wall_ms ?? 0), 0);
+  let totalInputTokens = 0;
+  let totalOutputTokens = 0;
+  let totalTokens = 0;
+  for (const record of traced) {
+    const tokens = traceTokens(record.trace);
+    totalInputTokens += tokens.input;
+    totalOutputTokens += tokens.output;
+    totalTokens += tokens.total;
+  }
+  return {
+    traced_cases: tracedCases,
+    cases_with_trace: tracedCases,
+    read_skill_count: readSkillCount,
+    read_skill_rate: roundMetric(readSkillCount / tracedCases),
+    check_prompt_cases: checkPromptCases,
+    check_prompt_rate: roundMetric(checkPromptCases / tracedCases),
+    total_check_prompt_calls: totalCheckPromptCalls,
+    cases_calling_check_prompt: checkPromptCases,
+    prompt_check_cases_skipping_tool: traced.filter((r) => r.hasPromptCheck && (r.trace.check_prompt_calls ?? 0) === 0).map((r) => r.id),
+    total_read_refs_calls: totalReadRefsCalls,
+    avg_read_refs_calls: roundMetric(totalReadRefsCalls / tracedCases),
+    avg_duration_ms: roundMetric(totalDurationMs / tracedCases, 2),
+    total_wall_ms: totalDurationMs,
+    total_input_tokens: totalInputTokens,
+    total_tokens: totalTokens,
+    prompt_tokens: totalInputTokens,
+    completion_tokens: totalOutputTokens,
+    total_llm_turns: traced.reduce((sum, r) => sum + (r.trace.llm_turns ?? 0), 0),
+    total_read_turns: traced.reduce((sum, r) => sum + (r.trace.read_turns ?? 0), 0),
+    total_read_refs_bytes: traced.reduce((sum, r) => sum + (r.trace.read_refs_bytes ?? 0), 0),
+    total_tool_bytes: traced.reduce((sum, r) => sum + (r.trace.total_tool_bytes ?? 0), 0),
+  };
+}
+
 async function collect(options, cases, reviews, slugs, out, jobs, workRoot) {
   const evaluatedCases = path.join(out, "cases.json");
   fs.writeFileSync(evaluatedCases, `${JSON.stringify({ cases }, null, 2)}\n`);
@@ -219,9 +282,10 @@ async function collect(options, cases, reviews, slugs, out, jobs, workRoot) {
   }
   const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" });
   if (head.status !== 0) throw new Error(`git rev-parse HEAD failed: ${head.stderr.trim()}`);
+  const usesChatWriter = options.runnerCommand === null && options.runner === "chat";
   const skill = path.join(workRoot, "writer-skill");
-  const skillDigest = options.runnerCommand ? null : stageWriterSkill(root, skill);
-  const revision = `source=${head.stdout.trim()}; writer_skill_sha256=${skillDigest ?? "custom-runner"}`;
+  const skillDigest = usesChatWriter ? stageWriterSkill(root, skill) : null;
+  const revision = `source=${head.stdout.trim()}; ${options.runner === "agy" && !options.runnerCommand ? "runner=agy" : `writer_skill_sha256=${skillDigest ?? "custom-runner"}`}`;
   const records = [];
   await pool(jobs, options.concurrency, async (job) => {
     const folder = path.join(out, job.modelSlug, `${job.caseIndex + 1}-${slug(job.item.id)}`);
@@ -275,24 +339,10 @@ async function collect(options, cases, reviews, slugs, out, jobs, workRoot) {
       promptCheckSummary = parsed.prompt_check_summary ?? null;
     } catch { /* checker error appears in summary */ }
     const traced = modelRecords.filter((record) => record.trace);
-    const telemetry = traced.length ? {
-      cases_with_trace: traced.length,
-      total_llm_turns: traced.reduce((sum, r) => sum + (r.trace.llm_turns ?? 0), 0),
-      total_read_turns: traced.reduce((sum, r) => sum + (r.trace.read_turns ?? 0), 0),
-      total_read_refs_calls: traced.reduce((sum, r) => sum + (r.trace.read_refs_calls ?? 0), 0),
-      total_read_refs_bytes: traced.reduce((sum, r) => sum + (r.trace.read_refs_bytes ?? 0), 0),
-      total_tool_bytes: traced.reduce((sum, r) => sum + (r.trace.total_tool_bytes ?? 0), 0),
-      total_check_prompt_calls: traced.reduce((sum, r) => sum + (r.trace.check_prompt_calls ?? 0), 0),
-      cases_calling_check_prompt: traced.filter((r) => (r.trace.check_prompt_calls ?? 0) > 0).length,
-      prompt_check_cases_skipping_tool: traced.filter((r) => r.hasPromptCheck && (r.trace.check_prompt_calls ?? 0) === 0).map((r) => r.id),
-      prompt_tokens: traced.reduce((sum, r) => sum + (r.trace.prompt_tokens ?? 0), 0),
-      completion_tokens: traced.reduce((sum, r) => sum + (r.trace.completion_tokens ?? 0), 0),
-      total_tokens: traced.reduce((sum, r) => sum + (r.trace.total_tokens ?? 0), 0),
-      total_wall_ms: traced.reduce((sum, r) => sum + (r.trace.wall_ms ?? 0), 0),
-    } : null;
+    const telemetry = traced.length ? summarizeTelemetry(traced) : null;
     summaries.push({ model, responses: responseFile, checker_exit: checked.status ?? 2, counts, prompt_check_summary: promptCheckSummary, telemetry, failures: modelRecords.filter((record) => record.reason).map(({ id, reason }) => ({ id, reason })), criteria_access_suspected: modelRecords.filter((record) => record.criteriaAccess).map(({ id }) => id), checker_error: checked.error?.message ?? (checked.stderr.trim() || null) });
   }
-  const summary = { cases: options.cases, evaluated_cases: evaluatedCases, selected_ids: cases.map((item) => item.id), revision: { source_head: head.stdout.trim(), writer_skill_sha256: skillDigest }, writer_isolation: options.runnerCommand ? "custom-unverified" : "request-only-restricted-tools", runner: options.runnerCommand ?? "chat/completions", launch_errors: launchErrors, results: summaries };
+  const summary = { cases: options.cases, evaluated_cases: evaluatedCases, selected_ids: cases.map((item) => item.id), revision: { source_head: head.stdout.trim(), writer_skill_sha256: skillDigest }, writer_isolation: options.runnerCommand ? "custom-unverified" : options.runner === "agy" ? "agy-installed-skill" : "request-only-restricted-tools", runner: options.runnerCommand ?? (options.runner === "agy" ? "agy" : "chat/completions"), launch_errors: launchErrors, results: summaries };
   fs.writeFileSync(path.join(out, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
   console.log(`results: ${out}`);
   for (const item of summaries) console.log(`${item.model}: checker=${item.checker_exit} ${JSON.stringify(item.counts)}${item.failures.length ? ` not_run=${JSON.stringify(item.failures)}` : ""}${item.criteria_access_suspected.length ? ` criteria_access_suspected=${JSON.stringify(item.criteria_access_suspected)}` : ""}`);

@@ -197,12 +197,172 @@ try {
       assert.equal(launchSummary.results[0].counts.not_run, 1);
       assert.equal(launchSummary.launch_errors.length, 1);
     },
-    // Option values that look like flags, empty runner templates and shared multi-model reviews are rejected.
-    ...[["--models", "--dry-run"], ["--models", "test-model", "--runner-command", ""], ["--models", "a,b", "--reviews", reviewsFile, "--dry-run"]].map((argv) => async () => {
+    // Option values that look like flags, empty runner templates, conflicting --runner/--runner-command, invalid --runner, and shared multi-model reviews are rejected.
+    ...[
+      ["--models", "--dry-run"],
+      ["--models", "test-model", "--runner-command", ""],
+      ["--models", "test-model", "--runner", "agy", "--runner-command", runner],
+      ["--models", "test-model", "--runner", "chat", "--runner-command", runner],
+      ["--models", "test-model", "--runner", "invalid"],
+      ["--models", "a,b", "--reviews", reviewsFile, "--dry-run"],
+    ].map((argv) => async () => {
       const rejected = await spawnAsync([script, "--cases", casesFile, ...argv]);
       assert.equal(rejected.status, 2, JSON.stringify(argv) + rejected.stdout);
       assert.match(rejected.stderr, /run_live_eval:/);
     }),
+    // --runner agy --dry-run prints live_eval_agy.mjs invocations without creating output artifacts.
+    async () => {
+      const preview = path.join(temporary, "agy-preview");
+      const dry = await spawnAsync([
+        script, "--models", "test-model", "--cases", casesFile, "--ids", "exact",
+        "--out", preview, "--runner", "agy", "--timeout", "45", "--dry-run",
+      ]);
+      assert.equal(dry.status, 0, dry.stderr);
+      assert.equal(dry.stdout.trim().split("\n").length, 1);
+      assert.match(dry.stdout, /live_eval_agy\.mjs/);
+      assert.match(dry.stdout, /45/);
+      assert.equal(fs.existsSync(preview), false);
+    },
+    // Full --runner agy run with mock MPW_AGY_BIN collects response.txt, trace.json, and summary.json telemetry.
+    async () => {
+      const dir = path.join(temporary, "agy-mock-case");
+      fs.mkdirSync(dir);
+      const mockAgy = path.join(dir, "mock-agy");
+      const agyCases = path.join(dir, "agy-cases.json");
+      const agyOut = path.join(dir, "out");
+      const argLog = path.join(dir, "agy-args.jsonl");
+      fs.writeFileSync(
+        mockAgy,
+        [
+          `#!${process.execPath}`,
+          'import fs from "node:fs";',
+          'const argv = process.argv.slice(2);',
+          'fs.appendFileSync(process.env.MPW_TEST_AGY_ARGS, JSON.stringify(argv) + "\\n");',
+          'const prompt = argv[argv.indexOf("-p") + 1];',
+          'const events = [];',
+          'if (prompt === "CASE_FULL") {',
+          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "read_file", tool_info: { parameters: { Path: "/opt/plugins/mpw/skills/mpw/SKILL.md" } } } });',
+          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/read_refs.mjs --bundle image" } } } });',
+          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/read_refs.mjs --bundle seedream" } } } });',
+          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/find_tokens.mjs studio" } } } });',
+          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/read_look.mjs --outline" } } } });',
+          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/lower_prompt.mjs --engine seedream" } } } });',
+          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/check_prompt.mjs --engine seedream" } } } });',
+          '  events.push({ event: "result", result: { status: "SUCCESS", conversation_id: "conv-1", response: "answer", usage: { input_tokens: 120, output_tokens: 30, total_tokens: 150 } } });',
+          '} else if (prompt === "CASE_MIN") {',
+          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "read_file", tool_info: { parameters: { Path: "/Users/example/.agents/skills/mpw/SKILL.md" } } } });',
+          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/check_prompt.mjs --engine gpt-image" } } } });',
+          '  events.push({ event: "result", result: { status: "SUCCESS", conversation_id: "conv-2", response: "answer", usage: { input_tokens: 80, output_tokens: 20, total_tokens: 100 } } });',
+          '} else if (prompt === "CASE_ERR") {',
+          '  events.push({ event: "result", result: { status: "ERROR", conversation_id: "conv-3", response: "" } });',
+          '  process.stderr.write("error referencing fixtures/behavioral/cases.json\\n");',
+          '} else if (prompt === "CASE_BLANK") {',
+          '  events.push({ event: "result", result: { status: "SUCCESS", conversation_id: "conv-4", response: "   \\n" } });',
+          '}',
+          'for (const ev of events) console.log(JSON.stringify(ev));',
+        ].join("\n"),
+      );
+      fs.chmodSync(mockAgy, 0o755);
+      fs.writeFileSync(agyCases, JSON.stringify({ cases: [
+        { id: "full", request: "CASE_FULL", expected: "answer", format: { kind: "plain" }, auto_pass: true },
+        { id: "minimal", request: "CASE_MIN", expected: "answer", format: { kind: "plain" }, auto_pass: true },
+        { id: "err", request: "CASE_ERR", expected: "answer", format: { kind: "plain" }, auto_pass: true },
+      ] }));
+      const agyRun = await spawnAsync(
+        [script, "--models", "gemini-mock", "--cases", agyCases, "--out", agyOut, "--runner", "agy", "--timeout", "30"],
+        { env: { ...process.env, MPW_AGY_BIN: mockAgy, MPW_TEST_AGY_ARGS: argLog } },
+      );
+      assert.equal(agyRun.status, 3, agyRun.stderr + agyRun.stdout);
+
+      const recordedCalls = fs.readFileSync(argLog, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+      assert.equal(recordedCalls.length, 3);
+      for (const argv of recordedCalls) {
+        assert.equal(argv[0], "--model");
+        assert.equal(argv[1], "gemini-mock");
+        assert.ok(argv.includes("--dangerously-skip-permissions"));
+        assert.equal(argv[argv.indexOf("--print-timeout") + 1], "30s");
+        assert.equal(argv[argv.indexOf("--output-format") + 1], "stream-json");
+      }
+
+      const fullFolder = path.join(agyOut, "gemini-mock", "1-full");
+      const errFolder = path.join(agyOut, "gemini-mock", "3-err");
+      assert.equal(fs.readFileSync(path.join(fullFolder, "response.txt"), "utf8"), "answer");
+      assert.equal(fs.existsSync(path.join(errFolder, "response.txt")), false);
+
+      const errStderr = fs.readFileSync(path.join(errFolder, "stderr.log"), "utf8");
+      assert.equal(/fixtures\/behavioral|skill_behavior_cases|semantic_checks|reviews-selected\.json/.test(errStderr), false);
+
+      const fullTrace = JSON.parse(fs.readFileSync(path.join(fullFolder, "trace.json"), "utf8"));
+      assert.equal(fullTrace.status, "SUCCESS");
+      assert.equal(fullTrace.conversation_id, "conv-1");
+      assert.equal(fullTrace.read_skill, true);
+      assert.equal(fullTrace.read_refs_calls, 2);
+      assert.equal(fullTrace.find_tokens_calls, 1);
+      assert.equal(fullTrace.read_look_calls, 1);
+      assert.equal(fullTrace.check_prompt_calls, 1);
+      assert.equal(fullTrace.lower_prompt_calls, 1);
+      assert.deepEqual(fullTrace.helpers_called, ["read_refs", "find_tokens", "read_look", "check_prompt", "lower_prompt"]);
+      assert.deepEqual(fullTrace.usage, { input_tokens: 120, output_tokens: 30, total_tokens: 150 });
+      assert.equal(fullTrace.read_paths.length, 1);
+      assert.equal(fullTrace.commands.length, 6);
+      assert.equal(typeof fullTrace.duration_ms, "number");
+
+      const summary = JSON.parse(fs.readFileSync(path.join(agyOut, "summary.json"), "utf8"));
+      assert.equal(summary.runner, "agy");
+      assert.equal(summary.writer_isolation, "agy-installed-skill");
+      assert.equal(summary.results[0].counts.passed, 2);
+      assert.equal(summary.results[0].counts.not_run, 1);
+      assert.deepEqual(summary.results[0].failures, [{ id: "err", reason: "runner exited 1" }]);
+
+      const telemetry = summary.results[0].telemetry;
+      assert.equal(telemetry.traced_cases, 3);
+      assert.equal(telemetry.read_skill_count, 2);
+      assert.equal(telemetry.read_skill_rate, 0.6667);
+      assert.equal(telemetry.check_prompt_cases, 2);
+      assert.equal(telemetry.check_prompt_rate, 0.6667);
+      assert.equal(telemetry.total_check_prompt_calls, 2);
+      assert.equal(telemetry.total_read_refs_calls, 2);
+      assert.equal(telemetry.avg_read_refs_calls, 0.6667);
+      assert.equal(telemetry.total_input_tokens, 200);
+      assert.equal(telemetry.total_tokens, 250);
+      assert.ok(telemetry.avg_duration_ms >= 0);
+
+      // Verify exact 1.0 rates on a clean 2-case passing run.
+      const passOut = path.join(dir, "out-pass");
+      const passRun = await spawnAsync(
+        [script, "--models", "gemini-mock", "--cases", agyCases, "--ids", "full,minimal", "--out", passOut, "--runner", "agy"],
+        { env: { ...process.env, MPW_AGY_BIN: mockAgy, MPW_TEST_AGY_ARGS: argLog } },
+      );
+      assert.equal(passRun.status, 0, passRun.stderr + passRun.stdout);
+      const passSummary = JSON.parse(fs.readFileSync(path.join(passOut, "summary.json"), "utf8"));
+      assert.equal(passSummary.results[0].telemetry.read_skill_rate, 1);
+      assert.equal(passSummary.results[0].telemetry.check_prompt_rate, 1);
+      assert.equal(passSummary.results[0].telemetry.avg_read_refs_calls, 1);
+      assert.equal(passSummary.results[0].telemetry.total_input_tokens, 200);
+      assert.equal(passSummary.results[0].telemetry.total_tokens, 250);
+
+      // Verify blank response and missing MPW_AGY_BIN fail cleanly and still write trace.json.
+      const agyRunnerScript = path.join(path.dirname(script), "live_eval_agy.mjs");
+      const blankPrompt = path.join(dir, "blank-prompt.txt");
+      const blankOut = path.join(dir, "blank-out.txt");
+      const blankTrace = path.join(dir, "blank-trace.json");
+      fs.writeFileSync(blankPrompt, "CASE_BLANK");
+      const blankRes = await spawnAsync(
+        [agyRunnerScript, "gemini-mock", blankPrompt, blankOut, dir, "10"],
+        { env: { ...process.env, MPW_AGY_BIN: mockAgy, MPW_TEST_AGY_ARGS: argLog, MPW_EVAL_TRACE_FILE: blankTrace } },
+      );
+      assert.notEqual(blankRes.status, 0);
+      assert.equal(fs.existsSync(blankOut), false);
+      assert.equal(JSON.parse(fs.readFileSync(blankTrace, "utf8")).status, "SUCCESS");
+
+      const missingTrace = path.join(dir, "missing-trace.json");
+      const missingRes = await spawnAsync(
+        [agyRunnerScript, "gemini-mock", blankPrompt, blankOut, dir, "10"],
+        { env: { ...process.env, MPW_AGY_BIN: path.join(dir, "does-not-exist"), MPW_EVAL_TRACE_FILE: missingTrace } },
+      );
+      assert.notEqual(missingRes.status, 0);
+      assert.ok(JSON.parse(fs.readFileSync(missingTrace, "utf8")).error);
+    },
     // A review file covering more cases than --ids selects is narrowed; an id outside the case set is refused.
     async () => {
       const dir = path.join(temporary, "narrowed-case");
