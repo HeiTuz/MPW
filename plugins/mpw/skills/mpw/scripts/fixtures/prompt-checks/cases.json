@@ -3231,5 +3231,77 @@
         "portrait/minor-safety"
       ]
     }
+  },
+  {
+    "case": "clean gemini-omni multi-ref motion clip passes with zero warnings",
+    "input": "pass/video-gemini-omni-clean.txt",
+    "args": [
+      "--engine",
+      "gemini-omni"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/video-still-bleed",
+        "coherence/video-beat-overload"
+      ]
+    }
+  },
+  {
+    "case": "gemini-omni foreign slot syntax fails coherence/video-slot-conflict",
+    "input": "fail/video-gemini-omni-foreign-tag.txt",
+    "args": [
+      "--engine",
+      "gemini-omni"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "coherence/video-slot-conflict"
+      ]
+    }
+  },
+  {
+    "case": "clean veo 3.1 colon-dialogue clip passes cleanly",
+    "input": "pass/video-veo-clean.txt",
+    "args": [
+      "--engine",
+      "veo"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_exclude": [
+        "coherence/veo-dialogue-quotes",
+        "coherence/video-still-bleed"
+      ]
+    }
+  },
+  {
+    "case": "veo spoken dialogue wrapped in quotes warns coherence/veo-dialogue-quotes",
+    "input": "pass/video-veo-dialogue-quotes.txt",
+    "args": [
+      "--engine",
+      "veo"
+    ],
+    "expect": {
+      "ok": true,
+      "warnings_include": [
+        "coherence/veo-dialogue-quotes"
+      ]
+    }
+  },
+  {
+    "case": "nano-banana SynthID removal request fails coherence/nano-banana-synthid",
+    "input": "fail/nano-banana-synthid.txt",
+    "args": [
+      "--engine",
+      "nano-banana"
+    ],
+    "expect": {
+      "ok": false,
+      "errors": [
+        "coherence/nano-banana-synthid"
+      ]
+    }
   }
 ]

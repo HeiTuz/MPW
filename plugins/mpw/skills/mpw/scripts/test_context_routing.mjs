@@ -34,6 +34,7 @@ const ceilings = {
   video: 22000,
   'video-i2v': 22800,
   'seedream-portrait': 24000,
+  'nano-banana-portrait': 22000,
   map: 4000,
 };
 const measurements = { kernel: { bytes: kernelBytes, codepoints: [...kernel].length } };

@@ -78,6 +78,12 @@ export const BUNDLES = {
     "references/image/seedream-5-pro.md#인물 생성,인물 참조 배정,다중 이미지 권한",
     "references/image/seedream-5-5.md#생성·참조 이미지",
   ],
+  // Nano Banana 인물·참조 새 이미지 (1파트).
+  "nano-banana-portrait": [
+    "references/image/surfaces.md#0",
+    "references/image/bundle-compact.md#1~3,6",
+    "references/image/nano-banana.md",
+  ],
 };
 
 export function parseHeadings(text) {

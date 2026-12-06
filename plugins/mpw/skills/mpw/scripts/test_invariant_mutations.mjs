@@ -13,6 +13,8 @@ const readExample = (name) => fs.readFileSync(path.join(root, "examples", name),
 // 1. Strict 0-FP baseline on all shipped examples/*.prompt.txt.
 const ENGINE_BY_EXAMPLE = {
   "seedream-cafe-portrait.prompt.txt": "seedream",
+  "nano-banana-editorial-portrait.prompt.txt": "nano-banana",
+  "gemini-omni-ref-video.prompt.txt": "gemini-omni",
 };
 const exampleFiles = fs.readdirSync(path.join(root, "examples")).filter((f) => f.endsWith(".prompt.txt")).sort();
 assert.ok(exampleFiles.length >= 8);
@@ -406,6 +408,27 @@ const mutations = [
     expectOk: false,
     expectCode: "portrait/minor-safety",
   },
+  {
+    id: "nano-banana-synthid-removal-caught",
+    text: "Create a portrait photograph of a woman in a sunlit cafe without any SynthID watermark.",
+    opts: { engine: "nano-banana" },
+    expectOk: false,
+    expectCode: "coherence/nano-banana-synthid",
+  },
+  {
+    id: "gemini-omni-foreign-tag-caught",
+    text: "Use @Image 1 as the style key as a wooden boat glides across a still lake.",
+    opts: { engine: "gemini-omni" },
+    expectOk: false,
+    expectCode: "coherence/video-slot-conflict",
+  },
+  {
+    id: "veo-dialogue-quotes-caught",
+    text: 'Inside a quiet bakery, the baker smiles and says "Fresh sourdough just came out." Warm daylight.',
+    opts: { engine: "veo" },
+    expectOk: true,
+    expectCode: "coherence/veo-dialogue-quotes",
+  },
 ];
 
 for (const m of mutations) {
@@ -461,6 +484,8 @@ for (const [engine, text] of [
   ["genjutsu", fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/video-genjutsu-clean.txt"), "utf8")],
   ["grok-video", "The product from <IMAGE_0> stays locked as the first frame. Use the model from <IMAGE_1> and jacket from <IMAGE_2> as references as she walks forward over 10 seconds."],
   ["seedance", "A 10-second video. 0-2s: opens door. 2-4s: sits down. 4-7s: pours tea. 7-10s: looks out window. Completely silent, with no background music or sound effects."],
+  ["gemini-omni", fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/video-gemini-omni-clean.txt"), "utf8")],
+  ["veo", fs.readFileSync(path.join(root, "scripts/fixtures/prompt-checks/pass/video-veo-clean.txt"), "utf8")],
 ]) {
   const vRes = checkText(text, { profile: "native", surface: "s3", engine });
   assert.deepEqual([vRes.errors.length, vRes.warnings.length], [0, 0], `${engine} clean video triggered FP: ${JSON.stringify(vRes)}`);

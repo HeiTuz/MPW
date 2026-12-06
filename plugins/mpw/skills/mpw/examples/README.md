@@ -12,10 +12,12 @@ These files are original, text-only native prompt examples for distinct requests
 | fashion-campaign-reference.prompt.txt | A trench coat campaign photo with two attached images: image 1 is the model, image 2 is the product |
 | male-tailored-editorial.prompt.txt | A studio fashion editorial portrait of a man in tailored charcoal wool suiting; uses the male default Identity Reference and male lexicon tokens |
 | seedream-cafe-portrait.prompt.txt | A Seedream 5.5 single-paragraph 35mm film cafe portrait using the 67-char hybrid identity-preservation clause and KR/CN/JP lexicon terms |
+| nano-banana-editorial-portrait.prompt.txt | A Nano Banana 2 editorial portrait using an imperative verb opener, single face-reference role sentence, Background/Midground/Foreground structure, and affirmative photorealism (`--engine nano-banana`) |
+| gemini-omni-ref-video.prompt.txt | A Gemini Omni Flash reference-to-video motion clip assigning explicit style-key, character-sheet, and plate roles in plain English for silent external narration (`--engine gemini-omni`) |
 
 Photographs close with a `## Finish` layer (medium closer, realism line, anti-CG line from references/image/fixed-lines.md); GPT Image portraits carry the 3:4 frame and the Identity Reference proportion sentence, while Seedream flattens the scene into one heading-free paragraph with the 67-char hybrid identity clause (`--engine seedream`). The portrait requests show the rules in references/image/image-brief.md section 5, references/image/editorial/portrait-brief.md, and references/image/seedream-5-pro.md: a default person written inside the Identity Reference condition when the request gives none, no preservation wording without a reference, and numbered or hybrid reference rules when references exist.
 
-No images were generated for this set, and the examples make no claims about rendered results. All prompts pass the clean-room validator's native text check (`--engine gpt-image` for layered examples, `--engine seedream` for `seedream-cafe-portrait.prompt.txt`). To repeat that check after integration, run:
+No images were generated for this set, and the examples make no claims about rendered results. All prompts pass the clean-room validator's native text check (`--engine gpt-image` for layered examples, `--engine seedream` for `seedream-cafe-portrait.prompt.txt`, `--engine nano-banana` for `nano-banana-editorial-portrait.prompt.txt`, and `--engine gemini-omni` for `gemini-omni-ref-video.prompt.txt`). To repeat that check after integration, run:
 
 ```sh
 node scripts/test_examples.mjs
