@@ -34,17 +34,6 @@ import { fileURLToPath } from "node:url";
 
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// 고정 몫 파일에서 기본으로 읽는 범위: 머리말~입력 용도별(맨 끝 '한국어 문안'은 프롬프트 언어가 한국어일 때만 따로 읽는다).
-const FIXED_LINES = "references/image/fixed-lines.md#고정 몫: 층마다 늘 붙는 줄~입력 용도별로 붙는 것";
-// 새 인물 이미지(gpt-image-portrait)는 추출·비인물 대조 표인 '입력 용도별로 붙는 것'을 빼고 Finish까지 읽는다.
-const FIXED_LINES_PORTRAIT = "references/image/fixed-lines.md#고정 몫: 층마다 늘 붙는 줄~Finish";
-// 사람이 주인공이 아닌 새 이미지(gpt-image-new)는 Identity Reference·Hair and makeup·인물용 Light(face-light·catchlight)·Camera(인물 프레이밍·얼굴 원근) 고정 몫을 뺀다.
-const FIXED_LINES_NON_PORTRAIT = "references/image/fixed-lines.md#고정 몫: 층마다 늘 붙는 줄~절차,Optics,Finish~입력 용도별로 붙는 것";
-// 사진 추출은 Camera 절(프레이밍·렌즈 고정 줄)을 뺀다. 추출은 '입력 용도별' 표대로 사진의 비율·잘린 자리·렌즈를 쓴다.
-const FIXED_LINES_EXTRACT = "references/image/fixed-lines.md#고정 몫: 층마다 늘 붙는 줄~Optics,Finish~입력 용도별로 붙는 것";
-// 층별 토큰 사전 색인에서 사용법, 그 1항이 가리키는 층별 파일 표만 읽는다(문화권 룩 묶음 소절은 뺀다). 대표 토큰 표는 파일에 남아 있고 셸이 없을 때 직접 읽는다.
-const LEXICON_INDEX = "references/image/layer-lexicon.md#사용법~층별 파일";
-
 export const BUNDLES = {
   // 대상 미정·GPT Image 새 이미지(사람이 주인공이 아닐 때). 4-매크로 압축 계약(bundle-compact.md) + surfaces.md §0으로 1파트에 담는다. 도해·슬라이드·UI·만화·로고는 -structured.
   "gpt-image-new": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~3,5"],

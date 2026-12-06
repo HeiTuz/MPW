@@ -448,7 +448,9 @@ def skill_body(text, overlay=False):
 def check_version_digits(version, errors):
     # Each of the three version fields is one digit (0-9); a patch of 9 rolls the middle field (4.1.9 -> 4.2.0).
     if version and not VERSION_DIGITS_RE.fullmatch(str(version)):
-        errors.append(f"version {version}: each of the three fields must be one digit 0-9 (AGENTS.md 배포 게이트 3번)")
+        errors.append(
+            f"version {version}: each of the three fields must be one digit 0-9; roll 9 to the next field (e.g. 4.1.9 -> 4.2.0, never 4.1.10)"
+        )
 
 
 def check_plugin_skill_sync(root, errors, *, text_cache=None):
@@ -491,13 +493,15 @@ def check_review_stamps(metadata, errors, today, warnings=None):
         if (reviewed_at - today).days > STAMP_FUTURE_SKEW_DAYS:
             errors.append(f"frontmatter: {field} {value} violates — future-dated review stamp")
         elif reviewed_at < cutoff:
-            errors.append(f"frontmatter: {field} {value} violates the 6-month re-verification rule (AGENTS.md hardline 4)")
+            errors.append(
+                f"frontmatter: {field} {value} violates the 6-month re-verification rule — re-verify claims and update {field}"
+            )
         else:
             warn_expiring(warnings, f"frontmatter: {field}", value, review_stamp_expiry(reviewed_at), today)
 
 
-def check_platform_roster_stamp(root, metadata, errors, *, text_cache=None):
-    """Ensure SKILL.md and plugin overlay platform_roster_reviewed_at match model-routing.md roster-snapshot."""
+def check_platform_roster_stamp(root, metadata, errors, *, text_cache=None, today=None, warnings=None):
+    """Ensure SKILL.md and plugin overlay platform_roster_reviewed_at match model-routing.md roster-snapshot and enforce 30d/90d lifecycle."""
     routing_rel = "references/image/model-routing.md"
     if text_cache is not None and routing_rel in text_cache:
         routing_text = text_cache[routing_rel]
@@ -511,6 +515,24 @@ def check_platform_roster_stamp(root, metadata, errors, *, text_cache=None):
         errors.append("references/image/model-routing.md: expected one unique roster-snapshot marker")
         return
     snapshot = markers[0]
+    try:
+        snap_date = date.fromisoformat(snapshot)
+    except ValueError:
+        errors.append(f"references/image/model-routing.md: invalid roster-snapshot date {snapshot}")
+        snap_date = None
+    if today is not None and snap_date is not None:
+        if (snap_date - today).days > STAMP_FUTURE_SKEW_DAYS:
+            errors.append(f"references/image/model-routing.md: roster-snapshot {snapshot} violates — future-dated roster stamp")
+        else:
+            age_days = (today - snap_date).days
+            if age_days > 90:
+                errors.append(
+                    f"references/image/model-routing.md: roster-snapshot {snapshot} is {age_days}d old (> 90d) — re-fetch the platform model list and update platform_roster_reviewed_at"
+                )
+            elif age_days > 30 and warnings is not None:
+                warnings.append(
+                    f"references/image/model-routing.md: roster-snapshot {snapshot} is {age_days}d old (31-90d) — runtime-check parameters before relying on cached defaults"
+                )
     targets = [("SKILL.md", metadata)]
     overlay_rel = "agents/plugin/SKILL.md"
     overlay_text = text_cache.get(overlay_rel) if text_cache is not None else None
@@ -545,7 +567,9 @@ def check_measurement_stamps(f, s, errors, today, warnings=None):
         elif (year, month) > (today.year, today.month):
             errors.append(f"{f}:{line}: measurement stamp {stamp} violates — future-dated measurement stamp")
         elif (today.year - year) * 12 + today.month - month > 6:
-            errors.append(f"{f}:{line}: measurement stamp {stamp} violates the 6-month re-verification rule (AGENTS.md hardline 4)")
+            errors.append(
+                f"{f}:{line}: measurement stamp {stamp} violates the 6-month re-verification rule — re-measure and update (YYYY-MM 실측)"
+            )
         else:
             warn_expiring(warnings, f"{f}:{line}", stamp, month_stamp_expiry(year, month), today)
 
@@ -575,7 +599,7 @@ def check_verification_stamps(f, s, errors, today, warnings=None):
             errors.append(f"{f}:{line}: verification stamp {stamp} violates — future-dated verification stamp")
         elif (today.year - year) * 12 + today.month - month > 6:
             errors.append(
-                f"{f}:{line}: verification stamp {stamp} violates the 6-month re-verification rule (AGENTS.md hardline 4)"
+                f"{f}:{line}: verification stamp {stamp} violates the 6-month re-verification rule — re-verify and update the stamp"
             )
         else:
             warn_expiring(warnings, f"{f}:{line}", stamp, month_stamp_expiry(year, month), today)
@@ -995,6 +1019,14 @@ def check_distribution_artifacts(root, errors, *, text_cache=None):
                 f"{relative.as_posix()}: [I20] backup/duplicate artifact in a published directory "
                 "(delete it or keep it outside the repository)"
             )
+
+
+def check_no_committed_plugin_build(root, errors):
+    """I24: built plugin output stays out of the canonical repository tree."""
+    if (root / "agents" / "plugin").is_dir() and (root / "plugins").exists():
+        errors.append(
+            "plugins/: [I24] built plugin output must not live in the canonical repo — build to build/plugin via node scripts/build_plugin.mjs and publish to dist via node scripts/release_plugin.mjs"
+        )
 
 
 def check_key_fill_ratios(root, errors, *, md_files=None, md_entries=None, text_cache=None):
@@ -1524,7 +1556,7 @@ def main():
             errors.append("frontmatter: version missing")
         check_version_digits(skill_version, errors)
         check_review_stamps(metadata, errors, today, warnings)
-        check_platform_roster_stamp(ROOT, metadata, errors, text_cache=text_cache)
+        check_platform_roster_stamp(ROOT, metadata, errors, text_cache=text_cache, today=today, warnings=warnings)
 
         check_plugin_skill_sync(ROOT, errors, text_cache=text_cache)
 
@@ -1618,6 +1650,7 @@ def main():
 
     # I20 — published directories carry canon only, never backup/duplicate artifacts.
     check_distribution_artifacts(ROOT, errors, text_cache=text_cache)
+    check_no_committed_plugin_build(ROOT, errors)
 
     check_validator_code_table(ROOT, errors, text_cache=text_cache)
     check_retired_name_hashes(ROOT, errors, owned_entries=owned_entries, text_cache=text_cache)

@@ -134,6 +134,9 @@ export function hasPrivateHome(text) {
 export function validatePlugin(pluginDir, { sourceRoot = root } = {}) {
   const problems = [];
   const pkg = readPackage(sourceRoot);
+  if (!/^\d\.\d\.\d$/u.test(String(pkg.version || ""))) {
+    problems.push("package.json version must use single-digit fields 0-9 (e.g. 4.1.9 -> 4.2.0, never 4.1.10): " + pkg.version);
+  }
   const files = listFiles(pluginDir);
   const skills = files.filter((file) => path.posix.basename(file) === "SKILL.md");
   if (skills.length !== 1 || skills[0] !== "skills/mpw/SKILL.md") problems.push("expected exactly one SKILL.md at skills/mpw/SKILL.md, found: " + skills.join(", "));
@@ -147,6 +150,18 @@ export function validatePlugin(pluginDir, { sourceRoot = root } = {}) {
   if (!frontmatter || !/^name:\s*mpw\s*$/mu.test(frontmatter[1])) problems.push("skill frontmatter must declare name: mpw");
   if (!frontmatter || !new RegExp("^  version:\\s*\"?" + pkg.version.replace(/\./g, "\\.") + "\"?\\s*$", "mu").test(frontmatter[1])) problems.push("skill version must equal package.json " + pkg.version);
   if (!frontmatter || !/^  host_surface:\s*plugin\s*$/mu.test(frontmatter[1])) problems.push("skill must carry the plugin host surface");
+  const overlayAgents = path.join(sourceRoot, "agents", "plugin", "AGENTS.md");
+  const builtAgents = path.join(pluginDir, "skills", PLUGIN_NAME, "AGENTS.md");
+  if (fs.existsSync(overlayAgents)) {
+    const expectedAgents = fs.readFileSync(overlayAgents, "utf8");
+    if (!fs.existsSync(builtAgents) || fs.readFileSync(builtAgents, "utf8") !== expectedAgents) {
+      problems.push("skills/mpw/AGENTS.md must match agents/plugin/AGENTS.md overlay, not root contributor AGENTS.md");
+    }
+    const rootAgents = path.join(sourceRoot, "AGENTS.md");
+    if (fs.existsSync(rootAgents) && fs.readFileSync(rootAgents, "utf8") === expectedAgents) {
+      problems.push("agents/plugin/AGENTS.md must remain a distinct payload overlay, not a copy of root AGENTS.md");
+    }
+  }
   for (const [rel, required] of [
     ["plugin.json", ["name", "displayName", "version", "description", "logo"]],
     [".codex-plugin/plugin.json", ["name", "version", "description", "skills", "interface"]],

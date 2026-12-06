@@ -103,6 +103,14 @@ export function untrackedShipped(sourceRoot = root) {
   return listed.stdout.split("\0").filter(Boolean).filter((rel) => !shouldSkip(rel));
 }
 
+export function resolveHosts(target, geminiHome) {
+  const normalized = String(target).toLowerCase();
+  if (normalized === "all") return antigravityPluginRoot(geminiHome) ? [...HOSTS, "antigravity"] : HOSTS.slice();
+  if (normalized === "gpt") return ["codex"];
+  if (normalized === "antigravity" || HOSTS.includes(normalized)) return [normalized];
+  throw new Error("unknown target: " + target);
+}
+
 function parseArgs(argv) {
   const home = os.homedir();
   const opts = { target: "all", json: false, out: null, changedSince: null, home, codexHome: null, claudeHome: null, geminiHome: null };
@@ -119,14 +127,10 @@ function parseArgs(argv) {
     }
     throw new Error("unknown flag: " + argument);
   }
-  const target = String(opts.target).toLowerCase();
-  if (target === "all") opts.hosts = HOSTS.slice();
-  else if (target === "gpt") opts.hosts = ["codex"];
-  else if (target === "antigravity" || HOSTS.includes(target)) opts.hosts = [target];
-  else throw new Error("unknown target: " + opts.target);
   opts.codexHome ||= process.env.CODEX_HOME || path.join(opts.home, ".codex");
   opts.claudeHome ||= path.join(opts.home, ".claude");
   opts.geminiHome ||= path.join(opts.home, ".gemini");
+  opts.hosts = resolveHosts(opts.target, opts.geminiHome);
   return opts;
 }
 

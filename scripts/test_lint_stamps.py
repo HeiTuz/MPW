@@ -273,6 +273,43 @@ class PlatformRosterStampTests(unittest.TestCase):
             self.assertEqual(len(missing_errors), 1)
             self.assertIn("platform_roster_reviewed_at missing", missing_errors[0])
 
+    def test_roster_snapshot_30_90_day_lifecycle(self):
+        from tempfile import TemporaryDirectory
+
+        def run_age(snapshot_str, today):
+            with TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / "references" / "image").mkdir(parents=True)
+                (root / "references" / "image" / "model-routing.md").write_text(
+                    f"<!-- roster-snapshot: {snapshot_str} -->\n", encoding="utf-8"
+                )
+                errors, warnings = [], []
+                lint.check_platform_roster_stamp(
+                    root, {"platform_roster_reviewed_at": snapshot_str}, errors, today=today, warnings=warnings
+                )
+                return errors, warnings
+
+        today = date(2026, 12, 7)
+        self.assertEqual(run_age((today - timedelta(days=30)).isoformat(), today), ([], []))
+
+        for days in (31, 90):
+            errors, warnings = run_age((today - timedelta(days=days)).isoformat(), today)
+            self.assertEqual(errors, [], days)
+            self.assertEqual(len(warnings), 1, days)
+            self.assertIn("31-90d", warnings[0], days)
+
+        errors, warnings = run_age((today - timedelta(days=91)).isoformat(), today)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("> 90d", errors[0])
+        self.assertEqual(warnings, [])
+
+        errors, warnings = run_age((today + timedelta(days=2)).isoformat(), today)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("future-dated roster stamp", errors[0])
+
+        errors, warnings = run_age("2026-13-45", today)
+        self.assertTrue(any("invalid roster-snapshot date" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()
