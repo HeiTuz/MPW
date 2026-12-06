@@ -1,6 +1,6 @@
 {
   "name": "heituzmpw",
-  "version": "4.9.5",
+  "version": "5.0.0",
   "description": "MPW visual prompt compiler skill for image and video models: plugin build, release tooling, and skill payload installer.",
   "license": "MIT",
   "type": "module",
