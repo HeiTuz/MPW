@@ -575,26 +575,138 @@ function lowerToSoul(parsed, ref) {
   return trimSoulSentencesToCap(entries, 2000, preserveThreeScripts);
 }
 
+const NANO_IDENTITY_GLOSS_MAP = [
+  [/小脸/gu, "a small face"],
+  [/오똑한\s*콧대/gu, "a defined nose bridge"],
+  [/턱선/gu, "jawline"],
+  [/맑고\s*흰\s*피부/gu, "clear, fair skin"],
+  [/피부/gu, "skin"],
+  [/8등신/gu, "8-head proportions"],
+  [/小头/gu, "a small head"],
+  [/直角肩/gu, "level shoulders"],
+  [/天鹅颈/gu, "a long neck"],
+  [/얼굴형/gu, "face shape"],
+  [/이목구비/gu, "facial features"],
+];
+
+function glossNanoIdentity(text) {
+  let out = text;
+  for (const [re, replacement] of NANO_IDENTITY_GLOSS_MAP) {
+    out = out.replace(re, replacement);
+  }
+  return out
+    .replace(/\bwith\s+a\s+small\s+face/giu, "with a small face")
+    .replace(/\ba\s+(defined|clean)\s+(?:a\s+)?/giu, "a $1 ")
+    .replace(/\ba\s+a\s+/giu, "a ")
+    .replace(/\s{2,}/gu, " ")
+    .trim();
+}
+
+function makeNanoOpener(mediumSentence) {
+  const s = (mediumSentence || "").trim();
+  if (!s) return "Create a real photograph.";
+  const replaced = s.replace(/^(?:this\s+is\s+)?(an?|the)\s+/iu, (_, art) => `Create ${art.toLowerCase()} `);
+  if (replaced !== s) return ensurePeriod(replaced);
+  if (/^(?:create|make|generate|shoot|photograph)\b/iu.test(s)) return ensurePeriod(capitalizeFirst(s));
+  return ensurePeriod(`Create ${lowercaseStarter(s)}`);
+}
+
+function lowerToNanoBanana(parsed, ref) {
+  const idSec = parsed.sectionMap.get("identity reference");
+  const finSec = parsed.sectionMap.get("finish");
+  const identityText = idSec ? idSec.rawLines.join(" ") : "";
+  const allBodyText = parsed.sections
+    .filter((s) => s.norm !== "identity reference" && s.norm !== "finish")
+    .flatMap((s) => s.rawLines)
+    .join(" ");
+  const gender = detectGender(parsed.mediumSentence, identityText, allBodyText);
+  const hasPerson =
+    Boolean(idSec) ||
+    /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|she|he|her|his)\b/iu.test(
+      `${parsed.mediumSentence} ${allBodyText}`,
+    );
+
+  const openerParts = [makeNanoOpener(parsed.mediumSentence)];
+  if (idSec && ref === "keep") {
+    const possessive = gender === "male" ? "his" : "her";
+    openerParts.push(`Use the attached photo for ${possessive} face; everything else comes from this description.`);
+  }
+  const para1 = openerParts.join(" ").trim();
+
+  const collectSection = (norms, cleanRatio = false) => {
+    const out = [];
+    for (const sec of parsed.sections) {
+      if (!norms.includes(sec.norm)) continue;
+      for (const item of sec.items) {
+        let desc = item.desc.replace(/\s+—\s+/gu, ", ").replace(ANTI_CG_PHRASE_RE, "").trim();
+        if (cleanRatio) desc = cleanCameraRatio(desc);
+        if (!desc) continue;
+        out.push(ensurePeriod(capitalizeFirst(desc)));
+      }
+    }
+    return out;
+  };
+
+  const bgSentences = collectSection(["scene"]);
+  const midSentences = collectSection(["light"]);
+  const fgSentences = [];
+  if (idSec && ref === "none") {
+    for (const s of extractNoRefIdentity(identityText, gender, { concise: false })) {
+      fgSentences.push(ensurePeriod(glossNanoIdentity(s)));
+    }
+  }
+  fgSentences.push(
+    ...collectSection(["pose", "props and nails", "expression", "hair and makeup", "outfit", "legwear", "style"]),
+  );
+
+  const stageBlocks = [];
+  if (bgSentences.length) stageBlocks.push(`Background: ${bgSentences.join(" ")}`);
+  if (midSentences.length) stageBlocks.push(`Midground: ${midSentences.join(" ")}`);
+  if (fgSentences.length) stageBlocks.push(`Foreground: ${fgSentences.join(" ")}`);
+  const para2 = stageBlocks.join(" ").trim();
+
+  const captureParts = [...collectSection(["camera"], true), ...collectSection(["optics"])];
+  const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
+  const closer = lowRes
+    ? hasPerson
+      ? "Soft edges and authentic low-resolution texture: a real photograph of a real person."
+      : "Soft edges and authentic low-resolution texture: a real photograph."
+    : hasPerson
+      ? "Photorealistic, with natural skin texture and visible pores: a real photograph of a real person."
+      : "Photorealistic, with natural surface texture and material detail: a real photograph.";
+  captureParts.push(closer);
+  const para3 = captureParts.join(" ").trim();
+
+  return [para1, para2, para3].filter(Boolean).join("\n\n");
+}
+
 export function lowerPrompt(layerText, options = {}) {
   if (typeof layerText !== "string" || !layerText.trim()) {
     throw new Error("layerText must be a non-empty string.");
   }
   const engine = options.engine ?? "seedream";
   const ref = options.ref ?? "keep";
-  if (engine !== "seedream" && engine !== "soul") {
-    throw new Error(`Unsupported engine "${engine}". Expected "seedream" or "soul".`);
+  if (engine !== "seedream" && engine !== "soul" && engine !== "nano-banana") {
+    throw new Error(`Unsupported engine "${engine}". Expected "seedream", "soul", or "nano-banana".`);
   }
   if (ref !== "keep" && ref !== "none") {
     throw new Error(`Unsupported ref "${ref}". Expected "keep" or "none".`);
   }
 
   const parsed = parseLayeredPrompt(layerText);
-  const prompt = engine === "seedream" ? lowerToSeedream(parsed, layerText, ref) : lowerToSoul(parsed, ref);
+  let prompt;
+  if (engine === "seedream") {
+    prompt = lowerToSeedream(parsed, layerText, ref);
+  } else if (engine === "soul") {
+    prompt = lowerToSoul(parsed, ref);
+  } else {
+    prompt = lowerToNanoBanana(parsed, ref);
+  }
 
   const checkOpts =
     engine === "seedream"
       ? { engine: "seedream", surface: "s3", sourceText: layerText }
-      : { engine: "soul", surface: "s3" };
+      : { engine, surface: "s3" };
   const validation = checkText(prompt, checkOpts);
 
   return {
@@ -608,13 +720,13 @@ export function lowerPrompt(layerText, options = {}) {
   };
 }
 
-export const USAGE = `usage: node scripts/lower_prompt.mjs --engine seedream|soul [--ref keep|none] [--json] [file]
-  Deterministically lower a layered GPT Image prompt to Seedream or Soul 2 format.
+export const USAGE = `usage: node scripts/lower_prompt.mjs --engine seedream|soul|nano-banana [--ref keep|none] [--json] [file]
+  Deterministically lower a layered GPT Image prompt to Seedream, Soul 2, or Nano Banana format.
   Reads stdin when no positional file path is given.
-  --engine seedream|soul   target engine (required)
-  --ref keep|none          reference mode (default: keep)
-  --json                   output structured JSON including validation summary
-  --help, -h               show this help`;
+  --engine seedream|soul|nano-banana   target engine (required)
+  --ref keep|none                      reference mode (default: keep)
+  --json                               output structured JSON including validation summary
+  --help, -h                           show this help`;
 
 function parseCliArgs(argv) {
   const opts = { engine: null, ref: "keep", json: false, help: false, file: null };
@@ -674,7 +786,7 @@ if (isMainModule()) {
       process.exit(0);
     }
     if (!opts.engine) {
-      throw new Error("--engine seedream|soul is required");
+      throw new Error("--engine seedream|soul|nano-banana is required");
     }
     const input = opts.file ? fs.readFileSync(path.resolve(opts.file), "utf8") : await readStdin();
     const result = lowerPrompt(input, { engine: opts.engine, ref: opts.ref });

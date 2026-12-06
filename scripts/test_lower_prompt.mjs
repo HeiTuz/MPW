@@ -89,7 +89,43 @@ for (const spec of EXAMPLE_SPECS) {
     assert.deepEqual(soulRes.validation.errors, [], `${spec.file} soul (${ref}) errors`);
     assert.deepEqual(soulRes.validation.warnings, [], `${spec.file} soul (${ref}) warnings`);
   }
+
+  // 4. Nano Banana (--ref keep and --ref none)
+  for (const ref of ["keep", "none"]) {
+    const nbRes = lowerPrompt(layerText, { engine: "nano-banana", ref });
+    assert.equal(nbRes.engine, "nano-banana");
+    assert.match(nbRes.prompt, /^Create /u, `${spec.file} nano-banana (${ref}) verb opener`);
+    assert.match(nbRes.prompt, /Background:/u, `${spec.file} nano-banana (${ref}) has Background:`);
+    assert.match(nbRes.prompt, /Midground:/u, `${spec.file} nano-banana (${ref}) has Midground:`);
+    assert.match(nbRes.prompt, /Foreground:/u, `${spec.file} nano-banana (${ref}) has Foreground:`);
+    assert.doesNotMatch(nbRes.prompt, /^## /mu, `${spec.file} nano-banana (${ref}) has no ## headings`);
+    assert.doesNotMatch(nbRes.prompt, /--ar\b|\bAR\s+\d+:\d+/iu, `${spec.file} nano-banana (${ref}) has no AR flag`);
+    assert.doesNotMatch(nbRes.prompt, /\b(?:never|not|no)\s+(?:an?\s+)?(?:illustration|anime|cartoon|3d\s+render|cgi)\b/iu, `${spec.file} nano-banana (${ref}) affirmative medium`);
+    if (ref === "keep") {
+      assert.match(nbRes.prompt, /Use the attached photo for (?:her|his) face; everything else comes from this description\./u);
+    } else {
+      assert.doesNotMatch(nbRes.prompt, /Use the attached photo/u);
+      assert.ok(nbRes.prompt.includes(spec.personaSnippet), `${spec.file} nano-banana none preserves default persona`);
+      assert.match(nbRes.prompt, /8-head proportions/u, `${spec.file} nano-banana none glosses proportions`);
+    }
+    assert.equal(nbRes.validation.ok, true, `${spec.file} nano-banana (${ref}) ok`);
+    assert.deepEqual(nbRes.validation.errors, [], `${spec.file} nano-banana (${ref}) errors`);
+    assert.deepEqual(nbRes.validation.warnings, [], `${spec.file} nano-banana (${ref}) warnings`);
+  }
 }
+
+// Nano Banana JSON CLI check
+const nbJsonCli = spawnSync(
+  process.execPath,
+  [scriptPath, "--engine", "nano-banana", "--ref", "keep", "--json", "examples/studio-portrait.prompt.txt"],
+  { cwd: root, encoding: "utf8" },
+);
+assert.equal(nbJsonCli.status, 0, nbJsonCli.stderr);
+const parsedNbCli = JSON.parse(nbJsonCli.stdout);
+assert.equal(parsedNbCli.engine, "nano-banana");
+assert.equal(parsedNbCli.validation.ok, true);
+assert.deepEqual(parsedNbCli.validation.errors, []);
+assert.deepEqual(parsedNbCli.validation.warnings, []);
 
 // Film brand stripping test for Soul
 const filmLayerPrompt = fs

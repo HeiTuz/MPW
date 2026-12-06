@@ -1,6 +1,6 @@
 # 이미지 프롬프트 4-매크로 압축 계약
 
-이 문서는 GPT Image 새 이미지·인물·추출 및 타 엔진 로어링 번들의 단일 진입 요약 계약이다. 상세 근거·예외·전체 예시는 정본([image-brief.md](image-brief.md), [fixed-lines.md](fixed-lines.md), [engine-levers.md](engine-levers.md), [layer-lexicon.md](layer-lexicon.md))을 필요할 때만 절 단위로 읽는다.
+이 문서는 GPT Image 새 이미지·인물·추출 및 타 엔진 로어링 번들의 단일 진입 요약 계약이다. 이 번들로 13층·고정 몫·로어링 규칙이 이미 완결되므로, 사진 추출(§12)·다중 컷 시리즈 비교·특정 엔진 어댑터처럼 별도 명시가 없는 한 `image-brief.md`·`fixed-lines.md`·`common.md`를 추가 호출해 다시 펼치지 않는다. 상세 근거·예외·전체 예시는 정본([image-brief.md](image-brief.md), [fixed-lines.md](fixed-lines.md), [engine-levers.md](engine-levers.md), [layer-lexicon.md](layer-lexicon.md))을 필요할 때만 절 단위로 읽는다.
 
 ## 0. 4-매크로 지도와 13층 정준 구조
 

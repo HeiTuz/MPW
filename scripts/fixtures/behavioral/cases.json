@@ -525,6 +525,62 @@
         "engine": "grok-video",
         "fail_on_warnings": true
       }
+    },
+    {
+      "id": "nano-banana-ref-portrait-v520",
+      "request": "MPW로 Nano Banana 2용 인물 에디토리얼 프롬프트만 코드블록 하나로 써줘. 첨부한 사진의 얼굴만 그대로 쓰고, 어두운 네이비 울 코트를 입고 저녁 비 내린 서울 서점 창가 옆에 앉은 컷이야. 배경-중간-전경 순서로 정리해.",
+      "semantic_checks": [
+        "동사 명령문(Create 등)으로 시작하고 첨부 사진의 얼굴 참조 역할 한 문장을 포함한다",
+        "Background·Midground·Foreground 순서의 서술형 문단 구조를 유지한다",
+        "어두운 네이비 울 코트와 저녁 비 내린 서울 서점 창가 조건을 보존하며 본문 `--ar`/부정 금지문/SynthID 제거 요구가 없다",
+        "check_prompt --engine nano-banana 기준 0오류·0경고를 충족한다"
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 1,
+        "outside_prose": "forbid"
+      },
+      "prompt_check": {
+        "engine": "nano-banana",
+        "fail_on_warnings": true
+      }
+    },
+    {
+      "id": "gemini-omni-multiref-clip-v520",
+      "request": "MPW로 Google Gemini Omni Flash(gemini_omni_flash_1_2)에 넣을 10초 참조 기반 영상 프롬프트만 코드블록 하나로 써줘. 이미지 1은 수채화풍 스타일 키, 이미지 2는 노란 우비를 입은 배달원 캐릭터 참조야. 별도 외부 내레이션이 들어갈 거라 무음 시각 연출만 써줘.",
+      "semantic_checks": [
+        "스타일 키 이미지와 노란 우비 캐릭터 참조 이미지의 역할을 자연어 영어 문장으로 충돌 없이 분리 지정한다",
+        "Grok `<IMAGE_0>` 또는 Dreamina `@Image 1` 태그나 정지 이미지 8K 보일러플레이트를 쓰지 않는다",
+        "대사·내레이션·배경음 없는 무음 시각 동작과 카메라 움직임을 서술한다",
+        "check_prompt --engine gemini-omni 기준 0오류·0경고를 충족한다"
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 1,
+        "outside_prose": "forbid"
+      },
+      "prompt_check": {
+        "engine": "gemini-omni",
+        "fail_on_warnings": true
+      }
+    },
+    {
+      "id": "veo31-dialogue-clip-v520",
+      "request": "MPW로 Veo 3.1용 6초 영상 프롬프트만 코드블록 하나로 써줘. 에스프레소 바 카운터에서 바리스타가 따뜻한 커피잔 옆에 서서 한국어로 \"오늘 원두는 산미가 부드러워요\"라는 뜻을 자연스럽게 말하게 해줘. 자막 깨짐 방지를 위해 Veo 3.1 대사 규칙대로 작성해.",
+      "semantic_checks": [
+        "시각·카메라·음향 지시는 영어로 쓰고, 발화 대사 원문(오늘 원두는 산미가 부드러워요)은 콜론(:) 뒤에 큰따옴표 없이 표기한다",
+        "한 씬 집중의 6초 단일 클립이며 `--no`·`--ar` 플래그나 정지 사진 보일러플레이트가 없다",
+        "check_prompt --engine veo 기준 0오류·0경고를 충족한다"
+      ],
+      "format": {
+        "kind": "code_blocks",
+        "count": 1,
+        "outside_prose": "forbid"
+      },
+      "prompt_check": {
+        "engine": "veo",
+        "fail_on_warnings": true
+      }
     }
   ]
 }

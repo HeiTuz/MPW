@@ -1,0 +1,1 @@
+Use <IMAGE_0> as the style key and @Image 1 for the courier walking across a cobblestone square with parallel camera tracking.

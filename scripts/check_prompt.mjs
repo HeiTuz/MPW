@@ -87,6 +87,8 @@ export const CODE_REGISTRY = Object.freeze({
   videoAudioConflict: { code: "coherence/video-audio-conflict", severity: { native: "error", assembled: "error" }, intent: "Reject silence cues paired with affirmative spoken dialogue, music, or sound effects." },
   videoSlotConflict: { code: "coherence/video-slot-conflict", severity: { native: "error", assembled: "error" }, intent: "Reject malformed or conflicting first-frame/reference <IMAGE_N> slot roles in video prompts." },
   videoBeatOverload: { code: "coherence/video-beat-overload", severity: { native: "warning", assembled: "warning" }, intent: "Flag short clips (<=5s) packed with 4 or more explicit numbered shots or timestamp beats." },
+  nanoBananaSynthId: { code: "coherence/nano-banana-synthid", severity: { native: "error", assembled: "error" }, intent: "Reject requests to remove, strip, or hide SynthID watermarks in Nano Banana prompts." },
+  veoDialogueQuotes: { code: "coherence/veo-dialogue-quotes", severity: { native: "warning", assembled: "warning" }, intent: "Flag quotation marks around spoken dialogue in Veo 3.1 prompts where colon-separated speech without quotes is recommended." },
 });
 
 const BANNED_MJ_FLAGS = ["no", "ar", "p", "stylize", "v", "sref", "seed"];
@@ -160,7 +162,7 @@ export function parseFlags(args) {
     "--profile": ["native", "assembled"],
     "--surface": ["s1", "s2", "s3"],
     "--channel": ["unbounded", "bounded"],
-    "--engine": ["gpt-image", "unknown", "midjourney", "higgsfield", "seedream", "nano-banana", "soul", "video", "seedance", "grok-video", "genjutsu"],
+    "--engine": ["gpt-image", "unknown", "midjourney", "higgsfield", "seedream", "nano-banana", "soul", "video", "seedance", "grok-video", "genjutsu", "gemini-omni", "veo"],
   };
   const valued = new Set([...Object.keys(choices), "--manifest", "--channel-limit", "--file", "--source"]);
   const reject = (message, details) => errors.push(diagnostic(CODE_REGISTRY.flag.code, message, details));
@@ -1535,6 +1537,14 @@ function inspectEngine(result, instruction, sections) {
     const brands = snippets(ENG_SOUL_BRAND_RE, instruction);
     if (brands.length) emit(result, CODE_REGISTRY.engineBrand, `Soul: film brand in the prompt (${[...new Set(brands.map((name) => name.toLowerCase()))].slice(0, 3).join(" | ")}).`, { hint: "Say the color response instead: fine grain, softly lifted blacks (soul-v2-director.md, real-run rule 3)." });
   }
+  if (engine === "nano-banana") {
+    const synthHits = snippets(/\b(?:remove|strip|without|no|hide|erase|disable|omit)\s+(?:the\s+|any\s+)?synthid(?:\s+watermarks?)?\b|synthid\s*(?:워터마크\s*)?(?:제거|삭제|없애|없이|빼)/giu, instruction);
+    if (synthHits.length) {
+      emit(result, CODE_REGISTRY.nanoBananaSynthId, `Nano Banana prompt asks to remove or bypass SynthID watermark (${[...new Set(synthHits)].slice(0, 2).join(" | ")}).`, {
+        hint: "Do not request removing SynthID watermarks in Nano Banana prompts; all outputs include SynthID (nano-banana.md).",
+      });
+    }
+  }
 }
 
 // Pores or micro texture on a named non-skin material (oak grain, a celadon glaze) is not skin vocabulary; a sentence that also names skin or a person still counts.
@@ -1987,7 +1997,7 @@ function inspectDocumentContracts(result, text, instruction) {
   }
 }
 
-const VIDEO_ENGINES = new Set(["video", "seedance", "grok-video", "genjutsu"]);
+const VIDEO_ENGINES = new Set(["video", "seedance", "grok-video", "genjutsu", "gemini-omni", "veo"]);
 const VIDEO_STILL_BLEED_CHECKS = [
   { label: "Ultra-realistic 8K", re: /\bUltra-realistic\s+8K\b/iu },
   { label: "8K photographic detail", re: /\b8K\s+photographic\s+detail\b/iu },
@@ -2039,7 +2049,15 @@ function inspectVideo(result, text) {
     }
   }
 
-  if (result.engine === "seedance") {
+  if (result.engine === "gemini-omni" || result.engine === "veo") {
+    const foreignTags = snippets(/<(?:IMAGE|AUDIO)_\d+>|@(?:Image|Video|Audio)\s*\d+\b/giu, text);
+    if (foreignTags.length) {
+      emit(result, CODE_REGISTRY.videoSlotConflict, `Foreign reference slot syntax (${[...new Set(foreignTags)].join(" | ")}) used in ${result.engine} prompt.`, {
+        evidence: [...new Set(foreignTags)],
+        hint: "Describe attached reference roles in plain English prose (for example, 'the attached style-key image') instead of <IMAGE_N> or @Image N tags (gemini-omni.md).",
+      });
+    }
+  } else if (result.engine === "seedance") {
     const grokTags = snippets(/<IMAGE_\d+>/gu, text);
     if (grokTags.length) {
       emit(result, CODE_REGISTRY.videoSlotConflict, `Grok <IMAGE_N> tag(s) used in Seedance prompt (${[...new Set(grokTags)].join(" | ")}).`, {
@@ -2080,6 +2098,16 @@ function inspectVideo(result, text) {
           hint: "In Grok Video 1.5, <IMAGE_0> is the first-frame image slot and <IMAGE_1>+ are reference images.",
         });
       }
+    }
+  }
+
+  if (result.engine === "veo") {
+    const quotedSpeech = snippets(/\b(?:says|speaks|whispers|shouts|asks|replies|mutters)\s*(?::\s*)?["“][^"”\n]{2,}["”]/giu, text);
+    if (quotedSpeech.length) {
+      emit(result, CODE_REGISTRY.veoDialogueQuotes, `Veo spoken dialogue wrapped in quotation marks (${[...new Set(quotedSpeech)].slice(0, 2).join(" | ")}).`, {
+        evidence: [...new Set(quotedSpeech)].slice(0, 2),
+        hint: "Use a colon without quotation marks for Veo 3.1 spoken dialogue (for example, She says: ...) to reduce burned-in caption artifacts (gemini-omni.md, surface-evidence.md §7).",
+      });
     }
   }
 
@@ -2405,7 +2433,7 @@ export const USAGE = `usage: node scripts/check_prompt.mjs [<prompt-file> | --fi
   The result is JSON (ok, errors, warnings); the exit code is 1 when ok is false.
   --profile native|assembled     native (default) is a natural-language prompt; assembled is machine-assembled handoff text
   --surface s1|s2|s3             the execution surface
-  --engine gpt-image|unknown|midjourney|higgsfield|seedream|nano-banana|soul|video|seedance|grok-video|genjutsu
+  --engine gpt-image|unknown|midjourney|higgsfield|seedream|nano-banana|soul|video|seedance|grok-video|genjutsu|gemini-omni|veo
   --channel unbounded|bounded    --channel-limit <bytes>  (UTF-8 bytes; default S3 channel: 10000; bounded: 2000)
   --source <layer-prompt-file>   with --engine seedream|midjourney|soul: the GPT Image layer prompt this flattened prompt was made from; its original-language names must survive (nano-banana: accepted, not read)
   --manifest <file>              check a JSON-lines manifest instead of one prompt
