@@ -438,6 +438,14 @@ const mutations = [
     expectCode: "coherence/optics-contract",
     expectMessageIncludes: "3D/OpenPBR shader jargon",
   },
+  {
+    id: "seedream-shader-jargon-with-negated-blender",
+    text: "A studio photo with roughness 0.2, never made in Blender.",
+    opts: { engine: "seedream" },
+    expectOk: true,
+    expectCode: "coherence/optics-contract",
+    expectMessageIncludes: "3D/OpenPBR shader jargon",
+  },
 ];
 
 for (const m of mutations) {

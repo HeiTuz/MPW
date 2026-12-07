@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkManifest, checkText, parseFlags } from "./check_prompt.mjs";
+import { checkManifest, checkText, execute, parseFlags } from "./check_prompt.mjs";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const validator = resolve(scripts, "check_prompt.mjs");
@@ -16,7 +16,8 @@ let scenarios = 0;
 const tasks = [];
 const enqueue = (fn) => { tasks.push(fn); };
 
-async function runPool(items, concurrency = Math.max(8, Math.min(12, availableParallelism()))) {
+const DEFAULT_CONCURRENCY = process.env.MPW_TEST_RUNNER === "1" ? 2 : Math.max(8, Math.min(12, availableParallelism()));
+async function runPool(items, concurrency = DEFAULT_CONCURRENCY) {
   const errors = new Array(items.length);
   let cursor = 0;
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, async () => {
@@ -74,9 +75,14 @@ function verify(name, result, errors = [], warnings = [], absent = []) {
   return result;
 }
 
-async function cli(name, input, args = [], errors = [], warnings = [], absent = []) {
+async function subCli(name, input, args = [], errors = [], warnings = [], absent = []) {
   const { status, result } = await invoke(args, input);
   assert.equal(status, errors.length ? 1 : 0, name);
+  return verify(name, result, errors, warnings, absent);
+}
+
+async function cli(name, input, args = [], errors = [], warnings = [], absent = []) {
+  const result = await execute(args, input);
   return verify(name, result, errors, warnings, absent);
 }
 
@@ -91,6 +97,13 @@ async function manifest(name, rows, args = [], errors = []) {
   return cli(name, "", [...args, "--manifest", file], errors);
 }
 
+async function subManifest(name, rows, args = [], errors = []) {
+  const file = resolve(temp, `rows-${manifestSeq++}.jsonl`);
+  const input = Array.isArray(rows) ? rows.map((row) => JSON.stringify(row)).join("\n") : rows;
+  await writeFile(file, input);
+  return subCli(name, "", [...args, "--manifest", file], errors);
+}
+
 try {
   const long = "나".repeat(2100);
   const [cabin, mug] = await Promise.all([
@@ -101,7 +114,7 @@ try {
   await writeFile(saved, "A stone bowl.");
 
   enqueue(async () => {
-    const assumed = await cli("default channel", "나".repeat(10100), [], ["length/channel"]);
+    const assumed = await subCli("default channel", "나".repeat(10100), [], ["length/channel"]);
     assert.equal(assumed.length.binding, "channel");
     assert.deepEqual(assumed.length.layers[0], { kind: "channel", limit: 10000, unit: "bytes", assumed: true });
   });
@@ -110,7 +123,7 @@ try {
     assert.equal(contract.length.binding, "contract");
     assert.ok(!contract.length.layers.some((layer) => layer.kind === "channel"));
   });
-  enqueue(() => cli("direct API", long, ["--surface", "s2"]));
+  enqueue(() => subCli("direct API", long, ["--surface", "s2"]));
   enqueue(() => cli("bounded API delivery", long, ["--surface", "s2", "--channel", "bounded"], ["length/channel"]));
   enqueue(async () => {
     const unknown = await cli("platform ceiling unknown", long, ["--profile", "assembled", "--surface", "s2", "--engine", "higgsfield"], [], ["length/ungated"]);
@@ -119,7 +132,7 @@ try {
   });
   enqueue(() => cli("native other engine keeps length only", long, ["--surface", "s2", "--engine", "higgsfield"], [], ["length/ungated"]));
   enqueue(() => cli("engine over boundary", "界".repeat(32001), ["--surface", "s3", "--channel", "unbounded"], ["length/engine"]));
-  enqueue(() => cli("external syntax short circuit", cabin, ["--profile", "assembled", "--engine", "midjourney"], ["input/engine-scope"]));
+  enqueue(() => subCli("external syntax short circuit", cabin, ["--profile", "assembled", "--engine", "midjourney"], ["input/engine-scope"]));
   enqueue(() => cli("long engine scope native", "ridge ".repeat(1700), ["--profile", "native", "--engine", "midjourney"], ["length/engine"]));
   enqueue(() => cli("long engine scope assembled", "ridge ".repeat(1700), ["--profile", "assembled", "--engine", "midjourney"], ["length/engine", "input/engine-scope"]));
   enqueue(() => cli("long engine scope under a narrower channel", "ridge ".repeat(1700), ["--engine", "midjourney", "--channel-limit", "1000"], ["length/channel"]));
@@ -158,9 +171,11 @@ try {
     ["one.txt", "two.txt"], ["--engine", "other"], ["--channel", "other"], ["--surface", "s4"],
     ["--test", "--profile", "native"], ["--test", "--test"], ["--unknown"],
   ];
-  for (const args of invalidArguments) {
+  for (let i = 0; i < invalidArguments.length; i += 1) {
+    const args = invalidArguments[i];
     assert.ok(parseFlags(args).errors.length > 0);
-    enqueue(() => cli(`reject arguments ${args.join(" ")}`, "A paper kite.", args, ["input/flag"]));
+    const runner = i === 0 ? subCli : cli;
+    enqueue(() => runner(`reject arguments ${args.join(" ")}`, "A paper kite.", args, ["input/flag"]));
   }
   enqueue(() => cli("leading zero positive limit", "abc", ["--channel-limit", "0003"]));
   enqueue(() => cli("large decimal limit", "abc", ["--channel-limit", "999999999999999999999999999999999999"]));
@@ -339,7 +354,7 @@ try {
   unit("quality token boundaries", "High-quality leather, sharp focus, SKU4K, UHDscreen, perfectible.", { profile: "assembled" }, [], [], ["phrasing/vague-adjective"]);
 
   enqueue(async () => {
-    const recovery = await manifest("nonobject row recovery", [null, [], true, 17, { id: "valid", prompt: "A clay pot." }], [], ["manifest/not-object"]);
+    const recovery = await subManifest("nonobject row recovery", [null, [], true, 17, { id: "valid", prompt: "A clay pot." }], [], ["manifest/not-object"]);
     assert.deepEqual(recovery.summary, { total: 5, passed: 1, failed: 4 });
     assert.ok(recovery.rows.slice(0, 4).every((row) => row.errors[0].code === "manifest/not-object"));
   });
@@ -374,11 +389,11 @@ try {
   enqueue(() => manifest("empty manifest", "", [], ["manifest/empty"]));
   enqueue(() => manifest("blank manifest lines", " \n\t\n", [], ["manifest/empty"]));
   const missing = resolve(temp, "does-not-exist.txt");
-  enqueue(() => cli("unreadable text", "", [missing], ["input/unreadable"]));
-  enqueue(() => cli("directory is not text file", "", [temp], ["input/unreadable"]));
-  enqueue(() => cli("unreadable manifest", "", ["--manifest", missing], ["input/unreadable"]));
-  enqueue(() => cli("directory is not manifest", "", ["--manifest", temp], ["input/unreadable"]));
-  enqueue(() => cli("positional file entry point", "", [saved]));
+  enqueue(() => subCli("unreadable text", "", [missing], ["input/unreadable"]));
+  enqueue(() => subCli("directory is not text file", "", [temp], ["input/unreadable"]));
+  enqueue(() => subCli("unreadable manifest", "", ["--manifest", missing], ["input/unreadable"]));
+  enqueue(() => subCli("directory is not manifest", "", ["--manifest", temp], ["input/unreadable"]));
+  enqueue(() => subCli("positional file entry point", "", [saved]));
 
   await runPool(tasks);
 } finally {

@@ -24,6 +24,8 @@ export const CULTURES = ['KR', 'CN', 'JP', 'US', 'FR'];
 const COLS = 6;
 const CACHE_VERSION = 1;
 const CACHE_DIR = path.join(os.tmpdir(), 'mpw-cache-v1');
+const RESOLVED_TMPDIR = path.resolve(os.tmpdir());
+const isTempDir = (dir) => dir === RESOLVED_TMPDIR || dir.startsWith(RESOLVED_TMPDIR + path.sep);
 const cacheDisabled = () => process.env.MPW_NO_CACHE === '1';
 
 const norm = (s) => s.normalize('NFKC').toLowerCase();
@@ -50,7 +52,7 @@ function cacheFilePath(kind, keyMaterial) {
 }
 
 function readDiskCache(filePath, expectedSig, expectedDir) {
-  if (cacheDisabled()) return null;
+  if (cacheDisabled() || isTempDir(expectedDir)) return null;
   try {
     const buf = fs.readFileSync(filePath);
     const entry = v8.deserialize(buf);
@@ -62,7 +64,7 @@ function readDiskCache(filePath, expectedSig, expectedDir) {
 }
 
 function writeDiskCache(filePath, expectedSig, expectedDir, payload) {
-  if (cacheDisabled()) return;
+  if (cacheDisabled() || isTempDir(expectedDir)) return;
   const tmpPath = `${filePath}.${process.pid}.${Math.random().toString(36).slice(2, 10)}.tmp`;
   try {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
@@ -389,7 +391,9 @@ function nameGuard(name) {
 const spansOf = (name, text, guard = '') => {
   if (guard && !text.includes(guard)) return [];
   const re = nameRegex(name);
-  return re ? [...text.matchAll(re)].map((m) => ({ start: m.index, end: m.index + m[0].length })) : [];
+  if (!re) return [];
+  re.lastIndex = 0;
+  return [...text.matchAll(re)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
 };
 const firstSpanOf = (re, guard, text) => {
   if (!re || (guard && !text.includes(guard))) return null;
@@ -1021,12 +1025,11 @@ function isMainModule() {
   }
 }
 
-if (isMainModule()) {
+export function runCli(argv) {
   try {
-    const argv = process.argv.slice(2);
     if (argv.includes('--help') || argv.includes('-h')) {
-      process.stdout.write(`${fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(0, 3).filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n')}\n`);
-      process.exit(0);
+      const usage = `${fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(0, 3).filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n')}\n`;
+      return { status: 0, stdout: usage, stderr: '' };
     }
     const opts = parseArgs(argv);
     const cards = findLookCards(opts.terms);
@@ -1040,9 +1043,18 @@ if (isMainModule()) {
       results = results.map((l) => ({ ...l, matches: l.matches.slice(0, opts.limit) }));
     }
     const candidates = opts.json || !cards.length ? findLookCandidates(opts.terms, cards) : [];
-    process.stdout.write(opts.json ? JSON.stringify(formatJson(results, opts.terms, cards, candidates, parts, more)) + '\n' : formatText(results, cards, candidates, opts, parts, more));
+    const stdout = opts.json
+      ? JSON.stringify(formatJson(results, opts.terms, cards, candidates, parts, more)) + '\n'
+      : formatText(results, cards, candidates, opts, parts, more);
+    return { status: 0, stdout, stderr: '' };
   } catch (error) {
-    console.error(`find_tokens: ${error.message}`);
-    process.exitCode = 2;
+    return { status: 2, stdout: '', stderr: `find_tokens: ${error.message}\n` };
   }
+}
+
+if (isMainModule()) {
+  const { status, stdout, stderr } = runCli(process.argv.slice(2));
+  if (stdout) process.stdout.write(stdout);
+  if (stderr) process.stderr.write(stderr);
+  process.exitCode = status;
 }
