@@ -6,11 +6,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CULTURES, LEXICON_DIR, MINOR_TAG, ROWS_ARE_CANDIDATES, SLUGS, STILL_SLUGS, VIDEO_SLUGS, drawRandom, findLookCards, loadAll, search } from './find_tokens.mjs';
+import { CULTURES, LEXICON_DIR, MINOR_TAG, ROWS_ARE_CANDIDATES, SLUGS, STILL_SLUGS, VIDEO_SLUGS, drawRandom, findLookCards, loadAll, runCli, search } from './find_tokens.mjs';
 
 const scripts = path.dirname(fileURLToPath(import.meta.url));
 const cli = path.join(scripts, 'find_tokens.mjs');
-const CONCURRENCY = Math.min(10, Math.max(6, os.cpus().length));
+const CONCURRENCY = process.env.MPW_TEST_RUNNER === '1' ? 2 : Math.min(10, Math.max(6, os.cpus().length));
 let activeJobs = 0;
 const jobQueue = [];
 const drainQueue = () => {
@@ -245,8 +245,211 @@ for (const [query, token, layer] of [
 
 const partRows = loadAll().flatMap((l) => l.rows.filter((r) => r.tags.includes('부분')).map((r) => ({ ...r, layer: l.slug })));
 const runJson = async (args) => JSON.parse((await run(args)).stdout);
-const firstCandidates = async (q) => (await runJson(['--q', q, '--json'])).candidates;
-const candidateSlugs = async (q) => (await firstCandidates(q)).map((c) => c.slug);
+const runLocal = (args) => runCli(args);
+const runLocalJson = (args) => JSON.parse(runLocal(args).stdout);
+const firstCandidates = (q) => runLocalJson(['--q', q, '--json']).candidates;
+const candidateSlugs = (q) => firstCandidates(q).map((c) => c.slug);
+
+{
+  // Look cards: the CLI prints a "## Look card" block first when the query names a look, and says so in JSON.
+  for (const q of ['90년대 홍콩영화(왕가위 감성)', '왕가위', '港风', '홍콩 영화']) {
+    const out = runLocal(['--q', q, '--limit', '2']);
+    assert.equal(out.status, 0, out.stderr);
+    assert.match(out.stdout, /^## Look card\n.+ — references\/image\/looks\/wong-kar-wai\.md\nnew image: node scripts\/read_look\.mjs wong-kar-wai --outline, then --branch <A\|B\|C\|D> \[--set S<n>\] \[--pair <n>\]\nextract: node scripts\/read_look\.mjs wong-kar-wai --facts, then --branch <A\|B\|C\|D> --no-pairs\n/, q);
+    const json = runLocalJson(['--q', q, '--json']);
+    assert.deepEqual(json.looks.map((l) => l.slug), ['wong-kar-wai'], q);
+  }
+  for (const q of ['홍콩', '신중식,찻집', '老钱风', '홍콩 여행 스냅']) {
+    const out = runLocal(['--q', q]);
+    assert.ok(!/^## Look card$/m.test(out.stdout), `${q} calls no card`);
+    const json = runLocalJson(['--q', q, '--json']);
+    assert.deepEqual(json.looks, []);
+  }
+
+  // The card block and the candidate block name the command that reads image-brief's '룩 카드' subsection; a query that names no card and has no candidates prints neither.
+  const pointer = 'node scripts/read_refs.mjs "references/image/image-brief.md#룩 카드"';
+  assert.ok(runLocal(['--q', '왕가위', '--limit', '2']).stdout.includes(pointer), 'the Look card block carries the read pointer');
+  {
+    const out = runLocal(['--q', '필카 감성', '--limit', '2']);
+    assert.ok(out.stdout.includes('## Look card candidates') && out.stdout.includes(pointer), 'the candidate block carries the read pointer');
+  }
+  assert.ok(!runLocal(['--q', '老钱风']).stdout.includes(pointer), 'an ordinary query prints no pointer');
+
+  // The card is found however the query was cut: commas and brackets are ignored, and a name's words match in any order.
+  for (const q of ['캘리포니아, 골든아워, 해변, Kodak Gold 200', '골든아워 캘리포니아 해변,Gold Kodak 200', '캘리포니아(골든아워), Kodak Gold 200']) {
+    const json = runLocalJson(['--q', q, '--json']);
+    assert.deepEqual(json.looks.map((l) => l.slug).sort(), ['california-golden-hour', 'kodak-gold-200'], q);
+  }
+
+  // A query that only touches a card's "do not call" words prints candidates with their summary and read command, never as a called card.
+  for (const [q, slug] of [['필카 감성, 한강', 'korea-old-film-light-leak'], ['일회용 카메라', 'korea-old-film-light-leak'], ['폴라로이드', 'venice-beach-polaroid-light-leak'], ['카페 감성', 'seoul-cafe-warm-diffuse']]) {
+    const out = runLocal(['--q', q]);
+    assert.ok(!/^## Look card$/m.test(out.stdout), `${q}: no called card`);
+    assert.match(out.stdout, /^## Look card candidates\n/m, q);
+    assert.ok(out.stdout.includes(`- ${slug} · `), `${q}: the candidate line names the slug`);
+    assert.ok(out.stdout.includes('node scripts/read_look.mjs <slug> --outline') && out.stdout.includes('--facts'), `${q}: one line tells how to read a candidate`);
+    const json = runLocalJson(['--q', q, '--json']);
+    assert.deepEqual(json.looks, [], q);
+    assert.ok(json.candidates.some((c) => c.slug === slug && c.summary && c.file === `references/image/looks/${slug}.md`), `${q} offers ${slug}`);
+  }
+
+  // Candidates come out closest to the request first: a culture cue (한강, 도쿄) puts that culture's card first, and the cap of 6 cuts after sorting.
+  assert.equal(firstCandidates('필카 감성, 한강')[0].slug, 'korea-old-film-light-leak');
+  {
+    const c = firstCandidates('필카 감성, 도쿄');
+    assert.ok(['fujifilm-classic-neg', 'japan-provia-astia-film', 'utsurundesu-disposable'].includes(c[0].slug));
+    assert.ok(c.slice(0, 3).every((x) => /^(fujifilm|japan|utsurundesu)/.test(x.slug)), 'Japanese cards first');
+  }
+  assert.ok(firstCandidates('필카 감성').length >= 5);
+
+  // The generic disposable-camera word offers both disposable cards; the QuickSnap name belongs to the Japanese disposable card.
+  assert.deepEqual(
+    runLocalJson(['--q', '일회용 카메라', '--json']).candidates.map((c) => c.slug).filter((s) => ['utsurundesu-disposable', 'korea-old-film-light-leak'].includes(s)).sort(),
+    ['korea-old-film-light-leak', 'utsurundesu-disposable'],
+  );
+  for (const q of ['후지 퀵스냅', 'Fujifilm QuickSnap']) {
+    assert.deepEqual(runLocalJson(['--q', q, '--json']).looks.map((l) => l.slug), ['utsurundesu-disposable'], q);
+  }
+  assert.ok(runLocalJson(['--q', '필카 감성', '--json']).candidates.length >= 5);
+  assert.ok(runLocalJson(['--q', '90년대 홍콩영화(왕가위 감성)', '--json']).candidates.every((c) => c.slug !== 'wong-kar-wai'));
+  assert.ok(!runLocal(['--q', '老钱风']).stdout.includes('## Look card candidates'));
+
+  // One query can call a 장면 card and a 매체 card together; both come out with their axis so the brief can split the roles.
+  for (const q of ['캘리포니아 골든아워, Kodak Gold 200', '캘리포니아 골든아워 코닥 골드 200']) {
+    assert.deepEqual(runLocalJson(['--q', q, '--json']).looks.map((l) => [l.slug, l.axis]), [['california-golden-hour', '장면'], ['kodak-gold-200', '매체']], q);
+    assert.match(runLocal(['--q', q, '--limit', '1']).stdout, /^## Look card\n.+ \[장면\] — .+\nnew image: .+\nextract: .+\n.+ \[매체\] — .+\nnew image: /, q);
+  }
+
+  // A name's words that are scattered over the query call nothing (they stay candidates); a comma or one other word between them is fine.
+  {
+    const scattered = runLocalJson(['--q', 'a Kodak camera, a gold silk dress, ISO 200', '--json']);
+    assert.deepEqual(scattered.looks, [], 'scattered words of Kodak Gold 200 call no card');
+    assert.ok(scattered.candidates.some((c) => c.slug === 'kodak-gold-200'), 'the card stays a candidate');
+  }
+  for (const q of ['Kodak, Gold, 200', 'Kodak Gold ISO 200', 'Kodak 200 gold', 'Kodak Gold 200, no flash']) {
+    assert.deepEqual(runLocalJson(['--q', q, '--json']).looks.map((l) => l.slug), ['kodak-gold-200'], q);
+  }
+  assert.deepEqual(runLocalJson(['--q', '캘리포니아, 골든아워', '--json']).looks.map((l) => l.slug), ['california-golden-hour']);
+
+  // A name with a negation next to it calls nothing and is not offered as a candidate either.
+  for (const q of ['no Kodak Gold, clean digital color', 'Kodak Gold 말고 디지털', '코닥 골드 200 말고 포트라', '不要 Kodak Gold 200', 'without Wong Kar-wai, a plain street']) {
+    const json = runLocalJson(['--q', q, '--json']);
+    assert.deepEqual(json.looks, [], q);
+    assert.ok(json.candidates.every((c) => c.slug !== 'kodak-gold-200'), `${q}: the negated card is not offered`);
+  }
+
+  // Two cards come out in the order their names appear in the query, not in index order.
+  assert.deepEqual(runLocalJson(['--q', 'Kodak Gold 200, 캘리포니아 골든아워', '--json']).looks.map((l) => l.slug), ['kodak-gold-200', 'california-golden-hour']);
+  assert.deepEqual(runLocalJson(['--q', '캘리포니아 골든아워, Kodak Gold 200', '--json']).looks.map((l) => l.slug), ['california-golden-hour', 'kodak-gold-200']);
+  assert.match(runLocal(['--q', 'Kodak Gold 200, 캘리포니아 골든아워', '--limit', '1']).stdout, /^## Look card\n.+ \[매체\] — .+\nnew image: .+\nextract: .+\n.+ \[장면\] — .+\nnew image: /);
+
+  // Nouvelle Vague has its own card now.
+  assert.deepEqual(runLocalJson(['--q', 'Nouvelle Vague', '--json']).looks.map((l) => l.slug), ['nouvelle-vague-16mm']);
+
+  // Photo cues
+  for (const [q, slug] of [
+    ['비 오는 밤,네온,젖은 도로,투명 우산', 'rainy-night-shinjuku'],
+    ['雨夜,ネオン,透明傘', 'rainy-night-shinjuku'],
+    ['비 오는 네온 밤거리', 'rainy-night-shinjuku'],
+    ['낮,공원,벤치,디카', 'japan-ccd-daylight'],
+    ['낮 공원 벤치 디카', 'japan-ccd-daylight'],
+    ['카페,창가,오후', 'seoul-cafe-warm-diffuse'],
+    ['플래시 터진 실내 스냅', 'y2k-ccd-flash'],
+    ['흑백,거리', 'trix-humanist-bw'],
+    ['석양,해변', 'california-golden-hour'],
+  ]) {
+    const cands = candidateSlugs(q);
+    assert.ok(cands.slice(0, 3).includes(slug), `${q}: ${slug} is in the first three candidates (${cands.join(', ')})`);
+  }
+  for (const q of ['고양이, 툇마루, 낮잠', '고양이 툇마루 낮잠 한옥', '인물,여자,스냅,사진', '老钱风']) {
+    assert.deepEqual(candidateSlugs(q), [], `${q}: nothing to offer`);
+    assert.ok(!runLocal(['--q', q]).stdout.includes('## Look card candidates'), `${q}: no candidate block`);
+  }
+  assert.ok(candidateSlugs('비 오는 밤,네온,젖은 도로,투명 우산,雨夜,ネオン').length <= 6, 'at most six');
+  {
+    const cands = firstCandidates('네온,비,우산,신주쿠,밤,젖은 노면');
+    const reasons = cands.map((c) => c.matched);
+    assert.equal(new Set(reasons).size, reasons.length, `no two candidates for the same cues: ${reasons.join(' / ')}`);
+  }
+  assert.deepEqual(candidateSlugs('雨夜'), []);
+  assert.ok(candidateSlugs('네온사인').includes('rainy-night-shinjuku'));
+  assert.ok(!candidateSlugs('no Kodak Gold, clean digital color').includes('kodak-gold-200'));
+
+  // The candidate block repeats the two conditions image-brief's '룩 카드' subsection opens with; when a Look card is explicitly matched, the redundant candidate block is suppressed in text output (while JSON keeps candidates).
+  {
+    const aloneOut = runLocal(['--q', '필카 감성', '--limit', '2']);
+    assert.ok(aloneOut.stdout.includes('no card was named') && aloneOut.stdout.includes('a place name alone'), 'the candidate block alone says no card was named and that a place name names no look');
+    const both = runLocal(['--q', '왕가위, 폴라로이드', '--limit', '2']).stdout;
+    assert.ok(both.startsWith('## Look card\n') && !both.includes('## Look card candidates'), 'an explicit Look card suppresses the redundant Look card candidates block');
+    const bothJson = runLocalJson(['--q', '왕가위, 폴라로이드', '--json']);
+    assert.deepEqual(bothJson.looks.map((l) => l.slug), ['wong-kar-wai']);
+    assert.ok(bothJson.candidates.length > 0, 'JSON still returns candidates alongside matched looks');
+  }
+
+  // Output size ceilings
+  for (const [args, limit] of [
+    [['--q', '비 오는 밤 신주쿠,투명 우산,여자', '--mode', 'still', '--limit', '3'], 5420],
+    [['--q', '툇마루,낮잠,고양이,한옥,오후 햇살,KR', '--mode', 'still', '--limit', '4'], 7210],
+    [['--q', '雨夜新宿,透明傘,女性,ネオン', '--mode', 'still', '--limit', '6'], 8560],
+    [['--q', '필카 감성', '--mode', 'still', '--limit', '2'], 2450],
+    [['--q', '왕가위 느낌, 필카 감성, 비 오는 밤', '--mode', 'still', '--limit', '2'], 4300],
+  ]) {
+    const out = runLocal(args);
+    const sz = Buffer.byteLength(out.stdout);
+    assert.ok(sz <= limit, `${args[1]}: ${sz} bytes is over ${limit}`);
+  }
+
+  // Part-name rows (tag 부분)
+  {
+    const out = runLocal(['--q', '한옥,新中式']).stdout;
+    const block = out.split('## 문장 속 낱말\n')[1];
+    assert.ok(block, 'a 한옥 + 新中式 query prints the part block');
+    const lines = block.trim().split('\n').slice(1).filter((line) => !line.startsWith('(+'));
+    assert.ok(lines.length >= 2 && lines.length <= 4, `${lines.length} part rows`);
+    const found = lines.map((line) => partRows.find((r) => line.startsWith(`${r.token} — ${r.looks}`)));
+    assert.ok(found.every(Boolean), 'every printed part row is a 부분 row');
+    assert.ok(new Set(found.map((r) => r.layer)).size >= 2, 'part rows come from more than one layer');
+    const before = out.split('## 문장 속 낱말')[0];
+    for (const line of lines) assert.ok(!before.includes(`${line.split(' — ')[0]} — `), 'a part row is not listed twice');
+  }
+  {
+    const json = runLocalJson(['--q', '한옥,新中式', '--json']);
+    assert.ok(json.words.length >= 2 && json.words.every((w) => w.tags.includes('부분')), 'json carries the part rows under words');
+    assert.ok(!Object.values(json.layers).flat().some((m) => m.tags.includes('부분')), 'json layers carry no part rows');
+  }
+  {
+    const out = runLocal(['--q', '마당']).stdout;
+    assert.ok(out.includes('## 문장 속 낱말\n') && out.includes('마당 — '));
+  }
+  assert.ok(!runLocal(['--q', '시스루뱅']).stdout.includes('문장 속 낱말'));
+  assert.ok(runLocal(['--q', '한옥', '--limit', '12', '--layers', 'scene']).stdout.split('## 문장 속 낱말\n')[1].trim().split('\n').length > 5);
+  assert.equal(runLocal(['--q', '한옥', '--random', '2', '--layers', 'scene']).status, 0);
+  {
+    const named = ['마당', '창살', '문살', '창호지', '기와', '처마', '돌담'];
+    const full = runLocal(['--q', `한옥,${named.join(',')}`, '--culture', 'KR']).stdout.split('## 문장 속 낱말\n')[1];
+    for (const token of named) assert.ok(full.includes(`\n${token} — `), `${token} is named in the query and prints`);
+  }
+  {
+    const cutRes = runLocal(['--q', '한옥', '--culture', 'KR']);
+    const krJson = runLocalJson(['--q', '한옥', '--culture', 'KR', '--json']);
+    const cut = cutRes.stdout.split('## 문장 속 낱말\n')[1];
+    const more = /\(\+(\d+) more: --limit (\d+)\)/.exec(cut);
+    assert.ok(more, 'a cut part block ends with a +N more line');
+    const longRes = runLocal(['--q', '한옥', '--culture', 'KR', '--limit', more[2]]);
+    const long = longRes.stdout.split('## 문장 속 낱말\n')[1];
+    assert.ok(!long.includes('more: --limit') && long.trim().split('\n').length - 1 === 4 + Number(more[1]), 'the suggested --limit shows every part row');
+    assert.equal(krJson.words_more, Number(more[1]));
+  }
+
+  // Layer rows are candidates for one image
+  {
+    const out = runLocal(['--q', 'walking', '--layers', 'pose']).stdout;
+    assert.equal(out.split(ROWS_ARE_CANDIDATES).length - 1, 1, 'the candidate line is printed once');
+    assert.ok(out.indexOf(ROWS_ARE_CANDIDATES) < out.indexOf('## Pose'), 'the candidate line comes before the layers');
+  }
+  assert.ok(!runLocal(['--q', nonsense]).stdout.includes(ROWS_ARE_CANDIDATES), 'no rows, no candidate line');
+  assert.ok(!runLocal(['--q', 'walking', '--layers', 'pose', '--json']).stdout.includes(ROWS_ARE_CANDIDATES), 'JSON output is unchanged');
+}
 
 await Promise.all([
   // CLI: empty results, JSON shape, limit, errors.
@@ -295,101 +498,6 @@ await Promise.all([
     }
   })(),
 
-  // Look cards: the CLI prints a "## Look card" block first when the query names a look, and says so in JSON.
-  ...['90년대 홍콩영화(왕가위 감성)', '왕가위', '港风', '홍콩 영화'].flatMap((q) => [
-    run(['--q', q, '--limit', '2']).then((out) => {
-      assert.equal(out.status, 0, out.stderr);
-      assert.match(out.stdout, /^## Look card\n.+ — references\/image\/looks\/wong-kar-wai\.md\nnew image: node scripts\/read_look\.mjs wong-kar-wai --outline, then --branch <A\|B\|C\|D> \[--set S<n>\] \[--pair <n>\]\nextract: node scripts\/read_look\.mjs wong-kar-wai --facts, then --branch <A\|B\|C\|D> --no-pairs\n/, q);
-    }),
-    runJson(['--q', q, '--json']).then((json) => assert.deepEqual(json.looks.map((l) => l.slug), ['wong-kar-wai'], q)),
-  ]),
-  ...['홍콩', '신중식,찻집', '老钱风', '홍콩 여행 스냅'].flatMap((q) => [
-    run(['--q', q]).then((out) => assert.ok(!/^## Look card$/m.test(out.stdout), `${q} calls no card`)),
-    runJson(['--q', q, '--json']).then((json) => assert.deepEqual(json.looks, [])),
-  ]),
-
-  // The card block and the candidate block name the command that reads image-brief's '룩 카드' subsection; a query that names no card and has no candidates prints neither.
-  (() => {
-    const pointer = 'node scripts/read_refs.mjs "references/image/image-brief.md#룩 카드"';
-    return Promise.all([
-      run(['--q', '왕가위', '--limit', '2']).then((out) => assert.ok(out.stdout.includes(pointer), 'the Look card block carries the read pointer')),
-      run(['--q', '필카 감성', '--limit', '2']).then((out) => assert.ok(out.stdout.includes('## Look card candidates') && out.stdout.includes(pointer), 'the candidate block carries the read pointer')),
-      run(['--q', '老钱风']).then((out) => assert.ok(!out.stdout.includes(pointer), 'an ordinary query prints no pointer')),
-    ]);
-  })(),
-
-  // The card is found however the query was cut: commas and brackets are ignored, and a name's words match in any order.
-  ...['캘리포니아, 골든아워, 해변, Kodak Gold 200', '골든아워 캘리포니아 해변,Gold Kodak 200', '캘리포니아(골든아워), Kodak Gold 200'].map((q) =>
-    runJson(['--q', q, '--json']).then((json) => assert.deepEqual(json.looks.map((l) => l.slug).sort(), ['california-golden-hour', 'kodak-gold-200'], q)),
-  ),
-
-  // A query that only touches a card's "do not call" words prints candidates with their summary and read command, never as a called card.
-  ...[['필카 감성, 한강', 'korea-old-film-light-leak'], ['일회용 카메라', 'korea-old-film-light-leak'], ['폴라로이드', 'venice-beach-polaroid-light-leak'], ['카페 감성', 'seoul-cafe-warm-diffuse']].flatMap(([q, slug]) => [
-    run(['--q', q]).then((out) => {
-      assert.ok(!/^## Look card$/m.test(out.stdout), `${q}: no called card`);
-      assert.match(out.stdout, /^## Look card candidates\n/m, q);
-      assert.ok(out.stdout.includes(`- ${slug} · `), `${q}: the candidate line names the slug`);
-      assert.ok(out.stdout.includes('node scripts/read_look.mjs <slug> --outline') && out.stdout.includes('--facts'), `${q}: one line tells how to read a candidate`);
-    }),
-    runJson(['--q', q, '--json']).then((json) => {
-      assert.deepEqual(json.looks, [], q);
-      assert.ok(json.candidates.some((c) => c.slug === slug && c.summary && c.file === `references/image/looks/${slug}.md`), `${q} offers ${slug}`);
-    }),
-  ]),
-
-  // Candidates come out closest to the request first: a culture cue (한강, 도쿄) puts that culture's card first, and the cap of 6 cuts after sorting.
-  firstCandidates('필카 감성, 한강').then((c) => assert.equal(c[0].slug, 'korea-old-film-light-leak')),
-  firstCandidates('필카 감성, 도쿄').then((c) => {
-    assert.ok(['fujifilm-classic-neg', 'japan-provia-astia-film', 'utsurundesu-disposable'].includes(c[0].slug));
-    assert.ok(c.slice(0, 3).every((x) => /^(fujifilm|japan|utsurundesu)/.test(x.slug)), 'Japanese cards first');
-  }),
-  firstCandidates('필카 감성').then((c) => assert.ok(c.length >= 5)),
-
-  // The generic disposable-camera word offers both disposable cards; the QuickSnap name belongs to the Japanese disposable card.
-  runJson(['--q', '일회용 카메라', '--json']).then((json) =>
-    assert.deepEqual(json.candidates.map((c) => c.slug).filter((s) => ['utsurundesu-disposable', 'korea-old-film-light-leak'].includes(s)).sort(), ['korea-old-film-light-leak', 'utsurundesu-disposable']),
-  ),
-  ...['후지 퀵스냅', 'Fujifilm QuickSnap'].map((q) =>
-    runJson(['--q', q, '--json']).then((json) => assert.deepEqual(json.looks.map((l) => l.slug), ['utsurundesu-disposable'], q)),
-  ),
-  runJson(['--q', '필카 감성', '--json']).then((json) => assert.ok(json.candidates.length >= 5)),
-  runJson(['--q', '90년대 홍콩영화(왕가위 감성)', '--json']).then((json) => assert.ok(json.candidates.every((c) => c.slug !== 'wong-kar-wai'))),
-  run(['--q', '老钱风']).then((out) => assert.ok(!out.stdout.includes('## Look card candidates'))),
-
-  // One query can call a 장면 card and a 매체 card together; both come out with their axis so the brief can split the roles.
-  ...['캘리포니아 골든아워, Kodak Gold 200', '캘리포니아 골든아워 코닥 골드 200'].flatMap((q) => [
-    runJson(['--q', q, '--json']).then((json) => assert.deepEqual(json.looks.map((l) => [l.slug, l.axis]), [['california-golden-hour', '장면'], ['kodak-gold-200', '매체']], q)),
-    run(['--q', q, '--limit', '1']).then((out) => assert.match(out.stdout, /^## Look card\n.+ \[장면\] — .+\nnew image: .+\nextract: .+\n.+ \[매체\] — .+\nnew image: /, q)),
-  ]),
-
-  // A name's words that are scattered over the query call nothing (they stay candidates); a comma or one other word between them is fine.
-  runJson(['--q', 'a Kodak camera, a gold silk dress, ISO 200', '--json']).then((scattered) => {
-    assert.deepEqual(scattered.looks, [], 'scattered words of Kodak Gold 200 call no card');
-    assert.ok(scattered.candidates.some((c) => c.slug === 'kodak-gold-200'), 'the card stays a candidate');
-  }),
-  ...['Kodak, Gold, 200', 'Kodak Gold ISO 200', 'Kodak 200 gold', 'Kodak Gold 200, no flash'].map((q) =>
-    runJson(['--q', q, '--json']).then((json) => assert.deepEqual(json.looks.map((l) => l.slug), ['kodak-gold-200'], q)),
-  ),
-  runJson(['--q', '캘리포니아, 골든아워', '--json']).then((json) => assert.deepEqual(json.looks.map((l) => l.slug), ['california-golden-hour'])),
-
-  // A name with a negation next to it calls nothing and is not offered as a candidate either.
-  ...['no Kodak Gold, clean digital color', 'Kodak Gold 말고 디지털', '코닥 골드 200 말고 포트라', '不要 Kodak Gold 200', 'without Wong Kar-wai, a plain street'].map((q) =>
-    runJson(['--q', q, '--json']).then((json) => {
-      assert.deepEqual(json.looks, [], q);
-      assert.ok(json.candidates.every((c) => c.slug !== 'kodak-gold-200'), `${q}: the negated card is not offered`);
-    }),
-  ),
-
-  // Two cards come out in the order their names appear in the query, not in index order.
-  runJson(['--q', 'Kodak Gold 200, 캘리포니아 골든아워', '--json']).then((json) => assert.deepEqual(json.looks.map((l) => l.slug), ['kodak-gold-200', 'california-golden-hour'])),
-  runJson(['--q', '캘리포니아 골든아워, Kodak Gold 200', '--json']).then((json) => assert.deepEqual(json.looks.map((l) => l.slug), ['california-golden-hour', 'kodak-gold-200'])),
-  run(['--q', 'Kodak Gold 200, 캘리포니아 골든아워', '--limit', '1']).then((out) =>
-    assert.match(out.stdout, /^## Look card\n.+ \[매체\] — .+\nnew image: .+\nextract: .+\n.+ \[장면\] — .+\nnew image: /),
-  ),
-
-  // Nouvelle Vague has its own card now.
-  runJson(['--q', 'Nouvelle Vague', '--json']).then((json) => assert.deepEqual(json.looks.map((l) => l.slug), ['nouvelle-vague-16mm'])),
-
   // The card path in the block is the path read_refs.mjs reads (documented command works as printed).
   (async () => {
     const block = (await run(['--q', '왕가위'])).stdout;
@@ -432,60 +540,6 @@ await Promise.all([
     assert.ok(/\[look(, 소품 필요)?\]/.test(propsOut.stdout));
   }),
 
-  // Photo cues
-  ...[
-    ['비 오는 밤,네온,젖은 도로,투명 우산', 'rainy-night-shinjuku'],
-    ['雨夜,ネオン,透明傘', 'rainy-night-shinjuku'],
-    ['비 오는 네온 밤거리', 'rainy-night-shinjuku'],
-    ['낮,공원,벤치,디카', 'japan-ccd-daylight'],
-    ['낮 공원 벤치 디카', 'japan-ccd-daylight'],
-    ['카페,창가,오후', 'seoul-cafe-warm-diffuse'],
-    ['플래시 터진 실내 스냅', 'y2k-ccd-flash'],
-    ['흑백,거리', 'trix-humanist-bw'],
-    ['석양,해변', 'california-golden-hour'],
-  ].map(([q, slug]) =>
-    candidateSlugs(q).then((cands) => assert.ok(cands.slice(0, 3).includes(slug), `${q}: ${slug} is in the first three candidates (${cands.join(', ')})`)),
-  ),
-  ...['고양이, 툇마루, 낮잠', '고양이 툇마루 낮잠 한옥', '인물,여자,스냅,사진', '老钱风'].flatMap((q) => [
-    candidateSlugs(q).then((cands) => assert.deepEqual(cands, [], `${q}: nothing to offer`)),
-    run(['--q', q]).then((out) => assert.ok(!out.stdout.includes('## Look card candidates'), `${q}: no candidate block`)),
-  ]),
-  candidateSlugs('비 오는 밤,네온,젖은 도로,투명 우산,雨夜,ネオン').then((cands) => assert.ok(cands.length <= 6, 'at most six')),
-  firstCandidates('네온,비,우산,신주쿠,밤,젖은 노면').then((cands) => {
-    const reasons = cands.map((c) => c.matched);
-    assert.equal(new Set(reasons).size, reasons.length, `no two candidates for the same cues: ${reasons.join(' / ')}`);
-  }),
-  candidateSlugs('雨夜').then((cands) => assert.deepEqual(cands, [])),
-  candidateSlugs('네온사인').then((cands) => assert.ok(cands.includes('rainy-night-shinjuku'))),
-  candidateSlugs('no Kodak Gold, clean digital color').then((cands) => assert.ok(!cands.includes('kodak-gold-200'))),
-
-  // The candidate block repeats the two conditions image-brief's '룩 카드' subsection opens with; when a Look card is explicitly matched, the redundant candidate block is suppressed in text output (while JSON keeps candidates).
-  run(['--q', '필카 감성', '--limit', '2']).then((aloneOut) =>
-    assert.ok(aloneOut.stdout.includes('no card was named') && aloneOut.stdout.includes('a place name alone'), 'the candidate block alone says no card was named and that a place name names no look'),
-  ),
-  run(['--q', '왕가위, 폴라로이드', '--limit', '2']).then((bothOut) => {
-    const both = bothOut.stdout;
-    assert.ok(both.startsWith('## Look card\n') && !both.includes('## Look card candidates'), 'an explicit Look card suppresses the redundant Look card candidates block');
-  }),
-  runJson(['--q', '왕가위, 폴라로이드', '--json']).then((bothJson) => {
-    assert.deepEqual(bothJson.looks.map((l) => l.slug), ['wong-kar-wai']);
-    assert.ok(bothJson.candidates.length > 0, 'JSON still returns candidates alongside matched looks');
-  }),
-
-  // Output size ceilings
-  ...[
-    [['--q', '비 오는 밤 신주쿠,투명 우산,여자', '--mode', 'still', '--limit', '3'], 5420],
-    [['--q', '툇마루,낮잠,고양이,한옥,오후 햇살,KR', '--mode', 'still', '--limit', '4'], 7210],
-    [['--q', '雨夜新宿,透明傘,女性,ネオン', '--mode', 'still', '--limit', '6'], 8560],
-    [['--q', '필카 감성', '--mode', 'still', '--limit', '2'], 2450],
-    [['--q', '왕가위 느낌, 필카 감성, 비 오는 밤', '--mode', 'still', '--limit', '2'], 4300],
-  ].map(([args, limit]) =>
-    run(args).then((out) => {
-      const sz = Buffer.byteLength(out.stdout);
-      assert.ok(sz <= limit, `${args[1]}: ${sz} bytes is over ${limit}`);
-    }),
-  ),
-
   // Video mode search and filtering
   run(['--mode', 'video', '--q', '카메라 고정,무음,머리카락 흔들림,달리 인', '--json']).then((res) => {
     assert.equal(res.status, 0, res.stderr);
@@ -505,112 +559,53 @@ await Promise.all([
   run(['--mode', 'video', '--layers', 'scene', '--q', '카페']).then((res) => assert.equal(res.status, 2)),
   run(['--mode', 'nope', '--q', 'x']).then((res) => assert.equal(res.status, 2)),
 
-  // Part-name rows (tag 부분)
-  run(['--q', '한옥,新中式']).then((res) => {
-    const out = res.stdout;
-    const block = out.split('## 문장 속 낱말\n')[1];
-    assert.ok(block, 'a 한옥 + 新中式 query prints the part block');
-    const lines = block.trim().split('\n').slice(1).filter((line) => !line.startsWith('(+'));
-    assert.ok(lines.length >= 2 && lines.length <= 4, `${lines.length} part rows`);
-    const found = lines.map((line) => partRows.find((r) => line.startsWith(`${r.token} — ${r.looks}`)));
-    assert.ok(found.every(Boolean), 'every printed part row is a 부분 row');
-    assert.ok(new Set(found.map((r) => r.layer)).size >= 2, 'part rows come from more than one layer');
-    const before = out.split('## 문장 속 낱말')[0];
-    for (const line of lines) assert.ok(!before.includes(`${line.split(' — ')[0]} — `), 'a part row is not listed twice');
-  }),
-  runJson(['--q', '한옥,新中式', '--json']).then((json) => {
-    assert.ok(json.words.length >= 2 && json.words.every((w) => w.tags.includes('부분')), 'json carries the part rows under words');
-    assert.ok(!Object.values(json.layers).flat().some((m) => m.tags.includes('부분')), 'json layers carry no part rows');
-  }),
-  run(['--q', '마당']).then((out) => assert.ok(out.stdout.includes('## 문장 속 낱말\n') && out.stdout.includes('마당 — '))),
-  run(['--q', '시스루뱅']).then((out) => assert.ok(!out.stdout.includes('문장 속 낱말'))),
-  run(['--q', '한옥', '--limit', '12', '--layers', 'scene']).then((out) => assert.ok(out.stdout.split('## 문장 속 낱말\n')[1].trim().split('\n').length > 5)),
-  run(['--q', '한옥', '--random', '2', '--layers', 'scene']).then((out) => assert.equal(out.status, 0)),
-  (() => {
-    const named = ['마당', '창살', '문살', '창호지', '기와', '처마', '돌담'];
-    return run(['--q', `한옥,${named.join(',')}`, '--culture', 'KR']).then((res) => {
-      const full = res.stdout.split('## 문장 속 낱말\n')[1];
-      for (const token of named) assert.ok(full.includes(`\n${token} — `), `${token} is named in the query and prints`);
-    });
-  })(),
-  (async () => {
-    const [cutRes, krJson] = await Promise.all([
-      run(['--q', '한옥', '--culture', 'KR']),
-      runJson(['--q', '한옥', '--culture', 'KR', '--json']),
-    ]);
-    const cut = cutRes.stdout.split('## 문장 속 낱말\n')[1];
-    const more = /\(\+(\d+) more: --limit (\d+)\)/.exec(cut);
-    assert.ok(more, 'a cut part block ends with a +N more line');
-    const longRes = await run(['--q', '한옥', '--culture', 'KR', '--limit', more[2]]);
-    const long = longRes.stdout.split('## 문장 속 낱말\n')[1];
-    assert.ok(!long.includes('more: --limit') && long.trim().split('\n').length - 1 === 4 + Number(more[1]), 'the suggested --limit shows every part row');
-    assert.equal(krJson.words_more, Number(more[1]));
-  })(),
-
-  // Layer rows are candidates for one image
-  run(['--q', 'walking', '--layers', 'pose']).then((res) => {
-    const out = res.stdout;
-    assert.equal(out.split(ROWS_ARE_CANDIDATES).length - 1, 1, 'the candidate line is printed once');
-    assert.ok(out.indexOf(ROWS_ARE_CANDIDATES) < out.indexOf('## Pose'), 'the candidate line comes before the layers');
-  }),
-  run(['--q', nonsense]).then((res) => assert.ok(!res.stdout.includes(ROWS_ARE_CANDIDATES), 'no rows, no candidate line')),
-  run(['--q', 'walking', '--layers', 'pose', '--json']).then((res) => assert.ok(!res.stdout.includes(ROWS_ARE_CANDIDATES), 'JSON output is unchanged')),
-
-  // 503CW P45 medium-format CCD & physically-based material vocabulary: positive top-3 hits and zero baseline rank-1 regressions
-  (async () => {
-    for (const q of ['503CW P45', '핫셀 P45', '페이즈원 P45', '80mm CCD', '중형 CCD']) {
-      const d = await runJson(['--q', q, '--json']);
-      const top3 = (d.layers.optics || []).slice(0, 3).map((m) => m.token);
-      assert.ok(top3.includes('503CW P45'), `${q} must rank 503CW P45 in optics top 3 (got ${top3.join(', ')})`);
-    }
-    const materialCases = [
-      ['광택 아세테이트', 'props-nails', '광택 아세테이트 코트'],
-      ['무반사 광학 렌즈', 'props-nails', '무반사 광학 렌즈 투과'],
-      ['브러시드 메탈', 'props-nails', '브러시드 메탈 헤어라인'],
-      ['유약 세라믹', 'props-nails', '유약 세라믹 광택층'],
-      ['니트 울 잔털', 'outfit', '니트 울 잔털 퍼즈'],
-      ['풀그레인 가죽', 'outfit', '풀그레인 가죽 모공결'],
-      ['피부결 모공', 'hair-makeup', '피부결 모공 투과광'],
-      ['연마 석재', 'scene', '연마 석재 매트 질감'],
-    ];
-    for (const [q, layer, token] of materialCases) {
-      const d = await runJson(['--q', q, '--layers', layer, '--json']);
-      const top3 = (d.layers[layer] || []).slice(0, 3).map((m) => m.token);
-      assert.ok(top3.includes(token), `${q} [${layer}] must include ${token} in top 3 (got ${top3.join(', ')})`);
-    }
-    const opticsCompanions = [
-      ['120mm 마크로', 'Zeiss Makro-Planar 120mm f/4'],
-      ['H3DII', 'Hasselblad H3DII-39'],
-      ['Leaf Aptus', 'Leaf Aptus-II'],
-    ];
-    for (const [q, token] of opticsCompanions) {
-      const d = await runJson(['--q', q, '--layers', 'optics', '--json']);
-      const top3 = (d.layers.optics || []).slice(0, 3).map((m) => m.token);
-      assert.ok(top3.includes(token), `${q} [optics] must include ${token} in top 3 (got ${top3.join(', ')})`);
-    }
-    const studioLightCases = [
-      ['네거티브 필', '네거티브 필'],
-      ['스트립박스', '스트립박스'],
-      ['스크림 확산광', '스크림 확산광'],
-      ['그레이징 라이트', '그레이징 라이트'],
-      ['클램쉘 라이트', '클램쉘 라이트'],
-      ['뷰티 디쉬', '뷰티 디쉬'],
-    ];
-    for (const [q, token] of studioLightCases) {
-      const d = await runJson(['--q', q, '--layers', 'light', '--json']);
-      const top3 = (d.layers.light || []).slice(0, 3).map((m) => m.token);
-      assert.ok(top3.includes(token), `${q} [light] must include ${token} in top 3 (got ${top3.join(', ')})`);
-    }
-    const baselineConfusables = [
-      ['CCD 카메라', 'CCD 카메라'],
-      ['Hasselblad 503CW Provia', 'Hasselblad 503CW'],
-      ['Phase One IQ4', 'Phase One IQ4'],
-      ['스튜디오 화보', 'マミヤ RB67'],
-    ];
-    for (const [q, expectedFirst] of baselineConfusables) {
-      const d = await runJson(['--q', q, '--json']);
-      const first = d.layers.optics?.[0]?.token;
-      assert.equal(first, expectedFirst, `baseline rank-1 optics regression on "${q}": got ${first}`);
-    }
-  })(),
+  // 503CW P45 medium-format CCD & physically-based material vocabulary: positive top-3 hits and zero baseline rank-1 regressions (in-process search + 2 parallel CLI smoke checks)
+  ...['503CW P45', 'CCD 카메라'].map((q) =>
+    runJson(['--q', q, '--json']).then((d) => {
+      assert.equal(d.layers.optics?.[0]?.token, q, `CLI JSON rank-1 check for "${q}"`);
+    }),
+  ),
 ]);
+
+{
+  const topTokens = (q, layer, limit = 3) =>
+    search({ terms: [q], layers: [layer], cards: findLookCards([q]) })[0].matches.slice(0, limit).map((m) => m.token);
+
+  for (const q of ['503CW P45', '핫셀 P45', '페이즈원 P45', '80mm CCD', '중형 CCD']) {
+    const top3 = topTokens(q, 'optics', 3);
+    assert.ok(top3.includes('503CW P45'), `${q} must rank 503CW P45 in optics top 3 (got ${top3.join(', ')})`);
+  }
+  const layerPositiveCases = [
+    ['광택 아세테이트', 'props-nails', '광택 아세테이트 코트'],
+    ['무반사 광학 렌즈', 'props-nails', '무반사 광학 렌즈 투과'],
+    ['브러시드 메탈', 'props-nails', '브러시드 메탈 헤어라인'],
+    ['유약 세라믹', 'props-nails', '유약 세라믹 광택층'],
+    ['니트 울 잔털', 'outfit', '니트 울 잔털 퍼즈'],
+    ['풀그레인 가죽', 'outfit', '풀그레인 가죽 모공결'],
+    ['피부결 모공', 'hair-makeup', '피부결 모공 투과광'],
+    ['연마 석재', 'scene', '연마 석재 매트 질감'],
+    ['120mm 마크로', 'optics', 'Zeiss Makro-Planar 120mm f/4'],
+    ['H3DII', 'optics', 'Hasselblad H3DII-39'],
+    ['Leaf Aptus', 'optics', 'Leaf Aptus-II'],
+    ['네거티브 필', 'light', '네거티브 필'],
+    ['스트립박스', 'light', '스트립박스'],
+    ['스크림 확산광', 'light', '스크림 확산광'],
+    ['그레이징 라이트', 'light', '그레이징 라이트'],
+    ['클램쉘 라이트', 'light', '클램쉘 라이트'],
+    ['뷰티 디쉬', 'light', '뷰티 디쉬'],
+  ];
+  for (const [q, layer, token] of layerPositiveCases) {
+    const top3 = topTokens(q, layer, 3);
+    assert.ok(top3.includes(token), `${q} [${layer}] must include ${token} in top 3 (got ${top3.join(', ')})`);
+  }
+  const baselineConfusables = [
+    ['CCD 카메라', 'CCD 카메라'],
+    ['Hasselblad 503CW Provia', 'Hasselblad 503CW'],
+    ['Phase One IQ4', 'Phase One IQ4'],
+    ['스튜디오 화보', 'マミヤ RB67'],
+  ];
+  for (const [q, expectedFirst] of baselineConfusables) {
+    const first = topTokens(q, 'optics', 1)[0];
+    assert.equal(first, expectedFirst, `baseline rank-1 optics regression on "${q}": got ${first}`);
+  }
+}

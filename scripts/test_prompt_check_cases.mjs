@@ -39,7 +39,8 @@ function run(casesPath) {
   });
 }
 
-async function runPool(items, concurrency = Math.max(8, Math.min(12, availableParallelism()))) {
+const DEFAULT_CONCURRENCY = process.env.MPW_TEST_RUNNER === "1" ? 2 : Math.max(8, Math.min(12, availableParallelism()));
+async function runPool(items, concurrency = DEFAULT_CONCURRENCY) {
   const errors = new Array(items.length);
   let cursor = 0;
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, async () => {

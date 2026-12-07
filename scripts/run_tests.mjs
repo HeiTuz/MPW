@@ -32,7 +32,7 @@ const jobs = Math.max(
   1,
   Number.isFinite(requestedJobs) && requestedJobs > 0 ? Math.floor(requestedJobs) : Math.min(cpuCount, 10),
 );
-const childEnv = { PYTHONDONTWRITEBYTECODE: "1", ...process.env };
+const childEnv = { PYTHONDONTWRITEBYTECODE: "1", MPW_TEST_RUNNER: "1", ...process.env };
 
 function runStep(step) {
   return new Promise((resolve) => {
@@ -72,6 +72,22 @@ function runStep(step) {
 // This suite covers the supported MPW tree. Historical external diagnostics
 // live in tools/legacy and are intentionally outside scripts/ discovery.
 console.log("Supported MPW suite (legacy external integrations excluded)");
+const HEAVY_FIRST = new Set([
+  "test_draw_face_spec.mjs",
+  "test_find_tokens.mjs",
+  "test_distribution_boundary.mjs",
+  "test_export_grok_bot.mjs",
+  "test_installer_privacy.mjs",
+  "test_read_look.mjs",
+  "test_prompt_check_cases.mjs",
+  "test_surface_length_contract.mjs",
+  "test_run_live_eval.mjs",
+  "test_lower_prompt.mjs",
+]);
+const dispatchOrder = [
+  ...steps.map((_, index) => index).filter((index) => HEAVY_FIRST.has(steps[index].name)),
+  ...steps.map((_, index) => index).filter((index) => !HEAVY_FIRST.has(steps[index].name)),
+];
 const failed = [];
 const results = new Array(steps.length);
 let nextDispatch = 0;
@@ -93,9 +109,10 @@ function flushReady() {
 
 async function worker() {
   while (true) {
-    const index = nextDispatch;
+    const pos = nextDispatch;
     nextDispatch += 1;
-    if (index >= steps.length) return;
+    if (pos >= dispatchOrder.length) return;
+    const index = dispatchOrder[pos];
     results[index] = await runStep(steps[index]);
     flushReady();
   }

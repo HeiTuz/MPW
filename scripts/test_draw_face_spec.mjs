@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+
+const execFileAsync = promisify(execFile);
+const runCli = (args) => execFileAsync(process.execPath, [DRAW_SCRIPT, ...args], { encoding: 'utf8' }).then((r) => r.stdout);
 import {
   drawFaceSpec,
   formatPrompt,
@@ -578,15 +582,42 @@ assert.equal(rerolled.traits.gender.id, 'female');
 assert.equal(rerolled.traits.gaze_micro_mood.id, 'steady_calm');
 assert.ok(rerolled.rerolled.includes('nose_tip'));
 
-const bothOut = execFileSync(process.execPath, [
-  DRAW_SCRIPT, '--seed', 'cli-smoke', '--format', 'both',
-], { encoding: 'utf8' });
+const tmpFile = path.join(os.tmpdir(), `mpw-face-spec-${process.pid}.json`);
+let bothOut, defaultPromptOut, noMixSeedreamOut, noMixOut, moodOut, rerollOut;
+try {
+  fs.writeFileSync(tmpFile, JSON.stringify(lockedSpec));
+  const smokeTasks = [
+    () => runCli(['--seed', 'cli-smoke', '--format', 'both']),
+    () => runCli(['--seed', 'cli-smoke', '--format', 'prompt']).then((s) => s.trim()),
+    () => runCli(['--seed', 'cli-smoke', '--no-mix', '--format', 'prompt']).then((s) => s.trim()),
+    () => runCli(['--seed', 'cli-smoke', '--engine', 'gpt-image', '--no-mix', '--format', 'prompt']),
+    () => runCli(['--seed', 'cli-smoke-mood', '--allow-mood', '--format', 'summary']),
+    () => runCli(['--from-spec', tmpFile, '--reroll', 'lips', '--seed', 'cli-reroll', '--format', 'json']),
+  ];
+  const smokeResults = new Array(smokeTasks.length);
+  const smokeConcurrency = process.env.MPW_TEST_RUNNER === '1' ? 2 : smokeTasks.length;
+  let smokeIdx = 0;
+  await Promise.all(Array.from({ length: smokeConcurrency }, async () => {
+    while (smokeIdx < smokeTasks.length) {
+      const idx = smokeIdx++;
+      smokeResults[idx] = await smokeTasks[idx]();
+    }
+  }));
+  [
+    bothOut,
+    defaultPromptOut,
+    noMixSeedreamOut,
+    noMixOut,
+    moodOut,
+    rerollOut,
+  ] = smokeResults;
+} finally {
+  fs.rmSync(tmpFile, { force: true });
+}
+
 assert.ok(bothOut.includes('48개 요소'));
 assert.ok(bothOut.includes('완전 무표정'));
 
-const defaultPromptOut = execFileSync(process.execPath, [
-  DRAW_SCRIPT, '--seed', 'cli-smoke', '--format', 'prompt',
-], { encoding: 'utf8' }).trim();
 assert.doesNotMatch(defaultPromptOut, /^## |\r?\n/mu, 'CLI default prompt must be Seedream single paragraph');
 assert.match(defaultPromptOut, /柔和漫射光/u, 'default face prompt must use soft indoor diffused light');
 assert.match(defaultPromptOut, /간접광/u, 'default face prompt must include bounce/indirect wrap fill');
@@ -597,41 +628,23 @@ assert.equal(defaultCliReport.ok, true);
 assert.deepEqual(defaultCliReport.errors, []);
 assert.deepEqual(defaultCliReport.warnings, []);
 
-const noMixSeedreamOut = execFileSync(process.execPath, [
-  DRAW_SCRIPT, '--seed', 'cli-smoke', '--no-mix', '--format', 'prompt',
-], { encoding: 'utf8' }).trim();
 assert.doesNotMatch(noMixSeedreamOut, /^## |\r?\n/mu, 'CLI --no-mix seedream must be single paragraph');
 const noMixSeedreamReport = checkText(noMixSeedreamOut, { engine: 'seedream' });
 assert.equal(noMixSeedreamReport.ok, true);
 assert.deepEqual(noMixSeedreamReport.errors, []);
 assert.deepEqual(noMixSeedreamReport.warnings, []);
 
-const noMixOut = execFileSync(process.execPath, [
-  DRAW_SCRIPT, '--seed', 'cli-smoke', '--engine', 'gpt-image', '--no-mix', '--format', 'prompt',
-], { encoding: 'utf8' });
 assert.ok(noMixOut.includes('## Identity Reference'));
 assert.match(noMixOut, /柔和漫射光/u, 'GPT Image face prompt must use soft indoor diffused light');
 assert.match(noMixOut, /pale warm-white/u, 'GPT Image face prompt must use bright pale warm-white backdrop');
 assert.doesNotMatch(noMixOut, /mid-gray|from camera left|along the far cheek|高光/iu, 'GPT Image face prompt must not use dark mid-gray backdrop, one-sided directional key, or harsh specular 高光');
 assert.ok(!/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u.test(extractIdentityRef(noMixOut)), '--no-mix Identity Reference must be pure ASCII English');
 
-const moodOut = execFileSync(process.execPath, [
-  DRAW_SCRIPT, '--seed', 'cli-smoke-mood', '--allow-mood', '--format', 'summary',
-], { encoding: 'utf8' });
 assert.ok(moodOut.includes('표정 기색 허용'));
 
-const tmpFile = path.join(os.tmpdir(), `mpw-face-spec-${process.pid}.json`);
-try {
-  fs.writeFileSync(tmpFile, JSON.stringify(lockedSpec));
-  const rerollOut = execFileSync(process.execPath, [
-    DRAW_SCRIPT, '--from-spec', tmpFile, '--reroll', 'lips', '--seed', 'cli-reroll', '--format', 'json',
-  ], { encoding: 'utf8' });
-  const parsed = JSON.parse(rerollOut);
-  assert.equal(parsed.traits.gender.id, 'female');
-  assert.ok(parsed.rerolled.includes('lip_natural_tone'));
-} finally {
-  fs.rmSync(tmpFile, { force: true });
-}
+const parsed = JSON.parse(rerollOut);
+assert.equal(parsed.traits.gender.id, 'female');
+assert.ok(parsed.rerolled.includes('lip_natural_tone'));
 
 const pkg = JSON.parse(fs.readFileSync(path.resolve(here, '../package.json'), 'utf8'));
 console.log(

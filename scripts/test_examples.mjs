@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const examplesDir = path.join(root, "examples");
@@ -23,29 +23,53 @@ if (examples.length === 0) {
   process.exit(1);
 }
 
-for (const name of examples) {
+function checkExample(name) {
   const file = path.join(examplesDir, name);
   const engine = ENGINE_BY_EXAMPLE[name] ?? "gpt-image";
-  const result = spawnSync(process.execPath, [
-    validator,
-    "--profile", "native",
-    "--engine", engine,
-    "--surface", "s3",
-  ], {
-    cwd: root,
-    encoding: "utf8",
-    input: fs.readFileSync(file, "utf8"),
+  const body = fs.readFileSync(file, "utf8");
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [
+      validator,
+      "--profile", "native",
+      "--engine", engine,
+      "--surface", "s3",
+    ], { cwd: root, stdio: ["pipe", "pipe", "pipe"] });
+    const outChunks = [];
+    const errChunks = [];
+    child.stdout.on("data", (chunk) => outChunks.push(chunk));
+    child.stderr.on("data", (chunk) => errChunks.push(chunk));
+    child.on("close", (status) => {
+      resolve({
+        name,
+        status,
+        stdout: Buffer.concat(outChunks).toString("utf8"),
+        stderr: Buffer.concat(errChunks).toString("utf8"),
+      });
+    });
+    child.stdin.end(body);
   });
+}
+
+const concurrency = process.env.MPW_TEST_RUNNER === "1" ? Math.min(2, examples.length) : examples.length;
+const outcomes = new Array(examples.length);
+let nextIdx = 0;
+await Promise.all(Array.from({ length: concurrency }, async () => {
+  while (nextIdx < examples.length) {
+    const idx = nextIdx++;
+    outcomes[idx] = await checkExample(examples[idx]);
+  }
+}));
+for (const { name, status, stdout, stderr } of outcomes) {
   let report;
   try {
-    report = JSON.parse(result.stdout);
+    report = JSON.parse(stdout);
   } catch {
     report = null;
   }
-  if (result.status !== 0 || report?.ok !== true) {
+  if (status !== 0 || report?.ok !== true) {
     console.error(`FAIL ${name}`);
-    process.stderr.write(result.stdout);
-    process.stderr.write(result.stderr);
+    process.stderr.write(stdout);
+    process.stderr.write(stderr);
     process.exit(1);
   }
   // Structure only: no mix/* or token/slot-name warning (image-brief.md §2, §4).
