@@ -163,4 +163,105 @@ const baseConcealCheck = checkText(
 assert.equal(baseConcealCheck.warnings.filter((w) => w.code === "coherence/slot-dup").length, 0, "입가 컨실링 must not trigger coherence/slot-dup");
 assert.equal(baseConcealCheck.warnings.filter((w) => w.code === "portrait/skin-repeat").length, 0, "Pore-Blur Primer must not trigger portrait/skin-repeat");
 
+// 1. Distinct-token diversity floor in inspectEngineMix (seedream & soul): repeating one token 18x triggers mix/thin.
+{
+  const repeatedSeedream = `A natural-light portrait photograph of a woman by a window with ${Array(18).fill("高光").join(" and ")} plus soft 윤기 and calm やわらかい影 in a candid frame.`;
+  const repCheck = checkText(repeatedSeedream, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.ok(repCheck.warnings.some((w) => w.code === "mix/thin" && /distinct original-language word/u.test(w.message)), "repeated 高光 x18 must trigger mix/thin diversity floor on seedream");
+
+  const repeatedSoul = `A natural-light portrait photograph of a woman by a window with ${Array(8).fill("高光").join(" and ")} plus soft 윤기 and calm やわらかい影.`;
+  const soulCheck = checkText(repeatedSoul, { profile: "native", surface: "s3", engine: "soul" });
+  assert.ok(soulCheck.warnings.some((w) => w.code === "mix/thin" && /distinct original-language word/u.test(w.message)), "repeated 高光 x8 must trigger mix/thin diversity floor on soul");
+
+  const diverseSeedream = "A natural-light portrait photograph of a woman by a window with 물광 피부, 로우번, 옅은 미소, 눈빛이 아련하다, やわらかい影, 空気感, smooth 高光, open 暗部, 胶片颗粒, 标准至中长焦 lens, 虚化, 실사 detail, not an illustration.";
+  const divCheck = checkText(diverseSeedream, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.equal(divCheck.warnings.filter((w) => w.code === "mix/thin").length, 0, `diverse seedream must not trigger mix/thin: ${JSON.stringify(divCheck.warnings)}`);
+}
+
+// 2. Body 3-script check independent of Keep 参考人物の顔… (seedream) and ## Identity Reference (gpt-image).
+{
+  const seedreamNoBodyKana = "A natural-light portrait photograph of a woman by a window. Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it. She wears 물광 피부, 로우번, 옅은 미소, 무지 티셔츠, 정면 응시, 자연광, smooth 高光, open 暗部, 低饱和, 胶片颗粒, 标准至中长焦 lens, 虚化, 실사 detail.";
+  const sdNoKanaCheck = checkText(seedreamNoBodyKana, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.ok(sdNoKanaCheck.warnings.some((w) => w.code === "mix/thin" && /only 2 KR\/CN\/JP script/u.test(w.message)), "Keep 参考人物の顔 must not mask 0 Kana in seedream body");
+
+  const sdShortKeepNoKana = "A natural-light portrait photograph of a woman by a window. Keep 参考人物の顔 and skin tone. She wears 물광 피부, 로우번, 옅은 미소, 무지 티셔츠, 정면 응시, 자연광, smooth 高光, open 暗部, 低饱和, 胶片颗粒, 标准至中长焦 lens, 虚化, 실사 detail.";
+  const sdShortCheck = checkText(sdShortKeepNoKana, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.ok(sdShortCheck.warnings.some((w) => w.code === "mix/thin" && /only 2 KR\/CN\/JP script/u.test(w.message)), "short Keep 参考人物の顔 must not mask 0 Kana in seedream body");
+
+  const sdWithBodyKana = seedreamNoBodyKana.replace("자연광", "やわらかい影");
+  const sdKanaCheck = checkText(sdWithBodyKana, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.equal(sdKanaCheck.warnings.filter((w) => w.code === "mix/thin").length, 0, `seedream with real body Kana passes: ${JSON.stringify(sdKanaCheck.warnings)}`);
+
+  const gptNoBodyHan = [
+    "A natural-light studio portrait photograph of a woman.",
+    "",
+    "## Identity Reference",
+    "If none is provided, she is a 22-year-old Korean woman with 小脸, 直角肩 and 天鹅颈.",
+    "",
+    "## Hair and makeup",
+    "로우번 — Neat hair with soft 윤기.",
+    "물광 피부 — Thin dewy finish with clean 윤기.",
+    "",
+    "## Expression",
+    "무표정 — Calm gaze; 표정이 담담하다.",
+    "",
+    "## Outfit",
+    "무지 티셔츠 — Plain gray cotton with soft バストアップ drape.",
+    "",
+    "## Pose",
+    "정면 응시 — Upright posture with calm バストアップ balance.",
+    "",
+    "## Scene",
+    "창가 — Bright window with soft 윤기.",
+    "",
+    "## Light",
+    "자연광 — Soft light with clean 윤기.",
+    "",
+    "## Optics",
+    "선예도 — Crisp detail with clean 윤기 and soft 컨트라스트.",
+    "",
+    "## Camera",
+    "バストアップ — Vertical 3:4 bust frame at 눈높이 촬영 eye level.",
+    "",
+    "## Finish",
+    "실사 — The whole frame reads as a real studio photograph.",
+    "극사실 — Ultra-realistic 8K photographic detail.",
+    "실사 촬영 — A real photograph, never an illustration.",
+  ].join("\n");
+  const gptNoHanCheck = checkText(gptNoBodyHan, { profile: "native", surface: "s3", engine: "gpt-image" });
+  assert.ok(gptNoHanCheck.warnings.some((w) => w.code === "mix/thin" && /only 2 KR\/CN\/JP script/u.test(w.message)), "Han inside ## Identity Reference must not mask 0 Han in gpt-image body");
+
+  const gptWithBodyHan = gptNoBodyHan.replace("Crisp detail with clean 윤기", "Crisp detail with smooth 高光");
+  const gptHanCheck = checkText(gptWithBodyHan, { profile: "native", surface: "s3", engine: "gpt-image" });
+  assert.equal(gptHanCheck.warnings.filter((w) => w.code === "mix/thin" && /KR\/CN\/JP script/u.test(w.message)).length, 0, "gpt-image with Han in body passes 3-script check");
+}
+
+// 3. Seedream unlisted CJK (mix/unlisted) and traditional garment/architecture 부분 part-word checks (mix/thin).
+{
+  const seedreamUnlisted = "A natural-light portrait photograph of a woman with 가짜어휘, 虚构词, 물광 피부, 로우번, 옅은 미소, 눈빛이 아련하다, やわらかい影, 空気感, smooth 高光, open 暗部, 胶片颗粒, 标准至中长焦 lens, 虚化, 실사 detail.";
+  const unlistedRes = checkText(seedreamUnlisted, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.ok(unlistedRes.warnings.some((w) => w.code === "mix/unlisted" && /가짜어휘/u.test(w.message)), "seedream fabricated CJK triggers mix/unlisted");
+
+  const seedreamQuoted = 'A natural-light portrait photograph of a woman beside a sign reading "가짜어휘" legible and appearing once, with 물광 피부, 로우번, 옅은 미소, 눈빛이 아련하다, やわらかい影, 空気感, smooth 高光, open 暗部, 胶片颗粒, 标准至中长焦 lens, 虚化, 실사 detail.';
+  const quotedRes = checkText(seedreamQuoted, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.equal(quotedRes.warnings.filter((w) => w.code === "mix/unlisted").length, 0, "quoted copy in seedream does not trigger mix/unlisted");
+
+  const seedreamHanbokNoParts = "A natural-light portrait photograph of a woman wearing a 한복 in a courtyard with 물광 피부, 로우번, 옅은 미소, 눈빛이 아련하다, やわらかい影, 空気感, smooth 高光, open 暗部, 胶片颗粒, 标准至中长焦 lens, 虚化, 실사 detail.";
+  const noPartsRes = checkText(seedreamHanbokNoParts, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.ok(noPartsRes.warnings.some((w) => w.code === "mix/thin" && /한복 is called, but none of its part names/u.test(w.message)), "seedream 한복 without 고름/동정 triggers mix/thin");
+
+  const seedreamHanbokWithParts = seedreamHanbokNoParts.replace("wearing a 한복", "wearing a 한복 with a white 동정 and tied 고름");
+  const withPartsRes = checkText(seedreamHanbokWithParts, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.equal(withPartsRes.warnings.filter((w) => w.code === "mix/thin").length, 0, `seedream 한복 with 동정/고름 passes: ${JSON.stringify(withPartsRes.warnings)}`);
+}
+
+// 4. Parenthetical English-CJK gloss duplication (mix/renamed) in gpt-image.
+{
+  const hairPrompt = (sentence) => `A natural-light portrait photograph of a woman.\n\n## Hair and makeup\nhair — ${sentence}`;
+  has(hairPrompt("Her hair is gathered in a sleek low bun (로우번) at the nape."), "mix/renamed");
+  has(hairPrompt("Her hair is gathered in a 로우번 (low bun) at the nape."), "mix/renamed");
+  lacks(hairPrompt("Her hair is gathered in a 로우번 at the nape."), "mix/renamed");
+  lacks(hairPrompt("Her hair is gathered in a 로우번 (pinned at the nape)."), "mix/renamed");
+}
+
 console.log("mix checks: one-name skips (heading, medium phrase, closer, Identity), spaced-phrase places, Expression phrases, quoted copy, photo-term columns and the --source flattening check pass; image output NOT RUN.");

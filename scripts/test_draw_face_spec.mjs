@@ -435,14 +435,17 @@ for (let i = 0; i < 200; i += 1) {
     const sPrompt = formatPrompt(spec, { mix, engine: 'seedream' });
     assert.doesNotMatch(sPrompt, FEMALE_ONLY_MIX_RE, `ea-male-${i} seedream (mix=${mix}) leaked female-only mix token`);
     assert.doesNotMatch(sPrompt, GRAMMAR_HYGIENE_RE, `ea-male-${i} seedream (mix=${mix}) grammar hygiene failed`);
+    if (!mix) assert.doesNotMatch(sPrompt, /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u, `ea-male-${i} seedream --no-mix must contain 0 CJK chars`);
     const sRep = checkText(sPrompt, { engine: 'seedream' });
     assert.equal(sRep.ok, true, `ea-male-${i} seedream (mix=${mix}) not ok: ${JSON.stringify(sRep.errors)}`);
     assert.deepEqual(sRep.errors, [], `ea-male-${i} seedream (mix=${mix}) errors: ${JSON.stringify(sRep.errors)}`);
-    assert.deepEqual(sRep.warnings, [], `ea-male-${i} seedream (mix=${mix}) warnings: ${JSON.stringify(sRep.warnings)}`);
+    if (mix) assert.deepEqual(sRep.warnings, [], `ea-male-${i} seedream (mix=${mix}) warnings: ${JSON.stringify(sRep.warnings)}`);
+    else assert.deepEqual(sRep.warnings.filter((w) => !w.code.startsWith('mix/')), [], `ea-male-${i} seedream --no-mix non-mix warnings: ${JSON.stringify(sRep.warnings)}`);
 
     const gPrompt = formatPrompt(spec, { mix, engine: 'gpt-image' });
     assert.doesNotMatch(gPrompt, FEMALE_ONLY_MIX_RE, `ea-male-${i} gpt-image (mix=${mix}) leaked female-only mix token`);
     assert.doesNotMatch(gPrompt, GRAMMAR_HYGIENE_RE, `ea-male-${i} gpt-image (mix=${mix}) grammar hygiene failed`);
+    if (!mix) assert.doesNotMatch(gPrompt, /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u, `ea-male-${i} gpt-image --no-mix must contain 0 CJK chars`);
     const poseHead = /## Pose\n([^—\n]+?)\s+—/u.exec(gPrompt)?.[1]?.trim();
     assert.ok(poseCanonicalTokens.has(poseHead), `ea-male-${i} Pose head "${poseHead}" missing from lexicon/pose.md`);
     if (mix) {
@@ -453,7 +456,8 @@ for (let i = 0; i < 200; i += 1) {
     const gRep = checkText(gPrompt, { engine: 'gpt-image' });
     assert.equal(gRep.ok, true, `ea-male-${i} gpt-image (mix=${mix}) not ok: ${JSON.stringify(gRep.errors)}`);
     assert.deepEqual(gRep.errors, [], `ea-male-${i} gpt-image (mix=${mix}) errors: ${JSON.stringify(gRep.errors)}`);
-    assert.deepEqual(gRep.warnings, [], `ea-male-${i} gpt-image (mix=${mix}) warnings: ${JSON.stringify(gRep.warnings)}`);
+    if (mix) assert.deepEqual(gRep.warnings, [], `ea-male-${i} gpt-image (mix=${mix}) warnings: ${JSON.stringify(gRep.warnings)}`);
+    else assert.deepEqual(gRep.warnings.filter((w) => !w.code.startsWith('mix/')), [], `ea-male-${i} gpt-image --no-mix non-mix warnings: ${JSON.stringify(gRep.warnings)}`);
     checkedPrompts += 2;
   }
 }
@@ -625,6 +629,8 @@ assert.ok(bothOut.includes('완전 무표정'));
 assert.doesNotMatch(defaultPromptOut, /^## |\r?\n/mu, 'CLI default prompt must be Seedream single paragraph');
 assert.match(defaultPromptOut, /柔和漫射光/u, 'default face prompt must use soft indoor diffused light');
 assert.match(defaultPromptOut, /간접광/u, 'default face prompt must include bounce/indirect wrap fill');
+assert.match(defaultPromptOut, /무표정/u, 'default face prompt must use canonical listed token 무표정');
+assert.doesNotMatch(defaultPromptOut, /완전 무표정/u, 'default face prompt must not emit unlisted 완전 무표정');
 assert.match(defaultPromptOut, /pale warm-white/u, 'default face prompt must use bright pale warm-white backdrop');
 assert.doesNotMatch(defaultPromptOut, /mid-gray|from camera left|along the far cheek|高光/iu, 'default face prompt must not use dark mid-gray backdrop, one-sided directional key, or harsh specular 高光');
 const defaultCliReport = checkText(defaultPromptOut, { engine: 'seedream' });
@@ -633,16 +639,30 @@ assert.deepEqual(defaultCliReport.errors, []);
 assert.deepEqual(defaultCliReport.warnings, []);
 
 assert.doesNotMatch(noMixSeedreamOut, /^## |\r?\n/mu, 'CLI --no-mix seedream must be single paragraph');
+assert.doesNotMatch(noMixSeedreamOut, /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u, 'CLI --no-mix seedream must contain 0 CJK characters');
 const noMixSeedreamReport = checkText(noMixSeedreamOut, { engine: 'seedream' });
 assert.equal(noMixSeedreamReport.ok, true);
 assert.deepEqual(noMixSeedreamReport.errors, []);
-assert.deepEqual(noMixSeedreamReport.warnings, []);
+assert.deepEqual(noMixSeedreamReport.warnings.filter((w) => !w.code.startsWith('mix/')), []);
 
 assert.ok(noMixOut.includes('## Identity Reference'));
-assert.match(noMixOut, /柔和漫射光/u, 'GPT Image face prompt must use soft indoor diffused light');
+assert.doesNotMatch(noMixOut, /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u, 'CLI --no-mix gpt-image must contain 0 CJK characters across all sections');
+assert.match(noMixOut, /diffused light/iu, 'GPT Image --no-mix face prompt must use soft indoor diffused light');
 assert.match(noMixOut, /pale warm-white/u, 'GPT Image face prompt must use bright pale warm-white backdrop');
 assert.doesNotMatch(noMixOut, /mid-gray|from camera left|along the far cheek|高光/iu, 'GPT Image face prompt must not use dark mid-gray backdrop, one-sided directional key, or harsh specular 高光');
 assert.ok(!/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u.test(extractIdentityRef(noMixOut)), '--no-mix Identity Reference must be pure ASCII English');
+const noMixGptReport = checkText(noMixOut, { engine: 'gpt-image' });
+assert.equal(noMixGptReport.ok, true);
+assert.deepEqual(noMixGptReport.errors, []);
+assert.deepEqual(noMixGptReport.warnings.filter((w) => !w.code.startsWith('mix/')), []);
+
+const defaultGptOut = formatPrompt(drawFaceSpec({ seed: 'cli-smoke', mode: 'realistic' }), { engine: 'gpt-image', mix: true });
+assert.match(defaultGptOut, /柔和漫射光/u, 'GPT Image mixed face prompt must use soft indoor diffused light');
+assert.doesNotMatch(defaultGptOut, /완전 무표정/u, 'GPT Image mixed face prompt must not emit unlisted 완전 무표정');
+const defaultGptReport = checkText(defaultGptOut, { engine: 'gpt-image' });
+assert.equal(defaultGptReport.ok, true);
+assert.deepEqual(defaultGptReport.errors, []);
+assert.deepEqual(defaultGptReport.warnings, []);
 
 assert.ok(moodOut.includes('표정 기색 허용'));
 
