@@ -1,49 +1,20 @@
 #!/usr/bin/env node
 // Structure tests for scripts/find_tokens.mjs and the lexicon tables it reads. Prose in the tables is not pinned.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CULTURES, LEXICON_DIR, MINOR_TAG, ROWS_ARE_CANDIDATES, SLUGS, STILL_SLUGS, VIDEO_SLUGS, drawRandom, findLookCards, loadAll, runCli, search } from './find_tokens.mjs';
+import { CULTURES, LEXICON_DIR, MINOR_TAG, ROWS_ARE_CANDIDATES, SLUGS, STILL_SLUGS, VIDEO_SLUGS, drawRandom, findLookCandidates, findLookCards, loadAll, loadLayer, runCli, search } from './find_tokens.mjs';
+import { main as runReadLook } from './read_look.mjs';
 
 const scripts = path.dirname(fileURLToPath(import.meta.url));
 const cli = path.join(scripts, 'find_tokens.mjs');
-const CONCURRENCY = process.env.MPW_TEST_RUNNER === '1' ? 2 : Math.min(10, Math.max(6, os.cpus().length));
-let activeJobs = 0;
-const jobQueue = [];
-const drainQueue = () => {
-  while (activeJobs < CONCURRENCY && jobQueue.length) {
-    activeJobs++;
-    const job = jobQueue.shift();
-    job();
-  }
+const runSubprocess = (args, file = cli, opts = {}) => {
+  const res = spawnSync(process.execPath, [file, ...args], { encoding: 'utf8', ...opts });
+  return { status: res.status ?? 1, stdout: res.stdout ?? '', stderr: res.stderr ?? '' };
 };
-const run = (args, file = cli, opts = {}) => new Promise((resolve, reject) => {
-  jobQueue.push(() => {
-    const child = spawn(process.execPath, [file, ...args], { stdio: ['ignore', 'pipe', 'pipe'], ...opts });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (chunk) => out.push(chunk));
-    child.stderr.on('data', (chunk) => err.push(chunk));
-    child.on('error', (error) => {
-      activeJobs--;
-      drainQueue();
-      reject(error);
-    });
-    child.on('close', (status) => {
-      activeJobs--;
-      drainQueue();
-      resolve({
-        status,
-        stdout: Buffer.concat(out).toString('utf8'),
-        stderr: Buffer.concat(err).toString('utf8'),
-      });
-    });
-  });
-  drainQueue();
-});
 const tokensOf = (terms, opts = {}, limit = 6) =>
   search({ terms, ...opts }).flatMap((l) => l.matches.slice(0, limit).map((m) => m.token));
 
@@ -244,8 +215,16 @@ for (const [query, token, layer] of [
 }
 
 const partRows = loadAll().flatMap((l) => l.rows.filter((r) => r.tags.includes('부분')).map((r) => ({ ...r, layer: l.slug })));
-const runJson = async (args) => JSON.parse((await run(args)).stdout);
-const runLocal = (args) => runCli(args);
+const runLocal = (args) => {
+  let stdout = '';
+  let stderr = '';
+  const status = runCli(args, {
+    stdout: { write: (chunk) => { stdout += chunk; } },
+    stderr: { write: (chunk) => { stderr += chunk; } },
+  });
+  assert.equal(typeof status, 'number');
+  return { status, stdout, stderr };
+};
 const runLocalJson = (args) => JSON.parse(runLocal(args).stdout);
 const firstCandidates = (q) => runLocalJson(['--q', q, '--json']).candidates;
 const candidateSlugs = (q) => firstCandidates(q).map((c) => c.slug);
@@ -451,121 +430,159 @@ const candidateSlugs = (q) => firstCandidates(q).map((c) => c.slug);
   assert.ok(!runLocal(['--q', 'walking', '--layers', 'pose', '--json']).stdout.includes(ROWS_ARE_CANDIDATES), 'JSON output is unchanged');
 }
 
-await Promise.all([
-  // CLI: empty results, JSON shape, limit, errors.
-  (async () => {
-    const out = await run(['--q', nonsense, '--layers', 'scene,pose']);
-    assert.equal(out.status, 0, out.stderr);
-    assert.match(out.stdout, /no match in any layer/);
-    assert.ok(!/## /.test(out.stdout), 'a fully empty result prints one line, not layer headings');
-  })(),
-  (async () => {
-    const out = await run(['--q', '코티지코어', '--layers', 'style,scene', '--limit', '2']);
-    assert.match(out.stdout, /## Style\n.+ — .+/);
-    assert.match(out.stdout, /## Scene\nno match/);
-    assert.ok(out.stdout.split('\n').filter((l) => l.includes(' — ')).length <= 2, '--limit caps rows per layer');
-  })(),
-  (async () => {
-    const out = await run(['--q', '신중식,찻집', '--json', '--limit', '3']);
-    const json = JSON.parse(out.stdout);
-    assert.deepEqual(json.query, ['신중식', '찻집']);
-    assert.deepEqual(Object.keys(json.layers), SLUGS);
-    for (const rows of Object.values(json.layers)) {
-      assert.ok(rows.length <= 3);
-      for (const r of rows) assert.deepEqual(Object.keys(r), ['token', 'aliases', 'culture', 'tags', 'looks', 'kind', 'score']);
-    }
-  })(),
-  run(['--q', 'x', '--layers', 'nope']).then((out) => assert.equal(out.status, 2)),
-  run(['--q', 'x', '--culture', 'ZZ']).then((out) => assert.equal(out.status, 2)),
-  run([]).then((out) => assert.equal(out.status, 2)),
+// In-process CLI checks: empty results, JSON shape, limit, errors, --help, --aliases, --mode.
+{
+  const emptyOut = runLocal(['--q', nonsense, '--layers', 'scene,pose']);
+  assert.equal(emptyOut.status, 0, emptyOut.stderr);
+  assert.match(emptyOut.stdout, /no match in any layer/);
+  assert.ok(!/## /.test(emptyOut.stdout), 'a fully empty result prints one line, not layer headings');
 
-  // --random CLI check
-  run(['--q', '고요', '--layers', 'scene,expression', '--random', '2', '--json']).then((out) => {
-    for (const rows of Object.values(JSON.parse(out.stdout).layers)) assert.equal(rows.length, 2);
-  }),
+  const limOut = runLocal(['--q', '코티지코어', '--layers', 'style,scene', '--limit', '2']);
+  assert.match(limOut.stdout, /## Style\n.+ — .+/);
+  assert.match(limOut.stdout, /## Scene\nno match/);
+  assert.ok(limOut.stdout.split('\n').filter((l) => l.includes(' — ')).length <= 2, '--limit caps rows per layer');
 
-  // The CLI runs through a symlink (installs can sit behind one).
-  (async () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mpw-find-tokens-'));
-    try {
-      const link = path.join(tmp, 'find_tokens.mjs');
-      fs.symlinkSync(cli, link);
-      const out = await run(['--q', '코모레비', '--layers', 'light', '--limit', '1'], link);
-      assert.equal(out.status, 0, out.stderr);
-      assert.match(out.stdout, /## Light\n木漏れ日/);
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
-  })(),
+  const jsonOut = runLocal(['--q', '신중식,찻집', '--json', '--limit', '3']);
+  const json = JSON.parse(jsonOut.stdout);
+  assert.deepEqual(json.query, ['신중식', '찻집']);
+  assert.deepEqual(Object.keys(json.layers), SLUGS);
+  for (const rows of Object.values(json.layers)) {
+    assert.ok(rows.length <= 3);
+    for (const r of rows) assert.deepEqual(Object.keys(r), ['token', 'aliases', 'culture', 'tags', 'looks', 'kind', 'score']);
+  }
 
-  // The card path in the block is the path read_refs.mjs reads (documented command works as printed).
-  (async () => {
-    const block = (await run(['--q', '왕가위'])).stdout;
-    const cmd = block.match(/^new image: node (scripts\/read_look\.mjs) (\S+) (--outline), then /m);
-    const readLook = (...args) => run([cmd[2], ...args], path.join(scripts, '..', cmd[1]), { cwd: path.join(scripts, '..') });
-    assert.ok(block.match(/^extract: node scripts\/read_look\.mjs \S+ (--facts), then --branch <A\|B\|C\|D> (--no-pairs)$/m), 'the extract path is printed');
-    const [r1, r2, r3, r4] = await Promise.all([
-      readLook(cmd[3]),
-      readLook('--branch', 'A', '--set', 'S1', '--pair', '1'),
-      readLook('--facts'),
-      readLook('--branch', 'A', '--no-pairs'),
-    ]);
-    assert.equal(r1.status, 0, r1.stderr);
-    assert.match(r1.stdout, /^# 王家卫 · 港风/m);
-    assert.equal(r2.status, 0, 'the new-image path runs as printed');
-    assert.equal(r3.status, 0, 'the extract path runs as printed');
-    assert.equal(r4.status, 0);
-  })(),
+  assert.equal(runLocal(['--q', 'x', '--layers', 'nope']).status, 2);
+  assert.equal(runLocal(['--q', 'x', '--culture', 'ZZ']).status, 2);
+  assert.equal(runLocal([]).status, 2);
 
-  // --help prints the usage and exits 0 instead of failing with "needs a value".
-  run(['--help']).then((help) => {
-    assert.equal(help.status, 0, 'find_tokens --help exits 0');
-    assert.match(help.stdout, /usage: node scripts\/find_tokens\.mjs/);
-  }),
+  const rndOut = runLocal(['--q', '고요', '--layers', 'scene,expression', '--random', '2', '--json']);
+  for (const rows of Object.values(JSON.parse(rndOut.stdout).layers)) assert.equal(rows.length, 2);
 
-  // Aliases are searched but not printed unless --aliases asks: the same query finds the same tokens either way.
-  Promise.all([
-    run(['--q', '시스루뱅', '--layers', 'hair-makeup', '--aliases']),
-    run(['--q', '시스루뱅', '--layers', 'hair-makeup']),
-    run(['--q', '傘をさす', '--layers', 'pose']),
-  ]).then(([withAliasesOut, withoutOut, propsOut]) => {
-    const withAliases = withAliasesOut.stdout;
-    const without = withoutOut.stdout;
-    assert.ok(/ \([^)]+\) \[/.test(withAliases), '--aliases prints the alias list');
-    assert.ok(!/ \([^)]+\) \[/.test(without), 'the default output has no alias list');
-    assert.ok(/ \[(look|item|gear|place)(, 소품 필요)?\]$/m.test(without), 'the kind (and 소품 필요) stays');
-    const tokens = (t) => t.split('\n').filter((l) => l.includes(' — ')).map((l) => l.split(' — ')[0]);
-    assert.deepEqual(tokens(without), tokens(withAliases), 'the same rows come out');
-    assert.ok(tokens(without).length > 0 && without.includes('소품 필요') === withAliases.includes('소품 필요'), '소품 필요 is kept');
-    assert.ok(/\[look(, 소품 필요)?\]/.test(propsOut.stdout));
-  }),
+  const help = runLocal(['--help']);
+  assert.equal(help.status, 0, 'find_tokens --help exits 0');
+  assert.match(help.stdout, /usage: node scripts\/find_tokens\.mjs/);
+
+  const withAliases = runLocal(['--q', '시스루뱅', '--layers', 'hair-makeup', '--aliases']).stdout;
+  const without = runLocal(['--q', '시스루뱅', '--layers', 'hair-makeup']).stdout;
+  const propsOut = runLocal(['--q', '傘をさす', '--layers', 'pose']);
+  assert.ok(/ \([^)]+\) \[/.test(withAliases), '--aliases prints the alias list');
+  assert.ok(!/ \([^)]+\) \[/.test(without), 'the default output has no alias list');
+  assert.ok(/ \[(look|item|gear|place)(, 소품 필요)?\]$/m.test(without), 'the kind (and 소품 필요) stays');
+  const extractLineTokens = (t) => t.split('\n').filter((l) => l.includes(' — ')).map((l) => l.split(' — ')[0]);
+  assert.deepEqual(extractLineTokens(without), extractLineTokens(withAliases), 'the same rows come out');
+  assert.ok(extractLineTokens(without).length > 0 && without.includes('소품 필요') === withAliases.includes('소품 필요'), '소품 필요 is kept');
+  assert.ok(/\[look(, 소품 필요)?\]/.test(propsOut.stdout));
 
   // Video mode search and filtering
-  run(['--mode', 'video', '--q', '카메라 고정,무음,머리카락 흔들림,달리 인', '--json']).then((res) => {
-    assert.equal(res.status, 0, res.stderr);
-    const json = JSON.parse(res.stdout);
-    assert.deepEqual(Object.keys(json.layers), VIDEO_SLUGS);
-    assert.ok(json.layers['camera-motion'].some((r) => r.token === '카메라 고정'), 'video mode finds 카메라 고정');
-    assert.ok(json.layers['camera-motion'].some((r) => r.token === '달리 인'), 'video mode finds 달리 인');
-    assert.ok(json.layers['subject-motion'].some((r) => r.token === '머리카락 흔들림'), 'video mode finds 머리카락 흔들림');
-    assert.ok(json.layers['audio-cue'].some((r) => r.token === '무음'), 'video mode finds 무음');
-  }),
-  run(['--mode', 'still', '--q', '카메라 고정', '--json']).then((res) => {
-    assert.equal(res.status, 0, res.stderr);
-    const json = JSON.parse(res.stdout);
-    assert.deepEqual(Object.keys(json.layers), STILL_SLUGS);
-    assert.equal(Object.keys(json.layers).includes('camera-motion'), false);
-  }),
-  run(['--mode', 'video', '--layers', 'scene', '--q', '카페']).then((res) => assert.equal(res.status, 2)),
-  run(['--mode', 'nope', '--q', 'x']).then((res) => assert.equal(res.status, 2)),
+  const vidRes = runLocal(['--mode', 'video', '--q', '카메라 고정,무음,머리카락 흔들림,달리 인', '--json']);
+  assert.equal(vidRes.status, 0, vidRes.stderr);
+  const vidJson = JSON.parse(vidRes.stdout);
+  assert.deepEqual(Object.keys(vidJson.layers), VIDEO_SLUGS);
+  assert.deepEqual(vidJson.looks, []);
+  assert.deepEqual(vidJson.candidates, []);
+  assert.ok(vidJson.layers['camera-motion'].some((r) => r.token === '카메라 고정'), 'video mode finds 카메라 고정');
+  assert.ok(vidJson.layers['camera-motion'].some((r) => r.token === '달리 인'), 'video mode finds 달리 인');
+  assert.ok(vidJson.layers['subject-motion'].some((r) => r.token === '머리카락 흔들림'), 'video mode finds 머리카락 흔들림');
+  assert.ok(vidJson.layers['audio-cue'].some((r) => r.token === '무음'), 'video mode finds 무음');
 
-  // 503CW P45 medium-format CCD & physically-based material vocabulary: positive top-3 hits and zero baseline rank-1 regressions (in-process search + 2 parallel CLI smoke checks)
-  ...['503CW P45', 'CCD 카메라'].map((q) =>
-    runJson(['--q', q, '--json']).then((d) => {
-      assert.equal(d.layers.optics?.[0]?.token, q, `CLI JSON rank-1 check for "${q}"`);
-    }),
-  ),
-]);
+  const stillRes = runLocal(['--mode', 'still', '--q', '카메라 고정', '--json']);
+  assert.equal(stillRes.status, 0, stillRes.stderr);
+  const stillJson = JSON.parse(stillRes.stdout);
+  assert.deepEqual(Object.keys(stillJson.layers), STILL_SLUGS);
+  assert.equal(Object.keys(stillJson.layers).includes('camera-motion'), false);
+
+  assert.equal(runLocal(['--mode', 'video', '--layers', 'scene', '--q', '카페']).status, 2);
+  assert.equal(runLocal(['--mode', 'nope', '--q', 'x']).status, 2);
+  assert.equal(runLocalJson(['--q', 'CCD 카메라', '--json']).layers.optics?.[0]?.token, 'CCD 카메라');
+}
+
+// The card path in the block is the path read_look.mjs reads (documented command works as printed).
+{
+  const block = runLocal(['--q', '왕가위']).stdout;
+  const cmd = block.match(/^new image: node (scripts\/read_look\.mjs) (\S+) (--outline), then /m);
+  assert.ok(cmd);
+  assert.ok(block.match(/^extract: node scripts\/read_look\.mjs \S+ (--facts), then --branch <A\|B\|C\|D> (--no-pairs)$/m), 'the extract path is printed');
+  const captureReadLook = async (...args) => {
+    let stdout = '';
+    const origWrite = process.stdout.write;
+    process.stdout.write = (chunk) => { stdout += String(chunk); return true; };
+    try {
+      const status = await runReadLook([cmd[2], ...args]);
+      return { status, stdout };
+    } finally {
+      process.stdout.write = origWrite;
+    }
+  };
+  const r1 = await captureReadLook(cmd[3]);
+  const r2 = await captureReadLook('--branch', 'A', '--set', 'S1', '--pair', '1');
+  const r3 = await captureReadLook('--facts');
+  const r4 = await captureReadLook('--branch', 'A', '--no-pairs');
+  assert.equal(r1.status, 0);
+  assert.match(r1.stdout, /^# 王家卫 · 港风/m);
+  assert.equal(r2.status, 0, 'the new-image path runs as printed');
+  assert.equal(r3.status, 0, 'the extract path runs as printed');
+  assert.equal(r4.status, 0);
+}
+
+// Two real spawnSync subprocess smoke checks: direct JSON CLI + symlinked CLI entry point.
+{
+  const directSmoke = runSubprocess(['--q', '503CW P45', '--json']);
+  assert.equal(directSmoke.status, 0, directSmoke.stderr);
+  assert.equal(JSON.parse(directSmoke.stdout).layers.optics?.[0]?.token, '503CW P45');
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mpw-find-tokens-'));
+  try {
+    const link = path.join(tmp, 'find_tokens.mjs');
+    fs.symlinkSync(cli, link);
+    const linkSmoke = runSubprocess(['--q', '코모레비', '--layers', 'light', '--limit', '1'], link);
+    assert.equal(linkSmoke.status, 0, linkSmoke.stderr);
+    assert.match(linkSmoke.stdout, /## Light\n木漏れ日/);
+
+    // Custom temp lexicon fixture under os.tmpdir() caches accurately and invalidates when modified.
+    const fixDir = path.join(tmp, 'lex');
+    fs.mkdirSync(fixDir);
+    const fixScene = path.join(fixDir, 'scene.md');
+    fs.writeFileSync(fixScene, '# Scene 토큰\n\n## KR\n| 토큰 | 별칭 | 문화권 | 태그 | 보이는 모습 | 종류 |\n| --- | --- | --- | --- | --- | --- |\n| 임시골목 | 골목길 | KR | 밤 | Quiet alley at dusk. | place |\n');
+    assert.equal(loadLayer('scene', fixDir).rows[0].token, '임시골목');
+    fs.writeFileSync(fixScene, '# Scene 토큰\n\n## KR\n| 토큰 | 별칭 | 문화권 | 태그 | 보이는 모습 | 종류 |\n| --- | --- | --- | --- | --- | --- |\n| 새벽골목 | 새벽길 | KR | 새벽 | Quiet alley at dawn with cool blue mist. | place |\n');
+    assert.equal(loadLayer('scene', fixDir).rows[0].token, '새벽골목');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+// Search quality regressions: phrase splitting past weak looks hits, Latin word boundaries, English stopword cues, and Hangul stemming.
+{
+  // 1. Multi-word garment queries split past weak 10-point looks prose matches to return rich garment matches.
+  for (const q of ['black leather jacket', 'black wool coat', 'white cotton shirt']) {
+    const matches = search({ terms: [q], layers: ['outfit'] })[0].matches;
+    assert.ok(matches.length >= 10, `${q} must return rich multi-token garment matches (got ${matches.length})`);
+    assert.ok(matches[0].score >= 100, `${q} top match must combine multiple word hits (got score ${matches[0].score})`);
+  }
+
+  // 2. Single non-spaced Latin query terms (>= 3 chars) enforce word boundaries.
+  const rainMatches = search({ terms: ['rain'] }).flatMap((l) => l.matches.map((m) => m.token));
+  assert.ok(rainMatches.length > 0, 'rain still matches actual rain rows');
+  for (const forbidden of ['Rainbow Lens Flare', 'Visible Film Grain', 'Mount Rainier']) {
+    assert.ok(!rainMatches.includes(forbidden), `q="rain" must not match substring false-positive "${forbidden}"`);
+  }
+
+  // 3. Common English stopwords do not trigger false-positive still look card candidates.
+  assert.deepEqual(findLookCandidates(['camera movement dolly in']), []);
+  assert.deepEqual(findLookCandidates(['walking on wet street']), []);
+
+  // 4. Hangul particle & adnominal stemming with left non-Hangul boundary on short stems.
+  for (const q of ['웃는 표정', '밝게 웃는']) {
+    const exprTokens = search({ terms: [q], layers: ['expression'] })[0].matches.map((m) => m.token);
+    assert.ok(exprTokens.some((t) => ['Hollywood Smile', '눈웃음', '찐웃음', '웃참'].includes(t)), `${q} must match smile tokens`);
+    assert.ok(!exprTokens.includes('무표정'), `${q} must never match 무표정`);
+    assert.ok(!exprTokens.includes('썩소'), `${q} must never match 비웃는/썩소`);
+  }
+  const rainyNightScene = search({ terms: ['비가 내리는 밤'], layers: ['scene'] })[0].matches.slice(0, 6).map((m) => m.token);
+  assert.ok(rainyNightScene.some((t) => ['雨巷', '雨のカフェ', '비 오는 창가'].includes(t)), `비가 내리는 밤 must match rain scene tokens (got ${rainyNightScene.join(', ')})`);
+  const flowingAudio = search({ terms: ['흐르는 물'], layers: ['audio-cue'] })[0].matches.map((m) => m.token);
+  assert.ok(flowingAudio.includes('水流潺潺'), '흐르는 물 stems 흐르는 -> 흐르 and matches 水流潺潺');
+}
 
 {
   const topTokens = (q, layer, limit = 3) =>

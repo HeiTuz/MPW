@@ -39,6 +39,12 @@ function run(casesPath) {
   });
 }
 
+async function runInProcess(casesPath) {
+  const lines = [];
+  const result = await runHarness(casesPath, (line) => lines.push(line));
+  return { status: result.ok ? 0 : 1, stdout: `${lines.join("\n")}\n`, stderr: "" };
+}
+
 const DEFAULT_CONCURRENCY = process.env.MPW_TEST_RUNNER === "1" ? 2 : Math.max(8, Math.min(12, availableParallelism()));
 async function runPool(items, concurrency = DEFAULT_CONCURRENCY) {
   const errors = new Array(items.length);
@@ -117,7 +123,7 @@ try {
       await mkdir(dir, { recursive: true });
       const file = resolve(dir, "cases.json");
       await writeFile(file, JSON.stringify(records));
-      const outcome = await run(file);
+      const outcome = await runInProcess(file);
       assert.equal(outcome.status, 1, outcome.stdout + outcome.stderr);
       for (const token of requiredTokens) assert.ok(outcome.stdout.includes(token), `Missing diagnostic token ${token}`);
       scenarios += 1;
@@ -169,7 +175,7 @@ try {
       case: "absent optional fixture directories", input: "pass/absent.txt", args: [],
       expect: { ok: false, errors: ["input/unreadable"] },
     }]));
-    const noDirectories = await run(file);
+    const noDirectories = await runInProcess(file);
     assert.equal(noDirectories.status, 0, noDirectories.stdout);
     scenarios += 1;
   });
@@ -187,19 +193,19 @@ try {
       writeFile(resolve(pass, "unlisted.txt"), "A wicker basket rests on a stool."),
       writeFile(resolve(pass, ".ignored.txt"), "A hidden fixture is not registered."),
     ]);
-    const unregistered = await run(file);
+    const unregistered = await runInProcess(file);
     assert.equal(unregistered.status, 1, unregistered.stdout + unregistered.stderr);
     for (const token of ["harness/unregistered-fixture", "unlisted.txt"]) assert.ok(unregistered.stdout.includes(token), `Missing diagnostic token ${token}`);
     scenarios += 1;
 
     await rm(resolve(pass, "unlisted.txt"));
-    const hiddenIgnored = await run(file);
+    const hiddenIgnored = await runInProcess(file);
     assert.equal(hiddenIgnored.status, 0, hiddenIgnored.stdout);
     scenarios += 1;
 
     await mkdir(resolve(pass, "nested"));
     await writeFile(resolve(pass, "nested/other.txt"), "A folded newspaper on a bench.");
-    const nested = await run(file);
+    const nested = await runInProcess(file);
     assert.equal(nested.status, 1);
     assert.ok(nested.stdout.includes("harness/unregistered-fixture"));
     assert.ok(nested.stdout.includes("other.txt"));

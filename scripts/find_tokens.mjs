@@ -22,13 +22,13 @@ export const SLUGS = [...STILL_SLUGS, ...VIDEO_SLUGS];
 export const MODES = { still: STILL_SLUGS, video: VIDEO_SLUGS, all: SLUGS };
 export const CULTURES = ['KR', 'CN', 'JP', 'US', 'FR'];
 const COLS = 6;
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 4;
 const CACHE_DIR = path.join(os.tmpdir(), 'mpw-cache-v1');
-const RESOLVED_TMPDIR = path.resolve(os.tmpdir());
-const isTempDir = (dir) => dir === RESOLVED_TMPDIR || dir.startsWith(RESOLVED_TMPDIR + path.sep);
 const cacheDisabled = () => process.env.MPW_NO_CACHE === '1';
+const CULTURE_BITS = { KR: 1, CN: 2, JP: 4, US: 8, FR: 16 };
 
-const norm = (s) => s.normalize('NFKC').toLowerCase();
+const ASCII_RE = /^[\x00-\x7f]*$/;
+const norm = (s) => (ASCII_RE.test(s) ? s.toLowerCase() : s.normalize('NFKC').toLowerCase());
 // Spacing variants match too: "시스루뱅" finds "시스루 뱅" (spaces, hyphens and middle dots are dropped on both sides).
 // The squashed form never matches inside a word: it must equal a whole token or alias, or be its start (so "한복" does not hit "젖은 듯한 복고 컬").
 const squash = (s) => norm(s).replace(/[\s\-\u2010-\u2015\u00b7\u30fb]+/g, '');
@@ -51,8 +51,28 @@ function cacheFilePath(kind, keyMaterial) {
   return path.join(CACHE_DIR, `${kind}-${hash}.v8`);
 }
 
+function pruneCacheDir(dir = CACHE_DIR, maxFiles = 24) {
+  try {
+    const names = fs.readdirSync(dir).filter((name) => !name.endsWith('.tmp'));
+    if (names.length <= maxFiles) return;
+    const entries = [];
+    for (let i = 0; i < names.length; i++) {
+      const full = path.join(dir, names[i]);
+      try {
+        entries.push({ full, mtimeMs: fs.statSync(full).mtimeMs });
+      } catch {}
+    }
+    if (entries.length <= maxFiles) return;
+    entries.sort((a, b) => a.mtimeMs - b.mtimeMs);
+    const removeCount = entries.length - maxFiles;
+    for (let i = 0; i < removeCount; i++) {
+      try { fs.rmSync(entries[i].full, { force: true }); } catch {}
+    }
+  } catch {}
+}
+
 function readDiskCache(filePath, expectedSig, expectedDir) {
-  if (cacheDisabled() || isTempDir(expectedDir)) return null;
+  if (cacheDisabled()) return null;
   try {
     const buf = fs.readFileSync(filePath);
     const entry = v8.deserialize(buf);
@@ -64,13 +84,14 @@ function readDiskCache(filePath, expectedSig, expectedDir) {
 }
 
 function writeDiskCache(filePath, expectedSig, expectedDir, payload) {
-  if (cacheDisabled() || isTempDir(expectedDir)) return;
+  if (cacheDisabled()) return;
   const tmpPath = `${filePath}.${process.pid}.${Math.random().toString(36).slice(2, 10)}.tmp`;
   try {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
     const buf = v8.serialize({ version: CACHE_VERSION, dir: expectedDir, sig: expectedSig, payload });
     fs.writeFileSync(tmpPath, buf);
     fs.renameSync(tmpPath, filePath);
+    pruneCacheDir(CACHE_DIR, 24);
   } catch {
     try { fs.rmSync(tmpPath, { force: true }); } catch {}
   }
@@ -100,67 +121,169 @@ function maskOf(s) {
   return [x1, x2, x3];
 }
 
-function buildLayerMasks(rows) {
-  const n = rows.length;
-  const m1 = new Int32Array(n);
-  const m2 = new Int32Array(n);
-  const m3 = new Int32Array(n);
-  const acc = [0, 0, 0];
-  for (let i = 0; i < n; i++) {
-    const r = rows[i];
-    acc[0] = 0; acc[1] = 0; acc[2] = 0;
-    addStringMask(r._nToken, acc);
-    addStringMask(r._sToken, acc);
-    for (let k = 0; k < r._nAliases.length; k++) addStringMask(r._nAliases[k], acc);
-    for (let k = 0; k < r._sAliases.length; k++) addStringMask(r._sAliases[k], acc);
-    for (let k = 0; k < r._nTags.length; k++) addStringMask(r._nTags[k], acc);
-    for (let k = 0; k < r._sTags.length; k++) addStringMask(r._sTags[k], acc);
-    for (let k = 0; k < r._lCulture.length; k++) addStringMask(r._lCulture[k], acc);
-    addStringMask(r._nLooks, acc);
-    m1[i] = acc[0];
-    m2[i] = acc[1];
-    m3[i] = acc[2];
-  }
-  return { m1, m2, m3 };
+function buildSearchRow(token, aliasList, cultureList, tagList, looks) {
+  return {
+    nToken: norm(token),
+    sToken: squash(token),
+    nAliases: aliasList.map(norm),
+    sAliases: aliasList.map(squash),
+    nTags: tagList.map(norm),
+    sTags: tagList.map(squash),
+    nLooks: norm(looks),
+    lCulture: cultureList.map((c) => c.toLowerCase()),
+  };
 }
 
 function parseLayerFile(slug, filePath) {
   const text = fs.readFileSync(filePath, 'utf8');
   const title = (text.match(/^# (.+?)(?: 토큰)?$/m) ?? [])[1] ?? slug;
+  const tokens = [];
+  const aliases = [];
+  const cultures = [];
+  const tags = [];
+  const looksArr = [];
+  const kinds = [];
+  const sections = [];
+  const nTokens = [];
+  const sTokens = [];
+  const nAliases = [];
+  const sAliases = [];
+  const nTags = [];
+  const sTags = [];
   const rows = [];
+  const sRows = [];
   let section = null;
   for (const line of text.split('\n')) {
     if (/^## /.test(line)) { section = line.slice(3).trim(); continue; }
     if (!/^\| /.test(line) || /^\| (토큰|---)/.test(line)) continue;
     const cells = splitRow(line);
     if (cells.length !== COLS || !section) throw new Error(`${slug}.md: bad row: ${line.slice(0, 60)}`);
-    const [token, aliases, culture, tags, looks, kind] = cells;
-    const aliasList = list(aliases);
-    const tagList = list(tags);
-    const cultureList = culture.split(',').map((c) => c.trim());
-    rows.push({
-      token,
-      aliases: aliasList,
-      culture: cultureList,
-      tags: tagList,
-      looks,
-      kind,
-      section,
-      _nToken: norm(token),
-      _sToken: squash(token),
-      _nAliases: aliasList.map(norm),
-      _sAliases: aliasList.map(squash),
-      _nTags: tagList.map(norm),
-      _sTags: tagList.map(squash),
-      _nLooks: norm(looks),
-      _lCulture: cultureList.map((c) => c.toLowerCase()),
-    });
+    const [token, aliasCell, cultureCell, tagCell, looks, kind] = cells;
+    const aliasList = list(aliasCell);
+    const tagList = list(tagCell);
+    const cultureList = cultureCell.split(',').map((c) => c.trim());
+    const sr = buildSearchRow(token, aliasList, cultureList, tagList, looks);
+    tokens.push(token);
+    aliases.push(aliasList.join('\0'));
+    cultures.push(cultureList.join('\0'));
+    tags.push(tagList.join('\0'));
+    looksArr.push(looks);
+    kinds.push(kind);
+    sections.push(section);
+    nTokens.push(sr.nToken);
+    sTokens.push(sr.sToken);
+    nAliases.push(sr.nAliases.join('\0'));
+    sAliases.push(sr.sAliases.join('\0'));
+    nTags.push(sr.nTags.join('\0'));
+    sTags.push(sr.sTags.join('\0'));
+    rows.push({ token, aliases: aliasList, culture: cultureList, tags: tagList, looks, kind, section });
+    sRows.push(sr);
   }
-  const { m1, m2, m3 } = buildLayerMasks(rows);
-  return { layer: { slug, title, rows }, m1, m2, m3 };
+  const n = rows.length;
+  const m1 = new Int32Array(n);
+  const m2 = new Int32Array(n);
+  const m3 = new Int32Array(n);
+  const cMask = new Uint8Array(n);
+  const acc = [0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    const sr = sRows[i];
+    acc[0] = 0; acc[1] = 0; acc[2] = 0;
+    addStringMask(sr.nToken, acc);
+    addStringMask(sr.sToken, acc);
+    for (let k = 0; k < sr.nAliases.length; k++) addStringMask(sr.nAliases[k], acc);
+    for (let k = 0; k < sr.sAliases.length; k++) addStringMask(sr.sAliases[k], acc);
+    for (let k = 0; k < sr.nTags.length; k++) addStringMask(sr.nTags[k], acc);
+    for (let k = 0; k < sr.sTags.length; k++) addStringMask(sr.sTags[k], acc);
+    for (let k = 0; k < sr.lCulture.length; k++) addStringMask(sr.lCulture[k], acc);
+    addStringMask(sr.nLooks, acc);
+    m1[i] = acc[0];
+    m2[i] = acc[1];
+    m3[i] = acc[2];
+    let cm = 0;
+    const cl = rows[i].culture;
+    for (let k = 0; k < cl.length; k++) cm |= CULTURE_BITS[cl[k]] ?? 0;
+    cMask[i] = cm;
+  }
+  const cols = { n, tokens, aliases, cultures, tags, looks: looksArr, kinds, sections, nTokens, sTokens, nAliases, sAliases, nTags, sTags };
+  return { slug, title, cols, rows, sRows, m1, m2, m3, cMask };
+}
+
+function getPublicRow(bundle, i) {
+  let r = bundle.rows[i];
+  if (!r) {
+    const { cols } = bundle;
+    r = {
+      token: cols.tokens[i],
+      aliases: cols.aliases[i] ? cols.aliases[i].split('\0') : [],
+      culture: cols.cultures[i] ? cols.cultures[i].split('\0') : [],
+      tags: cols.tags[i] ? cols.tags[i].split('\0') : [],
+      looks: cols.looks[i],
+      kind: cols.kinds[i],
+      section: cols.sections[i],
+    };
+    bundle.rows[i] = r;
+  }
+  return r;
+}
+
+const EMPTY_STR_ARR = [];
+
+function getSearchRow(bundle, i) {
+  let sr = bundle.sRows[i];
+  if (!sr) {
+    const { cols } = bundle;
+    if (cols.nTokens) {
+      sr = {
+        nToken: cols.nTokens[i],
+        sToken: cols.sTokens[i],
+        nAliases: cols.nAliases[i] ? cols.nAliases[i].split('\0') : EMPTY_STR_ARR,
+        sAliases: cols.sAliases[i] ? cols.sAliases[i].split('\0') : EMPTY_STR_ARR,
+        nTags: cols.nTags[i] ? cols.nTags[i].split('\0') : EMPTY_STR_ARR,
+        sTags: cols.sTags[i] ? cols.sTags[i].split('\0') : EMPTY_STR_ARR,
+        nLooks: norm(cols.looks[i]),
+        lCulture: cols.cultures[i] ? cols.cultures[i].toLowerCase().split('\0') : EMPTY_STR_ARR,
+      };
+    } else {
+      const r = getPublicRow(bundle, i);
+      sr = buildSearchRow(r.token, r.aliases, r.culture, r.tags, r.looks);
+    }
+    bundle.sRows[i] = sr;
+  }
+  return sr;
+}
+
+function ensureAllPublicRows(bundle) {
+  if (bundle.allRowsHydrated) return bundle.rows;
+  const n = bundle.cols.n;
+  for (let i = 0; i < n; i++) if (!bundle.rows[i]) getPublicRow(bundle, i);
+  bundle.allRowsHydrated = true;
+  return bundle.rows;
 }
 
 const layerMemCache = new Map();
+const VIDEO_SLUG_SET = new Set(VIDEO_SLUGS);
+const STILL_SLUG_SET = new Set(STILL_SLUGS);
+
+function makeLayerBundle(entry, data, allRowsHydrated) {
+  return {
+    filePath: entry.filePath,
+    mtimeMs: entry.st.mtimeMs,
+    size: entry.st.size,
+    ctimeMs: entry.st.ctimeMs,
+    ino: entry.st.ino,
+    slug: data.slug,
+    title: data.title,
+    cols: data.cols,
+    rows: data.rows ?? new Array(data.cols.n),
+    sRows: data.sRows ?? new Array(data.cols.n),
+    allRowsHydrated,
+    m1: data.m1,
+    m2: data.m2,
+    m3: data.m3,
+    cMask: data.cMask,
+    byCulture: null,
+  };
+}
 
 function getLayerBundle(slug, dir = LEXICON_DIR) {
   const absDir = path.resolve(dir);
@@ -178,56 +301,63 @@ function getLayerBundle(slug, dir = LEXICON_DIR) {
   }
 
   const resolvedDir = resolveDirKey(absDir);
-  const filePath = path.join(resolvedDir, `${slug}.md`);
-  const st = fs.statSync(filePath);
-  const sig = `${slug}.md:${statSig(st)}`;
+  const targetPath = path.join(resolvedDir, `${slug}.md`);
+  const targetStat = fs.statSync(targetPath);
 
-  const diskPath = cacheFilePath(`layer-${slug}`, `${CACHE_VERSION}\0${resolvedDir}`);
-  const cached = readDiskCache(diskPath, sig, resolvedDir);
-  if (cached && cached.layer && cached.m1 && cached.m2 && cached.m3) {
-    const bundle = {
-      filePath,
-      mtimeMs: st.mtimeMs,
-      size: st.size,
-      ctimeMs: st.ctimeMs,
-      ino: st.ino,
-      sig,
-      layer: cached.layer,
-      m1: cached.m1,
-      m2: cached.m2,
-      m3: cached.m3,
-      byCulture: null,
-    };
-    layerMemCache.set(memKey, bundle);
-    return bundle;
+  const group = VIDEO_SLUG_SET.has(slug) ? 'video' : STILL_SLUG_SET.has(slug) ? 'still' : `single-${slug}`;
+  const groupSlugs = group === 'video' ? VIDEO_SLUGS : group === 'still' ? STILL_SLUGS : [slug];
+  const entries = [];
+  for (let i = 0; i < groupSlugs.length; i++) {
+    const s = groupSlugs[i];
+    if (s === slug) {
+      entries.push({ slug: s, filePath: targetPath, st: targetStat });
+    } else {
+      const fp = path.join(resolvedDir, `${s}.md`);
+      try {
+        entries.push({ slug: s, filePath: fp, st: fs.statSync(fp) });
+      } catch {}
+    }
   }
 
-  const parsed = parseLayerFile(slug, filePath);
-  const bundle = {
-    filePath,
-    mtimeMs: st.mtimeMs,
-    size: st.size,
-    ctimeMs: st.ctimeMs,
-    ino: st.ino,
-    sig,
-    layer: parsed.layer,
-    m1: parsed.m1,
-    m2: parsed.m2,
-    m3: parsed.m3,
-    byCulture: null,
-  };
-  writeDiskCache(diskPath, sig, resolvedDir, { layer: parsed.layer, m1: parsed.m1, m2: parsed.m2, m3: parsed.m3 });
-  layerMemCache.set(memKey, bundle);
-  return bundle;
+  const sig = entries.map((e) => `${e.slug}.md:${statSig(e.st)}`).join('|');
+  const diskPath = cacheFilePath(`lexicon-${group}`, `${CACHE_VERSION}\0${resolvedDir}`);
+  const cached = readDiskCache(diskPath, sig, resolvedDir);
+  if (cached && Array.isArray(cached.layers) && cached.layers.length === entries.length) {
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      const d = cached.layers[i];
+      layerMemCache.set(`${absDir}\0${e.slug}`, makeLayerBundle(e, d, false));
+    }
+    return layerMemCache.get(memKey);
+  }
+
+  const packedLayers = new Array(entries.length);
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    const parsed = parseLayerFile(e.slug, e.filePath);
+    packedLayers[i] = {
+      slug: parsed.slug,
+      title: parsed.title,
+      cols: parsed.cols,
+      m1: parsed.m1,
+      m2: parsed.m2,
+      m3: parsed.m3,
+      cMask: parsed.cMask,
+    };
+    layerMemCache.set(`${absDir}\0${e.slug}`, makeLayerBundle(e, parsed, true));
+  }
+  writeDiskCache(diskPath, sig, resolvedDir, { layers: packedLayers });
+  return layerMemCache.get(memKey);
 }
 
 // Parse one layer file into rows. Throws on a malformed row so a broken table is never searched silently.
 export function loadLayer(slug, dir = LEXICON_DIR) {
-  const { layer } = getLayerBundle(slug, dir);
+  const bundle = getLayerBundle(slug, dir);
+  const rows = ensureAllPublicRows(bundle);
   return {
-    slug: layer.slug,
-    title: layer.title,
-    rows: layer.rows.map((r) => ({ ...r })),
+    slug: bundle.slug,
+    title: bundle.title,
+    rows: rows.slice(),
   };
 }
 
@@ -238,41 +368,123 @@ const wordReCache = new Map();
 const getWordRe = (w) => {
   let re = wordReCache.get(w);
   if (!re) {
-    re = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(w)}(?![\\p{L}\\p{N}])`, 'u');
+    re = new RegExp(`(?<![\\p{sc=Latin}\\p{N}])${escapeRe(w)}(?![\\p{sc=Latin}\\p{N}])`, 'u');
     wordReCache.set(w, re);
   }
   return re;
 };
 const hasWord = (text, w) => getWordRe(w).test(text);
 
+const LATIN_SINGLE_WORD_RE = /^(?=.*[a-z])[a-z0-9'.-]{3,}$/;
+const HANGUL_WORD_RE = /^[가-힣]+$/;
+const hangulLeftReCache = new Map();
+const getHangulLeftRe = (w) => {
+  let re = hangulLeftReCache.get(w);
+  if (!re) {
+    re = new RegExp(`(?<!\\p{sc=Hangul})${escapeRe(w)}`, 'u');
+    hangulLeftReCache.set(w, re);
+  }
+  return re;
+};
+const hangulWordReCache = new Map();
+const getHangulWordRe = (w) => {
+  let re = hangulWordReCache.get(w);
+  if (!re) {
+    re = new RegExp(`(?<!\\p{sc=Hangul})${escapeRe(w)}(?!\\p{sc=Hangul})`, 'u');
+    hangulWordReCache.set(w, re);
+  }
+  return re;
+};
+const hangulBatchim = (ch) => {
+  const code = ch.charCodeAt(0) - 0xac00;
+  return code >= 0 && code <= 11171 ? code % 28 : -1;
+};
+
+function stemHangul(w) {
+  if (!HANGUL_WORD_RE.test(w) || w.length < 2) return null;
+  const len = w.length;
+  if (len >= 3 && w.endsWith('에서')) {
+    return { stem: w.slice(0, -2), mode: len - 2 === 1 ? 'word' : 'prefix' };
+  }
+  if (len >= 3 && w.endsWith('으로')) {
+    const b = hangulBatchim(w[len - 3]);
+    if (b > 0 && b !== 8) return { stem: w.slice(0, -2), mode: len - 2 === 1 ? 'word' : 'prefix' };
+  }
+  if (len >= 3 && w.endsWith('로')) {
+    const b = hangulBatchim(w[len - 2]);
+    if (b === 0 || b === 8) return { stem: w.slice(0, -1), mode: 'prefix' };
+  }
+  const prevB = hangulBatchim(w[len - 2]);
+  const last = w[len - 1];
+  if (last === '는') {
+    if (len >= 3) return { stem: w.slice(0, -1), mode: 'prefix' };
+    if (prevB > 0) return { stem: w.slice(0, 1), mode: 'prefix' };
+    return null;
+  }
+  if (last === '게') {
+    if (len >= 4 && w.endsWith('하게')) return { stem: w.slice(0, -2), mode: 'prefix' };
+    if (prevB > 0 || len >= 3) return { stem: w.slice(0, -1), mode: 'prefix' };
+    return null;
+  }
+  if (last === '은' && prevB > 0) {
+    return { stem: w.slice(0, -1), mode: 'prefix' };
+  }
+  if (last === '한' && len >= 3) {
+    return { stem: w.slice(0, -1), mode: 'prefix' };
+  }
+  if (last === '이' && prevB > 0) {
+    return { stem: w.slice(0, -1), mode: len === 2 ? 'word' : 'prefix' };
+  }
+  if (last === '가' && prevB === 0) {
+    return { stem: w.slice(0, -1), mode: len === 2 ? 'word' : 'prefix' };
+  }
+  if (last === '을' && prevB > 0) {
+    return { stem: w.slice(0, -1), mode: len === 2 ? 'word' : 'prefix' };
+  }
+  if (last === '를' && prevB === 0) {
+    return { stem: w.slice(0, -1), mode: len === 2 ? 'word' : 'prefix' };
+  }
+  if (last === '에') {
+    return { stem: w.slice(0, -1), mode: len === 2 ? 'word' : 'prefix' };
+  }
+  return null;
+}
+
 function compileTerm(item) {
   const q = typeof item === 'string' ? item : item.q;
   const exact = typeof item !== 'string' && item.exact === true;
-  const word = typeof item !== 'string' && item.word === true;
+  const word = (typeof item !== 'string' && item.word === true) || (!exact && LATIN_SINGLE_WORD_RE.test(q));
   const sq = squash(q);
   const hasSq = sq.length > 0;
   const sqDiff = hasSq && sq !== q;
-  const [q1, q2, q3] = maskOf(q);
-  const [sq1, sq2, sq3] = sqDiff ? maskOf(sq) : [q1, q2, q3];
+  const stemmed = !exact && !word ? stemHangul(q) : null;
+  const stem = stemmed ? stemmed.stem : null;
+  const stemRe = stemmed
+    ? (stemmed.mode === 'word' ? getHangulWordRe(stem) : (stem.length === 1 ? getHangulLeftRe(stem) : null))
+    : null;
+  const qLeftRe = stemmed && stem.length === 1 ? getHangulLeftRe(q) : null;
+  const maskBase = stem ?? q;
+  const [q1, q2, q3] = maskOf(maskBase);
+  const [sq1, sq2, sq3] = sqDiff && !stem ? maskOf(sq) : [q1, q2, q3];
   const wordRe = word ? getWordRe(q) : null;
-  return { q, sq, hasSq, sqDiff, exact, word, wordRe, q1, q2, q3, sq1, sq2, sq3, checkLooks: !exact && q.length >= 2 };
+  return { q, sq, hasSq, sqDiff, exact, word, wordRe, qLeftRe, stem, stemRe, q1, q2, q3, sq1, sq2, sq3, checkLooks: !exact && q.length >= 2 };
 }
 
-// Per query term: token/alias exact 100/90, partial 60/50, tag 30, culture code 20, looks 10. A row scores the sum over terms.
+// Per query term: token/alias exact 100/90, partial 60/50 (stemmed 55/45), tag 30 (stemmed 25), culture code 20, looks 10. A row scores the sum over terms.
 // A tag that is a look card's calling name (폴라로이드 빛샘, Kodak FunSaver) matches only a term equal to it, so "폴라로이드" does not pull every row linked to a Polaroid card.
 // A term given as {q, exact:true} (a one-character word from a split phrase) scores only on an exact token, alias or tag match.
-// A term given as {q, word:true} (a Latin word from a split phrase) matches inside a token, alias, tag or description only as a whole word ("vague" does not hit "Vaguelettes").
+// A single non-spaced Latin word (>=3 chars) or split Latin word matches inside a token, alias, tag or description only as a whole word ("rain" does not hit "Visible Film Grain" or "Rainbow Lens Flare").
 function scoreRowCompiled(row, ct, lookNameTags) {
-  const { q, sq, hasSq, exact, word, wordRe, checkLooks } = ct;
-  const token = row._nToken, sToken = row._sToken;
+  const { q, sq, hasSq, exact, word, wordRe, qLeftRe, stem, stemRe, checkLooks } = ct;
+  const token = row.nToken, sToken = row.sToken;
   if (token === q || (hasSq && sToken === sq)) return 100;
 
-  const aliases = row._nAliases, sAliases = row._sAliases;
+  const aliases = row.nAliases, sAliases = row.sAliases;
   for (let i = 0; i < aliases.length; i++) {
     if (aliases[i] === q || (hasSq && sAliases[i] === sq)) return 90;
   }
 
-  const tags = row._nTags, sTags = row._sTags;
+  const tags = row.nTags, sTags = row.sTags;
   if (exact) {
     for (let i = 0; i < tags.length; i++) {
       if (tags[i] === q || (hasSq && sTags[i] === sq)) return 30;
@@ -280,39 +492,57 @@ function scoreRowCompiled(row, ct, lookNameTags) {
     return 0;
   }
 
-  if (word ? wordRe.test(token) : (token.includes(q) || (hasSq && sToken.startsWith(sq)))) return 60;
+  const matchQ = (s, ss) => (word ? (s.includes(q) && wordRe.test(s)) : qLeftRe ? (s.includes(q) && qLeftRe.test(s)) : (s.includes(q) || (hasSq && ss.startsWith(sq))));
+  const matchStem = (s) => (stemRe ? (s.includes(stem) && stemRe.test(s)) : s.includes(stem));
+
+  if (matchQ(token, sToken)) return 60;
+  if (stem && matchStem(token)) return 55;
 
   for (let i = 0; i < aliases.length; i++) {
-    const a = aliases[i];
-    if (word ? wordRe.test(a) : (a.includes(q) || (hasSq && sAliases[i].startsWith(sq)))) return 50;
+    if (matchQ(aliases[i], sAliases[i])) return 50;
+  }
+  if (stem) {
+    for (let i = 0; i < aliases.length; i++) {
+      if (matchStem(aliases[i])) return 45;
+    }
   }
 
   for (let i = 0; i < tags.length; i++) {
     const t = tags[i], st = sTags[i];
     if (lookNameTags.has(st)) {
       if (t === q || (hasSq && st === sq)) return 30;
-    } else if (word ? wordRe.test(t) : (t.includes(q) || (hasSq && st.startsWith(sq)))) {
+    } else if (matchQ(t, st)) {
       return 30;
     }
   }
+  if (stem) {
+    for (let i = 0; i < tags.length; i++) {
+      const t = tags[i], st = sTags[i];
+      if (lookNameTags.has(st)) {
+        if (t === stem) return 25;
+      } else if (matchStem(t)) {
+        return 25;
+      }
+    }
+  }
 
-  if (row._lCulture.includes(q)) return 20;
+  if (row.lCulture.includes(q)) return 20;
 
-  if (checkLooks && (word ? wordRe.test(row._nLooks) : row._nLooks.includes(q))) return 10;
+  if (checkLooks && (word ? (row.nLooks.includes(q) && wordRe.test(row.nLooks)) : qLeftRe ? (row.nLooks.includes(q) && qLeftRe.test(row.nLooks)) : row.nLooks.includes(q))) return 10;
 
   return 0;
 }
 
-// Decided per layer: a phrase (spaces, brackets or slashes inside) that matches nothing in that layer's rows is retried word by word there ("90년대 홍콩" -> 홍콩, "홍콩영화(왕가위 감성)" -> 홍콩영화, 왕가위).
-// Digit-only words, one-character Latin words and filler words (감성, 느낌, 스타일, 룩, vibe) are dropped; a one-character Hangul or CJK word (비, 눈, 雨) is kept but scores on exact matches only; a Latin word matches whole words only.
+// Decided per layer: a phrase (spaces, brackets or slashes inside) that has no strong token/alias match (score >= 40) in that layer's rows is retried word by word there.
+// Digit-only words, one-character Latin words, English stopwords and filler words (감성, 느낌, 스타일, 룩, 표정, vibe) are dropped; a one-character Hangul or CJK word (비, 눈, 雨) is kept but scores on exact matches only; a Latin word matches whole words only.
 // When the query called a look card, the card carries its own name and era: the words of the called name score on exact matches only
 // ("Kodak Gold 200" must not hit a "gold thread" row), and era words (90년대, 90s, 1990s) are dropped from the split because the card sets the era.
 const PHRASE_BREAK = /[\s()（）[\]【】「」『』/／]+/;
-const FILLER_WORDS = new Set(['감성', '느낌', '스타일', '룩', 'vibe']);
+const FILLER_WORDS = new Set(['감성', '느낌', '스타일', '룩', '표정', 'vibe']);
+const ENGLISH_STOPWORDS = new Set(['in', 'on', 'at', 'to', 'by', 'of', 'with', 'for', 'the', 'and', 'from', 'into', 'over', 'as', 'is', 'an', 'a']);
 const ERA_WORD = /^(\d{2,4}년대|\d{2,4}s|\d{2,4}代|\d{2,4}年代)$/;
 
-function poolMatchesCompiled(bundle, poolIndices, ct, lookNameTags) {
-  const { rows } = bundle.layer;
+function poolMatchesCompiled(bundle, poolIndices, ct, lookNameTags, minScore = 30) {
   const { m1, m2, m3 } = bundle;
   const { q1, q2, q3, sq1, sq2, sq3, sqDiff } = ct;
   if (poolIndices) {
@@ -321,17 +551,17 @@ function poolMatchesCompiled(bundle, poolIndices, ct, lookNameTags) {
       const a = m1[i], b = m2[i], c = m3[i];
       if (((a & q1) === q1 && (b & q2) === q2 && (c & q3) === q3) ||
           (sqDiff && (a & sq1) === sq1 && (b & sq2) === sq2 && (c & sq3) === sq3)) {
-        if (scoreRowCompiled(rows[i], ct, lookNameTags) > 0) return true;
+        if (scoreRowCompiled(getSearchRow(bundle, i), ct, lookNameTags) >= minScore) return true;
       }
     }
     return false;
   }
-  const n = rows.length;
+  const n = m1.length;
   for (let i = 0; i < n; i++) {
     const a = m1[i], b = m2[i], c = m3[i];
     if (((a & q1) === q1 && (b & q2) === q2 && (c & q3) === q3) ||
         (sqDiff && (a & sq1) === sq1 && (b & sq2) === sq2 && (c & sq3) === sq3)) {
-      if (scoreRowCompiled(rows[i], ct, lookNameTags) > 0) return true;
+      if (scoreRowCompiled(getSearchRow(bundle, i), ct, lookNameTags) >= minScore) return true;
     }
   }
   return false;
@@ -395,14 +625,20 @@ const spansOf = (name, text, guard = '') => {
   re.lastIndex = 0;
   return [...text.matchAll(re)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
 };
-const firstSpanOf = (re, guard, text) => {
-  if (!re || (guard && !text.includes(guard))) return null;
+const firstSpanOf = (entry, text) => {
+  const { guard } = entry;
+  if (guard && !text.includes(guard)) return null;
+  const re = entry.re === undefined ? (entry.re = nameRegex(entry.name ?? entry.w)) : entry.re;
+  if (!re) return null;
   re.lastIndex = 0;
   const m = re.exec(text);
   return m ? { start: m.index, end: m.index + m[0].length } : null;
 };
-const hasSpan = (re, guard, text) => {
-  if (!re || (guard && !text.includes(guard))) return false;
+const hasSpan = (entry, text) => {
+  const { guard } = entry;
+  if (guard && !text.includes(guard)) return false;
+  const re = entry.re === undefined ? (entry.re = nameRegex(entry.w ?? entry.name)) : entry.re;
+  if (!re) return false;
   re.lastIndex = 0;
   return re.test(text);
 };
@@ -505,7 +741,7 @@ function buildLooksBundle(looks, fileStats, sig) {
       const words = norm(name).split(/\s+/).filter(Boolean);
       const scatteredWords = words.length >= 2 ? words.map((w) => ({ sq: squash(w), latin: isLatin(w) })) : null;
       const guard = nameGuard(name);
-      const nm = { lookIdx: i, nmIdx: j, name, re: nameRegex(name), guard, scatteredWords };
+      const nm = { lookIdx: i, nmIdx: j, name, re: undefined, guard, scatteredWords };
       names[j] = nm;
       if (!guard || (scatteredWords && scatteredWords.some((w) => !w.sq))) {
         unguardedNames.push(nm);
@@ -520,12 +756,12 @@ function buildLooksBundle(looks, fileStats, sig) {
     for (let j = 0; j < look.avoid.length; j++) {
       const w = look.avoid[j];
       negWordSet.add(w);
-      avoid[j] = { w, re: nameRegex(w), guard: nameGuard(w) };
+      avoid[j] = { w, re: undefined, guard: nameGuard(w) };
     }
     lookMeta[i] = {
       names,
       avoid,
-      allNegCheck: [...names.map((x) => ({ w: x.name, re: x.re, guard: x.guard })), ...avoid],
+      allNegCheck: [...names, ...avoid],
       wordHitText: norm([...look.avoid, ...look.names, look.summary].join(' ')),
     };
   }
@@ -641,7 +877,7 @@ export function findLookCards(terms, dir = LOOKS_DIR) {
   let rawTokens = null;
   let bestByLook = null;
   const checkCandidate = (nm) => {
-    let span = firstSpanOf(nm.re, nm.guard, raw);
+    let span = firstSpanOf(nm, raw);
     if (!span && nm.scatteredWords) {
       rawTokens ??= [...raw.matchAll(TOKEN)].map((m) => ({ s: squash(m[0]), start: m.index, end: m.index + m[0].length }));
       span = scatteredSpanFromTokens(nm.scatteredWords, rawTokens);
@@ -715,7 +951,10 @@ const GENERIC_CUES = new Set(['사진', '스냅', '인물', '이미지', '장면
 const queryCues = (text) => {
   const terms = text.split(/[,，、]/).map((t) => t.trim()).filter(Boolean);
   return [...new Set(terms.length > 1 ? terms : text.trim().split(/\s+/))]
-    .filter((c) => squash(c).length >= 2 && !/^\d+$/.test(c) && !FILLER_WORDS.has(c) && !ERA_WORD.test(c) && !GENERIC_CUES.has(c) && !/^[가-힣]는$/.test(c));
+    .filter((c) => {
+      const nc = norm(c);
+      return squash(nc).length >= 2 && !/^\d+$/.test(nc) && !FILLER_WORDS.has(nc) && !ENGLISH_STOPWORDS.has(nc) && !ERA_WORD.test(nc) && !GENERIC_CUES.has(nc) && !/^[가-힣]는$/.test(nc);
+    });
 };
 const compileCues = (cues) => cues.map((c) => {
   if (isLatin(c)) {
@@ -758,10 +997,10 @@ export function findLookCandidates(terms, called = [], dir = LOOKS_DIR) {
     const hits = [];
     for (let j = 0; j < meta.avoid.length; j++) {
       const av = meta.avoid[j];
-      if (hasSpan(av.re, av.guard, masked)) hits.push(av.w);
+      if (hasSpan(av, masked)) hits.push(av.w);
     }
     const shared = cueHitsFast(look, compiledCues);
-    const negated = !noNegation && meta.allNegCheck.some((entry) => hasSpan(entry.re, entry.guard, raw) && !hasSpan(entry.re, entry.guard, masked));
+    const negated = !noNegation && meta.allNegCheck.some((entry) => hasSpan(entry, raw) && !hasSpan(entry, masked));
     if (!hits.length && (negated || shared.length < 2)) continue;
     const inCulture = [...cultures].some((c) => look.culture.includes(c)) ? 1 : 0;
     candidates.push({
@@ -794,7 +1033,7 @@ export function search({ terms, layers = null, mode = 'all', culture = null, dir
   const targetLayers = layers ?? allowedLayers;
   const pickedSlugs = allowedLayers.filter((slug) => targetLayers.includes(slug));
   const bundles = pickedSlugs.map((slug) => getLayerBundle(slug, dir));
-  const { lookNameTags } = getLooksBundle(LOOKS_DIR);
+  const lookNameTags = mode === 'video' ? EMPTY_LOOKS_BUNDLE.lookNameTags : getLooksBundle(LOOKS_DIR).lookNameTags;
   const base = terms.map(norm).filter(Boolean);
   const cardWords = new Set(cards.flatMap((c) => nameWords(c.matched)));
   const cardCalled = cards.length > 0;
@@ -810,14 +1049,20 @@ export function search({ terms, layers = null, mode = 'all', culture = null, dir
   const baseCompiled = base.map((t) => getCompiled(`s:${t}`, () => compileTerm(t)));
 
   return bundles.map((bundle) => {
-    const { slug, title, rows } = bundle.layer;
+    const { slug, title, cols, cMask } = bundle;
+    const n = cols.n;
     let poolIndices = null;
     if (culture) {
       bundle.byCulture ??= new Map();
       poolIndices = bundle.byCulture.get(culture);
       if (!poolIndices) {
+        const bit = CULTURE_BITS[culture] ?? 0;
         const listIdx = [];
-        for (let i = 0; i < rows.length; i++) if (rows[i].culture.includes(culture)) listIdx.push(i);
+        if (bit) {
+          for (let i = 0; i < n; i++) if (cMask[i] & bit) listIdx.push(i);
+        } else {
+          for (let i = 0; i < n; i++) if (getPublicRow(bundle, i).culture.includes(culture)) listIdx.push(i);
+        }
         poolIndices = Int32Array.from(listIdx);
         bundle.byCulture.set(culture, poolIndices);
       }
@@ -833,7 +1078,7 @@ export function search({ terms, layers = null, mode = 'all', culture = null, dir
         const parts = t.split(PHRASE_BREAK);
         for (let pi = 0; pi < parts.length; pi++) {
           const w = parts[pi];
-          if (!w || /^\d+$/.test(w) || FILLER_WORDS.has(w) || (w.length === 1 && /[a-z0-9]/.test(w)) || (cardCalled && ERA_WORD.test(w))) continue;
+          if (!w || /^\d+$/.test(w) || FILLER_WORDS.has(w) || ENGLISH_STOPWORDS.has(w) || (w.length === 1 && /[a-z0-9]/.test(w)) || (cardCalled && ERA_WORD.test(w))) continue;
           if (w.length === 1 || cardWords.has(w)) {
             qList.push(getCompiled(`e:${w}`, () => compileTerm({ q: w, exact: true })));
           } else if (/^[a-z0-9'.-]+$/.test(w)) {
@@ -860,16 +1105,15 @@ export function search({ terms, layers = null, mode = 'all', culture = null, dir
           const a = m1[i], b = m2[i], c = m3[i];
           if (((a & q1) === q1 && (b & q2) === q2 && (c & q3) === q3) ||
               (sqDiff && (a & sq1) === sq1 && (b & sq2) === sq2 && (c & sq3) === sq3)) {
-            const s = scoreRowCompiled(rows[i], ct, lookNameTags);
+            const s = scoreRowCompiled(getSearchRow(bundle, i), ct, lookNameTags);
             if (s > 0) scores[p] += s;
           }
         }
       }
       for (let p = 0; p < pn; p++) {
-        if (scores[p] > 0) matches.push({ ...rows[poolIndices[p]], score: scores[p] });
+        if (scores[p] > 0) matches.push({ ...getPublicRow(bundle, poolIndices[p]), score: scores[p] });
       }
     } else {
-      const n = rows.length;
       const scores = new Int32Array(n);
       for (let k = 0; k < qList.length; k++) {
         const ct = qList[k];
@@ -878,13 +1122,13 @@ export function search({ terms, layers = null, mode = 'all', culture = null, dir
           const a = m1[i], b = m2[i], c = m3[i];
           if (((a & q1) === q1 && (b & q2) === q2 && (c & q3) === q3) ||
               (sqDiff && (a & sq1) === sq1 && (b & sq2) === sq2 && (c & sq3) === sq3)) {
-            const s = scoreRowCompiled(rows[i], ct, lookNameTags);
+            const s = scoreRowCompiled(getSearchRow(bundle, i), ct, lookNameTags);
             if (s > 0) scores[i] += s;
           }
         }
       }
       for (let i = 0; i < n; i++) {
-        if (scores[i] > 0) matches.push({ ...rows[i], score: scores[i] });
+        if (scores[i] > 0) matches.push({ ...getPublicRow(bundle, i), score: scores[i] });
       }
     }
 
@@ -1025,14 +1269,15 @@ function isMainModule() {
   }
 }
 
-export function runCli(argv) {
+export function executeCli(argv = process.argv.slice(2)) {
   try {
     if (argv.includes('--help') || argv.includes('-h')) {
       const usage = `${fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(0, 3).filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n')}\n`;
       return { status: 0, stdout: usage, stderr: '' };
     }
     const opts = parseArgs(argv);
-    const cards = findLookCards(opts.terms);
+    const isVideo = opts.mode === 'video';
+    const cards = isVideo ? [] : findLookCards(opts.terms);
     let results = search({ ...opts, cards });
     let parts = [];
     let more = 0;
@@ -1042,7 +1287,7 @@ export function runCli(argv) {
       ({ layers: results, parts, more } = takeParts(results, opts.limit > 6 ? opts.limit : Math.min(opts.limit, PART_LIMIT), opts.terms));
       results = results.map((l) => ({ ...l, matches: l.matches.slice(0, opts.limit) }));
     }
-    const candidates = opts.json || !cards.length ? findLookCandidates(opts.terms, cards) : [];
+    const candidates = isVideo ? [] : (opts.json || !cards.length ? findLookCandidates(opts.terms, cards) : []);
     const stdout = opts.json
       ? JSON.stringify(formatJson(results, opts.terms, cards, candidates, parts, more)) + '\n'
       : formatText(results, cards, candidates, opts, parts, more);
@@ -1052,9 +1297,13 @@ export function runCli(argv) {
   }
 }
 
+export function runCli(argv = process.argv.slice(2), io = process) {
+  const { status, stdout, stderr } = executeCli(argv);
+  if (stdout) io.stdout.write(stdout);
+  if (stderr) io.stderr.write(stderr);
+  return status;
+}
+
 if (isMainModule()) {
-  const { status, stdout, stderr } = runCli(process.argv.slice(2));
-  if (stdout) process.stdout.write(stdout);
-  if (stderr) process.stderr.write(stderr);
-  process.exitCode = status;
+  process.exitCode = runCli();
 }

@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { parseFlags, sanitizePrompt } from "./check_prompt.mjs";
+import { checkText, parseFlags, runCli, sanitizePrompt } from "./check_prompt.mjs";
 
 const checker = path.join(path.dirname(fileURLToPath(import.meta.url)), "check_prompt.mjs");
 const run = (...args) => spawnSync(process.execPath, [checker, ...args], { encoding: "utf8" });
@@ -67,6 +67,54 @@ try {
   assert.equal(printSanRun.status, 0, printSanRun.stderr);
   assert.equal(printSanRun.stdout.trim(), sanJson.sanitized_prompt);
   assert.ok(parseFlags(["--sanitize", "--manifest", file]).errors.length > 0);
+
+  // Quoted spans ("...", “...”, ‘...’, 「...」, 『...』) are masked verbatim during sanitizePrompt (AGENTS.md Hardline #2).
+  for (const quoted of [
+    '"3。5"',
+    '"(Best Quality: 1.5)"',
+    '"--ar 16:9 --v 6"',
+    '"Hello   World"',
+    '“3。5”',
+    '‘(Best Quality: 1.5)’',
+    '「--ar 16:9 --v 6」',
+    '『Hello   World』',
+  ]) {
+    const cleanWithQuote = `A storefront sign reads ${quoted} in crisp white lettering that is legible and appears once.`;
+    const untouched = sanitizePrompt(cleanWithQuote, { engine: "gpt-image", surface: "s2" });
+    assert.equal(untouched.prompt, cleanWithQuote, `quote-only prompt altered ${quoted}`);
+    assert.equal(untouched.changed, false, `quote-only prompt reported changed on ${quoted}`);
+    assert.deepEqual(untouched.applied_fixes, []);
+
+    const mixedDirty = `masterpiece, A storefront sign reads ${quoted} shot at f/2。8  with (soft light:1.4) --ar 4:5 --v 6`;
+    const mixedClean = sanitizePrompt(mixedDirty, { engine: "gpt-image", surface: "s2" });
+    assert.equal(mixedClean.changed, true);
+    assert.ok(mixedClean.prompt.includes(quoted), `quoted span ${quoted} was mutated inside dirty prompt: ${mixedClean.prompt}`);
+    assert.match(mixedClean.prompt, /f\/2\.8/u);
+    assert.doesNotMatch(mixedClean.prompt.replace(quoted, ""), /masterpiece|\(soft light:1\.4\)|--ar 4:5/iu);
+  }
+
+  // COH_MM_RE camera-format nouns (35mm SLR / DSLR / rangefinder / compact / TLR / half-frame) do not trigger false-positive coherence/focal with an 85mm lens.
+  for (const bodyFormat of ["35mm SLR", "35mm DSLR", "35mm rangefinder", "35mm compact", "35mm half-frame", "35mm single-lens reflex"]) {
+    const res = checkText(`A street portrait shot on a ${bodyFormat} with an 85mm lens in afternoon shade.`);
+    assert.equal(
+      res.warnings.some((w) => w.code === "coherence/focal"),
+      false,
+      `${bodyFormat} + 85mm lens must not emit coherence/focal`,
+    );
+  }
+  const realFocalConflict = checkText("A street portrait shot with a 35mm lens and an 85mm lens in afternoon shade.");
+  assert.equal(realFocalConflict.warnings.some((w) => w.code === "coherence/focal"), true);
+
+  // In-process runCli returns numeric exit code 0 / 1 without calling process.exit().
+  let captured = "";
+  const io = { stdout: { write: (chunk) => { captured += chunk; } } };
+  const okCode = await runCli(["--file", file], io);
+  assert.equal(okCode, 0);
+  assert.equal(JSON.parse(captured).ok, true);
+  captured = "";
+  const errCode = await runCli(["--unknown-flag"], io);
+  assert.equal(errCode, 1);
+  assert.match(captured, /input\/flag/);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }

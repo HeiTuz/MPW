@@ -50,7 +50,7 @@
 | D | hair | 검은 긴 생머리 — Straight dark hair rests behind both shoulders with one side tucked behind the ear so the brow bone and jaw stay unobstructed. |
 | A, D | base | 素肌感 — A sheer, unretouched bare-skin base keeps accurate neutral-to-slightly-warm tone and fine vellus hair without heavy powder. |
 | B | base | 쿨톤 매트 — A quiet soft-matte base controls shine across the T-zone while holding clean shadow gradation beside the nose bridge. (发型 #002) |
-| C | skin | 피부결 모공 투과광 — Soft subsurface scattering gives the cheekbones and nasal bridge natural skin translucency with real pores resolved and zero waxy smoothing. (滤镜 #040) |
+| C | skin | 피부결 모공 투과광 — Natural skin translucency under diffused studio light gives the cheekbones and nasal bridge natural skin translucency with real pores resolved and zero waxy smoothing. (滤镜 #040) |
 | 전부 | brow | 野生毛流感 — Brushed natural brows keep every individual brow hair resolved in a calm neutral dark brown. |
 | A, C | liner | 점막 아이라인 — A hair-thin dark brown tightline along the upper lash roots sharpens the eye contour without visible wing makeup. |
 | A, B, D | lip | 豆沙唇 — Muted rose-beige satin lips hold calm natural pigment that balances the neutral studio palette. |

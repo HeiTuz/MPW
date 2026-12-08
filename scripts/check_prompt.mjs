@@ -565,7 +565,7 @@ const COH_DECIMAL_RE = /\d。\d/u;
 const COH_OVER_FACE_RE = /\b(?:hair|strands?|fringe|bangs|curtains?)\b[^.\n]{0,60}\b(?:(?:falls?|falling|hangs?|drapes?)\s+(?:across|over)|(?:across|over)\s+(?:her|his|the|one|both)\s+(?:face|eyes?|brows?)|covers?|covering|hides?|hiding|veils?)\b[^.\n]{0,30}\b(?:face|eyes?|brows?)\b/iu;
 const COH_KEPT_CLEAR_RE = /\b(?:stays?|stay|kept|keeps?)\s+clear\b|\bno\s+(?:hair|strands?)\s+(?:across|over|covering)\b/iu;
 const COH_AWAY_FROM_FACE_RE = /\b(?:never|not|no|without|away from|off|tucked)\b/iu;
-const COH_MM_RE = /(?<![\p{L}\p{N}_.])(\d{1,3})(?:\s?mm|[ -]?millimet(?:er|re)s?)\b(?!\s+(?:film|grain|negative|stock|format|cinema|print|slide|super|photographs?|photos?|stills?|frames?|snapshots?|camera(?!\s+lens)))/giu;
+const COH_MM_RE = /(?<![\p{L}\p{N}_.])(\d{1,3})(?:\s?mm|[ -]?millimet(?:er|re)s?)\b(?!\s+(?:film|grain|negative|stock|format|cinema|print|slide|super|photographs?|photos?|stills?|frames?|snapshots?|camera(?!\s+lens)|slr|dslr|tlr|rangefinder|compact|reflex|motion[- ]?picture|half[- ]?frame|single[- ]?lens))/giu;
 const COH_WIDE_WORD_RE = /\b(?:ultra[- ]?wide|fish[- ]?eye|wide[- ]angle\s+(?:lens|shot|view|selfie)|wide\s+lens)\b|超广角|广角镜头|广角 lens|広角レンズ|広角 lens/iu;
 const COH_NO_STRETCH_RE = /\bno\s+(?:wide[- ]angle\s+stretch|distortion)\b|\bundistorted\b|\bdistortion[- ]free\b|无畸变|自然透视|natural perspective/iu;
 const COH_PORCELAIN_BASE_RE = /瓷肌|瓷肤|도자기 피부|포슬린 스킨|\bporcelain[- ](?:skin|finish)\b/giu;
@@ -711,6 +711,15 @@ const PLACE_WORDS = {
   도로: /\b(?:roads?|streets?|highways?|asphalt|lanes?|avenues?|boulevards?|crossings?|crosswalks?|sidewalks?|curbs?|pavements?|alleys?|intersections?|motorways?|freeways?|routes?|paths?)\b/iu,
   엘리베이터: /\b(?:elevators?|lifts?|elevator cars?)\b/iu,
 };
+const PLACE_KEYS = Object.keys(PLACE_WORDS);
+const PLACE_BIT = Object.fromEntries(PLACE_KEYS.map((k, idx) => [k, 1 << idx]));
+function computePlaceMask(looks) {
+  let mask = 0;
+  for (let i = 0; i < PLACE_KEYS.length; i += 1) {
+    if (PLACE_WORDS[PLACE_KEYS[i]].test(looks)) mask |= 1 << i;
+  }
+  return mask;
+}
 // The same kinds in the original languages a mixed prompt writes them in (Hangul, Han, kana have no \b). Wide on purpose, like the English list.
 const PLACE_NATIVE = {
   차: /자동차|승용차|택시|차창|차량|汽车|轿车|出租车|车窗|车内|自動車|タクシー|車内|車窓/u,
@@ -772,8 +781,9 @@ function inspectLayerFacts(result, sections) {
       const kind = /^장소:(.+)$/u.exec(tag)?.[1];
       const words = kind && PLACE_WORDS[kind];
       if (!words) continue;
+      const placeBit = PLACE_BIT[kind] ?? 0;
       const seen = (text) => words.test(text) || PLACE_NATIVE[kind].test(text);
-      const shown = seen(first) || outside.some((other) => seen(`${other.head} ${other.sentence}`) || (sources?.rowsByName.get(mixKey(other.head)) ?? []).some((row) => words.test(row.looks)));
+      const shown = seen(first) || outside.some((other) => seen(`${other.head} ${other.sentence}`) || (sources?.rowsByName.get(mixKey(other.head)) ?? []).some((row) => (row.pm !== undefined ? (row.pm & placeBit) !== 0 : words.test(row.looks))));
       if (!shown) unshown.push(`${item.head} (${kind})`);
     }
   }
@@ -844,9 +854,31 @@ function particleStems(key) {
 }
 const mixRoot = resolve(dirname(modulePath), "../references/image");
 const CACHE_DIR = resolve(tmpdir(), "mpw-cache-v1");
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
+const EMPTY_TAGS = Object.freeze([]);
+const FACT_TAG_RE = /^(?:밤 한정|한낮 한정|긴 기장|스타킹류|몸:(?:등|정면)|장소:.+)$/u;
 const mixCache = new Map();
 let mixKnown;
+
+function pruneCacheDir(dir = CACHE_DIR, maxFiles = 24) {
+  try {
+    const names = fs.readdirSync(dir).filter((name) => !name.endsWith(".tmp"));
+    if (names.length <= maxFiles) return;
+    const entries = [];
+    for (let i = 0; i < names.length; i += 1) {
+      const full = resolve(dir, names[i]);
+      try {
+        entries.push({ full, mtimeMs: fs.statSync(full).mtimeMs });
+      } catch {}
+    }
+    if (entries.length <= maxFiles) return;
+    entries.sort((a, b) => a.mtimeMs - b.mtimeMs);
+    const removeCount = entries.length - maxFiles;
+    for (let i = 0; i < removeCount; i += 1) {
+      try { fs.rmSync(entries[i].full, { force: true }); } catch {}
+    }
+  } catch {}
+}
 // Everything an original-language word may come from: lexicon tokens and aliases, the line cells, scene-set slot values and 고정 사실 backticks of the look cards, the original-language columns and line backticks of fixed-lines.md
 // (lookCardSource, fixedLinesSource), and the Identity template. The explanation around them (카드의 갈래 고르기·끄는 고정 몫·장면 세트의 이름과 단서, fixed-lines.md's procedure and 입력 용도별 table) is left out, and so are the examples
 // in image-brief.md, which must pass on these sources rather than vouch for themselves. If the lexicon or fixed-lines.md cannot be read, the checks that need them stay quiet instead of guessing, and the result's scope.unchecked says so (lexicon_checks).
@@ -960,19 +992,23 @@ function readMixSources(root) {
     const ownersByName = new Map();
     const partRows = [];
     const partRowsBySlug = new Map();
+    const cultureIntern = new Map();
     for (const layer of loadAll(resolve(resolvedRoot, "lexicon"))) {
       for (const rawRow of layer.rows) {
         const isPart = rawRow.tags.includes("부분");
+        const cKey = rawRow.culture.join(",");
+        let culture = cultureIntern.get(cKey);
+        if (!culture) { culture = rawRow.culture; cultureIntern.set(cKey, culture); }
+        const factTags = rawRow.tags.filter((t) => FACT_TAG_RE.test(t));
         const row = {
           slug: layer.slug,
           token: rawRow.token,
           aliases: rawRow.aliases,
-          culture: rawRow.culture,
-          tags: rawRow.tags,
-          looks: rawRow.looks,
-          kind: rawRow.kind,
+          culture,
+          tags: factTags.length ? factTags : EMPTY_TAGS,
+          pm: computePlaceMask(rawRow.looks),
         };
-        if (row.slug === "scene" && row.kind === "place" && !row.culture.some((culture) => /^(?:KR|CN|JP)$/u.test(culture))) {
+        if (row.slug === "scene" && rawRow.kind === "place" && !culture.some((c) => /^(?:KR|CN|JP)$/u.test(c))) {
           for (const name of [row.token, ...row.aliases]) {
             if (NATIVE_CHAR.test(name)) {
               if (name.length >= 3) elsewhereNative.add(name);
@@ -999,49 +1035,58 @@ function readMixSources(root) {
           }
         }
         if (isPart) {
-          partRows.push(row);
-          let slugParts = partRowsBySlug.get(row.slug);
-          if (!slugParts) { slugParts = []; partRowsBySlug.set(row.slug, slugParts); }
-          slugParts.push(row);
+          const partEntry = {
+            slug: layer.slug,
+            token: rawRow.token,
+            aliases: rawRow.aliases,
+            culture,
+            firstTag: rawRow.tags[0],
+          };
+          partRows.push(partEntry);
+          let slugParts = partRowsBySlug.get(layer.slug);
+          if (!slugParts) { slugParts = []; partRowsBySlug.set(layer.slug, slugParts); }
+          slugParts.push(partEntry);
         }
       }
     }
     // A 부분 row's first tag names what it is a part of (고름 → 한복, 박석 → 고궁; layer-lexicon.md). Each outfit or scene row that owns part rows, with the original-language names of its parts
     // (an alias that repeats the owner's own name, 한복 고름, does not count as the part's name).
-    const owners = new Map();
+    const ownersByRow = new Map();
     const partTokensByOwner = new Map();
-    for (const row of partRows) {
-      const candidates = ownersByName.get(mixKey(row.tags[0]));
+    for (const partRow of partRows) {
+      const candidates = ownersByName.get(mixKey(partRow.firstTag));
       if (!candidates) continue;
       for (const owner of candidates) {
-        if (!owner.row.culture.some((culture) => row.culture.includes(culture))) continue;
+        if (!owner.row.culture.some((c) => partRow.culture.includes(c))) continue;
         const ownKey = mixKey(owner.row.token);
-        const names = [row.token, ...row.aliases.filter((alias) => NATIVE_CHAR.test(alias) && !mixKey(alias).includes(ownKey))];
-        let entry = owners.get(owner.row);
+        const names = [partRow.token, ...partRow.aliases.filter((alias) => NATIVE_CHAR.test(alias) && !mixKey(alias).includes(ownKey))];
+        let entry = ownersByRow.get(owner.row);
         let seen = partTokensByOwner.get(owner.row);
         if (!entry) {
           const callNames = [owner.row.token, ...owner.row.aliases]
             .filter((name) => (NATIVE_CHAR.test(name) ? mixKey(name).length >= 2 : name.length >= 6))
             .map((name) => ({ name, lower: name.toLowerCase(), key: mixKey(name), isNative: NATIVE_CHAR.test(name) }));
           entry = { slug: owner.slug, callNames, parts: [], others: [] };
-          owners.set(owner.row, entry);
+          ownersByRow.set(owner.row, entry);
           seen = new Set();
           partTokensByOwner.set(owner.row, seen);
         }
-        entry.parts.push({ token: row.token, names, keys: names.map(mixKey) });
-        seen.add(row.token);
+        entry.parts.push({ token: partRow.token, keys: names.map(mixKey) });
+        seen.add(partRow.token);
       }
     }
     // A 부분 row's first tag is not always an owner (立领 is tagged 단정함, 障子 전통): any 부분 row of the owner's layer and culture is one of its parts too.
-    for (const [owner, entry] of owners) {
+    const owners = new Map();
+    for (const [owner, entry] of ownersByRow) {
       const seen = partTokensByOwner.get(owner);
-      for (const row of partRowsBySlug.get(entry.slug) ?? []) {
-        if (!row.culture.some((culture) => owner.culture.includes(culture))) continue;
-        if (!seen.has(row.token)) {
-          const names = [row.token, ...row.aliases.filter((alias) => NATIVE_CHAR.test(alias))];
-          entry.others.push({ token: row.token, names, keys: names.map(mixKey) });
+      for (const partRow of partRowsBySlug.get(entry.slug) ?? []) {
+        if (!partRow.culture.some((c) => owner.culture.includes(c))) continue;
+        if (!seen.has(partRow.token)) {
+          const names = [partRow.token, ...partRow.aliases.filter((alias) => NATIVE_CHAR.test(alias))];
+          entry.others.push({ token: partRow.token, keys: names.map(mixKey) });
         }
       }
+      owners.set({ token: owner.token }, entry);
     }
     // A space-joined chunk (순한 이목구비) also lists each of its words (and numbered Hangul nouns like 2호선 also list 호선).
     const add = (text) => {
@@ -1067,7 +1112,7 @@ function readMixSources(root) {
     // The Finish table says which column a prompt uses: its KR and CN tokens mean the KR·CN column, its JP tokens the JP column.
     const phrases = [];
     const jpPhrases = [];
-    const photo = { KRCN: new Set(), JP: new Set(), rows: new Map(), compress: new Set() };
+    const photo = { KRCN: new Set(), JP: new Set(), rows: new Set(), compress: new Set() };
     const finish = new Map();
     const rows = (title) => (fixedText.split(`\n${title}`)[1]?.split("\n\n")[1] ?? "").split("\n").slice(2).map((row) => row.split("|").map((cell) => cell.trim()));
     for (const cells of rows("표정 구절")) {
@@ -1075,10 +1120,10 @@ function readMixSources(root) {
       if (cells[3]?.length >= 5) jpPhrases.push(cells[3].slice(0, -2));
     }
     for (const cells of rows("사진 용어")) {
-      const pair = { KRCN: cells[2] ? mixKey(cells[2]) : "", JP: cells[3] ? mixKey(cells[3]) : "" };
-      if (pair.KRCN) photo.KRCN.add(pair.KRCN);
-      if (pair.JP) photo.JP.add(pair.JP);
-      for (const word of [pair.KRCN, pair.JP]) if (word) photo.rows.set(word, [...(photo.rows.get(word) ?? []), pair]);
+      const krcn = cells[2] ? mixKey(cells[2]) : "";
+      const jp = cells[3] ? mixKey(cells[3]) : "";
+      if (krcn) { photo.KRCN.add(krcn); photo.rows.add(krcn); }
+      if (jp) { photo.JP.add(jp); photo.rows.add(jp); }
     }
     // The shrink words are photo terms too; they stay out of KRCN and JP, so mix/culture still ignores the cell they sit in.
     for (const line of (fixedText.split("\n## 압축 낱말")[1]?.split("\n## ")[0] ?? "").split("\n")) {
@@ -1094,18 +1139,15 @@ function readMixSources(root) {
     const data = { known, rowsByToken, rowsByName, elsewhereNames, phrases, jpPhrases, photo, finish, owners };
     if (!noCache) {
       mixCache.set(resolvedRoot, { sig, data });
-      const resolvedTmp = resolve(tmpdir());
-      const inTempRoot = resolvedRoot === resolvedTmp || resolvedRoot.startsWith(resolvedTmp + sep);
-      if (!inTempRoot) {
-        let tmpFile;
-        try {
-          fs.mkdirSync(CACHE_DIR, { recursive: true });
-          tmpFile = `${cacheFile}.${process.pid}.${Date.now()}.tmp`;
-          fs.writeFileSync(tmpFile, v8.serialize({ version: CACHE_VERSION, sig, data }));
-          fs.renameSync(tmpFile, cacheFile);
-        } catch {
-          if (tmpFile) { try { fs.unlinkSync(tmpFile); } catch {} }
-        }
+      let tmpFile;
+      try {
+        fs.mkdirSync(CACHE_DIR, { recursive: true });
+        tmpFile = `${cacheFile}.${process.pid}.${Math.random().toString(36).slice(2, 10)}.tmp`;
+        fs.writeFileSync(tmpFile, v8.serialize({ version: CACHE_VERSION, sig, data }));
+        fs.renameSync(tmpFile, cacheFile);
+        pruneCacheDir(CACHE_DIR, 24);
+      } catch {
+        if (tmpFile) { try { fs.unlinkSync(tmpFile); } catch {} }
       }
     }
     return data;
@@ -1213,8 +1255,8 @@ const CONTRACT_LIMIT = 2000;
 const NOT_PHOTO = /\b(?:illustration|illustrated|anime|manga|cartoon|3d|render(?:ed)?|painting|watercolou?r|drawing|sketch|vector|cgi)\b/iu;
 const JP_PLACE = /japan|tokyo|osaka|kyoto|shibuya|shinjuku/iu;
 const ASIAN_PLACE_WORDS = "korea|seoul|busan|china|hong kong|kowloon|shanghai|beijing|taipei|japan|tokyo|osaka|kyoto|shibuya|shinjuku|chungking";
-const ASIAN_PLACE = new RegExp(`\\b(?:${ASIAN_PLACE_WORDS})\\b`, "giu");
-const CUE_GROUP = (text) => { const found = ASIAN_SCENE.exec(text)?.[0]; return found ? (JP_PLACE.test(found) ? "JP" : "KRCN") : null; };
+const ASIAN_PLACE = new RegExp(`\\b(?:${ASIAN_PLACE_WORDS})\\b`, "iu");
+const CUE_GROUP = (text) => { const found = ASIAN_PLACE.exec(text)?.[0]; return found ? (JP_PLACE.test(found) ? "JP" : "KRCN") : null; };
 
 // The culture's column (KRCN or JP) of a prompt with no Finish tokens: the language most of its original-language chunks are in, the line heads and the sentence words together
 // (KR·CN column photo-term words are left out; a lexicon row of one culture counts for that culture, otherwise Hangul or Han counts KRCN and kana JP); a lead of fewer than three (one Japanese jacket name in a Paris scene) falls to the place cues of the first line and Scene, and no cue leaves it unread.
@@ -1237,17 +1279,13 @@ function proseCulture(lines, first, scene, sources) {
 // with no KR, CN or JP culture counts (an item row or a plain word such as nicely does not), matched as a whole word or phrase of its token or an alias. A name that is a common word (courtyard,
 // loft apartment) is left out: a Latin name must start with a capital or carry an accented letter (SoHo, Fifth Avenue, cour intérieure pavée) and is matched with its case (Nice is not nice), a native one needs three characters.
 const elsewhere = (text, sources) => {
-  if (sources.elsewhereNames) {
-    for (const name of sources.elsewhereNames.native) {
-      if (text.includes(name) && aliasPattern(name, true).test(text)) return true;
-    }
-    for (const name of sources.elsewhereNames.latin) {
-      if (text.includes(name) && latinExactPattern(name).test(text)) return true;
-    }
-    return false;
+  for (const name of sources.elsewhereNames?.native ?? []) {
+    if (text.includes(name) && aliasPattern(name, true).test(text)) return true;
   }
-  return [...new Set([...sources.rowsByToken.values()].flat())].some((row) => row.slug === "scene" && row.kind === "place" && !row.culture.some((culture) => /^(?:KR|CN|JP)$/u.test(culture))
-    && [row.token, ...row.aliases].some((name) => (NATIVE_CHAR.test(name) ? name.length >= 3 : /^[A-Z]|[^\x00-\x7F]/u.test(name) && name.length >= 4) && (NATIVE_CHAR.test(name) ? aliasPattern(name, true) : latinExactPattern(name)).test(text)));
+  for (const name of sources.elsewhereNames?.latin ?? []) {
+    if (text.includes(name) && latinExactPattern(name).test(text)) return true;
+  }
+  return false;
 };
 // A capitalized word that does not open a sentence or a line (London, Chicago, Louvre, Kodak) may be a place outside KR·CN·JP or a film or a brand: with one in the first line or Scene the East Asian Identity row alone is not trusted.
 // A Scene line's head counts from its first word; nationality words do not count.
@@ -1490,21 +1528,24 @@ function inspectDropped(result, instruction, sourceText) {
   if (!DROPPED_ENGINES.has(result.engine)) return;
   const names = sourceNames(sourceText, result.engine !== "seedream");
   if (!names.size) return;
-  const sources = mixSources();
   const target = unquote(instruction);
   const targetKey = mixKey(target);
   const targetJamo = target.normalize("NFD");
+  const missingEntries = [];
+  for (const [key, { text }] of names) {
+    if (!nameKept(text, targetKey, targetJamo, target)) missingEntries.push([key, text]);
+  }
+  if (!missingEntries.length) return;
+  const sources = mixSources();
   const missing = [];
   const renamed = [];
-  for (const [key, { text }] of names) {
-    if (nameKept(text, targetKey, targetJamo, target)) continue;
+  for (const [key, text] of missingEntries) {
     missing.push(text);
     const other = [...new Set((sources?.rowsByName.get(key) ?? []).flatMap((row) => [row.token, ...row.aliases]))]
       .filter((alias) => mixKey(alias) !== key && !mixKey(alias).includes(key) && !key.includes(mixKey(alias)) && mixKey(alias).length >= 2 && (NATIVE_CHAR.test(alias) || alias.split(/\s+/u).length >= 2 || alias.length >= 7))
       .find((alias) => aliasPattern(alias).test(target));
     if (other) renamed.push(`${text} → ${other}`);
   }
-  if (!missing.length) return;
   const note = renamed.length ? ` (written under another name: ${renamed.slice(0, 3).join(" | ")})` : "";
   if (result.engine === "seedream") {
     evidence(result, CODE_REGISTRY.mixDropped, missing,
@@ -2181,6 +2222,8 @@ const SANITIZE_QUALITY_SOUP_RE = /(?:^|,\s*|\.\s*)\b(?:masterpiece|best\s+qualit
 const SANITIZE_MJ_TAIL_FLAGS_RE = /\s+(?:--(?:ar\s+\d+[:：]\d+|v\s+\d+(?:\.\d+)?|raw|style\s+\S+|stylize\s+\d+|s\s+\d+|q\s+\d+(?:\.\d+)?|chaos\s+\d+)\b)+/giu;
 const SANITIZE_STANDALONE_RATIO_TAIL_RE = /(?:^|\s+)(?:(?:aspect\s+ratio|ar|비율)\s*[:：=]\s*\d+\s*[:：]\s*\d+)\.?\s*$/imu;
 const SANITIZE_WEIGHT_RE = /\(([^():\r\n]{1,60}):\s*\d+(?:\.\d+)?\)/gu;
+const SANITIZE_QUOTED_SPAN_RE = /"[^"\r\n]*"|“[^”\r\n]*”|‘[^’\r\n]*’|「[^」\r\n]*」|『[^』\r\n]*』/gu;
+const SANITIZE_PLACEHOLDER_RESTORE_RE = /\uE000Q(\d+)\uE001/gu;
 
 export function sanitizePrompt(input, options = {}) {
   const profile = options.profile ?? "native";
@@ -2197,6 +2240,12 @@ export function sanitizePrompt(input, options = {}) {
     text = text.replace(/\r\n?/gu, "\n").replace(/[ \t]+$/gmu, "");
     applied.push("normalize_line_endings");
   }
+  const quotedSpans = [];
+  text = text.replace(SANITIZE_QUOTED_SPAN_RE, (span) => {
+    const token = `\uE000Q${quotedSpans.length}\uE001`;
+    quotedSpans.push(span);
+    return token;
+  });
   if (COH_DECIMAL_RE.test(text)) {
     text = text.replace(/(\d)。(\d)/gu, "$1.$2");
     applied.push("fix_ideographic_decimal");
@@ -2251,6 +2300,9 @@ export function sanitizePrompt(input, options = {}) {
   if (collapsed !== text) {
     text = collapsed;
     applied.push("collapse_whitespace");
+  }
+  if (quotedSpans.length) {
+    text = text.replace(SANITIZE_PLACEHOLDER_RESTORE_RE, (_, idx) => quotedSpans[Number(idx)]);
   }
 
   return {
@@ -2585,20 +2637,25 @@ export const USAGE = `usage: node scripts/check_prompt.mjs [<prompt-file> | --fi
   --test                         run the built-in cases (used alone)
   --help                         this text`;
 
-if (isMainModule()) {
-  const args = process.argv.slice(2);
+export async function runCli(args = process.argv.slice(2), io = process) {
+  const writeOut = (line) => io.stdout.write(`${line}\n`);
   if (args.includes("--help") || args.includes("-h")) {
-    console.log(USAGE);
-  } else if (args.length === 1 && args[0] === "--test") {
-    const result = await runHarness();
-    process.exitCode = result.ok ? 0 : 1;
-  } else {
-    const result = await execute(args);
-    if (args.includes("--print-sanitized") && typeof result.sanitized_prompt === "string") {
-      console.log(result.sanitized_prompt);
-    } else {
-      console.log(JSON.stringify(result, null, 2));
-    }
-    process.exitCode = result.ok ? 0 : 1;
+    writeOut(USAGE);
+    return 0;
   }
+  if (args.length === 1 && args[0] === "--test") {
+    const result = await runHarness(undefined, writeOut);
+    return result.ok ? 0 : 1;
+  }
+  const result = await execute(args);
+  if (args.includes("--print-sanitized") && typeof result.sanitized_prompt === "string") {
+    writeOut(result.sanitized_prompt);
+  } else {
+    writeOut(JSON.stringify(result, null, 2));
+  }
+  return result.ok ? 0 : 1;
+}
+
+if (isMainModule()) {
+  process.exitCode = await runCli();
 }
