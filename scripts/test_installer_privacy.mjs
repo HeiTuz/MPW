@@ -5,16 +5,24 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
-import { installPayload } from "./install.mjs";
+import { spawn } from "node:child_process";
+import { installPayload, installToDestination, main as installMain } from "./install.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "heituzmpw-installer-privacy-"));
 
-function run(command, args, options = {}) {
-  const result = spawnSync(command, args, { cwd: root, encoding: "utf8", ...options });
-  assert.equal(result.status, 0, `${command} failed: ${result.stderr || result.stdout}`);
-  return result.stdout;
+function runAsync(command, args, options = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], ...options });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    child.on("error", reject);
+    child.on("close", (status) => resolve({ status, stdout, stderr }));
+  });
 }
 
 function hasExcludedPath(dir) {
@@ -27,12 +35,17 @@ function hasExcludedPath(dir) {
 }
 
 try {
+  // Start npm pack --dry-run concurrently with installer checks.
+  const packPromise = runAsync("npm", ["pack", "--dry-run", "--ignore-scripts", "--json"], {
+    env: { ...process.env, npm_config_cache: path.join(temp, "npm-cache") },
+  });
+
   // Local installs must omit the same backup artifacts as the published package.
   const fixture = path.join(temp, "source");
   fs.mkdirSync(path.join(fixture, "references"), { recursive: true });
   fs.mkdirSync(path.join(fixture, "agents", "plugin"), { recursive: true });
-  fs.writeFileSync(path.join(fixture, "SKILL.md"), "canonical entry\n");
-  fs.writeFileSync(path.join(fixture, "agents", "plugin", "SKILL.md"), "host entry\n");
+  fs.writeFileSync(path.join(fixture, "SKILL.md"), "---\nname: mpw\n---\ncanonical entry\n");
+  fs.writeFileSync(path.join(fixture, "agents", "plugin", "SKILL.md"), "---\nname: mpw\n---\nhost entry\n");
   fs.writeFileSync(path.join(fixture, "agents", "plugin", "SKILL.md.bak"), "private old entry\n");
   const excluded = ["draft.md.bak", "draft.md.bak-20260905", "draft.md.bak.old", "draft.md.orig", "draft.md.rej", "draft.md.save", "draft.md~", "old.bak/private.md"];
   for (const relative of excluded) {
@@ -43,37 +56,48 @@ try {
   fs.writeFileSync(path.join(fixture, "references", "backup-guide.md"), "public guidance\n");
   const fixtureDest = path.join(temp, "fixture-installed");
   installPayload({ sourceRoot: fixture, destination: fixtureDest });
-  assert.equal(fs.readFileSync(path.join(fixtureDest, "SKILL.md"), "utf8"), "host entry\n");
+  assert.equal(fs.readFileSync(path.join(fixtureDest, "SKILL.md"), "utf8"), "---\nname: mpw\n---\nhost entry\n");
   for (const relative of excluded) {
     assert.equal(fs.existsSync(path.join(fixtureDest, "references", relative)), false, `installer leaked ${relative}`);
   }
   assert.equal(fs.existsSync(path.join(fixtureDest, "references", "backup-guide.md")), true, "installer omitted a normal document");
 
-  const installDest = path.join(temp, "installed");
-  run(process.execPath, ["scripts/install.mjs", "--dest", installDest, "--force", "--quiet"]);
-  assert.equal(hasExcludedPath(installDest), false, "installer copied excluded local state");
-  assert.equal(fs.existsSync(path.join(installDest, "agents")), false, "installer leaked distribution overlays");
-  const forwardedDest = path.join(temp, "forwarded");
-  run(process.execPath, ["scripts/install.mjs", "--", "--dest", forwardedDest, "--force", "--quiet"]);
-  assert.equal(fs.existsSync(path.join(forwardedDest, "SKILL.md")), true, "forwarded -- arguments did not install");
-
   // --force는 MPW 설치본만 교체한다
   const foreign = path.join(temp, "foreign");
   fs.mkdirSync(foreign);
   fs.writeFileSync(path.join(foreign, "notes.txt"), "keep me\n");
-  const refused = spawnSync(process.execPath, ["scripts/install.mjs", "--dest", foreign, "--force", "--quiet"], { cwd: root, encoding: "utf8" });
+  const forwardedDest = path.join(temp, "forwarded");
+
+  // Verify real CLI entrypoint (-- argument forwarding + non-zero exit on foreign directory) concurrently.
+  const [forwardedCli, refused] = await Promise.all([
+    runAsync(process.execPath, ["scripts/install.mjs", "--", "--dest", forwardedDest, "--force", "--quiet"]),
+    runAsync(process.execPath, ["scripts/install.mjs", "--dest", foreign, "--force", "--quiet"]),
+  ]);
+  assert.equal(forwardedCli.status, 0, `install.mjs -- failed: ${forwardedCli.stderr || forwardedCli.stdout}`);
+  assert.equal(fs.existsSync(path.join(forwardedDest, "SKILL.md")), true, "forwarded -- arguments did not install");
+  assert.equal(hasExcludedPath(forwardedDest), false, "installer copied excluded local state");
+  assert.equal(fs.existsSync(path.join(forwardedDest, "agents")), false, "installer leaked distribution overlays");
+
   assert.notEqual(refused.status, 0, "--force replaced a non-MPW folder");
   assert.match(refused.stderr, /not an MPW install/);
   assert.equal(fs.readFileSync(path.join(foreign, "notes.txt"), "utf8"), "keep me\n");
-  fs.writeFileSync(path.join(foreign, "SKILL.md"), "---\nname: other\n---\n");
-  assert.notEqual(spawnSync(process.execPath, ["scripts/install.mjs", "--dest", foreign, "--force", "--quiet"], { cwd: root }).status, 0, "--force replaced another skill");
-  assert.equal(fs.existsSync(path.join(foreign, "notes.txt")), true);
-  fs.writeFileSync(path.join(installDest, "stale.txt"), "old\n");
-  run(process.execPath, ["scripts/install.mjs", "--dest", installDest, "--force", "--quiet"]);
-  assert.equal(fs.existsSync(path.join(installDest, "stale.txt")), false, "marked MPW install was not replaced");
-  assert.equal(fs.existsSync(path.join(installDest, "SKILL.md")), true);
 
-  const packed = JSON.parse(run("npm", ["pack", "--dry-run", "--json"]));
+  fs.writeFileSync(path.join(foreign, "SKILL.md"), "---\nname: other\n---\n");
+  await assert.rejects(
+    () => installMain(["--dest", foreign, "--force", "--quiet"]),
+    /not an MPW install/,
+    "--force replaced another skill",
+  );
+  assert.equal(fs.existsSync(path.join(foreign, "notes.txt")), true);
+
+  fs.writeFileSync(path.join(fixtureDest, "stale.txt"), "old\n");
+  installToDestination(fixtureDest, { sourceRoot: fixture, force: true });
+  assert.equal(fs.existsSync(path.join(fixtureDest, "stale.txt")), false, "marked MPW install was not replaced");
+  assert.equal(fs.existsSync(path.join(fixtureDest, "SKILL.md")), true);
+
+  const packRes = await packPromise;
+  assert.equal(packRes.status, 0, `npm pack failed: ${packRes.stderr || packRes.stdout}`);
+  const packed = JSON.parse(packRes.stdout);
   const manifest = Array.isArray(packed) ? packed[0] : Object.values(packed)[0];
   assert.ok(manifest && Array.isArray(manifest.files), "npm pack --json returned no package manifest");
   const names = manifest.files.map((file) => file.path);

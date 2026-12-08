@@ -22,6 +22,10 @@ import { loadAll } from './find_tokens.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DRAW_SCRIPT = path.join(here, 'draw_face_spec.mjs');
+const FULL_FUZZ = process.env.MPW_FULL_FUZZ === '1';
+const DEFAULT_MODE_DRAWS = FULL_FUZZ ? 5000 : 1200;
+const WORD_SWEEP_DRAWS = FULL_FUZZ ? 2000 : 600;
+const GRAMMAR_FUZZ_DRAWS = FULL_FUZZ ? 1000 : 350;
 
 const catalog = loadFaceTraits();
 
@@ -155,7 +159,7 @@ const MALE_ONLY_HAIRS = new Set([
 
 let contradictions = 0;
 const contradictionDetails = [];
-for (let i = 0; i < 5000; i += 1) {
+for (let i = 0; i < DEFAULT_MODE_DRAWS; i += 1) {
   const s = drawFaceSpec({ seed: `compat-v471-${i}`, mode: 'realistic' });
   const t = s.traits;
   assert.equal(t.gaze_micro_mood.id, 'steady_calm', `default draw ${i} must lock steady_calm`);
@@ -207,7 +211,7 @@ for (let i = 0; i < 5000; i += 1) {
     }
   }
 }
-assert.equal(contradictions, 0, `expected 0 contradictions in 5000 realistic draws, got ${contradictions}:\n${contradictionDetails.join('\n')}`);
+assert.equal(contradictions, 0, `expected 0 contradictions in ${DEFAULT_MODE_DRAWS} realistic draws, got ${contradictions}:\n${contradictionDetails.join('\n')}`);
 
 // 3b. Verify --mode diverse relaxes realistic_exclude and --lock overrides it
 let diverseNonDarkIris = 0;
@@ -320,7 +324,7 @@ for (let i = 0; i < 50; i += 1) {
 const sweepGenders = catalog.axes.find((a) => a.id === 'gender').options.map((o) => o.id);
 const longestSeedream = { words: 0, label: '', prompt: '' };
 const sweepCases = [{ seed: 'w-11486', mode: 'realistic', gender: 'male' }];
-for (let i = 0; i < 2000; i += 1) {
+for (let i = 0; i < WORD_SWEEP_DRAWS; i += 1) {
   sweepCases.push({ seed: `w-${i}`, mode: i % 2 ? 'diverse' : 'realistic', gender: sweepGenders[i % sweepGenders.length] });
 }
 for (const { seed, mode, gender } of sweepCases) {
@@ -477,8 +481,8 @@ for (let i = 0; i < 200; i += 1) {
   assert.notEqual(tm.traits.jawline.id, 'narrow_v_tapered');
 }
 
-// 8d. Grammar hygiene (1000-draw + targeted European/Ukrainian/妈生好皮/facial_hair/hair_style_bust)
-for (let i = 0; i < 1000; i += 1) {
+// 8d. Grammar hygiene (Monte Carlo + targeted European/Ukrainian/妈生好皮/facial_hair/hair_style_bust)
+for (let i = 0; i < GRAMMAR_FUZZ_DRAWS; i += 1) {
   const s = drawFaceSpec({ seed: `gram-1k-${i}`, mode: i % 2 === 0 ? 'realistic' : 'diverse', allowMood: i % 4 === 0 });
   for (const engine of ['seedream', 'gpt-image']) {
     const pr = formatPrompt(s, { engine, fullTraits: i % 5 === 0 });
@@ -649,6 +653,6 @@ assert.ok(parsed.rerolled.includes('lip_natural_tone'));
 const pkg = JSON.parse(fs.readFileSync(path.resolve(here, '../package.json'), 'utf8'));
 console.log(
   `draw_face_spec v${pkg.version}: OK (48 axes / 9 groups / 48 nationalities / 10 skin tones, `
-  + `0/5000 realistic contradictions, 200/200 salience>=8, avg Hamming ${avgHamming.toFixed(2)}, `
+  + `0/${DEFAULT_MODE_DRAWS} realistic contradictions, 200/200 salience>=8, avg Hamming ${avgHamming.toFixed(2)}, `
   + `avg IdentityRef ${avgDefaultIdBytes.toFixed(0)}B / ${avgMixTokens.toFixed(1)} mix tokens, 0 dup nouns, ${checkedPrompts} prompts 0-err/0-warn)`,
 );
