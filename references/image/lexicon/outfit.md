@@ -183,6 +183,9 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 남자 한복 두루마기 | 한복 두루마기; 두루마기; 남자 두루마기; durumagi; Korean men's overcoat | KR | 남성; 맨즈웨어; 전통; 한복; 긴 기장 | A traditional Korean men's knee-to-calf-length outer coat worn over jeogori and baji, with a crisp white collar strip, crossed front tied with long cloth ribbons and wide straight sleeves. | item |
 | 니트 울 잔털 퍼즈 | 울 잔털; 니트 기모 산란; 캐시미어 직조결; knit wool fuzz; wool fiber halo; 针织绒毛质感 | KR | 재질; 니트; 울; 퍼즈; 직조; 의류; P45 | Grazing light lifts fine fuzzy wool fibers into a soft tactile edge along knitted collars and shoulders while individual yarn twists stay clearly resolved. | look |
 | 풀그레인 가죽 모공결 | 풀그레인 레더; 천연 가죽결; 베지터블 가죽 질감; full-grain leather texture; pebbled leather sheen; 头层牛皮质感 | KR | 재질; 가죽; 레더; 모공결; 상업 제품; 의류; P45 | Natural pebbled leather grain catches a restrained satin sheen along folded creases and stitched edges while keeping matte micro-valleys in the unpolished hide. | look |
+| 라펠 | 피크드 라펠; 노치드 라펠; 재킷 깃; jacket lapel; coat lapel | KR | 테일러링; 부분; 블레이저; 코트; 디테일 | Folded tailored collar flaps running down the chest of a jacket or overcoat with a pressed roll line and crisp notch or peak edge. | item |
+| 소매 커프스 | 커프스; 셔츠 커프스; 소매단; shirt cuff; jacket cuff | KR | 테일러링; 부분; 셔츠; 소매; 디테일 | Structured fabric band finishing the wrist end of a shirt or jacket sleeve with neat button closures and a clean folded edge. | item |
+| 골지 짜임 | 리브 니트 조직; 골지 조직; 세로 골지; ribbed knit weave; vertical knit ribs | KR | 니트; 부분; 옷감; 질감; 디테일 | Parallel vertical ridges knitted into wool or cotton fabric that catch soft highlights along each crest and shadow in the grooves. | item |
 
 ## CN
 
@@ -323,6 +326,7 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 复古条纹牛津衬衫 | 빈티지 스트라이프 옥스포드 셔츠; 남녀공용 스트라이프 셔츠; 条纹牛津纺衬衫; striped oxford shirt | CN | 남성; 맨즈웨어; 프레피; 사계절; 셔츠 | A thick basketweave cotton button-down shirt with crisp blue-and-white vertical stripes, a rolled collar point and a single left chest pocket. | item |
 | 固特异德比皮鞋 | 굿이어 웰트 더비 슈즈; 남자 레더 더비; 固特异工艺德比鞋; Goodyear welt derby shoes | CN | 남성; 맨즈웨어; 포멀; 구두; 클래식 | Dark brown or black calfskin open-laced derby shoes with a prominent stitched storm welt, thick stacked leather sole and gently creased rounded vamp. | item |
 | 麂皮沙漠靴 | 스웨이드 데저트 부츠; 처카 부츠; 사막 부츠; suede desert boots; crepe-sole chukka | CN | 남성; 맨즈웨어; 봄가을; 부츠; 캐주얼 | Ankle-high two-eyelet chukka boots in sand or snuff suede with clean unlined quarters and a thick natural crepe-rubber sole. | item |
+| 罗纹下摆 | 리브드 밑단; 립 밑단; 针织罗纹下摆; ribbed hem; ribbed waistband | CN | 니트; 부분; 밑단; 디테일 | Elastic vertical-ribbed knit band finishing the bottom hem of a sweater, cardigan or blouson jacket so the waist gathers neatly. | item |
 
 ## JP
 
@@ -522,6 +526,7 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | N-1デッキジャケット | N-1 덱 재킷; 덱자켓; ミリタリーデッキジャケット; N-1 deck jacket; alpaca-lined jacket | JP | 남성; 맨즈웨어; 아메카지; 밀리터리; 겨울 | A heavy khaki or navy jungle-cloth naval jacket with an alpaca-fleece-lined shawl collar, storm-flap front over a brass zip and concealed knit storm cuffs. | item |
 | M-51モッズコート | M-51 모즈 코트; 피쉬테일 파카; フィッシュテールパーカー; M-51 mods parka; fishtail coat | JP | 남성; 맨즈웨어; 아메카지; 밀리터리; 봄가을 | An oversized olive cotton-nylon parka with a drawstring hood, waist and hem cords and a split fishtail back hanging to mid-thigh. | item |
 | マウンテンパーカー | 마운틴 파카; 60/40 마운틴 파카; マンパ; mountain parka; 60/40 outdoor shell | JP | 남성; 맨즈웨어; 아웃도어; 고프코어; 봄가을 | A matte 60/40 cotton-nylon hooded outdoor parka in forest green or tan with raglans, a snap storm flap, four bellows pockets and cord locks. | item |
+| プリーツひだ | 플리츠 주름; 칼주름 플리츠; アコーディオンプリーツ; knife pleats; accordion pleats | JP | 스커트; 부분; 주름; 디테일 | Sharp pressed parallel folds running down a skirt or trouser panel that catch alternating bright edges and deep narrow shadows. | item |
 
 ## US
 
