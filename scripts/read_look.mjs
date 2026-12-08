@@ -269,6 +269,16 @@ const MAX_LINES_BY_LAYER = {
 const NATIVE_CJK_RE = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u;
 const FOCAL_MENTION_RE = /\b\d{2,3}\s*mm\b|\b(?:wide[- ]angle|ultra[- ]wide|fisheye|telephoto|front[- ]camera|selfie)\b|广角|広角|超广角|어안|长焦|望遠|标准至中长焦|標準〜中望遠|셀카/iu;
 const MALE_CUE_IN_FEMALE_RE = /\b(?:a\s+(?:young\s+)?man|boy|his\s+(?:own|face|eyes|hands|hair|shoulders)|him)\b/iu;
+const MALE_ONLY_TOKEN_RE = /남자\s*드레스\s*삭스|남자\s*웻\s*가르마|남자\s*장발\s*하프업|남자\s*히피펌|남자\s*꾸안꾸\s*톤업|남자\s*아이돌\s*음영\s*메이크업|조각미남|냉미남|온미남|청량미남|퇴폐미남/u;
+
+const HARD_OR_EVEN_LIGHT_RE = /직격\s*플래시|직광\s*플래시|강한\s*그림자|direct\s+flash|on-camera\s+flash|built-in\s+flash|hot-shoe\s+flash|hard\s+(?:clear\s+)?(?:shadows?|daylight|light|sun)|sharp(?:-edged)?\s+shadows?|no\s+hard\s+shadows?|네거티브\s*필|negative\s+fill|bare\s+bulb|harsh|무영|shadowless/iu;
+const DEEP_FOCUS_RE = /パンフォーカス|deep\s+focus|no\s+background\s+blur|focus-free|fixed-focus|single-use|disposable|everything\s+from\s+about\s+a\s+meter\s+outward|\bf\/(?:8|10|11|16)\b|초광각|ultra[- ]?wide/iu;
+const MATTE_OR_MONO_RE = /哑光|\bmatte\b|무광|흑백|\bmonochrome\b|black-and-white|black\s+and\s+white|\btri-x\b|\bhp5\b|아크로스|\bacros\b/iu;
+const INTENTIONAL_CA_RE = /색수차|chromatic\s+aberration|\bprism\b|프리즘|\bhalation\b|할레이션|헐레이션|红色光晕|빛번짐|퍼플\s*프린지|purple\s+fringing|colored\s+fringing/iu;
+const STUDIO_CARD_RE = /\bstudio\b|\bbackdrop\b|\bseamless\b|\bcyclorama\b|스튜디오|무지\s*배경지|배경지|无缝背景纸/iu;
+
+const PROTECTED_GEAR_OR_STOCK_RE = /\b(?:Kodak|Fujifilm|Fuji|Fujicolor|Fujichrome|Portra|Tri-X|T-Max|Ultramax|ColorPlus|Ektar|Ektachrome|Kodachrome|Vision3|CineStill|Ilford|HP5|FP4|Delta|XP2|Fomapan|Acros|Provia|Velvia|Astia|Superia|Natura|Eterna|Sensia|Fortia|Reala|Classic\s+Neg|Classic\s+Chrome|Agfa|Polaroid|SX-70|Instax|Holga|Lomography|Diana|Leica|Summicron|Summilux|Noctilux|Hasselblad|503CW|H3D\S*|X2D|907X|XPan|Rolleiflex|Rollei|Phase\s+One|P45\+?|IQ4|Leaf\s+Aptus\S*|Contax|Yashica|Olympus|Zuiko|Camedia|Stylus|mju\S*|Canon|Canonet|PowerShot|IXY|Speedlite|Nikon|Nikkor|Coolpix|Sony|Cyber-shot|Handycam|DCR-\S+|Pentax|Takumar|Optio|Mamiya|RB67|Minolta|Rokkor|DiMAGE|Ricoh|Caplio|Panasonic|Lumix|NV-DS9|Casio|Exilim|Konica|Hexar|Hexanon|Sanyo|Xacti|ARRI|Arriflex|Alexa|RED|Komodo|Bolex|Aaton|Ang[eé]nieux|Zeiss|Planar|Makro-Planar|Sonnar|Biogon|Distagon|Tessar|Super\s+Speed|Helios|Cooke|Black\s+Pro-Mist|iPhone|Utsurundesu|QuickSnap|FunSaver|EasyShare)\b/iu;
+const PROTECTED_COMMON_NOUN_RE = /^(?:sky|street|hour|light|camera|film|frame|negative|print|lens|color|colour|portrait|snapshot|photograph|still|wave|noir|gold|\d{2,4}[a-z+-]*)$/iu;
 
 function cleanCardLine(raw) {
   let out = dropMarks(raw).trim();
@@ -278,7 +288,12 @@ function cleanCardLine(raw) {
     prev = out;
     out = out.replace(/\s*\((?:[^()]|\([^()]*\))*[\p{sc=Hangul}](?:[^()]|\([^()]*\))*\)/gu, "");
   } while (out !== prev);
-  out = out.replace(/\s*\((?:S\d+|[A-D](?:[·,\s]+[A-D])*)[^()]*\)/gu, "");
+  out = out.replace(/\s*\((?:S\d+|[A-D](?:[·,\s]+[A-D])*|any other\b)[^()]*\)/giu, "");
+  out = out.replace(/\bSoft subsurface scattering gives ([^.]+?) natural skin translucency\b/giu, "Natural skin translucency across $1");
+  out = out.replace(/\bSoft subsurface scattering\b/gu, "Natural skin translucency");
+  out = out.replace(/\bsoft subsurface scattering\b/giu, "natural skin translucency");
+  out = out.replace(/\bsubsurface scattering\b/giu, "natural skin translucency");
+  out = out.replace(/\b35mm\s+SLR\b/giu, "analog SLR");
   out = out.replace(/\bno\s+([^,.;()]+?)\s+(?:and|or)\s+no\s+/giu, "free of $1 and ");
   out = out.replace(/\bwarm\s+skin\b/giu, "warm highlight");
   out = out.replace(/\bpale\s+skin\b/giu, "pale complexion finish");
@@ -297,6 +312,7 @@ function escapeRegExp(s) {
 }
 
 const normLexKey = (s) => s.normalize("NFKC").toLowerCase().trim();
+const normMixKey = (s) => s.normalize("NFKC").toLowerCase().replace(/[\s\-\u00b7\u30fb]+/gu, "");
 const OUTSIDE_REGEX_CACHE = new Map();
 let cachedLexIndex = null;
 
@@ -304,9 +320,19 @@ function getCompiledLexIndex(loadAll) {
   if (cachedLexIndex) return cachedLexIndex;
   const bySlugAndKey = new Map();
   const byAnyKey = new Map();
+  const byTokenMixKey = new Map();
   for (const layer of loadAll()) {
     const slugMap = new Map();
     for (const row of layer.rows) {
+      const tmk = normMixKey(row.token);
+      if (tmk) {
+        let tList = byTokenMixKey.get(tmk);
+        if (!tList) {
+          tList = [];
+          byTokenMixKey.set(tmk, tList);
+        }
+        tList.push(row);
+      }
       for (const name of [row.token, ...row.aliases]) {
         const k = normLexKey(name);
         if (!k) continue;
@@ -321,7 +347,7 @@ function getCompiledLexIndex(loadAll) {
     }
     bySlugAndKey.set(layer.slug, slugMap);
   }
-  cachedLexIndex = { bySlugAndKey, byAnyKey };
+  cachedLexIndex = { bySlugAndKey, byAnyKey, byTokenMixKey };
   return cachedLexIndex;
 }
 
@@ -330,7 +356,9 @@ function normalizeCompiledRow(line, slug, lexIndex, cardIsFrench) {
   if (!parsed) return line;
   let { head, desc } = parsed;
   const normKey = normLexKey;
-  const row = lexIndex.bySlugAndKey.get(slug)?.get(normKey(head));
+  const row =
+    lexIndex.bySlugAndKey.get(slug)?.get(normKey(head)) ??
+    lexIndex.byTokenMixKey.get(normMixKey(head))?.[0];
 
   if (row) {
     // Promote a KR/CN/JP name when head is pure Latin/French so line-head mix >= 65% and non-FR prompts avoid FR-only tokens.
@@ -355,7 +383,11 @@ function normalizeCompiledRow(line, slug, lexIndex, cardIsFrench) {
       pose: "This posture",
       camera: "This framing",
     };
-    const allNames = [row.token, ...row.aliases]
+    const allMatchingRows = [
+      row,
+      ...(lexIndex.byTokenMixKey.get(normMixKey(head)) ?? []).filter((r) => r !== row),
+    ];
+    const allNames = [...new Set(allMatchingRows.flatMap((r) => [r.token, ...r.aliases]))]
       .filter((a) => normKey(a) !== normKey(head) && a.trim().length >= 3)
       .sort((a, b) => b.length - a.length);
     for (const alias of allNames) {
@@ -405,20 +437,63 @@ const DESC_ENRICH_BY_LAYER = {
   Camera: " with smooth 背景のボケ.",
 };
 
-function enrichDescIfPureAscii(line, layerKey) {
+function getEnrichSuffix(layerKey, ctx = {}, head = "", line = "") {
+  const headKey = normMixKey(head);
+  const lineHasGloss = /\b(?:glossy|gloss|glassy|glazed|wet\s+sheen|dewy)\b|물광|水光/iu.test(line);
+  if (layerKey === "Hair and makeup") {
+    return (ctx.isMatteOrMono || MATTE_OR_MONO_RE.test(line)) && !lineHasGloss
+      ? ", keeping a clean 哑光 finish."
+      : ", keeping natural 윤기 along the edges.";
+  }
+  if (layerKey === "Props and nails") {
+    return (ctx.isMatteOrMono || MATTE_OR_MONO_RE.test(line)) && !lineHasGloss
+      ? " with a quiet 哑光 surface."
+      : " with 은은한 광택.";
+  }
+  if (layerKey === "Style") {
+    return (ctx.isMatteOrMono || MATTE_OR_MONO_RE.test(line)) && !lineHasGloss
+      ? " with a restrained 哑光 tone and quiet 空気感."
+      : " with balanced 은은한 광택 and quiet restraint.";
+  }
+  if (layerKey === "Light") {
+    return ctx.isHardOrEvenLight || HARD_OR_EVEN_LIGHT_RE.test(line)
+      ? " holding clear 高光 and 暗部."
+      : " casting やわらかい影.";
+  }
+  if (layerKey === "Camera") {
+    const lineHasBlur = /\b(?:blurred|bokeh|shallow|out of focus|soft\s+discs)\b|虚化|ボケ|아웃포커싱/iu.test(line);
+    if ((ctx.isDeepFocus || DEEP_FOCUS_RE.test(line)) && !lineHasBlur) {
+      return headKey === normMixKey("パンフォーカス")
+        ? " with crisp 大景深 across the scene."
+        : " with crisp パンフォーカス across the scene.";
+    }
+    return headKey === normMixKey("背景のボケ")
+      ? " with smooth 虚化."
+      : " with smooth 背景のボケ.";
+  }
+  return DESC_ENRICH_BY_LAYER[layerKey] ?? "";
+}
+
+function enrichDescIfPureAscii(line, layerKey, ctx = {}) {
   const parsed = splitHeadAndDesc(line);
   if (!parsed) return line;
-  if (NATIVE_CJK_RE.test(parsed.desc)) {
-    // Guard against mix/line (>3 native chunks in one description): leave existing native descriptions untouched.
-    const chunks = parsed.desc.match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]+(?:\s+\p{sc=Hangul}+)*/gu) ?? [];
-    if (chunks.length <= 2) return line;
-    return line;
-  }
-  const suffix = DESC_ENRICH_BY_LAYER[layerKey];
+  if (NATIVE_CJK_RE.test(parsed.desc)) return line;
+  const suffix = getEnrichSuffix(layerKey, ctx, parsed.head, line);
   if (!suffix) return line;
   const trimmed = parsed.desc.replace(/[.?!。]+$/u, "");
   return `${parsed.head} — ${trimmed}${suffix}`;
 }
+
+const OBJECT_HER_FOLLOW_RE =
+  "(?=\\s*(?:[.,;!?)]|$|\\b(?:and|or|but|while|as|so|who|which|that|in|on|at|to|from|with|for|by|under|over|behind|beside|near|around|against|inside|outside|across|through|into|onto|toward|towards|past|above|below|before|after)\\b))";
+const MALE_PREP_HER_RE = new RegExp(
+  `\\b(behind|beside|around|near|toward|towards|at|on|under|with|past|for|from|over|against|above|below|before|after|between|through|across|into|onto|upon|about|of)\\s+her\\b${OBJECT_HER_FOLLOW_RE}`,
+  "giu",
+);
+const MALE_VERB_HER_ADJ_RE = new RegExp(
+  `\\b(keeps?|leaves?|holds?)\\s+her\\s+(sharp|clear|still|calm|warm|cool|dry|framed|lit|centered)\\b${OBJECT_HER_FOLLOW_RE}`,
+  "giu",
+);
 
 function adaptMalePronouns(line) {
   return line
@@ -426,8 +501,9 @@ function adaptMalePronouns(line) {
     .replace(/\ba young woman\b/gu, "a young man")
     .replace(/\bA woman\b/gu, "A man")
     .replace(/\ba woman\b/gu, "a man")
+    .replace(MALE_VERB_HER_ADJ_RE, "$1 him $2")
     .replace(/\bher\b(?=\s*(?:[.,;!?)]|$))/gu, "him")
-    .replace(/\b(behind|beside|around|near|toward|towards|at|on|under|with|past|for|from|over|against|above|below|before|after)\s+her\b/giu, "$1 him")
+    .replace(MALE_PREP_HER_RE, "$1 him")
     .replace(/\bShe\b/gu, "He")
     .replace(/\bshe\b/gu, "he")
     .replace(/\bHer\b/gu, "His")
@@ -436,25 +512,170 @@ function adaptMalePronouns(line) {
     .replace(/\bHerself\b/gu, "Himself");
 }
 
-function resolveRealismLine(card, branch, mediumSentence, hasSkinTextureInBody, hasPerson) {
+function ensureIndefiniteArticle(phrase) {
+  const trimmed = String(phrase ?? "").trim();
+  if (!trimmed || /^(?:an?|the)\b/iu.test(trimmed)) return trimmed;
+  if (!/\b(?:camera|compact|camcorder|print|frame|negative|phone|handycam|body)\b$/iu.test(trimmed)) {
+    return trimmed;
+  }
+  const needsAn = /^(?:(?:8|11|18)(?:\b|[- ])|[aeiou])/iu.test(trimmed) && !/^(?:uni|use|one|eu)/iu.test(trimmed);
+  return `${needsAn ? "an" : "a"} ${trimmed}`;
+}
+
+function canonicalizeSlot(layerKey, rawSlot) {
+  const slot = rawSlot.trim();
+  if (layerKey === "Expression") return "expression";
+  if (layerKey === "Pose") return "pose";
+  if (layerKey === "Optics" && /^body-/iu.test(slot)) return "body-response";
+  if (/^hair-/iu.test(slot)) return "hair";
+  if (/^flash-/iu.test(slot)) return "flash";
+  if (/^lip-/iu.test(slot)) return "lip";
+  if (/^blush-/iu.test(slot)) return "blush";
+  if (/^palette-/iu.test(slot)) return "palette";
+  if (/^style-/iu.test(slot)) return "style";
+  if (/^outfit-(?:dress|knit|alt)$/iu.test(slot)) return "outfit";
+  if (/^face-light-/iu.test(slot)) return "face-light";
+  if (/^catchlight-/iu.test(slot)) return "catchlight";
+  if (/^stock-/iu.test(slot)) return "stock";
+  if (/^tone-/iu.test(slot)) return "tone";
+  return slot;
+}
+
+function extractPositiveFactsContext(factsMap, branch) {
+  const chunks = [];
+  for (const [k, raw] of Object.entries(factsMap)) {
+    if (!raw || k === "closer") continue;
+    const strippedOtherBranches = raw.replace(/\(([A-D](?:[·,\s]+[A-D])*)\b[^()]*\)/gu, (full, letters) =>
+      (letters.match(/[A-D]/g) ?? []).includes(branch) ? full : " ",
+    );
+    for (const clause of strippedOtherBranches.split(/[.。\n]+/u)) {
+      const c = clause.trim();
+      if (!c) continue;
+      if (/(?:아니다|없음|없다|않는다|쓰지\s*않는다|말하지\s*않는다)/u.test(c)) continue;
+      chunks.push(c);
+    }
+  }
+  return chunks.join(" ");
+}
+
+function resolveMediumOpener(factsMedium, branch) {
+  const full = String(factsMedium ?? "");
+  const beforeStandalone = full.split(/혼자 쓸 때/u)[0] ?? full;
+  let opener =
+    /`(An? [^`]+)`/.exec(beforeStandalone)?.[1] ??
+    /`(An? [^`]+)`/.exec(full)?.[1] ??
+    "A portrait photograph";
+
+  if (!branch) return opener;
+
+  // 1. Direct branch-specific full backticked opener (`An? ...`) before "혼자 쓸 때"
+  const directRe = new RegExp(
+    `(?:^|[^A-Za-z])(?:[A-D][·,\\s]*)*${branch}(?:[·,\\s]*[A-D])*(?:\\([^)]*\\))?\\s*(?:갈래)?(?:는|에서는)\\s*(?:[^\\n:]*?:\\s*)?\\x60(An? [^\\x60]+)\\x60`,
+    "u",
+  );
+  const directMatch = directRe.exec(beforeStandalone);
+  if (directMatch) {
+    opener = directMatch[1].trim();
+  } else {
+    const parenBranchRe = new RegExp(`\\(${branch}\\s*갈래[^)]*\\)은[^\\x60\\n]*첫 줄 전체를\\s*\\x60(An? [^\\x60]+)\\x60`, "u");
+    const parenMatch = parenBranchRe.exec(full);
+    if (parenMatch) {
+      opener = parenMatch[1].trim();
+    } else {
+      // 2. Ellipsis tail override (`…shot on ...` or `…Kodak ...`)
+      const ellipsisRe = new RegExp(
+        `(?:^|[^A-Za-z])(?:[A-D][·,\\s]*)*${branch}(?:[·,\\s]*[A-D])*\\s*(?:갈래)?(?:는|에서는)\\s*(?:반전 필름이라\\s*|흑백이면\\s*)?\\x60(?:…|\\.\\.\\.)\\s*([^\\x60]+)\\x60`,
+        "u",
+      );
+      const ellipsisMatch = ellipsisRe.exec(full);
+      if (ellipsisMatch) {
+        const tail = ellipsisMatch[1].trim();
+        if (/^shot\s+on\b/iu.test(tail) && /\bshot\s+on\b/iu.test(opener)) {
+          opener = opener.replace(/\bshot\s+on\s+.+$/iu, tail);
+        } else if (/^(?:Kodak|Fujifilm|Fuji|Ilford)\b/iu.test(tail) && /\b(?:Kodak|Fujifilm|Fuji|Ilford)\b/iu.test(opener)) {
+          opener = opener.replace(/\b(?:Kodak|Fujifilm|Fuji|Ilford)\s+.+$/iu, tail);
+        }
+      }
+    }
+  }
+
+  // 3. Branch-specific suffix ("B 갈래는 끝에 `in pure monochrome`을 붙인다")
+  const appendRe = new RegExp(
+    `(?:^|[^A-Za-z])${branch}\\s*(?:갈래)?는\\s*끝에\\s*\\x60([^\\x60]+)\\x60(?:을|를)\\s*붙인다`,
+    "u",
+  );
+  const appendMatch = appendRe.exec(full);
+  if (appendMatch && !opener.toLowerCase().includes(appendMatch[1].trim().toLowerCase())) {
+    opener = `${opener} ${appendMatch[1].trim()}`;
+  }
+
+  // 4. Stock / medium phrase / decade branch overrides
+  if (branch === "B" && /B\s*갈래[^`\n]*`(Kodak Gold 200)`/u.test(full)) {
+    opener = opener.replace(/\bKodak Portra 400\b/gu, "Kodak Gold 200");
+  }
+  if (branch === "B" && /B의\s*필름[^`\n]*`(in black and white on silver-gelatin film)`/u.test(full)) {
+    opener = opener.replace(/\bon color negative\b/iu, "in black and white on silver-gelatin film");
+  }
+  if (branch === "D" && /D는\s*`(on a pocket digital compact)`/u.test(full)) {
+    opener = opener.replace(/\bon color negative\b/iu, "on a pocket digital compact");
+  }
+  const decadeRe = new RegExp(`\\((?:[A-D]·)*${branch}(?:·[A-D])*\\s*갈래는\\s*(19\\d0s)\\)`, "u");
+  const decadeMatch = decadeRe.exec(full);
+  if (decadeMatch) {
+    opener = opener.replace(/\b19\d0s\b/u, decadeMatch[1]);
+  }
+
+  return opener;
+}
+
+function resolveRealismLine(card, branch, set, mediumSentence, hasSkinTextureInBody, hasPerson) {
   const fixedSec = card.find("끄는 고정 몫");
   const fixedRows = fixedSec ? fixedSec.lines.filter((l) => isRow(l) && !isHeadOrRule(l)).map(splitRow) : [];
   const realismRow = fixedRows.find(([slot]) => slot.split(/,\s*/).includes("realism"));
-  const lowResMedium = /\b(?:small-sensor\s+ccd|ccd\s+compact|camcorder|minidv|vhs|single-use|disposable|instant-film|polaroid|16mm|iphone|smartphone|toy\s+camera)\b/iu.test(mediumSentence);
+  const lowResMedium = /\b(?:small-sensor\s+ccd|ccd\s+compact|camcorder|minidv|vhs|single-use|disposable|instant-film|instant-print|polaroid|16mm|iphone|smartphone|toy[- ]camera)\b/iu.test(mediumSentence);
   if (realismRow) {
     const how = realismRow[1] ?? "";
-    const appliesAll = /모든 갈래/.test(how);
-    const branchMentioned = new RegExp(`(?:^|[^A-Za-z])${branch}(?:[^A-Za-z]|$)`).test(how.split("바꾼다")[0] ?? "");
-    const directNative = /`(native resolution — [^`]+)`/.exec(how)?.[1];
-    if (appliesAll || branchMentioned || lowResMedium) {
-      if (directNative) return cleanCardLine(directNative);
-      const medPhrase = /매체 구절은(?: [A-Z] )?\s*`([^`]+)`/.exec(how)?.[1] ?? "the camera medium";
-      const texPhrase = /질감은(?: [A-Z·]+ )?\s*`([^`]+)`/.exec(how)?.[1] ?? "natural medium grain and skin that shows no individual pores";
-      return cleanCardLine(`native resolution — The frame holds the resolution of ${medPhrase} and no more: ${texPhrase}`);
+    const explicitlyEnabled = new RegExp(
+      `(?:^|[^A-Za-z])(?:[A-D][·,\\s]*)*${branch}(?:[·,\\s]*[A-D])*(?:\\([^)]*\\))?\\s*(?:는|은)\\s*(?:realism 줄을 그대로\\s*)?켠다`,
+      "u",
+    ).test(how);
+    if (!explicitlyEnabled) {
+      const appliesAll = /모든 갈래/.test(how);
+      const branchChanged = how
+        .split(/[.。]/u)
+        .some((clause) => /바꾼다|native resolution/.test(clause) && new RegExp(`(?:^|[^A-Za-z])${branch}(?:[^A-Za-z]|$)`).test(clause));
+      const setChanged = set && new RegExp(`\\b${set}\\b`, "iu").test(how) && !new RegExp(`${set}\\s*제외`, "iu").test(how);
+      const setOnlyRule = /^S\d+은\b/u.test(how.trim());
+      if (appliesAll || branchChanged || setChanged || (!setOnlyRule && lowResMedium)) {
+        const directNative = /`(native resolution — [^`]+)`/.exec(how)?.[1];
+        if (directNative && !directNative.includes("…")) return cleanCardLine(directNative);
+        const medSeg = how.split(/질감은/u)[0] ?? how;
+        const medAfterLabel = medSeg.split(/매체 구절은/u)[1] ?? "";
+        const branchMedRe = new RegExp(
+          `(?:^|[^A-Za-z])(?:[A-D][·,\\s]*)*${branch}(?:[·,\\s]*[A-D])*\\s*(?:갈래)?(?:는)?\\s*\\x60([^\\x60]+)\\x60`,
+          "u",
+        );
+        const rawMedPhrase =
+          branchMedRe.exec(medAfterLabel)?.[1] ??
+          /`([^`]+)`/.exec(medAfterLabel)?.[1] ??
+          "the camera medium";
+        const medPhrase = ensureIndefiniteArticle(rawMedPhrase);
+
+        const texSeg = how.split(/질감은/u)[1] ?? "";
+        const branchTexRe = new RegExp(
+          `(?:^|[^A-Za-z])(?:[A-D][·,\\s]*)*${branch}(?:[·,\\s]*[A-D])*\\s*(?:갈래)?(?:는)?\\s*\\x60([^\\x60]+)\\x60`,
+          "u",
+        );
+        const texPhrase =
+          branchTexRe.exec(texSeg)?.[1] ??
+          /^\s*(?:[A-Z·]+\s*)?`([^`]+)`/.exec(texSeg)?.[1] ??
+          "natural medium grain and skin that shows no individual pores";
+        return cleanCardLine(`native resolution — The frame holds the resolution of ${medPhrase} and no more: ${texPhrase}`);
+      }
     }
   }
   if (lowResMedium) {
-    return "native resolution — The frame holds the native resolution of the compact medium and no more: natural sensor or film texture and skin that shows no individual pores.";
+    return "native resolution — The frame holds the native resolution of a compact camera medium and no more: natural sensor or film texture and skin that shows no individual pores.";
   }
   if (!hasPerson) {
     return "극사실 — Ultra-realistic 8K photographic detail: real surface micro-texture, real material grain and natural wear on the surfaces.";
@@ -500,10 +721,17 @@ export async function compileLook(text, {
   const factsMap = Object.fromEntries(
     (factsSec ? factsSec.lines.filter((l) => isRow(l) && !isHeadOrRule(l)).map(splitRow) : []).map(([k, v]) => [k.trim(), (v ?? "").trim()]),
   );
-  let mediumOpener = /`(An? [^`]+)`/.exec(factsMap.medium ?? "")?.[1] ?? "A portrait photograph";
-  if (gender === "male") mediumOpener = adaptMalePronouns(mediumOpener);
-  if (!/[.?!]$/u.test(mediumOpener)) mediumOpener += ".";
+  let baseMediumOpener = resolveMediumOpener(factsMap.medium ?? "", branch).replace(/[.?!]+$/u, "").trim();
+  if (gender === "male") baseMediumOpener = adaptMalePronouns(baseMediumOpener);
+  const mediumOpener = !/[:]|,\s| of /u.test(baseMediumOpener)
+    ? subject === "person"
+      ? `${baseMediumOpener}, framing a ${gender === "male" ? "man" : "woman"}.`
+      : `${baseMediumOpener}, showing the scene.`
+    : /[.?!]$/u.test(baseMediumOpener)
+      ? baseMediumOpener
+      : `${baseMediumOpener}.`;
   const closerToken = /`([^`]+)`/.exec(factsMap.closer ?? "")?.[1] ?? "실사";
+  const positiveFactsContext = extractPositiveFactsContext(factsMap, branch);
 
   const pairsSec = card.find("포즈·구도 쌍");
   const allPairs = pairsSec ? pairsSec.lines.filter((l) => isRow(l) && !isHeadOrRule(l)).map(splitRow) : [];
@@ -530,8 +758,9 @@ export async function compileLook(text, {
   const cardIsFrench = /\bFR\b/u.test(meta["문화권"] ?? "");
 
   const buildLayeredForPair = (chosenPair) => {
-    const layerMap = new Map();
-    const lowResCard = /\b(?:small-sensor\s+ccd|ccd\s+compact|camcorder|minidv|vhs|single-use|disposable|instant-film|polaroid|16mm|iphone|smartphone|toy\s+camera)\b/iu.test(mediumOpener);
+    const rawLayerMap = new Map();
+    const lowResCard = /\b(?:small-sensor\s+ccd|ccd\s+compact|camcorder|minidv|vhs|single-use|disposable|instant-film|instant-print|polaroid|16mm|iphone|smartphone|toy[- ]camera)\b/iu.test(baseMediumOpener);
+    const usedHeadsAcrossLayers = new Set();
 
     for (const layerSec of card.layers) {
       const slug = LAYER_TO_SLUG[layerSec.key];
@@ -551,38 +780,55 @@ export async function compileLook(text, {
         if (gender === "male") {
           if (FEMALE_ONLY_SLOT_RE.test(row.slot)) continue;
           if (FEMALE_TOKEN_RE.test(row.line) || FEMALE_GARMENT_RE.test(row.line)) continue;
-        } else if (MALE_CUE_IN_FEMALE_RE.test(row.line)) {
+        } else if (
+          MALE_CUE_IN_FEMALE_RE.test(row.line) ||
+          MALE_ONLY_TOKEN_RE.test(row.line) ||
+          MALE_ONLY_TOKEN_RE.test(row.token)
+        ) {
           continue;
         }
         const normalizedLine = normalizeCompiledRow(row.line, slug, lexIndex, cardIsFrench);
         if (!normalizedLine) continue;
 
-        let normSlot = row.slot;
-        if (layerSec.key === "Expression") normSlot = "expression";
-        else if (layerSec.key === "Outfit" && row.slot === "outfit-knit") normSlot = "outfit";
-        else if (layerSec.key === "Optics" && row.slot.startsWith("body-")) {
-          if (bodyPicked) continue;
-          normSlot = "body-response";
-        }
+        const normSlot = canonicalizeSlot(layerSec.key, row.slot);
+        if (normSlot === "body-response" && bodyPicked) continue;
+
+        const headText = splitHeadAndDesc(normalizedLine)?.head ?? row.token;
+        const headKey = normMixKey(headText);
         const existing = bySlot.get(normSlot);
         const matchesSet = Boolean(setBundle && mentions(setBundle, row.token));
-        const hasNativeHead = NATIVE_CJK_RE.test(splitHeadAndDesc(normalizedLine)?.head ?? "");
+        const hasNativeHead = NATIVE_CJK_RE.test(headText);
+        const freshAcrossLayers = !usedHeadsAcrossLayers.has(headKey);
         const better =
           !existing ||
           (matchesSet && !existing.matchesSet) ||
-          (matchesSet === existing.matchesSet && hasNativeHead && !existing.hasNativeHead);
+          (matchesSet === existing.matchesSet && freshAcrossLayers && !existing.freshAcrossLayers) ||
+          (matchesSet === existing.matchesSet && freshAcrossLayers === existing.freshAcrossLayers && hasNativeHead && !existing.hasNativeHead);
         if (better) {
-          bySlot.set(normSlot, { ...row, line: normalizedLine, matchesSet, hasNativeHead });
+          bySlot.set(normSlot, { ...row, line: normalizedLine, headKey, matchesSet, hasNativeHead, freshAcrossLayers });
           if (normSlot === "body-response") bodyPicked = true;
         }
       }
 
       const maxLines = MAX_LINES_BY_LAYER[layerSec.key] ?? 2;
+      const seenLayerHeads = new Set();
       const orderedPicked = [...bySlot.values()]
-        .sort((a, b) => Number(b.matchesSet) - Number(a.matchesSet) || Number(b.hasNativeHead) - Number(a.hasNativeHead))
+        .sort(
+          (a, b) =>
+            Number(b.matchesSet) - Number(a.matchesSet) ||
+            Number(b.freshAcrossLayers) - Number(a.freshAcrossLayers) ||
+            Number(b.hasNativeHead) - Number(a.hasNativeHead),
+        )
+        .filter((item) => {
+          if (!item.headKey) return true;
+          if (seenLayerHeads.has(item.headKey)) return false;
+          seenLayerHeads.add(item.headKey);
+          return true;
+        })
         .slice(0, maxLines);
 
       let pickedLines = orderedPicked.map((r) => {
+        if (r.headKey) usedHeadsAcrossLayers.add(r.headKey);
         let line = gender === "male" ? adaptMalePronouns(r.line) : r.line;
         if (lowResCard) {
           line = line
@@ -590,30 +836,64 @@ export async function compileLook(text, {
             .replace(/\bwhile pores still show\b/giu, "with soft natural finish")
             .replace(/\bpores?\b/giu, "surface tone");
         }
-        return enrichDescIfPureAscii(line, layerSec.key);
+        return line;
       });
 
-      if (gender === "male" && layerSec.key === "Hair and makeup" && pickedLines.length === 0 && subject === "person") {
-        pickedLines = [
-          "댄디컷 — Short layered dark hair styled cleanly across the forehead with neat sideburns and natural 윤기 while keeping the brows open.",
-        ];
-      }
-      if (gender === "male" && layerSec.key === "Outfit" && pickedLines.length === 0 && subject === "person") {
-        pickedLines = [
-          "와이드 슬랙스 — Relaxed charcoal wool tailored trousers paired with a clean 哑光 structured top hanging in straight lines.",
-        ];
-      }
-      if (pickedLines.length) layerMap.set(layerSec.key, pickedLines);
+      if (pickedLines.length) rawLayerMap.set(layerSec.key, pickedLines);
+    }
+
+    const rawPairPose = chosenPair
+      ? normalizeCompiledRow(cleanCardLine(chosenPair[2] ?? ""), "pose", lexIndex, cardIsFrench) ?? cleanCardLine(chosenPair[2] ?? "")
+      : "";
+    const rawPairCam = chosenPair
+      ? normalizeCompiledRow(cleanCardLine(chosenPair[3] ?? ""), "camera", lexIndex, cardIsFrench) ?? cleanCardLine(chosenPair[3] ?? "")
+      : "";
+
+    const rawChosenAll = [...rawLayerMap.values(), [rawPairPose, rawPairCam]].flat().filter(Boolean).join("\n");
+    const rawSceneLight = [...(rawLayerMap.get("Scene") ?? []), ...(rawLayerMap.get("Light") ?? [])].join("\n");
+    const rawOpticsCam = [...(rawLayerMap.get("Optics") ?? []), rawPairCam].filter(Boolean).join("\n");
+    const rawMatteSources = [
+      baseMediumOpener,
+      factsMap.medium ?? "",
+      factsMap.palette ?? "",
+      ...(rawLayerMap.get("Hair and makeup") ?? []),
+      ...(rawLayerMap.get("Style") ?? []),
+    ].join("\n");
+    const fullProbe = `${baseMediumOpener}\n${positiveFactsContext}\n${rawChosenAll}`;
+    const explicitShallow = /\b(?:shallow\s+depth|wide[- ]open|razor-thin\s+focal|soft\s+discs|creamy\s+falloff)\b|아웃포커싱|浅景深/iu.test(rawOpticsCam);
+    const ctx = {
+      isHardOrEvenLight: HARD_OR_EVEN_LIGHT_RE.test(fullProbe),
+      isDeepFocus: DEEP_FOCUS_RE.test(`${baseMediumOpener}\n${rawOpticsCam}`) && !explicitShallow,
+      isMatteOrMono: MATTE_OR_MONO_RE.test(rawMatteSources),
+      hasIntentionalCA: INTENTIONAL_CA_RE.test(fullProbe),
+      isStudioCard: STUDIO_CARD_RE.test(`${baseMediumOpener}\n${positiveFactsContext}\n${rawSceneLight}`),
+    };
+
+    const layerMap = new Map();
+    for (const [key, lines] of rawLayerMap.entries()) {
+      layerMap.set(
+        key,
+        lines.map((line) => enrichDescIfPureAscii(line, key, ctx)),
+      );
     }
 
     if (subject === "person" && gender === "male" && !layerMap.has("Hair and makeup")) {
       layerMap.set("Hair and makeup", [
-        "댄디컷 — Short layered dark hair styled cleanly across the forehead with neat sideburns and natural 윤기 while keeping the brows open.",
+        ctx.isMatteOrMono
+          ? "댄디컷 — Short layered dark hair styled cleanly across the forehead with neat sideburns and a clean 哑光 finish while keeping the brows open."
+          : "댄디컷 — Short layered dark hair styled cleanly across the forehead with neat sideburns and natural 윤기 while keeping the brows open.",
       ]);
     }
     if (subject === "person" && gender === "male" && !layerMap.has("Outfit")) {
       layerMap.set("Outfit", [
         "와이드 슬랙스 — Relaxed charcoal wool tailored trousers paired with a clean 哑光 structured top hanging in straight lines.",
+      ]);
+    }
+    if (subject === "person" && !layerMap.has("Scene")) {
+      layerMap.set("Scene", [
+        ctx.isStudioCard
+          ? "무지 배경지 — A plain matte neutral backdrop hangs cleanly behind the subject inside quiet 空気感."
+          : "창가 실내 — A quiet interior wall with soft ambient falloff frames the subject inside calm 空気感.",
       ]);
     }
 
@@ -624,21 +904,25 @@ export async function compileLook(text, {
 
     const existingOpticsText = (layerMap.get("Optics") ?? []).join(" ");
     if (chosenPair) {
-      const rawPose = normalizeCompiledRow(cleanCardLine(chosenPair[2] ?? ""), "pose", lexIndex, cardIsFrench) ?? cleanCardLine(chosenPair[2] ?? "");
-      const rawCam = normalizeCompiledRow(cleanCardLine(chosenPair[3] ?? ""), "camera", lexIndex, cardIsFrench) ?? cleanCardLine(chosenPair[3] ?? "");
-      if (subject === "person" && rawPose) {
-        const pLine = enrichDescIfPureAscii(gender === "male" ? adaptMalePronouns(rawPose) : rawPose, "Pose");
+      if (subject === "person" && rawPairPose) {
+        const pLine = enrichDescIfPureAscii(gender === "male" ? adaptMalePronouns(rawPairPose) : rawPairPose, "Pose", ctx);
         layerMap.set("Pose", [pLine]);
       }
-      const cLine = enrichDescIfPureAscii(gender === "male" ? adaptMalePronouns(rawCam) : rawCam, "Camera");
+      const cLine = enrichDescIfPureAscii(gender === "male" ? adaptMalePronouns(rawPairCam) : rawPairCam, "Camera", ctx);
       const camLines = [cLine];
-      if (!FOCAL_MENTION_RE.test(`${cLine} ${existingOpticsText} ${mediumOpener}`)) {
-        camLines.push("自然透视 — Shot with a 标准至中长焦 lens from a comfortable working distance, keeping honest proportions with smooth 虚化.");
+      if (!FOCAL_MENTION_RE.test(`${cLine} ${existingOpticsText} ${baseMediumOpener}`)) {
+        camLines.push(
+          ctx.isDeepFocus
+            ? "大景深 — Shot with a wide-to-normal lens that keeps the subject and surrounding space together in crisp パンフォーカス from front to back."
+            : "自然透视 — Shot with a 标准至中长焦 lens from a comfortable working distance, keeping honest proportions with smooth 虚化.",
+        );
       }
       layerMap.set("Camera", camLines.filter(Boolean));
     } else {
       layerMap.set("Camera", [
-        "自然透视 — Shot at eye level in a vertical 3:4 frame with a 标准至中长焦 lens, keeping honest proportions and smooth 背景のボケ.",
+        ctx.isDeepFocus
+          ? "パンフォーカス — Shot at eye level in a vertical 3:4 frame, keeping honest proportions and crisp 大景深 across the scene."
+          : "自然透视 — Shot at eye level in a vertical 3:4 frame with a 标准至中长焦 lens, keeping honest proportions and smooth 背景のボケ.",
       ]);
     }
 
@@ -658,7 +942,13 @@ export async function compileLook(text, {
         if (chunks0.length <= 1) {
           optics[0] = optics[0].replace(/\.$/u, " with controlled 高光 and clean 暗部.");
         } else if (optics.length < 2) {
-          optics.push(lowResCard ? "디지털 노이즈 — Fine subtle 噪点 sits quietly in the 暗部." : "색수차 억제 — Clean tonal transitions hold controlled 高光 and deep 暗部.");
+          optics.push(
+            lowResCard
+              ? "디지털 노이즈 — Fine subtle 噪点 sits quietly in the 暗部."
+              : ctx.hasIntentionalCA
+                ? "하이라이트 롤오프 — Smooth tonal transitions hold controlled 高光 and deep 暗部."
+                : "색수차 억제 — Clean tonal transitions hold controlled 高光 and deep 暗部.",
+          );
         }
       }
     }
@@ -673,45 +963,70 @@ export async function compileLook(text, {
       }
     }
 
-    // Drop duplicate skin texture mentions between Hair/Makeup and Optics so portrait/skin-repeat never fires.
-    if (layerMap.has("Hair and makeup") && layerMap.has("Optics")) {
+    // Drop duplicate skin texture mentions between Hair/Makeup and Optics/Camera so portrait/skin-repeat never fires.
+    if (layerMap.has("Hair and makeup")) {
       const hmHasSkin = layerMap.get("Hair and makeup").some((l) => SKIN_MENTION_RE.test(l));
       if (hmHasSkin) {
-        layerMap.set(
-          "Optics",
-          layerMap.get("Optics").map((l) =>
-            l.replace(/,?\s*down to each crisp eyelash/giu, "")
-              .replace(/\band the fine vellus hair on the cheek\s*/giu, "")
-              .replace(/,?\s*with no skin smoothing applied/giu, ""),
-          ),
-        );
+        if (layerMap.has("Optics")) {
+          layerMap.set(
+            "Optics",
+            layerMap.get("Optics").map((l) =>
+              l
+                .replace(/,?\s*down to each crisp eyelash/giu, "")
+                .replace(/\band the fine vellus hair on the cheek\s*/giu, "")
+                .replace(/,?\s*with no skin smoothing applied/giu, "")
+                .replace(/\bskin texture\b/giu, "facial micro-contrast"),
+            ),
+          );
+        }
+        if (layerMap.has("Camera")) {
+          layerMap.set(
+            "Camera",
+            layerMap.get("Camera").map((l) =>
+              l.replace(/\b(?:real\s+)?skin[ -](?:texture|detail|pores?)\b/giu, "facial micro-contrast"),
+            ),
+          );
+        }
       }
     }
 
-    // Ensure all 3 scripts (Hangul + Han + Kana) and sufficient native density exist across body layers even when Identity/Finish are stripped (e.g. Soul --ref keep or US/FR cards).
+    // Ensure all 3 scripts (Hangul + Han + Kana) and sufficient native density exist across body layers even when Identity/Finish are stripped.
     const currentBody = [...layerMap.values()].flat().join("\n");
-    if (!/[\p{sc=Hiragana}\p{sc=Katakana}]/u.test(currentBody) && layerMap.has("Scene")) {
-      const sc = layerMap.get("Scene");
-      const p0 = splitHeadAndDesc(sc[0]);
-      if (p0 && ((p0.desc.match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]+/gu) ?? []).length <= 1)) {
-        sc[0] = sc[0].replace(/\.$/u, " inside calm 空気感.");
+    if (!/[\p{sc=Hiragana}\p{sc=Katakana}]/u.test(currentBody)) {
+      if (layerMap.has("Camera")) {
+        const cm = layerMap.get("Camera");
+        const p0 = splitHeadAndDesc(cm[0]);
+        if (p0 && (p0.desc.match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]+/gu) ?? []).length <= 1) {
+          cm[0] = cm[0].replace(/\.$/u, ctx.isDeepFocus ? " with crisp パンフォーカス." : " with smooth 背景のボケ.");
+        } else if (layerMap.has("Light") && !ctx.isHardOrEvenLight) {
+          const lt = layerMap.get("Light");
+          lt[0] = lt[0].replace(/\.$/u, " with やわらかい影.");
+        } else if (layerMap.has("Optics")) {
+          const op = layerMap.get("Optics");
+          op[0] = op[0].replace(/\.$/u, " without 白飛び.");
+        }
       }
     }
     const afterKanaBody = [...layerMap.values()].flat().join("\n");
     if (!/\p{sc=Han}/u.test(afterKanaBody) && layerMap.has("Camera")) {
       const cm = layerMap.get("Camera");
-      cm[0] = cm[0].replace(/\.$/u, " with smooth 虚化.");
+      cm[0] = cm[0].replace(/\.$/u, ctx.isDeepFocus ? " with crisp 大景深." : " with smooth 虚化.");
     }
 
     // Count non-CJK heads; if native-head ratio < 65% (on US/FR cards), add compact KR/CN/JP fixed-line companions where slots are open.
     const allLinesList = [...layerMap.values()].flat();
     const nativeHeadCount = allLinesList.filter((l) => NATIVE_CJK_RE.test(splitHeadAndDesc(l)?.head ?? "")).length;
     if (subject === "person" && allLinesList.length > 0 && (nativeHeadCount + 3) / (allLinesList.length + 3) < 0.68) {
+      const hairExtraTail = ctx.isMatteOrMono ? "with clean 哑光 definition." : "with subtle 윤기.";
+      const lightExtraTail = ctx.isHardOrEvenLight ? "inside clear 空気感." : "with やわらかい影 along the jawline.";
       const extras = [
-        ["Hair and makeup", gender === "male"
-          ? "결을 살린 일자 눈썹 — Natural straight brows with clean hair strokes and subtle 윤기."
-          : "점막 아이라인 — A hair-thin dark tightline along the upper lash roots frames clear eyes with subtle 윤기."],
-        ["Light", "캐치라이트 — One crisp point of light sits in each iris with やわらかい影 along the jawline."],
+        [
+          "Hair and makeup",
+          gender === "male"
+            ? `결을 살린 일자 눈썹 — Natural straight brows with clean hair strokes ${hairExtraTail}`
+            : `점막 아이라인 — A hair-thin dark tightline along the upper lash roots frames clear eyes ${hairExtraTail}`,
+        ],
+        ["Light", `캐치라이트 — One crisp point of light sits in each iris ${lightExtraTail}`],
         ["Style", "꾸안꾸 — Effortless understated styling balanced with calm 空気感."],
       ];
       for (const [k, extraLine] of extras) {
@@ -723,41 +1038,57 @@ export async function compileLook(text, {
       }
     }
 
-    const bodyTextBeforeDedup = [...layerMap.values()].flat().join("\n");
     const allChosenHeads = [...layerMap.values()]
       .flat()
       .map((l) => splitHeadAndDesc(l)?.head)
       .filter(Boolean);
-    const normKey = normLexKey;
-    // Map each chosen head to the cross-line aliases that check_prompt's mix/renamed checks outside that head's own line.
+    const headCounts = new Map();
+    for (const h of allChosenHeads) {
+      const hk = normMixKey(h);
+      headCounts.set(hk, (headCounts.get(hk) ?? 0) + 1);
+    }
+    // Map each chosen head strictly by row.token (matching check_prompt's sources.rowsByToken) so unrelated alias rows never corrupt prose.
     const aliasesByHead = new Map();
     for (const h of allChosenHeads) {
-      const hk = normKey(h);
+      const hk = normMixKey(h);
       if (aliasesByHead.has(hk)) continue;
-      const matchedRows = lexIndex.byAnyKey.get(hk) ?? [];
+      const matchedRows = lexIndex.byTokenMixKey.get(hk) ?? [];
       const list = [];
       for (const r of matchedRows) {
-        for (const a of [r.token, ...r.aliases]) {
-          const ak = normKey(a);
+        for (const a of r.aliases) {
+          const ak = normMixKey(a);
           if (!ak || ak.length < 2 || ak === hk || hk.includes(ak) || ak.includes(hk)) continue;
           if (NATIVE_CJK_RE.test(a)) continue;
           const trimmed = a.trim();
+          if (PROTECTED_COMMON_NOUN_RE.test(trimmed)) continue;
           const words = trimmed.split(/\s+/u);
           if (words.length < 2 && trimmed.length < 7) continue;
-          list.push({ alias: trimmed, lower: trimmed.toLowerCase(), words, tail: words.at(-1) });
+          const isGearOrBrand = PROTECTED_GEAR_OR_STOCK_RE.test(trimmed) || r.kind === "gear" || r.kind === "brand";
+          list.push({ alias: trimmed, lower: trimmed.toLowerCase(), words, tail: words.at(-1), head: h, isGearOrBrand });
         }
       }
       aliasesByHead.set(hk, list.sort((a, b) => b.alias.length - a.alias.length));
     }
-    const allCrossSet = new Set([...aliasesByHead.values()].flat().map((x) => normKey(x.alias)));
+    const allCrossSet = new Set([...aliasesByHead.values()].flat().map((x) => normMixKey(x.alias)));
+    const SINGLE_WORD_FALLBACKS = new Map([
+      ["cloisonne", "enamel"],
+      ["cloisonné", "enamel"],
+      ["overcast", "cloud-diffused"],
+      ["vignetting", "corner falloff"],
+      ["vignette", "corner shading"],
+      ["halation", "red edge bloom"],
+      ["chromatic aberration", "color fringing"],
+    ]);
     const scrubOutsideAliases = (str, excludeHead = null) => {
-      const exKey = excludeHead ? normKey(excludeHead) : null;
+      const exKey = excludeHead ? normMixKey(excludeHead) : null;
       let s = str;
       let sLower = s.toLowerCase();
       for (const [hk, list] of aliasesByHead.entries()) {
-        if (hk === exKey) continue;
+        if (hk === exKey && (headCounts.get(hk) ?? 0) <= 1) continue;
         for (const item of list) {
           if (!sLower.includes(item.lower)) continue;
+          // Never add a 3rd native chunk to a line description (keeps mix/line happy) when substituting a gear/brand head.
+          if (item.isGearOrBrand && !NATIVE_CJK_RE.test(item.head)) continue;
           let re = OUTSIDE_REGEX_CACHE.get(item.alias);
           if (!re) {
             re = new RegExp(`(?<![A-Za-z0-9-])${escapeRegExp(item.alias)}(?![A-Za-z0-9-])`, "giu");
@@ -766,17 +1097,42 @@ export async function compileLook(text, {
           re.lastIndex = 0;
           if (!re.test(s)) continue;
           re.lastIndex = 0;
-          const replacement = item.words.length >= 2 && item.tail.length >= 3 && !allCrossSet.has(normKey(item.tail))
-            ? item.tail
-            : "detail";
-          s = s.replace(re, replacement);
+          const tail = item.tail ?? "";
+          const safeTail =
+            !item.isGearOrBrand &&
+            item.words.length >= 2 &&
+            tail.length >= 3 &&
+            !/^\d/u.test(tail) &&
+            !PROTECTED_GEAR_OR_STOCK_RE.test(tail) &&
+            !PROTECTED_COMMON_NOUN_RE.test(tail) &&
+            !allCrossSet.has(normMixKey(tail));
+          const mapped = SINGLE_WORD_FALLBACKS.get(item.lower);
+          const replacement = item.isGearOrBrand
+            ? item.head
+            : mapped
+              ? mapped
+              : safeTail
+                ? tail.toLowerCase()
+                : NATIVE_CJK_RE.test(item.head)
+                  ? item.head
+                  : "element";
+          s = s.replace(re, (matched) => {
+            if (/^[A-Z]/u.test(matched) && /^[a-z]/u.test(replacement)) {
+              return replacement[0].toUpperCase() + replacement.slice(1);
+            }
+            return replacement;
+          });
+          if (NATIVE_CJK_RE.test(replacement)) {
+            const dupRe = new RegExp(`${escapeRegExp(replacement)}(?:\\s+${escapeRegExp(replacement)})+`, "gu");
+            s = s.replace(dupRe, replacement);
+          }
           sLower = s.toLowerCase();
         }
       }
       return s.replace(/\s{2,}/gu, " ").trim();
     };
 
-    let openerClean = scrubOutsideAliases(mediumOpener, null);
+    const openerClean = mediumOpener;
     for (const [k, lines] of layerMap.entries()) {
       layerMap.set(
         k,
@@ -789,7 +1145,7 @@ export async function compileLook(text, {
 
     const bodyTextAll = [...layerMap.values()].flat().join("\n");
     const hasSkinTextureInBody = SKIN_MENTION_RE.test(bodyTextAll);
-    const combinedNoMfCcd = `${openerClean}\n${bodyTextAll}`.replace(
+    const combinedNoMfCcd = `${baseMediumOpener}\n${bodyTextAll}`.replace(
       /\b(?:medium[- ]format|16[- ]?bit|33[- ]?megapixel|39[- ]?megapixel|60[- ]?megapixel|80[- ]?megapixel|phase\s+one|hasselblad\s+(?:503cw|h3d\S*)|leaf\s+aptus\S*|p45\+?|h3dii[- ]?39|aptus[- ]?ii)[^.\n]{0,70}?\bccd(?:\s+digital\s+back)?\b|\bccd\s+digital\s+back\b|(?:중형|中画幅|中判|16비트)[^.\n]{0,40}?\bccd\b/giu,
       "medium-format digital back",
     );
@@ -808,19 +1164,31 @@ export async function compileLook(text, {
       }
     }
 
-    const mediumPhrase = openerClean.replace(/^An?\s+/iu, "").replace(/\.$/u, "");
+    const mediumPhrase = baseMediumOpener.replace(/^An?\s+/iu, "").replace(/\.$/u, "");
     const closerSafe = !cardIsFrench && !NATIVE_CJK_RE.test(closerToken) ? "실사" : closerToken;
-    const realismLine = hasLowResInBody && !/\bnative resolution\b/iu.test(resolveRealismLine(card, branch, openerClean, hasSkinTextureInBody, subject === "person"))
-      ? "native resolution — The frame holds the native resolution of the compact medium and no more: natural grain and surface texture with skin that shows no individual pores."
-      : resolveRealismLine(card, branch, openerClean, hasSkinTextureInBody, subject === "person");
-    const antiCgLine = subject === "person"
-      ? "실사 촬영 — A real person photographed on location, never an illustration, anime frame, 3D render or plastic-skinned CGI."
-      : "실사 촬영 — A real photograph of real objects and surfaces on location, never an illustration, 3D render or CGI.";
+    const resolvedRealism = resolveRealismLine(
+      card,
+      branch,
+      set ? String(set).toUpperCase() : null,
+      baseMediumOpener,
+      hasSkinTextureInBody,
+      subject === "person",
+    );
+    const realismLine =
+      hasLowResInBody && !/\bnative resolution\b/iu.test(resolvedRealism)
+        ? "native resolution — The frame holds the native resolution of a compact camera medium and no more: natural grain and surface texture with skin that shows no individual pores."
+        : resolvedRealism;
+    const wherePhrase = ctx.isStudioCard ? "in a studio" : "on location";
+    const antiCgLine =
+      subject === "person"
+        ? `실사 촬영 — A real person photographed ${wherePhrase}, never an illustration, anime frame, 3D render or plastic-skinned CGI.`
+        : `실사 촬영 — A real photograph of real objects and surfaces ${wherePhrase}, never an illustration, 3D render or CGI.`;
     blocks.push(`## Finish\n${closerSafe} — The whole frame reads as a real ${mediumPhrase}.\n${realismLine}\n${antiCgLine}`);
     return blocks.join("\n\n");
   };
 
   let bestLayered = null;
+  let bestValidation = null;
   let bestPairNum = candidatePairs[0]?.[0]?.trim() ?? null;
   for (const cand of candidatePairs.length ? candidatePairs : [null]) {
     const candidateText = buildLayeredForPair(cand);
@@ -828,17 +1196,19 @@ export async function compileLook(text, {
     const hasPosePlace = rep.warnings.some((w) => w.code === "coherence/pose-place");
     if (!bestLayered) {
       bestLayered = candidateText;
+      bestValidation = rep;
       bestPairNum = cand?.[0]?.trim() ?? null;
     }
     if (rep.ok && !hasPosePlace && rep.warnings.length === 0) {
       bestLayered = candidateText;
+      bestValidation = rep;
       bestPairNum = cand?.[0]?.trim() ?? null;
       break;
     }
   }
 
   if (engine === "gpt-image") {
-    const validation = checkText(bestLayered, { engine: "gpt-image", surface: "s3" });
+    const validation = bestValidation ?? checkText(bestLayered, { engine: "gpt-image", surface: "s3" });
     return {
       prompt: bestLayered,
       layered: bestLayered,
@@ -889,16 +1259,17 @@ const USAGE = `usage:
   add --full to print the card text as written (with the 이유 column and source marks)`;
 const VALUE_FLAGS = ["--branch", "--set", "--pair", "--engine", "--gender", "--ref", "--subject"];
 
-export async function main(argv) {
+export async function runCli(rawArgv = process.argv.slice(2)) {
+  const argv = Array.isArray(rawArgv) ? rawArgv : [];
   if (argv.includes("--help") || argv.includes("-h")) {
-    console.log(USAGE);
+    process.stdout.write(`${USAGE}\n`);
     return 0;
   }
   if (argv.includes("--list")) {
     try {
       process.stdout.write(listCards(fs.readFileSync(path.join(LOOKS, "index.md"), "utf8")));
     } catch {
-      console.error("read_look: cannot read looks/index.md");
+      process.stderr.write("read_look: cannot read looks/index.md\n");
       return 2;
     }
     return 0;
@@ -908,14 +1279,14 @@ export async function main(argv) {
   const branch = valueOf(argv, "--branch"), set = valueOf(argv, "--set"), pair = valueOf(argv, "--pair");
   const full = argv.includes("--full");
   if (!target || (!wantsOutline && !wantsFacts && !wantsCompile && branch === null && set === null)) {
-    console.error(USAGE);
+    process.stderr.write(`${USAGE}\n`);
     return 2;
   }
   let text;
   try {
     text = fs.readFileSync(resolveCard(target), "utf8");
   } catch {
-    console.error(`read_look: cannot read ${target}`);
+    process.stderr.write(`read_look: cannot read ${target}\n`);
     return 2;
   }
   if (wantsCompile) {
@@ -925,7 +1296,7 @@ export async function main(argv) {
     const subject = valueOf(argv, "--subject") ?? "person";
     const compiled = await compileLook(text, { branch, set, pair, engine, gender, ref, subject });
     if (compiled.error) {
-      console.error(`read_look: ${compiled.error}`);
+      process.stderr.write(`read_look: ${compiled.error}\n`);
       return 2;
     }
     if (argv.includes("--json")) {
@@ -941,12 +1312,14 @@ export async function main(argv) {
   }
   const result = readBranch(text, { branch, set, pair, noPairs: argv.includes("--no-pairs"), only: argv.includes("--only"), full });
   if (result.error) {
-    console.error(`read_look: ${result.error}`);
+    process.stderr.write(`read_look: ${result.error}\n`);
     return 2;
   }
   process.stdout.write(result.text);
   return 0;
 }
+
+export const main = runCli;
 
 function isMainModule() {
   if (!process.argv[1]) return false;
@@ -958,5 +1331,5 @@ function isMainModule() {
 }
 
 if (isMainModule()) {
-  process.exitCode = await main(process.argv.slice(2));
+  process.exitCode = await runCli(process.argv.slice(2));
 }

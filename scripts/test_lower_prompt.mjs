@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkText } from "./check_prompt.mjs";
-import { lowerPrompt, patchSeedreamPrompt, segmentSeedreamPrompt } from "./lower_prompt.mjs";
+import { lowerPrompt, patchSeedreamPrompt, segmentSeedreamPrompt, runCli } from "./lower_prompt.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const scriptPath = path.join(root, "scripts", "lower_prompt.mjs");
@@ -26,6 +26,10 @@ const EXAMPLE_SPECS = [
   {
     file: "examples/male-tailored-editorial.prompt.txt",
     personaSnippet: "24-year-old East Asian man",
+  },
+  {
+    file: "examples/greenhouse-portrait.prompt.txt",
+    personaSnippet: "East Asian woman in her mid-forties",
   },
 ];
 
@@ -58,17 +62,22 @@ for (const spec of EXAMPLE_SPECS) {
   assert.deepEqual(keepCheck.errors, []);
   assert.deepEqual(keepCheck.warnings, []);
 
-  // Also test CLI --source check end-to-end
-  const cliCheck = spawnSync(
-    process.execPath,
-    [checkerPath, "--engine", "seedream", "--surface", "s3", "--source", fullPath],
-    { cwd: root, encoding: "utf8", input: sKeep.prompt },
-  );
-  assert.equal(cliCheck.status, 0, `${spec.file} CLI check_prompt --source failed: ${cliCheck.stdout}`);
-  const cliReport = JSON.parse(cliCheck.stdout);
-  assert.equal(cliReport.ok, true);
-  assert.deepEqual(cliReport.errors, []);
-  assert.deepEqual(cliReport.warnings, []);
+  // Real subprocess check_prompt --source smoke check #1 (run once on studio-portrait)
+  if (spec.file === "examples/studio-portrait.prompt.txt") {
+    const cliCheck = spawnSync(
+      process.execPath,
+      [checkerPath, "--engine", "seedream", "--surface", "s3", "--source", fullPath],
+      { cwd: root, encoding: "utf8", input: sKeep.prompt },
+    );
+    assert.equal(cliCheck.status, 0, `${spec.file} CLI check_prompt --source failed: ${cliCheck.stdout}`);
+    const cliReport = JSON.parse(cliCheck.stdout);
+    assert.equal(cliReport.ok, true);
+    assert.deepEqual(cliReport.errors, []);
+    assert.deepEqual(cliReport.warnings, []);
+    // Verify safe clause trimmer never slices comma-adjective or color-list tails
+    assert.match(sKeep.prompt, /shows only small,\s*even ripples at the shoulders/u);
+    assert.match(sKeep.prompt, /warm gray,\s*muted blue-gray,\s*soft rose/iu);
+  }
 
   // 2. Seedream --ref none
   const sNone = lowerPrompt(layerText, { engine: "seedream", ref: "none" });
@@ -140,12 +149,19 @@ for (const spec of EXAMPLE_SPECS) {
   }
 }
 
-// Nano Banana JSON CLI check
-const nbJsonCli = spawnSync(
-  process.execPath,
-  [scriptPath, "--engine", "nano-banana", "--ref", "keep", "--json", "examples/studio-portrait.prompt.txt"],
-  { cwd: root, encoding: "utf8" },
-);
+// Non-person photo example (teacup-still-life) lowers cleanly across all 5 lowered engines including Midjourney <= 1500B
+{
+  const teacupLayer = fs.readFileSync(path.join(root, "examples/teacup-still-life.prompt.txt"), "utf8");
+  for (const engine of ["seedream", "soul", "nano-banana", "midjourney", "flux"]) {
+    const res = lowerPrompt(teacupLayer, { engine, ref: "none" });
+    assert.equal(res.validation.ok, true, `teacup ${engine}: ${JSON.stringify(res.validation.errors)}`);
+    assert.deepEqual(res.validation.warnings, [], `teacup ${engine} warnings: ${JSON.stringify(res.validation.warnings)}`);
+    if (engine === "midjourney") assert.ok(res.bytes <= 1500, `teacup midjourney bytes=${res.bytes} <= 1500`);
+  }
+}
+
+// Nano Banana JSON CLI check (in-process runCli)
+const nbJsonCli = runCli(["--engine", "nano-banana", "--ref", "keep", "--json", "examples/studio-portrait.prompt.txt"]);
 assert.equal(nbJsonCli.status, 0, nbJsonCli.stderr);
 const parsedNbCli = JSON.parse(nbJsonCli.stdout);
 assert.equal(parsedNbCli.engine, "nano-banana");
@@ -165,12 +181,38 @@ assert.doesNotMatch(soulFilmRes.prompt, /\b(?:Kodak|Portra|Fujifilm|Pro 400H|Cin
 assert.equal(soulFilmRes.validation.ok, true);
 assert.deepEqual(soulFilmRes.validation.errors, []);
 
-// CLI tests: --json with file arg, stdin input, --help, invalid option
-const jsonCli = spawnSync(
-  process.execPath,
-  [scriptPath, "--engine", "seedream", "--json", "examples/studio-portrait.prompt.txt"],
-  { cwd: root, encoding: "utf8" },
-);
+// Expanded FLUX gear/lens/stock rewrites + lowercaseStarter ("Framed" -> "framed", proper nouns kept)
+{
+  const gearHeavyPrompt = fs
+    .readFileSync(path.join(root, "examples/studio-portrait.prompt.txt"), "utf8")
+    .replace(
+      "clean digital color — Natural, accurate color with gently lifted 暗部; the knit stays blue-gray and the skin keeps its cool, even tone.",
+      "필름 카메라 — Shot on Contax T3, Yashica T4, Ricoh GR IIIx, Olympus OM-1, Pentax 67, Rolleiflex 2.8F, Polaroid SX-70, Instax Wide, Holga 120N, Lomography Diana F+, Minolta TC-1, Mamiya 7 II, Canon EOS R5, Nikon FM2, Sony A7R V, Fujifilm X-Pro3, Fuji GX680 III, Leica M6, ARRI Alexa Mini, RED Komodo, Bolex H16, Sony Handycam DCR-PC100, Cyber-shot DSC-T1, and 写ルンです Utsurundesu.",
+    )
+    .replace(
+      "선예도 — Modern digital sharpness with a clean, noise-free backdrop and no visible grain.",
+      "렌즈와 필름 — Paired with Carl Zeiss Planar, Summicron, Summilux, Noctilux, Biogon, Sonnar, Distagon, Takumar, Zuiko, Nikkor, Rokkor, and Cooke on Acros 100, T-Max 400, Delta 3200, FP4 Plus, XP2 Super, Fomapan 400, Ultramax 400, Classic Neg, Classic Chrome, and Eterna 250D.",
+    )
+    .replace(
+      "바스트 샷 — A vertical 3:4 frame from just above her hair to her upper chest, the face slightly left of center with a little space above the head.",
+      "바스트 샷 — Framed from just above her hair to her upper chest in a vertical 3:4 frame.",
+    );
+
+  const fluxGearRes = lowerPrompt(gearHeavyPrompt, { engine: "flux", ref: "keep" });
+  assert.equal(fluxGearRes.validation.ok, true);
+  assert.deepEqual(fluxGearRes.validation.warnings, []);
+  assert.doesNotMatch(
+    fluxGearRes.prompt,
+    /\b(?:Contax|Yashica|Ricoh|Olympus|Pentax|Rolleiflex|Polaroid|Instax|Holga|Lomography|Minolta|Mamiya|Canon|Nikon|Sony|Fujifilm|Fuji|Leica|ARRI|RED|Bolex|Handycam|Cyber-shot|DCR-PC100|Summicron|Summilux|Noctilux|Biogon|Sonnar|Distagon|Planar|Takumar|Zuiko|Nikkor|Rokkor|Cooke|Zeiss|Acros|T-Max|Delta|FP4|XP2|Fomapan|Ultramax|Classic Neg|Classic Chrome|Eterna|Utsurundesu)\b|写ルンです/iu,
+    `FLUX must rewrite all brand gear/lenses/stocks: ${fluxGearRes.prompt}`,
+  );
+
+  const sdStarterRes = lowerPrompt(gearHeavyPrompt, { engine: "seedream", ref: "keep" });
+  assert.match(sdStarterRes.prompt, /With 바스트 샷, framed from just above her hair/u, "lowercaseStarter lowercases 'Framed' after 'With <head>, '");
+}
+
+// CLI tests: in-process runCli + 1 real subprocess smoke check (#2)
+const jsonCli = runCli(["--engine", "seedream", "--json", "examples/studio-portrait.prompt.txt"]);
 assert.equal(jsonCli.status, 0, jsonCli.stderr);
 const parsedCli = JSON.parse(jsonCli.stdout);
 assert.equal(parsedCli.engine, "seedream");
@@ -180,6 +222,7 @@ assert.equal(parsedCli.validation.ok, true);
 assert.deepEqual(parsedCli.validation.errors, []);
 assert.deepEqual(parsedCli.validation.warnings, []);
 
+// Real subprocess smoke check #2 (stdin -> stdout)
 const stdinCli = spawnSync(
   process.execPath,
   [scriptPath, "--engine", "soul", "--ref", "none"],
@@ -193,11 +236,11 @@ assert.equal(stdinCli.status, 0, stdinCli.stderr);
 assert.ok(Buffer.byteLength(stdinCli.stdout.trim(), "utf8") <= 2000);
 assert.match(stdinCli.stdout, /East Asian man in his thirties/u);
 
-const helpCli = spawnSync(process.execPath, [scriptPath, "--help"], { cwd: root, encoding: "utf8" });
+const helpCli = runCli(["--help"]);
 assert.equal(helpCli.status, 0);
 assert.match(helpCli.stdout, /--engine seedream\|soul/u);
 
-const badCli = spawnSync(process.execPath, [scriptPath, "--engine", "bogus"], { cwd: root, encoding: "utf8", input: "x" });
+const badCli = runCli(["--engine", "bogus"], "x");
 assert.equal(badCli.status, 1);
 
 // Edge cases: quoted copy suppresses blanket "on-screen text" ban; low-res camcorder suppresses skin pores
@@ -241,21 +284,25 @@ assert.deepEqual(camcorderSeedream.validation.errors, []);
   assert.ok(patched.prompt.includes("Phase One P45"), "untouched optics layer stays intact");
   assert.ok(patched.prompt.includes("精纺高领羊绒衫"), "untouched outfit layer stays intact");
 
-  const patchCli = spawnSync(
-    process.execPath,
-    [
-      scriptPath,
-      "--patch",
-      "light=스트립박스 — Two narrow vertical diffused stripboxes carve clean specular ribbons along the cheekbones with やわらかい影 and one crisp 窗格眼神光 catchlight.",
-      "--json",
-      "examples/seedream-p45-eyewear-catalog.prompt.txt",
-    ],
-    { cwd: root, encoding: "utf8" },
-  );
+  const patchCli = runCli([
+    "--patch",
+    "light=스트립박스 — Two narrow vertical diffused stripboxes carve clean specular ribbons along the cheekbones with やわらかい影 and one crisp 窗格眼神光 catchlight.",
+    "--json",
+    "examples/seedream-p45-eyewear-catalog.prompt.txt",
+  ]);
   assert.equal(patchCli.status, 0, patchCli.stderr);
   const patchJson = JSON.parse(patchCli.stdout);
   assert.deepEqual(patchJson.patched_layers, ["light"]);
   assert.equal(patchJson.validation.ok, true);
+
+  // Merged optics+camera framing tail cleanup when patching camera
+  const patchedCam = patchSeedreamPrompt(rawSeedream, {
+    camera: "전신 샷 — Framed head-to-toe from low hip height in a vertical 3:4 frame with 自然透视 and smooth 虚化.",
+  });
+  assert.equal(patchedCam.validation.ok, true, JSON.stringify(patchedCam.validation.errors));
+  assert.deepEqual(patchedCam.validation.warnings, [], JSON.stringify(patchedCam.validation.warnings));
+  assert.match(patchedCam.prompt, /With 전신 샷, framed head-to-toe/u);
+  assert.doesNotMatch(patchedCam.prompt, /waist-up frame/iu, "merged waist-up framing tail stripped from optics when camera is patched");
 
   // Missing final layer ("finish") inserts at the very end, not before the last sentence.
   const withoutFinish = segs.filter((s) => s.layer !== "finish").map((s) => s.text).join(" ");
@@ -265,4 +312,4 @@ assert.deepEqual(camcorderSeedream.validation.errors, []);
   assert.equal(restoredFinish.sentence_spans.at(-1).layer, "finish", "missing finish patch appends at the very end");
 }
 
-console.log("lower_prompt PASS: 3 examples x (seedream, soul, nano-banana, midjourney, flux), spans, layer patcher, edge cases, and CLI checks.");
+console.log("lower_prompt PASS: 4 portrait examples + still-life x (seedream, soul, nano-banana, midjourney, flux), spans, layer patcher, FLUX gear rewrites, and CLI checks.");
