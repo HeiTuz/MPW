@@ -734,7 +734,7 @@ palette — The white of the 白シャツ, the black ベスト and ショルダ�
 ## Light
 逆光 — The sun stands high behind her toward frame right, rimming her hair and the shoulders of her 白シャツ with a bright edge while her face stays in soft open shade, lit by the pavement and the sky.
 影 — The buildings at right throw a wide dark shadow across the sidewalk, and the 通行人 and the cyclist cast short hard-edged shadows toward the camera and frame left.
-catchlight — A faint small bright point from the open sky sits in each eye with やわらかい影 along the lower lid.
+캐치라이트 — A faint small bright point from the open sky sits in each eye with やわらかい影 along the lower lid.
 
 ## Optics
 コンデジ — A pocket compact with a tiny CCD sensor: sharp from front to back, slightly strong sharpening and slightly oversaturated yellow and green awnings under clean daylight white balance.

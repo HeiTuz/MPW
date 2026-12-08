@@ -1529,11 +1529,21 @@ function seedreamChunkListed(chunk, sources, loweredHeads) {
   if (words.length >= 2 && words.every((w) => isListed(w, sources.known, loweredHeads) || (sources.seedreamWords && isListed(w, sources.seedreamWords, loweredHeads)))) return true;
   return false;
 }
-function inspectSeedreamUnlistedAndParts(result, mixBody, chunks) {
+function inspectSeedreamUnlistedAndParts(result, mixBody, chunks, sourceText) {
   if (!chunks.length) return;
   const sources = mixSources();
   if (!sources) return;
-  const loweredHeads = buildHeadRunSet([...mixBody.matchAll(SEEDREAM_LOWERED_HEAD_G_RE)].map((m) => headWords(m[1].trim())));
+  const headList = [...mixBody.matchAll(SEEDREAM_LOWERED_HEAD_G_RE)].map((m) => headWords(m[1].trim()));
+  if (typeof sourceText === "string" && sourceText.trim()) {
+    for (const section of layerSections(unquote(sourceText))) {
+      if (!section.name || section.name === "Identity Reference" || section.name === "Finish") continue;
+      for (const line of section.lines) {
+        const m = LAYER_LINE.exec(line);
+        if (m) headList.push(headWords(m[1].trim()));
+      }
+    }
+  }
+  const loweredHeads = buildHeadRunSet(headList);
   const chunkWordCount = (chunk) => chunk.replace(NATIVE_SPACE_PREFIX_RE, "").split(/\s+/u).filter(Boolean).length;
   const unlisted = [...new Set(chunks.filter((chunk) =>
     chunkWordCount(chunk) < 3 && !seedreamChunkListed(chunk, sources, loweredHeads)))];
@@ -1550,7 +1560,7 @@ function inspectSeedreamUnlistedAndParts(result, mixBody, chunks) {
     emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages: ${row.token} is called, but none of its part names is written in the original language (${[...parts, ...others].slice(0, 6).map((part) => part.token).join(" | ")}).`, { hint: "Call the parts the frame shows by these names inside the English sentence (find_tokens prints them under 문장 속 낱말) instead of describing them in English; leave out a part the frame does not show (image-brief.md §2.1)." });
   }
 }
-function inspectEngineMix(result, instruction) {
+function inspectEngineMix(result, instruction, sourceText) {
   const firstSentence = instruction.trim().split(/[.!?\n]/u)[0] ?? "";
   if (!MIX_ENGINES.has(result.engine) || !PERSON_WORD.test(instruction) || NOT_PHOTO.test(firstSentence) || /^\p{Script=Han}/u.test(instruction.trim())) return;
   const cleaned = unquote(instruction);
@@ -1574,7 +1584,7 @@ function inspectEngineMix(result, instruction) {
       : "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely (at least 10 words and all 3 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1).";
     emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages in a ${result.engine} person photo prompt: ${reasons.join("; ")}.`, { hint });
   }
-  if (result.engine === "seedream") inspectSeedreamUnlistedAndParts(result, body, chunks);
+  if (result.engine === "seedream") inspectSeedreamUnlistedAndParts(result, body, chunks, sourceText);
 }
 
 // engine-levers.md §3 ("펴는 것은 모양이지 원어가 아니다") and §4 step 3: the flattened prompt keeps the original-language names of the layer prompt it was made from.
@@ -2442,7 +2452,7 @@ export function checkText(input, options = {}) {
   if (result.profile === "native" && result.engine !== "gpt-image") {
     // Other engines run inspectCoherence, inspectEngineMix, and engine-agnostic document contracts (syntax placeholders/weights, safety, copy-ban conflicts).
     inspectCoherence(result, text, instruction);
-    inspectEngineMix(result, mixBody);
+    inspectEngineMix(result, mixBody, options.sourceText);
     inspectDocumentContracts(result, text, instruction);
     return result;
   }
