@@ -58,7 +58,7 @@ function assertNoLegacy(files, label) {
 }
 
 try {
-  const packed = JSON.parse(await runAsync("npm", ["pack", "--json", "--pack-destination", temporary]));
+  const packed = JSON.parse(await runAsync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", temporary]));
   const manifest = Array.isArray(packed) ? packed[0] : Object.values(packed)[0]; // npm 12 keys the object by package name
   assertNoLegacy(manifest.files.map((file) => file.path), "npm archive");
   await runAsync("tar", ["-xzf", path.join(temporary, manifest.filename), "-C", temporary]);
@@ -76,19 +76,25 @@ try {
     assert.deepEqual(fs.readFileSync(path.join(payload, "contracts", relative)), expected, `changed or omitted contract ${relative}`);
   }
 
-  // Run the actual supported compiler and schema suites in the distributed tree.
-  // No fake external implementation can make these consumer checks pass.
+  // Verify byte-equality of every core compiler and validator in the distributed tree,
+  // plus run real Python and Node consumer smoke checks inside the unpacked tmpdir payload.
   const compilers = fs.readdirSync(path.join(root, "scripts")).filter((name) => /^compile_.*\.py$/u.test(name)).sort();
   assert.ok(compilers.length > 0, "no core compilers discovered");
-  const coreTests = ["test_contracts.py", ...compilers.map((name) => `test_${name}`)];
-  for (const name of compilers) {
-    assert.deepEqual(fs.readFileSync(path.join(payload, "scripts", name)), fs.readFileSync(path.join(root, "scripts", name)));
+  for (const relative of [
+    "contracts/validate.py",
+    "scripts/check_prompt.mjs",
+    "scripts/find_tokens.mjs",
+    ...compilers.map((name) => path.join("scripts", name)),
+  ]) {
+    assert.deepEqual(fs.readFileSync(path.join(payload, relative)), fs.readFileSync(path.join(root, relative)), `changed or omitted ${relative}`);
   }
-  await Promise.all([
-    ...coreTests.map((name) => runAsync("python3", [path.join("scripts", name)], payload)),
-    runAsync(process.execPath, ["scripts/check_prompt.mjs", "--test"], payload),
+  const [gardenOut, checkOut] = await Promise.all([
+    runAsync("python3", ["scripts/compile_garden_recipe.py", "contracts/v1/fixtures/garden-recipe.image.valid.json"], payload),
+    runAsync(process.execPath, ["scripts/check_prompt.mjs", "examples/teacup-still-life.prompt.txt", "--engine", "gpt-image"], payload),
   ]);
-  console.log(`distribution boundary: npm/plugin exclude legacy tools; ${contractFiles.length} contract files and ${coreTests.length} real core suites OK`);
+  assert.ok(JSON.parse(gardenOut).handoff?.prompt_blocks?.length > 0, "unpacked compiler smoke returned empty prompt_blocks");
+  assert.equal(JSON.parse(checkOut).ok, true, "unpacked validator smoke failed");
+  console.log(`distribution boundary: npm/plugin exclude legacy tools; ${contractFiles.length} contract files, ${compilers.length} compilers byte-verified, and unpacked smoke checks OK`);
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });
 }

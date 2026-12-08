@@ -72,22 +72,40 @@ function runStep(step) {
 // This suite covers the supported MPW tree. Historical external diagnostics
 // live in tools/legacy and are intentionally outside scripts/ discovery.
 console.log("Supported MPW suite (legacy external integrations excluded)");
-const HEAVY_FIRST = new Set([
+const STEP_PRIORITY = [
   "test_draw_face_spec.mjs",
-  "test_find_tokens.mjs",
+  "test_read_look.mjs",
   "test_distribution_boundary.mjs",
   "test_export_grok_bot.mjs",
+  "test_find_tokens.mjs",
   "test_installer_privacy.mjs",
-  "test_read_look.mjs",
-  "test_prompt_check_cases.mjs",
-  "test_surface_length_contract.mjs",
+  "test_mpw_cli.mjs",
   "test_run_live_eval.mjs",
+  "test_prompt_check_cases.mjs",
   "test_lower_prompt.mjs",
-]);
-const dispatchOrder = [
-  ...steps.map((_, index) => index).filter((index) => HEAVY_FIRST.has(steps[index].name)),
-  ...steps.map((_, index) => index).filter((index) => !HEAVY_FIRST.has(steps[index].name)),
+  "test_compile_image_variations.py",
+  "test_compile_garden_recipe.py",
+  "test_check_install_parity.mjs",
+  "test_examples.mjs",
+  "test_release_webhook_workflow.mjs",
+  "lint.py",
+  "check_prompt.mjs --test",
+  "test_surface_length_contract.mjs",
+  "test_run_tests.mjs",
+  "test_live_eval_writer.mjs",
+  "test_contracts.py",
+  "test_behavioral_responses.py",
+  "test_compile_apparel_handoff.py",
+  "test_output_professionalism.py",
 ];
+const priorityRank = new Map(STEP_PRIORITY.map((name, rank) => [name, rank]));
+const dispatchOrder = steps
+  .map((_, index) => index)
+  .sort((a, b) => {
+    const ra = priorityRank.get(steps[a].name) ?? STEP_PRIORITY.length;
+    const rb = priorityRank.get(steps[b].name) ?? STEP_PRIORITY.length;
+    return ra - rb || a - b;
+  });
 const failed = [];
 const results = new Array(steps.length);
 let nextDispatch = 0;

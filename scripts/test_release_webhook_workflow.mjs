@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -62,23 +62,17 @@ exit "\${FAKE_CURL_RC:-0}"
 
 writeBin(
   "jq",
-  `#!/usr/bin/env node
-const args = process.argv.slice(2);
-if (args[0] === "-n") {
-  process.stdout.write(JSON.stringify({ event: "release.published" }));
-  process.exit(0);
-}
-let input = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (c) => { input += c; });
-process.stdin.on("end", () => {
-  const parsed = JSON.parse(input || "[]");
-  if (Array.isArray(parsed)) {
-    process.stdout.write("0");
-  } else {
-    process.stdout.write("none");
-  }
-});
+  `#!/bin/sh
+if [ "$1" = "-n" ]; then
+  printf '%s' '{"event":"release.published"}'
+  exit 0
+fi
+input=$(cat)
+case "$input" in
+  ""|"["*) printf '0' ;;
+  *) printf 'none' ;;
+esac
+exit 0
 `,
 );
 
@@ -88,63 +82,77 @@ fs.writeFileSync(scriptFile, scriptBody, { mode: 0o755 });
 function runScenario(envOverrides = {}) {
   const logDir = fs.mkdtempSync(path.join(tmpDir, "run-"));
   const summaryFile = path.join(logDir, "summary.md");
-  const res = spawnSync("bash", [scriptFile], {
-    cwd: tmpDir,
-    encoding: "utf8",
-    env: {
-      ...process.env,
-      PATH: `${binDir}${path.delimiter}${process.env.PATH}`,
-      TEST_LOG_DIR: logDir,
-      GITHUB_STEP_SUMMARY: summaryFile,
-      GITHUB_REPOSITORY: "HeiTuz/MPW",
-      EVENT_NAME: "release",
-      TAG: "v5.2.5",
-      RELEASE_URL: "https://github.com/HeiTuz/MPW/releases/tag/v5.2.5",
-      CURRENT_RUN_ID: "1001",
-      STATUS_SHA: "deadbeef",
-      WEBHOOK_URL: "https://example.invalid/webhook",
-      WEBHOOK_AUTH: "Bearer test-secret",
-      WEBHOOK_STRICT: "0",
-      ...envOverrides,
-    },
+  return new Promise((resolve, reject) => {
+    const child = spawn("bash", [scriptFile], {
+      cwd: tmpDir,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: {
+        ...process.env,
+        PATH: `${binDir}${path.delimiter}${process.env.PATH}`,
+        TEST_LOG_DIR: logDir,
+        GITHUB_STEP_SUMMARY: summaryFile,
+        GITHUB_REPOSITORY: "HeiTuz/MPW",
+        EVENT_NAME: "release",
+        TAG: "v5.2.5",
+        RELEASE_URL: "https://github.com/HeiTuz/MPW/releases/tag/v5.2.5",
+        CURRENT_RUN_ID: "1001",
+        STATUS_SHA: "deadbeef",
+        WEBHOOK_URL: "https://example.invalid/webhook",
+        WEBHOOK_AUTH: "Bearer test-secret",
+        WEBHOOK_STRICT: "0",
+        ...envOverrides,
+      },
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    child.on("error", reject);
+    child.on("close", (status) => {
+      resolve({
+        status,
+        stdout,
+        stderr,
+        marked: fs.existsSync(path.join(logDir, "marked.log")),
+        summary: fs.existsSync(summaryFile) ? fs.readFileSync(summaryFile, "utf8") : "",
+      });
+    });
   });
-  return {
-    status: res.status,
-    stdout: res.stdout,
-    stderr: res.stderr,
-    marked: fs.existsSync(path.join(logDir, "marked.log")),
-    summary: fs.existsSync(summaryFile) ? fs.readFileSync(summaryFile, "utf8") : "",
-  };
 }
 
 try {
+  const [missingSoft, missingStrict, auth401, auth403Strict, ok200] = await Promise.all([
+    runScenario({ WEBHOOK_URL: "", WEBHOOK_AUTH: "" }),
+    runScenario({ WEBHOOK_URL: "", WEBHOOK_AUTH: "", WEBHOOK_STRICT: "1" }),
+    runScenario({ FAKE_HTTP_CODE: "401" }),
+    runScenario({ FAKE_HTTP_CODE: "403", WEBHOOK_STRICT: "1" }),
+    runScenario({ FAKE_HTTP_CODE: "200" }),
+  ]);
+
   // 1. Missing secrets: soft warning + exit 0 by default
-  const missingSoft = runScenario({ WEBHOOK_URL: "", WEBHOOK_AUTH: "" });
   assert.equal(missingSoft.status, 0, missingSoft.stderr);
   assert.match(missingSoft.stdout, /::warning::.*not configured/u);
   assert.equal(missingSoft.marked, false);
   assert.match(missingSoft.summary, /skipped \(missing secrets/u);
 
   // 2. Missing secrets with WEBHOOK_STRICT=1: error + exit 1
-  const missingStrict = runScenario({ WEBHOOK_URL: "", WEBHOOK_AUTH: "", WEBHOOK_STRICT: "1" });
   assert.equal(missingStrict.status, 1);
   assert.match(missingStrict.stdout, /::error::.*not configured/u);
 
   // 3. External 401/403 response: soft warning + exit 0 + commit status NOT marked
-  const auth401 = runScenario({ FAKE_HTTP_CODE: "401" });
   assert.equal(auth401.status, 0, auth401.stderr);
   assert.match(auth401.stdout, /::warning::.*http_code=401/u);
   assert.equal(auth401.marked, false, "401 must not mark commit status as notified");
   assert.match(auth401.summary, /`401`/u);
 
   // 4. External 403 with WEBHOOK_STRICT=1: error + exit 1
-  const auth403Strict = runScenario({ FAKE_HTTP_CODE: "403", WEBHOOK_STRICT: "1" });
   assert.equal(auth403Strict.status, 1);
   assert.match(auth403Strict.stdout, /::error::.*http_code=403/u);
   assert.equal(auth403Strict.marked, false);
 
   // 5. HTTP 200 delivery: exit 0 + commit status marked
-  const ok200 = runScenario({ FAKE_HTTP_CODE: "200" });
   assert.equal(ok200.status, 0, ok200.stderr);
   assert.match(ok200.stdout, /Webhook sent for v5\.2\.5 \(http_code=200\)/u);
   assert.equal(ok200.marked, true, "200 must mark commit status as notified");
