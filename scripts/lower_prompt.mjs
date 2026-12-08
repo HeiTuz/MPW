@@ -348,11 +348,19 @@ function compressSentenceForSoul(sentence) {
 
 function trimSoulSentencesToCap(entries, maxBytes, preserveThreeScripts) {
   const join = (list) => list.map((e) => e.text).filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
+  const initialCombined = join(entries);
+  const initCov = scriptCoverage(initialCombined);
+  const minChunks = Math.min(10, countNativeChunks(initialCombined));
   const keepsScripts = (candidateList) => {
     if (!preserveThreeScripts) return true;
     const combined = join(candidateList);
     const cov = scriptCoverage(combined);
-    return cov.hangul && cov.han && cov.kana && countNativeChunks(combined) >= 10;
+    return (
+      (!initCov.hangul || cov.hangul) &&
+      (!initCov.han || cov.han) &&
+      (!initCov.kana || cov.kana) &&
+      countNativeChunks(combined) >= minChunks
+    );
   };
 
   let current = entries.map((e) => ({ ...e }));
@@ -403,13 +411,13 @@ function trimPureEnglishTrailingClause(sentence) {
 
 function trimSeedreamToWordBudget(entries, maxWords = 599, maxCodepoints = 4500) {
   const join = (list) => list.map((e) => e.text).filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
-  let current = entries.map((e) => ({ ...e }));
+  let current = entries.map((e) => ({ ...e, text: (e.text || "").replace(/\s+/gu, " ").trim() })).filter((e) => e.text);
 
   const overBudget = (list) => {
     const text = join(list);
     return countWords(text) > maxWords || countCodepoints(text) > maxCodepoints;
   };
-  if (!overBudget(current)) return join(current);
+  if (!overBudget(current)) return current;
 
   for (const prio of [2, 1]) {
     let changed = true;
@@ -437,7 +445,7 @@ function trimSeedreamToWordBudget(entries, maxWords = 599, maxCodepoints = 4500)
     }
   }
 
-  return join(current);
+  return current;
 }
 
 const SEEDREAM_CHUNK_ENRICHMENTS = [
@@ -449,25 +457,45 @@ const SEEDREAM_CHUNK_ENRICHMENTS = [
   [/\bsoft shadows?\b/iu, "やわらかい影"],
 ];
 
-function ensureSeedreamMinMix(text, hasPerson) {
-  if (!hasPerson) return text;
-  const check = checkText(text, { engine: "seedream", surface: "s3" });
-  const hasThin = check.warnings.some((w) => w.code === "mix/thin");
-  if (!hasThin) return text;
-  let enriched = text;
+function buildSpansFromEntries(entries) {
+  const spans = [];
+  let cursor = 0;
+  const parts = [];
+  for (let i = 0; i < entries.length; i += 1) {
+    const text = (entries[i].text || "").replace(/\s+/gu, " ").trim();
+    if (!text) continue;
+    if (parts.length > 0) cursor += 1;
+    const start = cursor;
+    const end = start + text.length;
+    spans.push({ layer: entries[i].layer ?? "body", index: spans.length, start, end, text });
+    parts.push(text);
+    cursor = end;
+  }
+  return { prompt: parts.join(" "), sentence_spans: spans };
+}
+
+function ensureSeedreamMinMixEntries(entries, hasPerson) {
+  const built = buildSpansFromEntries(entries);
+  if (!hasPerson) return built;
+  const check = checkText(built.prompt, { engine: "seedream", surface: "s3" });
+  if (!check.warnings.some((w) => w.code === "mix/thin")) return built;
+  const updated = entries.map((e) => ({ ...e }));
   for (const [pattern, replacement] of SEEDREAM_CHUNK_ENRICHMENTS) {
-    if (NATIVE_CHAR_RE.test(replacement) && pattern.test(enriched)) {
-      const candidate = enriched.replace(pattern, replacement);
-      if (candidate !== enriched) {
-        enriched = candidate;
-        const recheck = checkText(enriched, { engine: "seedream", surface: "s3" });
-        if (!recheck.warnings.some((w) => w.code === "mix/thin")) {
-          return enriched;
+    for (let i = 0; i < updated.length; i += 1) {
+      if (updated[i].layer === "identity reference" || updated[i].layer === "finish") continue;
+      if (NATIVE_CHAR_RE.test(replacement) && pattern.test(updated[i].text)) {
+        const candidate = updated[i].text.replace(pattern, replacement);
+        if (candidate !== updated[i].text) {
+          updated[i] = { ...updated[i], text: candidate };
+          const trial = buildSpansFromEntries(updated);
+          const recheck = checkText(trial.prompt, { engine: "seedream", surface: "s3" });
+          if (!recheck.warnings.some((w) => w.code === "mix/thin")) return trial;
+          break;
         }
       }
     }
   }
-  return enriched;
+  return buildSpansFromEntries(updated);
 }
 
 function lowerToSeedream(parsed, rawText, ref) {
@@ -486,14 +514,14 @@ function lowerToSeedream(parsed, rawText, ref) {
     );
 
   const entries = [];
-  if (parsed.mediumSentence) entries.push({ text: parsed.mediumSentence, priority: 0 });
+  if (parsed.mediumSentence) entries.push({ text: parsed.mediumSentence, priority: 0, layer: "medium" });
 
   if (idSec) {
     if (ref === "keep") {
-      entries.push({ text: SEEDREAM_REF_KEEP, priority: 0 });
+      entries.push({ text: SEEDREAM_REF_KEEP, priority: 0, layer: "identity reference" });
     } else {
       for (const s of extractNoRefIdentity(identityText, gender, { concise: false })) {
-        entries.push({ text: s, priority: 0 });
+        entries.push({ text: s, priority: 0, layer: "identity reference" });
       }
     }
   }
@@ -508,18 +536,18 @@ function lowerToSeedream(parsed, rawText, ref) {
         desc = cleanCameraRatio(desc);
       }
       if (!desc) continue;
-      entries.push({ text: weaveHeadIntoDesc(item.head, desc, sec.norm), priority: prio });
+      entries.push({ text: weaveHeadIntoDesc(item.head, desc, sec.norm), priority: prio, layer: sec.norm });
     }
   }
 
   const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
   const hasQuotedCopy = QUOTED_COPY_RE.test(rawText);
   for (const s of buildSeedreamFinish({ hasPerson, lowRes, hasQuotedCopy, finishSection: finSec })) {
-    entries.push({ text: s, priority: 0 });
+    entries.push({ text: s, priority: 0, layer: "finish" });
   }
 
-  const budgeted = trimSeedreamToWordBudget(entries, 599, 4500);
-  return ensureSeedreamMinMix(budgeted, hasPerson);
+  const budgetedEntries = trimSeedreamToWordBudget(entries, 599, 4500);
+  return ensureSeedreamMinMixEntries(budgetedEntries, hasPerson);
 }
 
 function lowerToSoul(parsed, ref) {
@@ -680,14 +708,447 @@ function lowerToNanoBanana(parsed, ref) {
   return [para1, para2, para3].filter(Boolean).join("\n\n");
 }
 
+function extractAspectRatio(parsed, hasPerson) {
+  const camSec = parsed.sectionMap.get("camera");
+  const camText = camSec ? camSec.rawLines.join(" ") : "";
+  const match = KNOWN_RATIO_RE.exec(camText) ?? KNOWN_RATIO_RE.exec(parsed.mediumSentence);
+  if (match) return match[0].replace(/\s+/gu, "").replace("：", ":");
+  return hasPerson ? "3:4" : "4:3";
+}
+
+function lowerToMidjourney(parsed, rawText, ref) {
+  const idSec = parsed.sectionMap.get("identity reference");
+  const finSec = parsed.sectionMap.get("finish");
+  const identityText = idSec ? idSec.rawLines.join(" ") : "";
+  const allBodyText = parsed.sections
+    .filter((s) => s.norm !== "identity reference" && s.norm !== "finish")
+    .flatMap((s) => s.rawLines)
+    .join(" ");
+  const gender = detectGender(parsed.mediumSentence, identityText, allBodyText);
+  const hasPerson =
+    Boolean(idSec) ||
+    /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|she|he|her|his)\b/iu.test(
+      `${parsed.mediumSentence} ${allBodyText}`,
+    );
+  const ratio = extractAspectRatio(parsed, hasPerson);
+  const hasQuotedCopy = QUOTED_COPY_RE.test(rawText);
+  const exclusions = hasQuotedCopy
+    ? "illustration, anime, 3d render, cgi, watermark"
+    : "illustration, anime, 3d render, cgi, text, watermark";
+  const flagTail = ` --ar ${ratio} --raw --no ${exclusions}`;
+  const maxBodyBytes = Math.max(400, 1500 - Buffer.byteLength(flagTail, "utf8"));
+
+  const entries = [];
+  if (parsed.mediumSentence) {
+    entries.push({ text: parsed.mediumSentence.replace(ANTI_CG_PHRASE_RE, ""), priority: 0 });
+  }
+  if (idSec && ref === "none") {
+    const conciseId = extractNoRefIdentity(identityText, gender, { concise: true });
+    if (conciseId) entries.push({ text: conciseId, priority: 0 });
+  }
+
+  const bodySections = orderedBodySections(parsed.sections, SOUL_SECTION_ORDER);
+  for (const sec of bodySections) {
+    const anchorIdx = Math.max(
+      0,
+      sec.items.findIndex((it) => it.head && NATIVE_CHAR_RE.test(it.head)),
+    );
+    for (let idx = 0; idx < sec.items.length; idx += 1) {
+      const item = sec.items[idx];
+      let desc = item.desc;
+      if (sec.norm === "camera") desc = cleanCameraRatio(desc);
+      desc = desc.replace(ANTI_CG_PHRASE_RE, "").replace(/--[a-z]+\b/giu, "").trim();
+      if (!desc) continue;
+      let text = weaveHeadIntoDesc(item.head, desc, sec.norm);
+      if (idx === anchorIdx) {
+        text = compressSentenceForSoul(text);
+        entries.push({ text, priority: 0, anchorHead: item.head && NATIVE_CHAR_RE.test(item.head) ? item.head : null });
+      } else {
+        entries.push({ text, priority: 2, anchorHead: null });
+      }
+    }
+  }
+
+  const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
+  entries.push({
+    text: hasPerson && !lowRes ? "Real photograph, natural skin texture." : "Real photograph.",
+    priority: 0,
+    anchorHead: null,
+  });
+
+  const fullText = entries.map((e) => e.text).join(" ");
+  const cov = scriptCoverage(fullText);
+  const preserveThreeScripts = hasPerson && cov.hangul && cov.han && cov.kana;
+  // Drop non-anchor sentences first if over budget; keep one anchor per layer so mix/dropped never fires.
+  let active = entries.map((e) => ({ ...e }));
+  const joinActive = (arr) => arr.map((e) => e.text).filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
+  if (Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
+    active = active.filter((e) => e.priority === 0 || (preserveThreeScripts && NATIVE_CHAR_RE.test(e.text) && countNativeChunks(joinActive(active.filter((x) => x !== e))) < 10));
+  }
+  // Compress trailing clauses and prepositional modifiers on anchor sentences while preserving every layer's anchorHead and 3-script floor.
+  const SUB_CLAUSE_TAIL_RE = /\s+(?:while|so\s+that|so\s+the|as\s+the|keeping|leaving|creating|allowing|giving|rendered\s+with|framed\s+with)\b[^.!?]+(?=[.!?]$)/iu;
+  const PREP_TAIL_RE = /\s+(?:under|with|without|inside|across|along|beneath|against|behind|around|through|beside|near|at|in)\s+[^.!?,;]{8,}(?=[.!?]$)/iu;
+  for (const allowPrepTrim of [false, true]) {
+    let passChanged = true;
+    while (passChanged && Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
+      passChanged = false;
+      for (let i = active.length - 2; i >= 0; i -= 1) {
+        if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
+        const cur = active[i].text;
+        let next = trimPureEnglishTrailingClause(cur);
+        const minStart = active[i].anchorHead ? cur.indexOf(active[i].anchorHead) + active[i].anchorHead.length : 10;
+        if (next === cur) {
+          const cutIdx = Math.max(cur.lastIndexOf(";"), cur.lastIndexOf(","));
+          if (cutIdx >= Math.max(24, minStart + 18)) {
+            next = ensurePeriod(cur.slice(0, cutIdx).trim());
+          } else {
+            const tailMatch = SUB_CLAUSE_TAIL_RE.exec(cur);
+            if (tailMatch && tailMatch.index >= Math.max(24, minStart + 14)) {
+              next = ensurePeriod(cur.slice(0, tailMatch.index).trim());
+            }
+          }
+        }
+        if (next === cur && allowPrepTrim) {
+          const prepMatch = PREP_TAIL_RE.exec(cur);
+          if (prepMatch && prepMatch.index >= Math.max(22, minStart + 14)) {
+            next = ensurePeriod(cur.slice(0, prepMatch.index).trim());
+          }
+        }
+        if (next !== cur && (!active[i].anchorHead || next.includes(active[i].anchorHead))) {
+          const trial = active.map((x, idx) => (idx === i ? { ...x, text: next } : x));
+          const trialStr = joinActive(trial);
+          const tCov = scriptCoverage(trialStr);
+          if (!preserveThreeScripts || (tCov.hangul && tCov.han && tCov.kana && countNativeChunks(trialStr) >= 10)) {
+            active = trial;
+            passChanged = true;
+          }
+        }
+      }
+    }
+  }
+  const body = trimSoulSentencesToCap(active, maxBodyBytes, preserveThreeScripts);
+  return `${body}${flagTail}`.trim();
+}
+
+const FLUX_GEAR_REWRITES = [
+  [/\b(?:Hasselblad\s+(?:503CW|H3DII-39|X2D\s*100C)|Phase\s+One\s+(?:P45\+?|IQ4)|Leaf\s+Aptus-II|Fujifilm\s+GFX\s*\S*|Mamiya\s+RB67)\b/giu, "medium-format camera"],
+  [/\b(?:Zeiss\s+(?:Makro-)?Planar\s+\d+mm\s*f\/[\d.]+|\d{2,3}mm\s*f\/[\d.]+)\b/giu, "prime portrait optics"],
+  [/\b(?:Sony\s+A7\S*|Canon\s+EOS\s+\S*|Nikon\s+\S*|Leica\s+\S*)\b/giu, "high-resolution full-frame camera"],
+  [/\b(?:Kodak\s+Portra\s*\d*|Fujifilm\s+Pro\s*400H)\b/giu, "warm color-negative tonal response"],
+  [/\b(?:Kodak\s+Gold\s*200|Kodak\s+ColorPlus\s*200|Fujifilm\s+Superia\s*\d*)\b/giu, "warm consumer color-film gradation"],
+  [/\b(?:Kodak\s+Ektachrome\s*\S*|Fujichrome\s+\S*|Provia\s*\d*F?|Velvia\s*\d*|Astia\s*\d*F?)\b/giu, "clean reversal-film color separation"],
+  [/\b(?:CineStill\s*800T|Vision3\s*\d*T)\b/giu, "tungsten cinema-film halation and color response"],
+  [/\b(?:Kodak\s+Tri-X\s*\d*|Ilford\s+HP5\s*(?:Plus)?)\b/giu, "silver-halide monochrome tonal gradation"],
+];
+
+function rewriteGearToOpticalResults(text) {
+  let out = text;
+  for (const [re, rep] of FLUX_GEAR_REWRITES) {
+    out = out.replace(re, rep);
+  }
+  return out.replace(/\s{2,}/gu, " ").replace(/\s+([,.;:!?])/gu, "$1").trim();
+}
+
+function lowerToFlux(parsed, rawText, ref) {
+  const idSec = parsed.sectionMap.get("identity reference");
+  const finSec = parsed.sectionMap.get("finish");
+  const identityText = idSec ? idSec.rawLines.join(" ") : "";
+  const allBodyText = parsed.sections
+    .filter((s) => s.norm !== "identity reference" && s.norm !== "finish")
+    .flatMap((s) => s.rawLines)
+    .join(" ");
+  const gender = detectGender(parsed.mediumSentence, identityText, allBodyText);
+  const hasPerson =
+    Boolean(idSec) ||
+    /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|she|he|her|his)\b/iu.test(
+      `${parsed.mediumSentence} ${allBodyText}`,
+    );
+
+  const parts = [];
+  if (parsed.mediumSentence) {
+    parts.push(ensurePeriod(rewriteGearToOpticalResults(parsed.mediumSentence.replace(ANTI_CG_PHRASE_RE, ""))));
+  }
+  if (idSec) {
+    if (ref === "keep") {
+      const possessive = gender === "male" ? "his" : "her";
+      parts.push(`Preserve the attached reference subject's facial structure, natural complexion, and proportions while styling ${possessive} wardrobe, light, and environment from this scene.`);
+    } else {
+      for (const s of extractNoRefIdentity(identityText, gender, { concise: false })) {
+        parts.push(ensurePeriod(glossNanoIdentity(s)));
+      }
+    }
+  }
+
+  const bodySections = orderedBodySections(parsed.sections, SEEDREAM_SECTION_ORDER);
+  for (const sec of bodySections) {
+    for (const item of sec.items) {
+      let desc = item.desc.replace(/\s+—\s+/gu, ", ").replace(ANTI_CG_PHRASE_RE, "").trim();
+      if (sec.norm === "camera") desc = cleanCameraRatio(desc);
+      desc = rewriteGearToOpticalResults(desc);
+      if (!desc) continue;
+      parts.push(ensurePeriod(capitalizeFirst(desc)));
+    }
+  }
+
+  const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
+  const hasQuotedCopy = QUOTED_COPY_RE.test(rawText);
+  const cleanSurfaceTail = hasQuotedCopy
+    ? "keeping surrounding surfaces clean and uncrowded around the lettering."
+    : "with clean, unlettered, unbranded background surfaces.";
+  parts.push(
+    lowRes
+      ? `Authentic low-resolution optical texture with soft edges, ${cleanSurfaceTail}`
+      : `Natural photographic clarity with honest surface and material micro-texture, ${cleanSurfaceTail}`,
+  );
+  return parts.filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
+}
+
+const LAYER_ALIAS_MAP = new Map([
+  ["medium", "medium"],
+  ["opener", "medium"],
+  ["identity", "identity reference"],
+  ["identity reference", "identity reference"],
+  ["identity-reference", "identity reference"],
+  ["scene", "scene"],
+  ["배경", "scene"],
+  ["장소", "scene"],
+  ["pose", "pose"],
+  ["포즈", "pose"],
+  ["props", "props and nails"],
+  ["props-nails", "props and nails"],
+  ["props and nails", "props and nails"],
+  ["소품", "props and nails"],
+  ["expression", "expression"],
+  ["표정", "expression"],
+  ["hair", "hair and makeup"],
+  ["makeup", "hair and makeup"],
+  ["hair-makeup", "hair and makeup"],
+  ["hair and makeup", "hair and makeup"],
+  ["헤어", "hair and makeup"],
+  ["메이크업", "hair and makeup"],
+  ["outfit", "outfit"],
+  ["의상", "outfit"],
+  ["legwear", "legwear"],
+  ["레그웨어", "legwear"],
+  ["style", "style"],
+  ["스타일", "style"],
+  ["light", "light"],
+  ["lighting", "light"],
+  ["조명", "light"],
+  ["빛", "light"],
+  ["optics", "optics"],
+  ["광학", "optics"],
+  ["camera", "camera"],
+  ["카메라", "camera"],
+  ["구도", "camera"],
+  ["finish", "finish"],
+  ["마무리", "finish"],
+]);
+
+export function normalizeLayerName(raw) {
+  const key = String(raw ?? "").trim().toLowerCase().replace(/\s+/gu, " ");
+  const mapped = LAYER_ALIAS_MAP.get(key);
+  if (!mapped) {
+    throw new Error(`Unknown layer "${raw}". Expected one of: ${SEEDREAM_SECTION_ORDER.join(", ")}, medium, identity, finish.`);
+  }
+  return mapped;
+}
+
+function splitParagraphIntoSentences(text) {
+  const clean = text.replace(/\s+/gu, " ").trim();
+  if (!clean) return [];
+  const sentences = [];
+  let start = 0;
+  let inQuotes = false;
+  for (let i = 0; i < clean.length; i += 1) {
+    const ch = clean[i];
+    if (ch === '"' || ch === "“" || ch === "”") inQuotes = !inQuotes;
+    if (!inQuotes && (ch === "." || ch === "!" || ch === "?" || ch === "。")) {
+      const prev = clean.slice(Math.max(0, i - 3), i);
+      const next = clean[i + 1] ?? "";
+      // Do not split inside decimal apertures like f/2.8 or numbers 1.5
+      if (ch === "." && /\d$/u.test(prev) && /^\d/u.test(next)) continue;
+      if (next === "" || /\s/u.test(next)) {
+        const s = clean.slice(start, i + 1).trim();
+        if (s) sentences.push(s);
+        start = i + 1;
+        while (start < clean.length && /\s/u.test(clean[start])) start += 1;
+        i = start - 1;
+      }
+    }
+  }
+  if (start < clean.length) {
+    const tail = clean.slice(start).trim();
+    if (tail) sentences.push(tail);
+  }
+  return sentences;
+}
+
+function classifySeedreamSentence(sentence, idx, total) {
+  if (idx === 0 && /^(?:An?\s+|This\s+is\s+an?\s+)[^.]{0,140}\b(?:photograph|snapshot|still|selfie|portrait)\b/iu.test(sentence)) {
+    return "medium";
+  }
+  if (/^Keep\s+参考人物/u.test(sentence) || /^(?:She|He)\s+(?:is\s+an?\s+\d{2}-year-old|has\s+(?:natural\s+)?8등신)/iu.test(sentence)) {
+    return "identity reference";
+  }
+  if (
+    idx >= total - 2 &&
+    (/^(?:Ultra-realistic|The frame holds|Soft edges and smeared|This is a real (?:person|photograph))\b/iu.test(sentence) ||
+      /\bnot an illustration,\s*anime,\s*3D render\b/iu.test(sentence))
+  ) {
+    return "finish";
+  }
+  if (/^Shot on\b|\b(?:digital back|color negative|slide film|16-bit|micro-contrast|film grain|胶片颗粒|噪点|白飛び|黒つぶれ)\b/iu.test(sentence)) {
+    return /\b(?:frame|eye level)\b/iu.test(sentence) && !/^Shot on\b/iu.test(sentence) ? "camera" : "optics";
+  }
+  if (/\b(?:vertical|horizontal|square)\b[^.]{0,60}\bframe\b|\beye level\b|自然透视|パンフォーカス|\b(?:waist-up|chest-up|full-body|head-to-toe|close-up)\s+frame\b/iu.test(sentence)) {
+    return "camera";
+  }
+  // Subject-anchored garment, hair/makeup, legwear, and props sentences often mention incidental light interaction ("catching the rim light")
+  if (
+    /^(?:Her|His)\s+[^.]{0,50}\b(?:hair|brows?|skin|complexion|lips?)\b/iu.test(sentence) ||
+    /\b(?:ponytail|low bun|bangs|tightline|eyeliner|blush|lip tint)\b|シースルーバング|로우번|素肌感|豆沙唇|野生毛流感|점막 아이라인/iu.test(sentence)
+  ) {
+    return "hair and makeup";
+  }
+  if (/^(?:She|He)\s+wears\b/iu.test(sentence) || (/\b(?:turtleneck|cardigan|blazer|trench|blouse|trousers|slacks|skirt|dress|suit)\b/iu.test(sentence) && !/\b(?:softbox|stripbox|key light|negative fill)\b/iu.test(sentence))) {
+    return "outfit";
+  }
+  if (/\b(?:tights|stockings|socks|hosiery|ankle socks|denier)\b|스타킹|양말/iu.test(sentence)) {
+    return "legwear";
+  }
+  if (
+    (/\b(?:eyeglasses|glasses|sunglasses|watch|cup|mug|umbrella|handbag|book|smartphone|necklace|earrings?|ring|nails?|manicure)\b|眼镜|안경|네일|우산/iu.test(sentence) &&
+      !/\b(?:softbox|stripbox|key light|negative fill)\b/iu.test(sentence) &&
+      !/\b(?:stands|sits|leans)\b/iu.test(sentence))
+  ) {
+    return "props and nails";
+  }
+  if (/\b(?:softbox|stripbox|key light|backlight|rim light|catchlight|眼神光|やわらかい影|daylight|sunlight|window light|flash|strobe|negative fill)\b/iu.test(sentence)) {
+    return "light";
+  }
+  if (/^(?:Inside|In\s+a|Behind|On\s+a|At\s+a|Across)\b/iu.test(sentence)) {
+    return "scene";
+  }
+  if (/\b(?:gaze|smile|expression|brows\s+relaxed|unsmiling)\b|표정|눈빛|눈웃음|物思い/iu.test(sentence) && !/\b(?:stands|sits|walks|leans)\b/iu.test(sentence)) {
+    return "expression";
+  }
+  if (/\b(?:stands|sits|seated|leans|walks|crouches|turns|stance|posture)\b|반측면/iu.test(sentence)) {
+    return "pose";
+  }
+  if (/\b(?:backdrop|studio|cafe|café|street|room|wall|courtyard|alley|interior)\b/iu.test(sentence)) {
+    return "scene";
+  }
+  return "style";
+}
+
+export function segmentSeedreamPrompt(seedreamText) {
+  const sentences = splitParagraphIntoSentences(seedreamText);
+  return buildSpansFromEntries(
+    sentences.map((text, idx) => ({
+      text,
+      layer: classifySeedreamSentence(text, idx, sentences.length),
+    })),
+  ).sentence_spans;
+}
+
+function formatPatchValue(rawValue, layerNorm) {
+  const trimmed = String(rawValue ?? "").trim();
+  if (!trimmed) throw new Error(`Empty replacement value for layer "${layerNorm}".`);
+  if (["medium", "identity reference", "finish"].includes(layerNorm)) {
+    return ensurePeriod(trimmed.replace(/\s+—\s+/gu, ", "));
+  }
+  const match = LAYER_LINE_RE.exec(trimmed);
+  if (match) {
+    let desc = match[2].trim();
+    if (layerNorm === "camera") desc = cleanCameraRatio(desc);
+    return weaveHeadIntoDesc(match[1].trim(), desc, layerNorm);
+  }
+  return ensurePeriod(capitalizeFirst(trimmed));
+}
+
+export function patchSeedreamPrompt(seedreamText, patches, options = {}) {
+  if (typeof seedreamText !== "string" || !seedreamText.trim()) {
+    throw new Error("seedreamText must be a non-empty single-paragraph Seedream prompt.");
+  }
+  const normalizedPatches = [];
+  if (Array.isArray(patches)) {
+    for (const item of patches) {
+      if (typeof item === "string") {
+        const eq = item.indexOf("=");
+        if (eq <= 0) throw new Error(`Invalid --patch "${item}". Expected <layer>=<text>.`);
+        normalizedPatches.push({ layer: normalizeLayerName(item.slice(0, eq)), value: item.slice(eq + 1) });
+      } else if (item && typeof item === "object") {
+        normalizedPatches.push({ layer: normalizeLayerName(item.layer), value: item.value });
+      }
+    }
+  } else if (patches && typeof patches === "object") {
+    for (const [k, v] of Object.entries(patches)) {
+      normalizedPatches.push({ layer: normalizeLayerName(k), value: v });
+    }
+  }
+  if (!normalizedPatches.length) {
+    throw new Error("At least one layer patch is required.");
+  }
+
+  const baseSpans = Array.isArray(options.spans) && options.spans.length
+    ? options.spans
+    : segmentSeedreamPrompt(seedreamText);
+  let entries = baseSpans.map((s) => ({ layer: s.layer, text: s.text }));
+
+  const fullOrder = ["medium", "identity reference", ...SEEDREAM_SECTION_ORDER, "finish"];
+  const patchedLayers = [];
+
+  for (const { layer, value } of normalizedPatches) {
+    const formatted = formatPatchValue(value, layer);
+    patchedLayers.push(layer);
+    const firstIdx = entries.findIndex((e) => e.layer === layer);
+    if (firstIdx >= 0) {
+      const nextEntries = [];
+      let replaced = false;
+      for (const e of entries) {
+        if (e.layer === layer) {
+          if (!replaced) {
+            nextEntries.push({ layer, text: formatted });
+            replaced = true;
+          }
+        } else {
+          nextEntries.push(e);
+        }
+      }
+      entries = nextEntries;
+    } else {
+      const targetRank = fullOrder.indexOf(layer);
+      let insertAt = entries.findIndex((e) => fullOrder.indexOf(e.layer) > targetRank);
+      if (insertAt < 0) insertAt = entries.length;
+      entries.splice(insertAt, 0, { layer, text: formatted });
+    }
+  }
+
+  const built = buildSpansFromEntries(entries);
+  const validation = checkText(built.prompt, { engine: "seedream", surface: "s3" });
+  return {
+    prompt: built.prompt,
+    engine: "seedream",
+    patched_layers: [...new Set(patchedLayers)],
+    sentence_spans: built.sentence_spans,
+    words: countWords(built.prompt),
+    bytes: Buffer.byteLength(built.prompt, "utf8"),
+    codepoints: countCodepoints(built.prompt),
+    validation,
+  };
+}
+
+const SUPPORTED_LOWER_ENGINES = new Set(["seedream", "soul", "nano-banana", "midjourney", "flux"]);
+
 export function lowerPrompt(layerText, options = {}) {
   if (typeof layerText !== "string" || !layerText.trim()) {
     throw new Error("layerText must be a non-empty string.");
   }
   const engine = options.engine ?? "seedream";
   const ref = options.ref ?? "keep";
-  if (engine !== "seedream" && engine !== "soul" && engine !== "nano-banana") {
-    throw new Error(`Unsupported engine "${engine}". Expected "seedream", "soul", or "nano-banana".`);
+  if (!SUPPORTED_LOWER_ENGINES.has(engine)) {
+    throw new Error(`Unsupported engine "${engine}". Expected "seedream", "soul", "nano-banana", "midjourney", or "flux".`);
   }
   if (ref !== "keep" && ref !== "none") {
     throw new Error(`Unsupported ref "${ref}". Expected "keep" or "none".`);
@@ -695,24 +1156,34 @@ export function lowerPrompt(layerText, options = {}) {
 
   const parsed = parseLayeredPrompt(layerText);
   let prompt;
+  let sentence_spans = null;
   if (engine === "seedream") {
-    prompt = lowerToSeedream(parsed, layerText, ref);
+    const built = lowerToSeedream(parsed, layerText, ref);
+    prompt = built.prompt;
+    sentence_spans = built.sentence_spans;
   } else if (engine === "soul") {
     prompt = lowerToSoul(parsed, ref);
-  } else {
+  } else if (engine === "nano-banana") {
     prompt = lowerToNanoBanana(parsed, ref);
+  } else if (engine === "midjourney") {
+    prompt = lowerToMidjourney(parsed, layerText, ref);
+  } else {
+    prompt = lowerToFlux(parsed, layerText, ref);
   }
 
   const checkOpts =
-    engine === "seedream"
-      ? { engine: "seedream", surface: "s3", sourceText: layerText }
-      : { engine, surface: "s3" };
+    engine === "seedream" || engine === "midjourney"
+      ? { engine, surface: "s3", sourceText: layerText }
+      : engine === "flux"
+        ? { engine: "unknown", surface: "s3" }
+        : { engine, surface: "s3" };
   const validation = checkText(prompt, checkOpts);
 
   return {
     prompt,
     engine,
     ref,
+    ...(sentence_spans ? { sentence_spans } : {}),
     words: countWords(prompt),
     bytes: Buffer.byteLength(prompt, "utf8"),
     codepoints: countCodepoints(prompt),
@@ -720,16 +1191,19 @@ export function lowerPrompt(layerText, options = {}) {
   };
 }
 
-export const USAGE = `usage: node scripts/lower_prompt.mjs --engine seedream|soul|nano-banana [--ref keep|none] [--json] [file]
-  Deterministically lower a layered GPT Image prompt to Seedream, Soul 2, or Nano Banana format.
+export const USAGE = `usage: node scripts/lower_prompt.mjs --engine seedream|soul|nano-banana|midjourney|flux [--ref keep|none] [--json] [file]
+       node scripts/lower_prompt.mjs --patch <layer>=<text> [--patch <layer>=<text> ...] [--json] [seedream-file]
+  Deterministically lower a layered GPT Image prompt to Seedream, Soul 2, Nano Banana, Midjourney, or FLUX format,
+  or patch specific layer sentence(s) in-place inside a single-paragraph Seedream prompt.
   Reads stdin when no positional file path is given.
-  --engine seedream|soul|nano-banana   target engine (required)
-  --ref keep|none                      reference mode (default: keep)
-  --json                               output structured JSON including validation summary
-  --help, -h                           show this help`;
+  --engine seedream|soul|nano-banana|midjourney|flux   target engine
+  --ref keep|none                                      reference mode (default: keep)
+  --patch <layer>=<line>                               replace layer sentence(s) inside a Seedream prompt
+  --json                                               output structured JSON including validation & sentence_spans
+  --help, -h                                           show this help`;
 
 function parseCliArgs(argv) {
-  const opts = { engine: null, ref: "keep", json: false, help: false, file: null };
+  const opts = { engine: null, ref: "keep", patches: [], json: false, help: false, file: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") {
@@ -752,6 +1226,12 @@ function parseCliArgs(argv) {
       opts.ref = val;
       continue;
     }
+    if (arg === "--patch" || arg.startsWith("--patch=")) {
+      const val = arg.startsWith("--patch=") ? arg.slice(8) : argv[++i];
+      if (!val) throw new Error("Missing value for --patch");
+      opts.patches.push(val);
+      continue;
+    }
     if (arg.startsWith("-")) {
       throw new Error(`Unknown option: ${arg}`);
     }
@@ -761,6 +1241,29 @@ function parseCliArgs(argv) {
     opts.file = arg;
   }
   return opts;
+}
+
+export function runCli(argv, stdinText = "") {
+  try {
+    const opts = parseCliArgs(argv);
+    if (opts.help) {
+      return { status: 0, stdout: `${USAGE}\n`, stderr: "" };
+    }
+    const input = opts.file ? fs.readFileSync(path.resolve(opts.file), "utf8") : stdinText;
+    if (opts.patches.length > 0) {
+      const result = patchSeedreamPrompt(input, opts.patches);
+      const stdout = opts.json ? `${JSON.stringify(result, null, 2)}\n` : `${result.prompt}\n`;
+      return { status: result.validation.ok ? 0 : 1, stdout, stderr: "" };
+    }
+    if (!opts.engine) {
+      throw new Error("--engine seedream|soul|nano-banana|midjourney|flux (or --patch <layer>=<text>) is required");
+    }
+    const result = lowerPrompt(input, { engine: opts.engine, ref: opts.ref });
+    const stdout = opts.json ? `${JSON.stringify(result, null, 2)}\n` : `${result.prompt}\n`;
+    return { status: result.validation.ok ? 0 : 1, stdout, stderr: "" };
+  } catch (error) {
+    return { status: 1, stdout: "", stderr: `lower_prompt: ${error.message}\n` };
+  }
 }
 
 async function readStdin() {
@@ -779,25 +1282,17 @@ function isMainModule() {
 }
 
 if (isMainModule()) {
+  const argv = process.argv.slice(2);
+  let needsStdin = false;
   try {
-    const opts = parseCliArgs(process.argv.slice(2));
-    if (opts.help) {
-      console.log(USAGE);
-      process.exit(0);
-    }
-    if (!opts.engine) {
-      throw new Error("--engine seedream|soul|nano-banana is required");
-    }
-    const input = opts.file ? fs.readFileSync(path.resolve(opts.file), "utf8") : await readStdin();
-    const result = lowerPrompt(input, { engine: opts.engine, ref: opts.ref });
-    if (opts.json) {
-      console.log(JSON.stringify(result, null, 2));
-    } else {
-      console.log(result.prompt);
-    }
-    process.exitCode = result.validation.ok ? 0 : 1;
-  } catch (error) {
-    console.error(`lower_prompt: ${error.message}`);
-    process.exitCode = 1;
+    const preview = parseCliArgs(argv);
+    needsStdin = !preview.help && !preview.file && (Boolean(preview.engine) || preview.patches.length > 0);
+  } catch {
+    needsStdin = false;
   }
+  const stdinText = needsStdin ? await readStdin() : "";
+  const { status, stdout, stderr } = runCli(argv, stdinText);
+  if (stdout) process.stdout.write(stdout);
+  if (stderr) process.stderr.write(stderr);
+  process.exitCode = status;
 }

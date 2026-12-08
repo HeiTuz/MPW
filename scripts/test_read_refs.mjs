@@ -408,6 +408,7 @@ assert.deepEqual(partitionChunks(["one chunk"], 3), [1], "a single chunk lands i
   for (const name of Object.keys(BUNDLES)) assert.match(listing.stdout, new RegExp("^" + name + "  \\(\\d+ chars, \\d+ bytes(?:, read in \\d+ parts: --part 1/\\d+ to \\d+/\\d+[^)]*)?\\)$", "m"));
   // The photo-extraction bundle (the main use) stays within five 24,000-byte parts.
   assert.ok(Number(listing.stdout.match(/^gpt-image-extract .*read in (\d+) parts/m)?.[1] ?? 1) <= 5, "gpt-image-extract reads in at most 5 parts");
+  assert.equal(listing.stdout.match(/^seedream-extract .*read in (\d+) parts/m), null, "seedream-extract fits in a single part");
   // Every bundle read in the parts --bundles names keeps each part at least 5% under the byte limit (the limit is bytes, so parts are balanced by bytes).
   for (const name of Object.keys(BUNDLES)) {
     const m = Number(new RegExp(`^${name}  \\(.*read in (\\d+) parts`, "m").exec(listing.stdout)?.[1] ?? 1);
@@ -428,6 +429,7 @@ assert.deepEqual(partitionChunks(["one chunk"], 3), [1], "a single chunk lands i
     "gpt-image-portrait": 18000,
     "gpt-image-edit": 21400,
     "gpt-image-edit-structured": 18000,
+    "seedream-extract": 22800,
     "gpt-image-extract": 48000,
     video: 22000,
     "video-i2v": 22800,

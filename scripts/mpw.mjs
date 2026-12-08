@@ -34,10 +34,32 @@ const HOSTS = {
   },
 };
 
+const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(scriptsDir, "..");
+
+export const SUBCOMMANDS = Object.freeze({
+  search: "find_tokens.mjs",
+  look: "read_look.mjs",
+  refs: "read_refs.mjs",
+  check: "check_prompt.mjs",
+  lower: "lower_prompt.mjs",
+  face: "draw_face_spec.mjs",
+  i2v: "compile_i2v.mjs",
+  multicut: "build_multicut_series.mjs",
+});
+
 const USAGE = `Usage:
+  mpw search (<query> | --q <query>) [--mode still|video|all] [--layers ...] [--json]
+  mpw look (<slug> [--outline|--facts|--branch <B>|--compile] | --list)
+  mpw refs (<bundle> | <path#section>...)
+  mpw check [<prompt-file>] [--engine <slug>] [--surface s1|s2|s3] [--sanitize]
+  mpw lower [<layer-file>] [--engine seedream|soul|nano-banana|midjourney|flux] [--patch <layer>=<line>]
+  mpw face [--seed <value>] [--lock k=v,...] [--engine seedream|gpt-image] [--format json|summary|prompt|both]
+  mpw i2v [<still-file>] [--engine seedance|grok-video|gemini-omni|veo|video] [--camera-motion <text>] [--subject-motion <text>]
+  mpw multicut --product <text> --construction <text> [options]
   mpw update [--codex] [--claude] [--dry-run]
   mpw version
-  mpw help
+  mpw help [<subcommand>]
 
 update   heituz 마켓플레이스를 새로 고치고 설치된 ${PLUGIN_ID}를 최신 버전으로 갱신합니다.
          호스트를 지정하지 않으면 설치된 Codex·Claude Code를 모두 갱신합니다.
@@ -117,11 +139,55 @@ function update(flags) {
   return failed ? 1 : 0;
 }
 
+function delegateSubcommand(command, rest) {
+  const scriptName = SUBCOMMANDS[command];
+  let forwarded = [...rest];
+  if (command === "face" && forwarded.includes("--json") && !forwarded.includes("--format")) {
+    forwarded = forwarded.flatMap((arg) => (arg === "--json" ? ["--format", "json"] : [arg]));
+  }
+  if (command === "search" && forwarded.length > 0 && !forwarded[0].startsWith("-") && !forwarded.includes("--q")) {
+    forwarded = ["--q", forwarded[0], ...forwarded.slice(1)];
+  }
+  if (command === "refs") {
+    forwarded = forwarded.map((arg) => (arg === "--list" ? "--bundles" : arg));
+    if (
+      forwarded.length > 0 &&
+      !forwarded[0].startsWith("-") &&
+      !forwarded.includes("--bundle") &&
+      !forwarded[0].includes("/") &&
+      !forwarded[0].includes(".md") &&
+      !forwarded[0].includes("#")
+    ) {
+      forwarded = ["--bundle", forwarded[0], ...forwarded.slice(1)];
+    }
+  }
+  const result = spawnSync(process.execPath, [path.join(scriptsDir, scriptName), ...forwarded], {
+    cwd: repoRoot,
+    stdio: "inherit",
+  });
+  if (result.error) {
+    console.error(`mpw ${command}: ${result.error.message}`);
+    return 1;
+  }
+  return result.status ?? 1;
+}
+
 export function main(argv = process.argv.slice(2)) {
   const [command, ...rest] = argv;
-  if (!command || command === "help" || command === "-h" || command === "--help") {
+  if (!command || command === "-h" || command === "--help") {
     console.log(USAGE);
     return command ? 0 : 2;
+  }
+  if (command === "help") {
+    const target = rest[0];
+    if (target && Object.hasOwn(SUBCOMMANDS, target)) {
+      return delegateSubcommand(target, ["--help"]);
+    }
+    console.log(USAGE);
+    return 0;
+  }
+  if (Object.hasOwn(SUBCOMMANDS, command)) {
+    return delegateSubcommand(command, rest);
   }
   const known = new Set(["--codex", "--claude", "--dry-run"]);
   const unknown = rest.find((flag) => !known.has(flag));

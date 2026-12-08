@@ -179,6 +179,15 @@ export function parseFlags(args) {
       options.test = true;
       continue;
     }
+    if (token === "--sanitize") {
+      options.sanitize = true;
+      continue;
+    }
+    if (token === "--print-sanitized") {
+      options.sanitize = true;
+      options.printSanitized = true;
+      continue;
+    }
     if (!valued.has(token)) {
       reject(`Unknown option: ${token}`, {
         hint: "This option may have been removed in this major version; consult the README migration section.",
@@ -212,6 +221,7 @@ export function parseFlags(args) {
   }
   if (options.test && args.length !== 1) reject("--test must be used alone.");
   if (options.manifest !== undefined && options.input !== undefined) reject("A manifest cannot be combined with a positional input.");
+  if (options.sanitize && options.manifest !== undefined) reject("--sanitize cannot be combined with --manifest.");
   if (options.channel === "unbounded" && options.channelLimit !== undefined) reject("An unbounded channel cannot also have a channel limit.");
   if (options.source !== undefined) {
     if (options.manifest !== undefined) reject("--source cannot be combined with a manifest.");
@@ -1581,7 +1591,7 @@ function inspectEngine(result, instruction, sections) {
 }
 
 // Pores or micro texture on a named non-skin material (oak grain, a celadon glaze) is not skin vocabulary; a sentence that also names skin or a person still counts.
-const MATERIAL_WORD = /\b(?:wood(?:en)?|oak|walnut|pine|timber|grain|bark|leather|glaze[ds]?|ceramic|porcelain|pottery|celadon|clay|stone|marble|concrete|plaster|enamel|paper|bread|crust|fruit|peel)\b|나무|목재|도자기|유약|가죽|대리석|석재/iu;
+const MATERIAL_WORD = /\b(?:wood(?:en)?|oak|walnut|pine|timber|grain|bark|leather|wool|knit|cashmere|merino|yarn|fabric|cloth|felt|fleece|glaze[ds]?|ceramic|porcelain|pottery|celadon|clay|stone|marble|concrete|plaster|enamel|paper|bread|crust|fruit|peel)\b|나무|목재|도자기|유약|가죽|대리석|석재|니트|울|원사/iu;
 const SKIN_WORD = /\b(?:skin|face|facial|cheeks?|nose|forehead|lips?|hands?|knuckles?|arms?|legs?|neck|chin|model|woman|man|girl|boy|person|portrait)\b|피부|얼굴|볼|코|이마|손/iu;
 const onMaterial = (sentence) => MATERIAL_WORD.test(sentence) && !SKIN_WORD.test(sentence);
 const sentenceOf = (text, index) => text.slice(Math.max(text.lastIndexOf(".", index - 1), text.lastIndexOf("\n", index - 1)) + 1).split(/[.!?\n]/u)[0];
@@ -1908,8 +1918,9 @@ function inspectDocumentContracts(result, text, instruction) {
   // Finish conflicts (GPT Image & Seedream)
   if (finishSec) {
     const finText = finishSec.lines.join("\n");
+    const nonFinishNoMfCcd = nonFinishText.replace(/\b(?:medium[- ]format|16[- ]?bit|33[- ]?megapixel|39[- ]?megapixel|60[- ]?megapixel|80[- ]?megapixel|phase\s+one|hasselblad\s+(?:503cw|h3d\S*)|leaf\s+aptus\S*|p45\+?|h3dii[- ]?39|aptus[- ]?ii)[^.\n]{0,70}?\bccd(?:\s+digital\s+back)?\b|\bccd\s+digital\s+back\b|(?:중형|中画幅|中判|16비트)[^.\n]{0,40}?\bccd\b/giu, "medium-format digital back");
     const lowResMediumRe = /\b(?:ccd|compact digital|disposable[- ]camera|camcorder|vhs|16mm|handycam|dv cam|toy camera|polaroid)\b|コンデジ|写ルンです|일회용|캠코더/iu;
-    if (lowResMediumRe.test(nonFinishText) && /\b8k\b|\bindividual\s+pores\b|\bfine\s+pores\b/iu.test(finText) && !/\bno\s+(?:individual\s+)?pores\b|\bshows?\s+no\s+pores\b/iu.test(finText)) {
+    if (lowResMediumRe.test(nonFinishNoMfCcd) && /\b8k\b|\bindividual\s+pores\b|\bfine\s+pores\b/iu.test(finText) && !/\bno\s+(?:individual\s+)?pores\b|\bshows?\s+no\s+pores\b/iu.test(finText)) {
       emit(result, CODE_REGISTRY.finishConflict, "High-resolution 8K/pores ## Finish conflicts with a low-resolution medium.", {
         hint: "Replace the 8K/pores line with the native resolution Finish line for CCD/16mm/camcorder/disposable media (fixed-lines.md).",
       });
@@ -1986,7 +1997,8 @@ function inspectDocumentContracts(result, text, instruction) {
       });
     }
   }
-  if (engine === "seedream" && /\b(?:camcorder|vhs|handycam|dv\s+tape|low-res|disposable)\b/iu.test(cleanAll) && /\b(?:visible\s+pores|individual\s+pores|real\s+skin\s+pores)\b/iu.test(cleanAll)) {
+  const cleanNoNegPores = cleanAll.replace(/\b(?:no|without|never|shows?\s+no)\s+(?:visible\s+|individual\s+|real\s+)?(?:skin\s+)?pores\b/giu, " ");
+  if (engine === "seedream" && /\b(?:camcorder|vhs|handycam|dv\s+tape|low-res|disposable)\b/iu.test(cleanAll) && /\b(?:visible\s+pores|individual\s+pores|real\s+skin\s+pores)\b/iu.test(cleanNoNegPores)) {
     emit(result, CODE_REGISTRY.finishConflict, "Seedream low-resolution camcorder/VHS prompt requests fine skin pores.", {
       hint: "Remove skin-pore detail when matching a low-resolution camcorder/VHS medium.",
     });
@@ -2165,6 +2177,89 @@ function inspectVideo(result, text) {
   }
 }
 
+const SANITIZE_QUALITY_SOUP_RE = /(?:^|,\s*|\.\s*)\b(?:masterpiece|best\s+quality|ultra[- ]detailed|award[- ]winning\s+photography|trending\s+on\s+artstation|unreal\s+engine(?:\s*\d+)?|octane\s+render)\b(?=\s*(?:[,.;]|$))/giu;
+const SANITIZE_MJ_TAIL_FLAGS_RE = /\s+(?:--(?:ar\s+\d+[:：]\d+|v\s+\d+(?:\.\d+)?|raw|style\s+\S+|stylize\s+\d+|s\s+\d+|q\s+\d+(?:\.\d+)?|chaos\s+\d+)\b)+/giu;
+const SANITIZE_STANDALONE_RATIO_TAIL_RE = /(?:^|\s+)(?:(?:aspect\s+ratio|ar|비율)\s*[:：=]\s*\d+\s*[:：]\s*\d+)\.?\s*$/imu;
+const SANITIZE_WEIGHT_RE = /\(([^():\r\n]{1,60}):\s*\d+(?:\.\d+)?\)/gu;
+
+export function sanitizePrompt(input, options = {}) {
+  const profile = options.profile ?? "native";
+  const surface = options.surface ?? "s3";
+  const engine = options.engine ?? (profile === "assembled" && surface === "s2" ? "unknown" : "gpt-image");
+  const applied = [];
+  let text = String(input ?? "");
+
+  if (text.startsWith("\uFEFF")) {
+    text = text.slice(1);
+    applied.push("strip_bom");
+  }
+  if (/\r/u.test(text) || /[ \t]+$/mu.test(text)) {
+    text = text.replace(/\r\n?/gu, "\n").replace(/[ \t]+$/gmu, "");
+    applied.push("normalize_line_endings");
+  }
+  if (COH_DECIMAL_RE.test(text)) {
+    text = text.replace(/(\d)。(\d)/gu, "$1.$2");
+    applied.push("fix_ideographic_decimal");
+  }
+  if (engine !== "midjourney" && SANITIZE_WEIGHT_RE.test(text)) {
+    SANITIZE_WEIGHT_RE.lastIndex = 0;
+    text = text.replace(SANITIZE_WEIGHT_RE, "$1");
+    applied.push("strip_weighting_syntax");
+  }
+  if (engine !== "midjourney" && SANITIZE_MJ_TAIL_FLAGS_RE.test(text)) {
+    SANITIZE_MJ_TAIL_FLAGS_RE.lastIndex = 0;
+    text = text.replace(SANITIZE_MJ_TAIL_FLAGS_RE, "");
+    applied.push("strip_midjourney_flags");
+  }
+  if (SANITIZE_QUALITY_SOUP_RE.test(text)) {
+    SANITIZE_QUALITY_SOUP_RE.lastIndex = 0;
+    text = text
+      .replace(SANITIZE_QUALITY_SOUP_RE, "")
+      .replace(/^[.,;\s]+/gmu, "")
+      .replace(/,\s*,+/gu, ",")
+      .replace(/[.,;]\s*\.(?=\s|$)/gu, ".")
+      .replace(/\s+([,.;!?])/gu, "$1");
+    applied.push("strip_quality_tag_soup");
+  }
+  if ((surface === "s2" || profile === "assembled" || engine === "seedream" || engine === "soul") && SANITIZE_STANDALONE_RATIO_TAIL_RE.test(text)) {
+    text = text.replace(SANITIZE_STANDALONE_RATIO_TAIL_RE, "");
+    applied.push("strip_standalone_ratio_tail");
+  }
+  if (engine === "seedream" || engine === "soul") {
+    const hadHeadingsOrBreaks = /^##\s+/mu.test(text) || /\n/u.test(text.trim());
+    if (hadHeadingsOrBreaks) {
+      const lines = text
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line && !/^##\s+/u.test(line))
+        .map((line) => {
+          const m = /^([^—\n]{1,64}?)\s+—\s+(.+)$/u.exec(line);
+          if (!m) return /[.!?。]$/u.test(line) ? line : `${line}.`;
+          const head = m[1].trim();
+          const desc = m[2].trim();
+          const merged = desc.toLowerCase().includes(head.toLowerCase()) ? desc : `${head}, ${desc.charAt(0).toLowerCase()}${desc.slice(1)}`;
+          return /[.!?。]$/u.test(merged) ? merged : `${merged}.`;
+        });
+      text = lines.join(" ");
+      applied.push("flatten_single_paragraph");
+    }
+  }
+  const collapsed = text
+    .replace(/[ \t]{2,}/gu, " ")
+    .replace(/\n{3,}/gu, "\n\n")
+    .trim();
+  if (collapsed !== text) {
+    text = collapsed;
+    applied.push("collapse_whitespace");
+  }
+
+  return {
+    prompt: text,
+    changed: applied.length > 0,
+    applied_fixes: applied,
+  };
+}
+
 export function checkText(input, options = {}) {
   const result = textResult(options);
   const text = input.startsWith("\uFEFF") ? input.slice(1) : input;
@@ -2313,6 +2408,13 @@ export async function execute(args, stdinText) {
       });
       return result;
     }
+  }
+  if (options.sanitize) {
+    const sanitized = sanitizePrompt(input, options);
+    const result = checkText(sanitized.prompt, options);
+    result.sanitized_prompt = sanitized.prompt;
+    result.applied_fixes = sanitized.applied_fixes;
+    return result;
   }
   return options.manifest !== undefined ? checkManifest(input, options) : checkText(input, options);
 }
@@ -2479,6 +2581,7 @@ export const USAGE = `usage: node scripts/check_prompt.mjs [<prompt-file> | --fi
   --channel unbounded|bounded    --channel-limit <bytes>  (UTF-8 bytes; default S3 channel: 10000; bounded: 2000)
   --source <layer-prompt-file>   with --engine seedream|midjourney|soul: the GPT Image layer prompt this flattened prompt was made from; its original-language names must survive (nano-banana: accepted, not read)
   --manifest <file>              check a JSON-lines manifest instead of one prompt
+  --sanitize [--print-sanitized] apply mechanical meaning-preserving fixes first (or print the sanitized prompt text)
   --test                         run the built-in cases (used alone)
   --help                         this text`;
 
@@ -2491,7 +2594,11 @@ if (isMainModule()) {
     process.exitCode = result.ok ? 0 : 1;
   } else {
     const result = await execute(args);
-    console.log(JSON.stringify(result, null, 2));
+    if (args.includes("--print-sanitized") && typeof result.sanitized_prompt === "string") {
+      console.log(result.sanitized_prompt);
+    } else {
+      console.log(JSON.stringify(result, null, 2));
+    }
     process.exitCode = result.ok ? 0 : 1;
   }
 }

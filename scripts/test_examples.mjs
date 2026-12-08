@@ -16,6 +16,9 @@ const ENGINE_BY_EXAMPLE = {
   "seedream-p45-eyewear-catalog.prompt.txt": "seedream",
   "nano-banana-editorial-portrait.prompt.txt": "nano-banana",
   "gemini-omni-ref-video.prompt.txt": "gemini-omni",
+  "veo-cinematic-dialogue.prompt.txt": "veo",
+  "seedance-eyewear-i2v.prompt.txt": "seedance",
+  "grok-video-rainy-neon.prompt.txt": "grok-video",
 };
 
 if (examples.length === 0) {

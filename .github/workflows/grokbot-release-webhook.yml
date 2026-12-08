@@ -42,6 +42,7 @@ jobs:
         env:
           WEBHOOK_URL: ${{ secrets.GROKBOT_MPW_WEBHOOK_URL }}
           WEBHOOK_AUTH: ${{ secrets.GROKBOT_MPW_WEBHOOK_AUTH }}
+          WEBHOOK_STRICT: ${{ vars.GROKBOT_MPW_WEBHOOK_STRICT || '0' }}
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           TAG: ${{ github.event.release.tag_name || github.ref_name }}
@@ -50,9 +51,25 @@ jobs:
           STATUS_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+
+          write_summary() {
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              printf '%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+
           if [ -z "$WEBHOOK_URL" ] || [ -z "$WEBHOOK_AUTH" ]; then
-            echo "::error::Grok Bot webhook secrets are not set."
-            exit 1
+            msg="Grok Bot webhook secrets are not configured; skipping external notification for ${TAG:-release}."
+            write_summary "### Grok Bot Release Webhook"
+            write_summary "- **Tag**: \`${TAG:-unknown}\`"
+            if [ "${WEBHOOK_STRICT:-0}" = "1" ]; then
+              echo "::error::${msg}"
+              write_summary "- **Result**: failed (missing secrets, \`WEBHOOK_STRICT=1\`)"
+              exit 1
+            fi
+            echo "::warning::${msg}"
+            write_summary "- **Result**: skipped (missing secrets; release artifacts unaffected)"
+            exit 0
           fi
 
           # Bound every gh api call so a hung GitHub API cannot eat the job budget.
@@ -204,19 +221,43 @@ jobs:
           }
 
           send_webhook() {
-            local payload
+            local payload http_code curl_rc msg
             payload=$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg tag "$TAG" --arg url "$RELEASE_URL" \
               '{event:"release.published", repo:$repo, tag:$tag, url:$url}')
-            http_code=$(curl -fsS -o /dev/null -w "%{http_code}" \
-              --connect-timeout 10 --max-time 30 --retry 3 --retry-all-errors \
+            set +e
+            http_code=$(curl -sS -o /dev/null -w "%{http_code}" \
+              --connect-timeout 10 --max-time 30 --retry 2 \
               -X POST "$WEBHOOK_URL" \
               -H "Authorization: $WEBHOOK_AUTH" \
               -H "Content-Type: application/json" \
               -d "$payload")
-            echo "Webhook sent for ${TAG} (http_code=${http_code})."
-            if ! mark_notified; then
-              echo "::warning::Failed to record ${status_context} commit status after webhook send."
-            fi
+            curl_rc=$?
+            set -e
+            http_code="${http_code:-000}"
+            case "$http_code" in
+              2[0-9][0-9])
+                echo "Webhook sent for ${TAG} (http_code=${http_code})."
+                write_summary "### Grok Bot Release Webhook"
+                write_summary "- **Tag**: \`${TAG}\`"
+                write_summary "- **HTTP status**: \`${http_code}\` (delivered)"
+                if ! mark_notified; then
+                  echo "::warning::Failed to record ${status_context} commit status after webhook send."
+                fi
+                return 0
+                ;;
+              *)
+                msg="Grok Bot webhook returned non-2xx for ${TAG} (http_code=${http_code}, curl_rc=${curl_rc}); release artifacts are unaffected."
+                write_summary "### Grok Bot Release Webhook"
+                write_summary "- **Tag**: \`${TAG}\`"
+                write_summary "- **HTTP status**: \`${http_code}\` (\`curl_rc=${curl_rc}\`, commit status not marked)"
+                if [ "${WEBHOOK_STRICT:-0}" = "1" ]; then
+                  echo "::error::${msg}"
+                  return 1
+                fi
+                echo "::warning::${msg}"
+                return 0
+                ;;
+            esac
           }
 
           if confirmed_already_notified; then

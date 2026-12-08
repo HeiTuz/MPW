@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkText } from "./check_prompt.mjs";
-import { lowerPrompt } from "./lower_prompt.mjs";
+import { lowerPrompt, patchSeedreamPrompt, segmentSeedreamPrompt } from "./lower_prompt.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const scriptPath = path.join(root, "scripts", "lower_prompt.mjs");
@@ -44,6 +44,10 @@ for (const spec of EXAMPLE_SPECS) {
   assert.equal(sKeep.validation.ok, true, `${spec.file} seedream keep validation.ok`);
   assert.deepEqual(sKeep.validation.errors, [], `${spec.file} seedream keep errors`);
   assert.deepEqual(sKeep.validation.warnings, [], `${spec.file} seedream keep warnings`);
+  assert.ok(Array.isArray(sKeep.sentence_spans) && sKeep.sentence_spans.length >= 6, `${spec.file} sentence_spans present`);
+  for (const sp of sKeep.sentence_spans) {
+    assert.equal(sKeep.prompt.slice(sp.start, sp.end), sp.text, `${spec.file} span offset matches slice`);
+  }
 
   const keepCheck = checkText(sKeep.prompt, {
     engine: "seedream",
@@ -111,6 +115,28 @@ for (const spec of EXAMPLE_SPECS) {
     assert.equal(nbRes.validation.ok, true, `${spec.file} nano-banana (${ref}) ok`);
     assert.deepEqual(nbRes.validation.errors, [], `${spec.file} nano-banana (${ref}) errors`);
     assert.deepEqual(nbRes.validation.warnings, [], `${spec.file} nano-banana (${ref}) warnings`);
+  }
+
+  // 5. Midjourney (--ref keep and --ref none)
+  for (const ref of ["keep", "none"]) {
+    const mjRes = lowerPrompt(layerText, { engine: "midjourney", ref });
+    assert.equal(mjRes.engine, "midjourney");
+    assert.ok(mjRes.bytes <= 1500, `${spec.file} midjourney (${ref}) bytes=${mjRes.bytes} <= 1500`);
+    assert.doesNotMatch(mjRes.prompt, /^## |\r?\n/mu, `${spec.file} midjourney single paragraph`);
+    assert.match(mjRes.prompt, /--ar \d+:\d+ --raw --no /u, `${spec.file} midjourney trailing flags`);
+    assert.equal(mjRes.validation.ok, true, `${spec.file} midjourney (${ref}) ok: ${JSON.stringify(mjRes.validation.errors)}`);
+    assert.deepEqual(mjRes.validation.warnings, [], `${spec.file} midjourney (${ref}) warnings: ${JSON.stringify(mjRes.validation.warnings)}`);
+  }
+
+  // 6. FLUX (--ref keep and --ref none)
+  for (const ref of ["keep", "none"]) {
+    const fxRes = lowerPrompt(layerText, { engine: "flux", ref });
+    assert.equal(fxRes.engine, "flux");
+    assert.doesNotMatch(fxRes.prompt, /^## /mu, `${spec.file} flux no ## headings`);
+    assert.doesNotMatch(fxRes.prompt, /--ar\b|--no\b/u, `${spec.file} flux no -- flags`);
+    assert.doesNotMatch(fxRes.prompt, /\b(?:Kodak|Portra|Fujifilm|Hasselblad|Phase One)\b/iu, `${spec.file} flux rewrites brand gear to optical results`);
+    assert.equal(fxRes.validation.ok, true, `${spec.file} flux (${ref}) ok`);
+    assert.deepEqual(fxRes.validation.warnings, [], `${spec.file} flux (${ref}) warnings`);
   }
 }
 
@@ -198,4 +224,45 @@ assert.doesNotMatch(camcorderSeedream.prompt, /\breal skin pores\b/iu);
 assert.equal(camcorderSeedream.validation.ok, true);
 assert.deepEqual(camcorderSeedream.validation.errors, []);
 
-console.log("lower_prompt PASS: 3 examples x (seedream keep/none, soul keep/none), film-brand strip, edge cases, and CLI checks.");
+// Seedream single-paragraph layer patcher tests (with spans and on raw single-paragraph Seedream text)
+{
+  const rawSeedream = fs.readFileSync(path.join(root, "examples/seedream-p45-eyewear-catalog.prompt.txt"), "utf8");
+  const segs = segmentSeedreamPrompt(rawSeedream);
+  assert.ok(segs.some((s) => s.layer === "light"), "raw Seedream segments light layer");
+  assert.ok(segs.some((s) => s.layer === "optics"), "raw Seedream segments optics layer");
+
+  const patched = patchSeedreamPrompt(rawSeedream, {
+    light: "스트립박스 — Two narrow vertical diffused stripboxes carve clean specular ribbons along the cheekbones and wool shoulders with やわらかい影 and one crisp 窗格眼神光 studio catchlight.",
+  });
+  assert.equal(patched.validation.ok, true, JSON.stringify(patched.validation.errors));
+  assert.deepEqual(patched.validation.warnings, [], JSON.stringify(patched.validation.warnings));
+  assert.match(patched.prompt, /스트립박스/u);
+  assert.ok(patched.prompt.includes("로우번"), "untouched hair and makeup layer with incidental 'rim light' mention stays intact");
+  assert.ok(patched.prompt.includes("Phase One P45"), "untouched optics layer stays intact");
+  assert.ok(patched.prompt.includes("精纺高领羊绒衫"), "untouched outfit layer stays intact");
+
+  const patchCli = spawnSync(
+    process.execPath,
+    [
+      scriptPath,
+      "--patch",
+      "light=스트립박스 — Two narrow vertical diffused stripboxes carve clean specular ribbons along the cheekbones with やわらかい影 and one crisp 窗格眼神光 catchlight.",
+      "--json",
+      "examples/seedream-p45-eyewear-catalog.prompt.txt",
+    ],
+    { cwd: root, encoding: "utf8" },
+  );
+  assert.equal(patchCli.status, 0, patchCli.stderr);
+  const patchJson = JSON.parse(patchCli.stdout);
+  assert.deepEqual(patchJson.patched_layers, ["light"]);
+  assert.equal(patchJson.validation.ok, true);
+
+  // Missing final layer ("finish") inserts at the very end, not before the last sentence.
+  const withoutFinish = segs.filter((s) => s.layer !== "finish").map((s) => s.text).join(" ");
+  const restoredFinish = patchSeedreamPrompt(withoutFinish, {
+    finish: "This is a real person photographed on location, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.",
+  });
+  assert.equal(restoredFinish.sentence_spans.at(-1).layer, "finish", "missing finish patch appends at the very end");
+}
+
+console.log("lower_prompt PASS: 3 examples x (seedream, soul, nano-banana, midjourney, flux), spans, layer patcher, edge cases, and CLI checks.");

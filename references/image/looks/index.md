@@ -29,6 +29,7 @@
 | [seoul-cool-porcelain](seoul-cool-porcelain.md) | 쿨톤 도자기 피부 · 블루 그레이 미니멀 | KR | A 창가 흐린 날(기본); B 갤러리 천창광; C 스튜디오 플랫 라이팅; D 야외 냉기 | 장면 | 서울 인물 사진. 흐린 날 확산광, 차가운 흰 하이라이트와 회청의 낮은 채도 |
 | [seoul-night-cinema](seoul-night-cinema.md) | 서울 밤 시네마 · Seoul night cinema | KR | A 차창 불빛(기본); B 투톤 네온; C 가로등 불빛; D 냉백 야경 | 장면 | 서울 밤 영화 스틸. 시안 그림자, 마젠타·보라 네온, 후미등의 붉은 점 |
 | [south-france-summer-overexposure](south-france-summer-overexposure.md) | 남프랑스 한여름 과노출 · Soleil du Midi | FR | A Côte d'Azur(기본); B Pierre et volets; C Champs et oliveraie; D Dernières lueurs | 장면 | 포트라 필름의 남프랑스 한여름 스냅. 노출을 넉넉히 줘 하이라이트가 흰색 쪽으로 밀리고 바다는 코발트 |
+| [studio-medium-format-ccd](studio-medium-format-ccd.md) | 중형 CCD 스튜디오 · 503CW P45 화보 | KR / US | A 아이웨어·니트 카탈로그(기본); B 테일러링·가죽 룩북; C 뷰티·피부 매크로; D 클래식 카탈로그·석재 세라믹 | 매체 | 중형 CCD 디지털 백(503CW + P45 등)의 스튜디오 화보. 16비트 색 분해와 물리 재질 광택, 아날로그 입자 없음 |
 | [trix-humanist-bw](trix-humanist-bw.md) | Kodak Tri-X · 트라이엑스 | FR | A Le moment décisif(기본); B Nuit et pluie; C Demi-teintes; D Grain fin | 매체 | Tri-X 35mm 흑백 은염의 파리 거리 인문 사진. 순흑에서 순백까지 은회색 계조 |
 | [utsurundesu-disposable](utsurundesu-disposable.md) | 写ルンです · 일회용 카메라 | JP | A 夜街ストロボ(기본); B 屋内ストロボ; C 昼のノンフラッシュと逆光; D 海辺と水中 | 매체 | 写ルンです 일회용 카메라 스냅. 정면 내장 플래시, 높은 채도, 배경이 검게 떨어짐 |
 | [venice-beach-polaroid-light-leak](venice-beach-polaroid-light-leak.md) | Venice Beach Polaroid · Road-trip light leak | US | A Venice Beach Polaroid(기본); B Road-Trip Light Leak; C Toy Camera Dream; D Roadside Flash Snapshot | 매체 | 즉석 인화지와 낡은 필름의 캘리포니아 해변 스냅. 빛샘, 크림 노랑, 바랜 흰 테두리 |
@@ -41,7 +42,7 @@
 
 ## 남성 인물 적용 원칙
 
-요청 인물이 남성이면 28장 카드 모두 아래 원칙으로 변환한다.
+요청 인물이 남성이면 29장 카드 모두 아래 원칙으로 변환한다.
 
 - **유지 층**: 각 카드의 `Scene`, `Light`, `Optics`, `Camera`, `Finish`, 색 팔레트(`palette`)와 갈래·매체 규칙은 바꾸지 않는다.
 - **Identity Reference와 고정 몫 전환**: 여성 기본 공식 대신 [fixed-lines.md](../fixed-lines.md)의 남성 기본 공식(`24세`, `8등신`, `小头`, `broad, level shoulders`)을 쓰고 지칭을 `man`·`he`·`his`로 통일한다. `Hair and makeup`의 메이크업 고정 슬롯(`base`·`under-eye`·`liner`·`blush`·`lip`), 카드의 메이크업·네일 색 줄, `Legwear` 스타킹류 줄은 사용자가 원하지 않는 한 끈다([image-brief.md](../image-brief.md) §4 '룩 카드' 3항).

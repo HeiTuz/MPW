@@ -26,9 +26,9 @@
 | Props and nails | [lexicon/props-nails.md](lexicon/props-nails.md) | 649 | 103 | 129 | 182 | 123 | 112 |
 | Scene | [lexicon/scene.md](lexicon/scene.md) | 1140 | 219 | 217 | 248 | 257 | 199 |
 | Camera | [lexicon/camera.md](lexicon/camera.md) | 126 | 28 | 30 | 25 | 20 | 23 |
-| Camera motion | [lexicon/camera-motion.md](lexicon/camera-motion.md) | 28 | 6 | 6 | 6 | 5 | 5 |
-| Subject motion | [lexicon/subject-motion.md](lexicon/subject-motion.md) | 28 | 6 | 6 | 6 | 5 | 5 |
-| Audio cue | [lexicon/audio-cue.md](lexicon/audio-cue.md) | 27 | 6 | 6 | 5 | 5 | 5 |
+| Camera motion | [lexicon/camera-motion.md](lexicon/camera-motion.md) | 75 | 15 | 15 | 15 | 15 | 15 |
+| Subject motion | [lexicon/subject-motion.md](lexicon/subject-motion.md) | 75 | 15 | 15 | 15 | 15 | 15 |
+| Audio cue | [lexicon/audio-cue.md](lexicon/audio-cue.md) | 75 | 15 | 15 | 15 | 15 | 15 |
 <!-- lexicon-counts:end -->
 
 영상 전용 층만 찾을 때는 `node scripts/find_tokens.mjs --mode video --q "..."`를 쓴다.

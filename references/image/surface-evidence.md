@@ -12,9 +12,9 @@
 |---|---|---|
 | Midjourney 기본 버전 | 공식 [Version](https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version): 기본 V8.2(2026-07-24부터), V8.1은 2026-06-10~07-23 기본. [Prompt Basics](https://docs.midjourney.com/hc/en-us/articles/32023408776205-Prompt-Basics): 짧고 분명하게, 수량은 숫자로, 제외는 `--no`. 다른 파라미터 전체를 재검증한 것은 아님 | 2026-10-02 |
 | Genjutsu 웹 기능·프롬프트·입력 수치 불일치 | 공식 [제품 안내와 예시](https://higgsfield.ai/genjutsu), [사용 가이드](https://higgsfield.ai/blog/higgsfield-genjutsu). 기능 선택·짧은 지시 근거. 입력 수치 차이는 §4.4에 기록; API·실제 생성은 미검증 | 2026-09-11 |
-| S1 enum(ar·size·quality) | `contracts/v1/*.schema.json` 직접 읽음 | 2026-07-25 |
+| S1 enum(ar·size·quality) | `contracts/v1/*.schema.json` 직접 읽음 | 2026-12-08 |
 | S2 파라미터 축·모델 로스터 | 현재 연결된 Higgsfield 커넥터 `models_explore`(action list, limit 100) 2페이지 전체 150개(이미지 56·영상 66·오디오 12·3D 16)·마지막 페이지 `has_more:false`; §1·§2 후보의 비율·길이·해상도 대조. 2026-10-10 목록(127개) 대비 `autosprite`·`clipify`·`gemini_omni` 사라짐(개별 조회로 확인), `cinematic_studio_video_v2`의 `duration` 필드 사라짐; 2026-09-06 조회는 다른 커넥터 95개였음 | 2026-11-25 |
-| `prompt-bundle/v1` 2000 | `contracts/v1/prompt-bundle.schema.json` 직접 읽음 — `text.maxLength` / `unicode_char_count.maximum` | 2026-07-25 |
+| `prompt-bundle/v1` 2000 | `contracts/v1/prompt-bundle.schema.json` 직접 읽음 — `text.maxLength` / `unicode_char_count.maximum` | 2026-12-08 |
 | gpt-image 계열(gpt-image-2·2.5 포함) 32,000자 | OpenAI [Images API 레퍼런스](https://developers.openai.com/api/reference/resources/images) `images/generations`의 prompt 설명: "32000 characters for the GPT image models". 같은 엔드포인트의 model enum에 2.5 Flare·Sunburst가 포함됨. 편집의 독립 길이 보증이 아니라 생성 엔드포인트의 상한 | 2026-09-26 |
 | Soul 웹·MCP 색상 경계 | 현행 `models_get(soul_2)`에는 `quality`·`soul_id`만 있으며 `models_list`의 Soul Cinema도 동일. 두 모델에 `colors`·Color Transfer 전용 필드가 노출되지 않음. 웹 Soul HEX를 API 파라미터로 임의 변환하지 않음 | 2026-09-06 |
 | Soul HEX 색상 입력 | Higgsfield 공식 [Soul 2.0](https://higgsfield.ai/soul-intro), [사용 안내](https://www.higgsfield.company/creator-hub/help-center/ai-models/how-do-i-use-soul-to-generate-images): Color Transfer의 참조 이미지 대표 팔레트 추출·기본 팔레트 선택. Soul 2.0·Soul Cinema 지원. 본문 코드 해석·추출 알고리즘·API 필드는 이 자료로 확정하지 않음 | 2026-09-06 |

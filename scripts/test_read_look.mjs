@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { outline, facts, readBranch, branchLetters, parseCard, listCards } from "./read_look.mjs";
+import { outline, facts, readBranch, branchLetters, parseCard, listCards, compileLook } from "./read_look.mjs";
 
 const scripts = path.dirname(fileURLToPath(import.meta.url));
 const looks = path.join(scripts, "../references/image/looks");
@@ -211,4 +211,34 @@ assert.equal(run("--help").status, 0);
 const ceilings = { facts: 9100, outline: 10800, branch: 14600, branchNoPairs: 12800 };
 for (const [name, limit] of Object.entries(ceilings)) assert.ok(biggest[name] <= limit, `${name}: largest read ${biggest[name]} bytes is over ${limit}`);
 
-console.log(`read_look: ${cards.length} cards, outline, facts and every branch read; ${namedChecks} set-named tokens all printed with --set; image output NOT RUN.`);
+// --compile: deterministic direct assembly from any look card into Seedream (default), GPT Image, Nano Banana, Soul, Midjourney, and FLUX, for female and male subjects.
+{
+  for (const file of ["studio-medium-format-ccd.md", "wong-kar-wai.md", "seoul-cool-porcelain.md", "japan-ccd-daylight.md", "california-golden-hour.md", "forbidden-city-vermilion-gold.md", "rainy-night-shinjuku.md"]) {
+    const cardText = fs.readFileSync(path.join(looks, file), "utf8");
+    for (const engine of ["seedream", "gpt-image", "nano-banana", "soul", "midjourney", "flux"]) {
+      for (const gender of ["female", "male"]) {
+        const res = await compileLook(cardText, { engine, gender });
+        assert.equal(res.error, undefined, `${file} ${engine} ${gender}: ${res.error}`);
+        assert.equal(res.validation.ok, true, `${file} ${engine} ${gender} errors: ${JSON.stringify(res.validation.errors)}`);
+        assert.deepEqual(res.validation.warnings, [], `${file} ${engine} ${gender} warnings: ${JSON.stringify(res.validation.warnings)}`);
+        if (engine === "midjourney") {
+          assert.ok(Buffer.byteLength(res.prompt, "utf8") <= 1500, `${file} midjourney ${gender} <= 1500B`);
+        }
+        assert.doesNotMatch(res.prompt, /\bsleek surface\b|\bsurface 39-megapixel\b|\bcrimson silk surface\b/iu, `${file} ${engine}: no noun corruption`);
+      }
+    }
+  }
+  const ccdGpt = await compileLook(fs.readFileSync(path.join(looks, "studio-medium-format-ccd.md"), "utf8"), { engine: "gpt-image", gender: "female" });
+  assert.match(ccdGpt.prompt, /Phase One P45 39-megapixel CCD digital back/u);
+  assert.match(ccdGpt.prompt, /sleek low bun/u);
+  assert.doesNotMatch(ccdGpt.prompt, /compact medium/iu, "39MP medium-format CCD must not get compact native-resolution Finish");
+  const cliCompiled = run("wong-kar-wai", "--compile", "--branch", "A", "--set", "S1", "--pair", "1", "--json");
+  assert.equal(cliCompiled.status, 0, cliCompiled.stderr);
+  const parsedCompiled = JSON.parse(cliCompiled.stdout);
+  assert.equal(parsedCompiled.engine, "seedream");
+  assert.equal(parsedCompiled.validation.ok, true);
+  assert.deepEqual(parsedCompiled.validation.warnings, []);
+  assert.doesNotMatch(parsedCompiled.prompt, /^## |\r?\n/mu, "Seedream compiled look prompt is a single paragraph");
+}
+
+console.log(`read_look: ${cards.length} cards, outline, facts, compile and every branch read; ${namedChecks} set-named tokens all printed with --set; image output NOT RUN.`);

@@ -50,7 +50,7 @@ metadata:
 | 대상 미정·Seedream 5.5 인물·참조 새 이미지 | `seedream-portrait` |
 | 대상 미정·Seedream 5.5 비인물 새 이미지 | `seedream-new` (덱은 [slides.md](references/slides.md) 추가) |
 | 대상 미정·Seedream 5.5 원본 편집·투명·레이어 | `seedream-edit` (참조 역할·관찰은 `references/image/from-image.md#1` 추가) |
-| 첨부 사진 추출 프롬프트 | `gpt-image-extract` (기본 Seedream 5.5 평탄화; 타 엔진은 `references/image/engine-levers.md`·`map`, 재컴파일은 `references/image/from-image.md#4.2,4.4,4.5`) |
+| 첨부 사진 추출 프롬프트 | `seedream-extract` (GPT Image 지정은 `gpt-image-extract`, 타 엔진은 `references/image/engine-levers.md`·`map`, 재컴파일은 `references/image/from-image.md#4.2,4.4,4.5`) |
 | GPT Image 지정 새 이미지(비인물·인물) | `gpt-image-new` (도해·슬라이드·UI·만화·로고는 `gpt-image-new-structured`) / `gpt-image-portrait` |
 | GPT Image 지정 원본 편집 | `gpt-image-edit` (구조 이미지는 `gpt-image-edit-structured`) |
 | Nano Banana 인물·참조 새 이미지 | `nano-banana-portrait` |

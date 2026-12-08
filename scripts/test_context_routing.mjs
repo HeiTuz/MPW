@@ -37,6 +37,7 @@ const ceilings = {
   'seedream-new': 18000,
   'seedream-portrait': 24000,
   'seedream-edit': 14000,
+  'seedream-extract': 22800,
   'nano-banana-portrait': 22000,
   map: 4000,
 };
