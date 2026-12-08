@@ -32,11 +32,59 @@ for (const engine of ["gpt-image", "seedream", "nano-banana", "flux", "midjourne
     assert.deepEqual(row.errors, [], `${engine} ${row.id} errors`);
     assert.deepEqual(row.warnings, [], `${engine} ${row.id} warnings`);
   }
-  assert.match(res.rows[0].prompt, /do not compose a collage,\s*multi-panel grid/iu);
-  assert.match(res.rows[0].prompt, /ignoring any other colors that appear in the reference set/iu);
+  if (engine === "flux") {
+    assert.doesNotMatch(res.rows[0].prompt, /\b(?:do not|without|no on-screen text|ignoring|never)\b/iu, "FLUX uses pure positive optical/surface prose");
+    assert.match(res.rows[0].prompt, /clean unlettered, unbranded background surfaces/iu);
+  } else {
+    assert.match(res.rows[0].prompt, /do not compose a collage,\s*multi-panel grid/iu);
+    assert.match(res.rows[0].prompt, /ignoring any other colors that appear in the reference set/iu);
+  }
   assert.match(res.rows[2].prompt, /PDP scale/iu);
+  // >= 48-char custom detail focus must appear once cleanly capitalized, never repeated twice
+  const detailMatches = res.rows[2].prompt.match(/five-barrel brushed steel hinge and beveled acetate brow bar/giu) ?? [];
+  assert.equal(detailMatches.length, 1, `${engine}: >=48-char custom detail focus appears once without duplication`);
   assert.doesNotMatch(res.rows[0].prompt, /NOT_RUN|qc_checks|delivery_label/iu, "execution handoff stays out of prompt text");
   assert.equal(res.rows[2].execution_handoff.separate_image, true);
+}
+
+// 1b. Expanded isDetail colon roles, context + white staging coherence, light colorway edge-contour negative fill, and FLUX gear sanitization
+{
+  const detailRoles = buildMulticutSeries({
+    engine: "seedream",
+    product: "hand-stitched canvas tote bag",
+    construction: "boxy gusseted body, rolled leather handles, brass snap clasp, and woven interior label",
+    colorways: ["warm ivory"],
+    cuts: [
+      "closeup:rolled leather handle stitch and brass rivet",
+      "hinge:brass snap clasp closure mechanism",
+      "weave:heavyweight natural cotton canvas weave",
+      "context",
+    ],
+    staging: "white",
+  });
+  assert.equal(detailRoles.ok, true);
+  for (let i = 0; i < 3; i += 1) {
+    assert.match(detailRoles.rows[i].prompt, /PDP scale/iu, `colon role ${detailRoles.rows[i].cut_role} detected as detail cut`);
+    assert.ok(detailRoles.rows[i].execution_handoff.qc_checks.includes("pdp_detail_scale_readable"));
+  }
+  // Light colorway ("warm ivory") on white staging includes dark negative-fill edge-contour separation
+  assert.match(detailRoles.rows[0].prompt, /negative-fill.*edge-contour separation/iu);
+  // context + white staging resolves cleanly without contradictory "support plane" vs "without props"
+  assert.doesNotMatch(detailRoles.rows[3].prompt, /minimal studio support plane/iu);
+  assert.match(detailRoles.rows[3].prompt, /pure-white studio sweep/iu);
+
+  const fluxBrandClean = buildMulticutSeries({
+    engine: "flux",
+    product: "minimalist titanium wristwatch",
+    construction: "38mm brushed case, sapphire crystal, and no external logos",
+    materials: "captured with Hasselblad 503CW and Phase One P45 clarity on Kodak Portra neutral palette",
+    cuts: ["front", "macro:brushed bezel chamfer and crown knurling"],
+  });
+  assert.equal(fluxBrandClean.ok, true);
+  for (const r of fluxBrandClean.rows) {
+    assert.doesNotMatch(r.prompt, /\b(?:Hasselblad|Phase One|Kodak|Portra)\b/iu, `FLUX strips camera/film brands: ${r.prompt}`);
+    assert.doesNotMatch(r.prompt, /\b(?:do not|without|no external logos|no on-screen text)\b/iu);
+  }
 }
 
 // 2. Multi-colorway distribution + construction lock excluding color
@@ -56,14 +104,13 @@ assert.deepEqual(
 );
 assert.match(multi.rows[0].prompt, /excluding color/iu);
 
-// 3. Conflict rules: colorway coverage vs count, and HEX colorway rejection
+// 3. Conflict rules: colorway coverage vs count (even without coverAllColors!), and HEX colorway rejection
 assert.throws(
   () =>
     buildMulticutSeries({
       product: "leather cardholder",
       construction: "four card slots and center pocket",
       colorways: ["black", "tan", "olive"],
-      coverAllColors: true,
       count: 2,
     }),
   /Colorway coverage conflict/u,

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { checkText } from "./check_prompt.mjs";
 import { loadLayer, search } from "./find_tokens.mjs";
 
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SUPPORTED_VIDEO_ENGINES = new Set(["seedance", "grok-video", "gemini-omni", "veo", "video"]);
 
 const STILL_BLEED_PATTERNS = [
@@ -22,64 +23,128 @@ const STILL_BLEED_PATTERNS = [
   /\breal\s+(?:skin\s+)?pores(?:\s+on\s+the\s+skin)?\b/giu,
 ];
 
-const CJK_INLINE_GLOSS_RE = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]+(?:\s+\p{sc=Hangul}+)*/gu;
+const CJK_CHAR_CLASS = "\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}\\u30fc\\u30fb〜";
+const CJK_INLINE_GLOSS_RE = new RegExp(`[${CJK_CHAR_CLASS}]+(?:\\s+[${CJK_CHAR_CLASS}]+)*`, "gu");
+const CJK_LEAD_PHRASE_RE = new RegExp(`\\b(?:For|In|With)\\s+[${CJK_CHAR_CLASS}][^,]{0,30},\\s*`, "gu");
+const PERSON_DETECT_RE =
+  /\b(?:wom[ae]n|m[ae]n|persons?|people|girls?|boys?|models?|she|he|her|his|students?|child|children)\b|인물|여성|남성|여자|남자/iu;
+const RAIN_CUE_RE =
+  /\brain(?:y|ing|drops?|fall|storm|streaked|slicked)?\b|(?<!\p{sc=Hangul})비(?:가|를|에|와|\s*오는)?(?!\p{sc=Hangul})|雨|\bumbrella\b|우산|傘|\bshinjuku\b|\bneon\b|네온/iu;
+
+function hasPersonSubject(stillPrompt) {
+  const withoutAntiCg = stillPrompt.replace(/\b(?:never|not)\s+an?\s+illustration[^.?!。\n]*/giu, " ");
+  return PERSON_DETECT_RE.test(withoutAntiCg);
+}
+
+function durationArticle(duration, capitalized = false) {
+  const isAn = /^(?:8|11|18)(?:$|\.)/u.test(String(duration).trim());
+  if (capitalized) return isAn ? "An" : "A";
+  return isAn ? "an" : "a";
+}
 
 function stripNativeGlossesToCleanEnglish(text) {
-  return text
-    .replace(/\b(?:For|In|With)\s+[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}][^,]{0,30},\s*/gu, "")
+  let out = text
+    .replace(CJK_LEAD_PHRASE_RE, "")
     .replace(CJK_INLINE_GLOSS_RE, " ")
-    .replace(/\s*\(\s*[、,·\s]*\)\s*/gu, " ")
-    .replace(/\s{2,}/gu, " ")
-    .replace(/\s+([,.;:!?])/gu, "$1")
-    .replace(/([,.;])\s*,/gu, "$1")
-    .trim();
+    .replace(/\s*\(\s*[、,·\u30fb\u30fc\s-]*\)\s*/gu, " ")
+    .replace(/\s{2,}/gu, " ");
+
+  let prev;
+  do {
+    prev = out;
+    out = out
+      .replace(/\b(?:in|on|at|with|as|of|to|from|into|inside|under|for|by)\s+(?:(?:a|an|the|soft|subtle|quiet|calm|clean|clear|smooth|humid|gradual)\s+)?(?=[,.;!?]|$)/giu, "")
+      .replace(/\b(?:in|on|at|with|as|of|to|from)\s*(?=[,.;!?]|$)/giu, "")
+      .replace(/\b(?:in|on|at|with|as|of|to|from)\s+(?=\b(?:and|or|but)\b)/giu, "")
+      .replace(/\b(?:a|an|the)\s*(?=[,.;!?]|$)/giu, "")
+      .replace(/\s+([,.;:!?])/gu, "$1")
+      .replace(/[,;:]+\s*([.!?])/gu, "$1")
+      .replace(/([,;])\s*[,;]+/gu, "$1")
+      .replace(/([.!?])(?:\s*[.!?])+/gu, "$1")
+      .replace(/^[,;:\s]+/u, "")
+      .replace(/\s{2,}/gu, " ");
+  } while (out !== prev);
+
+  return out.trim();
 }
 
 function extractSceneSummaryFromStill(stillPrompt) {
   const cleaned = stillPrompt.replace(/^\uFEFF/u, "").replace(/\r\n/gu, "\n");
   let working = cleaned;
 
-  // If layered GPT-Image prompt, drop Identity Reference and Finish sections and take Scene + Light + Subject summary.
+  // If layered GPT-Image prompt, drop Identity Reference / Finish / Optics / Camera and preserve opener + subject/wardrobe/prop + scene + light.
   if (/^##\s+/mu.test(working)) {
     const lines = working.split("\n");
-    const kept = [];
+    const openerParts = [];
+    const subjectParts = [];
+    const sceneParts = [];
+    const lightParts = [];
     let skipSection = false;
     let currentSec = "opener";
+    const skipSet = new Set(["identity reference", "finish", "optics", "camera", "keep", "attachments", "layout", "text"]);
+    const subjectSecSet = new Set(["outfit", "props and nails", "teacup", "table", "product", "subject"]);
+    const sceneSecSet = new Set(["scene", "background", "window scene"]);
     for (const rawLine of lines) {
       const hm = /^##\s+(.+?)\s*$/u.exec(rawLine);
       if (hm) {
         currentSec = hm[1].trim().toLowerCase();
-        skipSection = currentSec === "identity reference" || currentSec === "finish" || currentSec === "optics";
+        skipSection = skipSet.has(currentSec);
         continue;
       }
       if (skipSection || !rawLine.trim()) continue;
-      if (["opener", "scene", "light"].includes(currentSec)) {
-        const rhs = rawLine.includes(" — ") ? rawLine.split(" — ").slice(1).join(" — ") : rawLine;
-        kept.push(rhs.trim());
-      }
+      const rhs = (rawLine.includes(" — ") ? rawLine.split(" — ").slice(1).join(" — ") : rawLine).trim();
+      if (!rhs) continue;
+      if (currentSec === "opener") openerParts.push(rhs);
+      else if (subjectSecSet.has(currentSec) && subjectParts.length < 1) subjectParts.push(rhs);
+      else if (sceneSecSet.has(currentSec) && sceneParts.length < 1) sceneParts.push(rhs);
+      else if (currentSec === "light" && lightParts.length < 1) lightParts.push(rhs);
     }
-    working = kept.slice(0, 3).join(" ");
+    working = [...openerParts.slice(0, 1), ...subjectParts, ...sceneParts, ...lightParts].join(" ");
   } else {
     for (const re of STILL_BLEED_PATTERNS) working = working.replace(re, " ");
     const sentences = working
       .split(/(?<=[.?!])\s+/u)
       .map((s) => s.trim())
-      .filter(Boolean);
-    // Keep opener/scene/light context (up to 2 non-boilerplate sentences), dropping static lens/still closer sentences.
-    const picked = sentences
-      .filter((s) => !/^(?:Shot on|A studio fashion|A 35mm|A photograph|An editorial)\b/iu.test(s))
-      .slice(0, 2);
-    working = (picked.length ? picked : sentences.slice(0, 1)).join(" ");
+      .filter((s) => s && !/^Shot on\b/iu.test(s));
+    const nonGeneric = sentences.filter(
+      (s, idx) =>
+        !(
+          idx === 0 &&
+          /^An?\s+(?:[\w-]+\s+){0,8}(?:photograph|snapshot|still|portrait)\.?$/iu.test(s) &&
+          sentences.length > 1
+        ),
+    );
+    const pool = nonGeneric.length ? nonGeneric : sentences;
+    const chosen = [];
+    if (pool[0]) chosen.push(pool[0]);
+    const wardrobeOrProp = pool.find(
+      (s) =>
+        !chosen.includes(s) &&
+        /\b(?:wears|coat|jacket|blazer|trench|dress|shirt|knit|turtleneck|sweater|trousers|eyeglasses|glasses|sunglasses|watch|cup|teacup|mug|umbrella|handbag|bag|book)\b/iu.test(
+          s,
+        ),
+    );
+    if (wardrobeOrProp) chosen.push(wardrobeOrProp);
+    const lightSent = pool.find(
+      (s) =>
+        !chosen.includes(s) &&
+        /\b(?:softbox|stripbox|sunlight|daylight|window\s+light|afternoon\s+sun|neon|lamplight|key\s+light|flash|strobe)\b/iu.test(s),
+    );
+    if (lightSent && chosen.length < 3) chosen.push(lightSent);
+    if (chosen.length < 2 && pool[1] && !chosen.includes(pool[1])) chosen.push(pool[1]);
+    working = chosen.join(" ");
   }
 
   for (const re of STILL_BLEED_PATTERNS) working = working.replace(re, " ");
   let summary = stripNativeGlossesToCleanEnglish(working);
   summary = summary
-    .replace(/\b(?:photograph|snapshot|still\s+life\s+photograph|portrait\s+photograph)\b/giu, "scene")
+    .replace(/\bstill[- ]life\s+photograph\b/giu, "still-life scene")
+    .replace(/\bportrait\s+photograph\b/giu, "portrait scene")
+    .replace(/\b(?:photograph|snapshot)\b/giu, "scene")
     .replace(/\s{2,}/gu, " ")
     .trim();
-  if (!summary) return "Holding the visual environment and lighting from the opening frame,";
-  return summary.endsWith(".") ? summary : `${summary}.`;
+  if (!summary) return "Holding the visual environment and lighting from the opening frame.";
+  return /[.?!]$/u.test(summary) ? summary : `${summary}.`;
 }
 
 function resolveVideoLexiconCue(queryOrProse, layerSlug, fallbackToken) {
@@ -97,23 +162,60 @@ function resolveVideoLexiconCue(queryOrProse, layerSlug, fallbackToken) {
   return { token: row.token, looks: row.looks };
 }
 
-function inferDefaultsFromContext(stillPrompt) {
-  const lower = stillPrompt.toLowerCase();
-  if (/rain|비|雨|umbrella|우산|傘|shinjuku|neon|네온/u.test(lower)) {
+function inferDefaultsFromContext(stillPrompt, hasPerson) {
+  const probe = stillPrompt.replace(/\b(?:no|without|zero)\s+[^.,;\n]*?\bneon\b/giu, " ");
+
+  if (!hasPerson) {
+    if (/\b(?:tea|teacup|cup|mug|coffee|espresso|bowl|kettle|pour)\b|차|茶|찻잔|珈琲|다도/iu.test(probe)) {
+      return {
+        camera: "呼吸感微推",
+        subject: "茶烟袅袅",
+        audio: "고요한 실내음",
+      };
+    }
+    if (RAIN_CUE_RE.test(probe)) {
+      return {
+        camera: "카메라 고정",
+        subject: "유리창 빗방울 흐름",
+        audio: "细雨敲窗",
+      };
+    }
+    if (/\b(?:watch|eyeglass|eyeglasses|glasses|acetate|bottle|perfume)\b|眼镜|안경|시계|향수/iu.test(probe)) {
+      return {
+        camera: "呼吸感微推",
+        subject: "Product Turntable Spin",
+        audio: "고요한 실내음",
+      };
+    }
+    return {
+      camera: "呼吸感微推",
+      subject: "Dust Motes Drifting",
+      audio: "고요한 실내음",
+    };
+  }
+
+  if (RAIN_CUE_RE.test(probe)) {
     return {
       camera: "전면 후진 트래킹",
       subject: "유리창 빗방울 흐름",
       audio: "젖은 돌길 발소리",
     };
   }
-  if (/studio|스튜디오|eyeglass|acetate|眼镜|안경|lookbook|catalog/u.test(lower)) {
+  if (/\b(?:eyeglass|eyeglasses|glasses|acetate|watch)\b|眼镜|안경|시계/iu.test(probe)) {
     return {
       camera: "매크로 슬라이드",
       subject: "고개 돌리기",
       audio: "고요한 실내음",
     };
   }
-  if (/cafe|café|카페|coffee|tea|차|茶|珈琲|창가|window/u.test(lower)) {
+  if (/\b(?:studio|headshot|backdrop|lookbook|catalog)\b|스튜디오|배경지/iu.test(probe)) {
+    return {
+      camera: "달리 인",
+      subject: "시선 이동",
+      audio: "고요한 실내음",
+    };
+  }
+  if (/\b(?:cafe|café|coffee|tea|window)\b|카페|차|茶|珈琲|창가/iu.test(probe)) {
     return {
       camera: "달리 인",
       subject: "찻잔 들기",
@@ -127,30 +229,61 @@ function inferDefaultsFromContext(stillPrompt) {
   };
 }
 
-function buildEngineOpener(engine, duration) {
+function buildEngineOpener(engine, duration, hasPerson) {
+  const art = durationArticle(duration, false);
+  const Art = durationArticle(duration, true);
   if (engine === "seedance") {
-    return `Using @Image 1 as the starting frame, keep the subject identity, wardrobe, and lighting continuity locked across a continuous ${duration}-second motion clip.`;
+    return hasPerson
+      ? `Using @Image 1 as the starting frame, keep the subject identity, wardrobe, and lighting continuity locked across ${art} ${duration}-second continuous motion clip.`
+      : `Using @Image 1 as the starting frame, keep the object geometry, surface materials, and lighting continuity locked across ${art} ${duration}-second continuous motion clip.`;
   }
   if (engine === "grok-video" || engine === "video") {
-    return `Starting from <IMAGE_0> as the first frame across a continuous ${duration}-second motion clip, maintain exact subject, garment, and lighting continuity.`;
+    return hasPerson
+      ? `Starting from <IMAGE_0> as the first frame across ${art} ${duration}-second continuous motion clip, maintain exact subject, garment, and lighting continuity.`
+      : `Starting from <IMAGE_0> as the first frame across ${art} ${duration}-second continuous motion clip, maintain exact object placement, surface texture, and lighting continuity.`;
   }
   if (engine === "gemini-omni") {
-    return `Continuous ${duration}-second motion clip anchored to the attached opening-frame image for subject identity, wardrobe, and spatial layout.`;
+    return hasPerson
+      ? `${Art} ${duration}-second continuous motion clip anchored to the attached opening-frame image for subject identity, wardrobe, and spatial layout.`
+      : `${Art} ${duration}-second continuous motion clip anchored to the attached opening-frame image for object geometry, tabletop placement, and lighting layout.`;
   }
   // veo
-  return `A ${duration}-second 24fps cinema motion clip continuing seamlessly from the opening frame with consistent lighting and spatial layout.`;
+  return hasPerson
+    ? `${Art} ${duration}-second 24fps cinema motion clip continuing seamlessly from the opening frame with consistent subject appearance, lighting, and spatial layout.`
+    : `${Art} ${duration}-second 24fps cinema motion clip continuing seamlessly from the opening frame with consistent object texture, lighting, and spatial layout.`;
+}
+
+function buildEngineMotionBeats(engine, duration, subjLooks, camLooks) {
+  const subjLower = subjLooks.charAt(0).toLowerCase() + subjLooks.slice(1);
+  const camLower = camLooks.charAt(0).toLowerCase() + camLooks.slice(1);
+  if (duration <= 5) {
+    return `In a single smooth movement, ${subjLower} Meanwhile, ${camLower}`;
+  }
+  const mid = Math.max(1, Math.round(duration / 2));
+  if (engine === "seedance") {
+    return `Over the first half (0s-${mid}s), ${subjLower} Over the second half (${mid}s-${duration}s), ${camLower}`;
+  }
+  if (engine === "veo") {
+    return `At 0s-${mid}s, ${camLower} At ${mid}s-${duration}s, ${subjLower}`;
+  }
+  if (engine === "gemini-omni") {
+    return `First, ${subjLower} As the movement settles, ${camLower}`;
+  }
+  return `From 0s-${mid}s, ${subjLower} From ${mid}s-${duration}s, ${camLower}`;
 }
 
 function normalizeVeoDialogue(dialogue) {
   if (!dialogue || !dialogue.trim()) return "";
   let d = dialogue.trim();
   // Strip outer or spoken quotation marks so Veo 3.1 colon syntax never triggers coherence/veo-dialogue-quotes.
-  d = d.replace(/^((?:He|She|The\s+\w+)\s+(?:says|speaks|whispers|asks|replies)\s*:\s*)["“](.+)["”]$/iu, "$1$2");
-  d = d.replace(/["“”]/gu, "");
+  d = d.replace(/^['‘](.+)['’]$/u, "$1");
+  d = d.replace(/^((?:He|She|The\s+\w+)\s+(?:says|speaks|whispers|asks|replies)\s*:\s*)["“']?(.+?)["”']?$/iu, "$1$2");
+  d = d.replace(/["“”]/gu, "").trim();
+  d = d.replace(/[.?!]+$/u, "").trim();
   if (!/\b(?:says|speaks|whispers|asks|replies)\s*:/iu.test(d)) {
     d = `She says: ${d}`;
   }
-  return d.endsWith(".") ? d : `${d}.`;
+  return `${d}.`;
 }
 
 export function compileI2v(stillPrompt, options = {}) {
@@ -166,7 +299,8 @@ export function compileI2v(stillPrompt, options = {}) {
     throw new Error("--duration must be a number between 1 and 30 seconds.");
   }
 
-  const inferred = inferDefaultsFromContext(stillPrompt);
+  const hasPerson = hasPersonSubject(stillPrompt);
+  const inferred = inferDefaultsFromContext(stillPrompt, hasPerson);
   const camCue = resolveVideoLexiconCue(options.cameraMotion, "camera-motion", inferred.camera);
   const subjCue = resolveVideoLexiconCue(options.subjectMotion, "subject-motion", inferred.subject);
   const audCue = resolveVideoLexiconCue(options.audioCue, "audio-cue", inferred.audio);
@@ -178,14 +312,9 @@ export function compileI2v(stillPrompt, options = {}) {
     throw new Error("Cannot combine a silent audio cue with spoken --dialogue (coherence/video-audio-conflict).");
   }
 
-  const opener = buildEngineOpener(engine, duration);
+  const opener = buildEngineOpener(engine, duration, hasPerson);
   const contextSentence = extractSceneSummaryFromStill(stillPrompt);
-
-  const mid = Math.max(1, Math.round(duration / 2));
-  const motionPart =
-    duration <= 5
-      ? `In a single smooth movement, ${subjCue.looks.charAt(0).toLowerCase() + subjCue.looks.slice(1)} Meanwhile, ${camCue.looks.charAt(0).toLowerCase() + camCue.looks.slice(1)}`
-      : `From 0s-${mid}s, ${subjCue.looks.charAt(0).toLowerCase() + subjCue.looks.slice(1)} From ${mid}s-${duration}s, ${camCue.looks.charAt(0).toLowerCase() + camCue.looks.slice(1)}`;
+  const motionPart = buildEngineMotionBeats(engine, duration, subjCue.looks, camCue.looks);
 
   const dialogueSentence =
     options.dialogue && !isSilent
@@ -269,11 +398,30 @@ function parseArgs(argv) {
   return opts;
 }
 
-export function runCli(argv, stdinText = "") {
+function resolveInputFile(fileArg) {
+  const direct = path.resolve(fileArg);
+  if (fs.existsSync(direct)) return direct;
+  const fromRoot = path.join(skillRoot, fileArg);
+  if (fs.existsSync(fromRoot)) return fromRoot;
+  return direct;
+}
+
+export function runCli(argv = process.argv.slice(2), stdinText) {
   try {
-    const opts = parseArgs(argv);
+    const opts = parseArgs(Array.isArray(argv) ? argv : []);
     if (opts.help) return { status: 0, stdout: `${USAGE}\n`, stderr: "" };
-    const input = opts.file ? fs.readFileSync(path.resolve(opts.file), "utf8") : stdinText;
+    let input = "";
+    if (opts.file) {
+      input = fs.readFileSync(resolveInputFile(opts.file), "utf8");
+    } else if (stdinText !== undefined) {
+      input = stdinText;
+    } else if (!process.stdin.isTTY) {
+      try {
+        input = fs.readFileSync(0, "utf8");
+      } catch {
+        input = "";
+      }
+    }
     const res = compileI2v(input, opts);
     const stdout = opts.json ? `${JSON.stringify(res, null, 2)}\n` : `${res.prompt}\n`;
     return { status: res.validation.ok ? 0 : 1, stdout, stderr: "" };

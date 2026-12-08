@@ -10,6 +10,15 @@ import { checkManifest } from "./check_prompt.mjs";
 
 const SUPPORTED_ENGINES = new Set(["gpt-image", "seedream", "nano-banana", "flux", "midjourney"]);
 const HEX_COLOR_RE = /#[0-9a-f]{3,8}\b/iu;
+const DETAIL_ROLE_RE = /\b(?:closeup|close-up|detail|pdp|macro|hinge|seam|stitch|hardware|clasp|weave|label)\b/iu;
+const LIGHT_COLORWAY_RE = /\b(?:white|ivory|cream|off-white|ecru|bone|alabaster|pearl|chalk|porcelain|oat|milk)\b|화이트|아이보리|크림|백색/iu;
+
+const FLUX_BRAND_REWRITES = [
+  [/\b(?:Hasselblad(?:\s+\S+)?|Phase\s+One(?:\s+\S+)?|Leaf\s+Aptus(?:-II)?|Fujifilm\s+GFX(?:\s*\S+)?|Mamiya(?:\s+\S+)?|Pentax\s+67|Rolleiflex(?:\s+\S+)?|Contax\s+645)\b/giu, "medium-format studio optics"],
+  [/\b(?:(?:Carl\s+)?Zeiss(?:\s+(?:Makro-)?Planar|\s+Sonnar|\s+Biogon|\s+Distagon|\s+Tessar)?|Summicron|Summilux|Noctilux|Takumar|Zuiko|Nikkor|Rokkor|Cooke)(?:\s+\d+mm(?:\s*f\/[\d.]+)?)?\b/giu, "flat-field studio prime glass"],
+  [/\b(?:Sony|Canon|Nikon|Leica|Olympus|Contax|Yashica|Ricoh|Minolta|ARRI|RED|Bolex)(?:\s+[A-Z0-9][\w/-]*)?\b/giu, "high-acuity studio capture"],
+  [/\b(?:Kodak|Fujifilm|Fuji|Portra|Ektachrome|Ektar|Tri-X|T-Max|Ilford|HP5|Delta|CineStill|Vision3|Polaroid|Instax|Holga|Lomography)(?:\s+[A-Z0-9][\w/-]*)?\b/giu, "neutral studio color reproduction"],
+];
 
 const CUT_PRESETS = {
   front: {
@@ -57,6 +66,30 @@ function ensurePeriod(s) {
   return /[.!?]$/u.test(trimmed) ? trimmed : `${trimmed}.`;
 }
 
+function capitalizeFirst(s) {
+  const trimmed = String(s ?? "").trim();
+  if (!trimmed) return "";
+  if (/^[a-z]/u.test(trimmed)) return trimmed[0].toUpperCase() + trimmed.slice(1);
+  return trimmed;
+}
+
+function sanitizeFluxProse(text) {
+  let out = String(text ?? "");
+  for (const [re, rep] of FLUX_BRAND_REWRITES) {
+    out = out.replace(re, rep);
+  }
+  out = out
+    .replace(/,\s*not an abstract decorative macro/giu, "")
+    .replace(/\band no external logos\b/giu, "and clean unbranded exterior surfaces")
+    .replace(/\bno external logos\b/giu, "clean unbranded exterior surfaces")
+    .replace(/\bwithout distracting clutter\b/giu, "in an uncluttered studio field")
+    .replace(/\bwithout perspective keystone\b/giu, "with true parallel edge geometry")
+    .replace(/\bwithout\s+([^,.;]+)/giu, "keeping clean surfaces free from $1")
+    .replace(/\s{2,}/gu, " ")
+    .trim();
+  return out;
+}
+
 function slugify(s) {
   return String(s ?? "")
     .normalize("NFKC")
@@ -71,11 +104,13 @@ function parseCutSpec(raw, idx) {
     const preset = CUT_PRESETS[role.toLowerCase()];
     const framing = String(raw.framing ?? preset?.framing ?? "").trim();
     if (!framing) throw new Error(`Cut ${idx + 1} ("${role}") must specify framing or use a known preset (${Object.keys(CUT_PRESETS).join(", ")}).`);
+    const detailFocus = raw.detailFocus ? String(raw.detailFocus).trim() : null;
     return {
       role,
-      framing: ensurePeriod(framing),
-      detailFocus: raw.detailFocus ? String(raw.detailFocus).trim() : null,
-      isDetail: Boolean(raw.isDetail ?? preset?.isDetail ?? /detail|close-up|pdp/iu.test(role)),
+      framing: ensurePeriod(capitalizeFirst(framing)),
+      detailFocus,
+      focusEmbedded: Boolean(!detailFocus || framing.toLowerCase().includes(detailFocus.toLowerCase())),
+      isDetail: Boolean(raw.isDetail ?? preset?.isDetail ?? DETAIL_ROLE_RE.test(role)),
     };
   }
   const text = String(raw ?? "").trim();
@@ -84,45 +119,109 @@ function parseCutSpec(raw, idx) {
   if (colonIdx > 0) {
     const role = text.slice(0, colonIdx).trim();
     const custom = text.slice(colonIdx + 1).trim();
+    const cleanCustom = custom.replace(/[.!?]+$/u, "").trim();
     const preset = CUT_PRESETS[role.toLowerCase()];
-    const isDetail = Boolean(preset?.isDetail || /detail|close-up|pdp/iu.test(role));
+    const isDetail = Boolean(preset?.isDetail || DETAIL_ROLE_RE.test(role));
+    let framing;
+    if (isDetail) {
+      if (cleanCustom.length >= 48) {
+        framing = ensurePeriod(capitalizeFirst(cleanCustom));
+      } else if (preset) {
+        framing = ensurePeriod(`${preset.framing.replace(/\.$/u, "")}, specifically emphasizing ${cleanCustom}`);
+      } else {
+        framing = ensurePeriod(`Buyer-decision PDP close-up cut focused on ${cleanCustom} at readable inspection scale`);
+      }
+      return {
+        role,
+        framing,
+        detailFocus: cleanCustom,
+        focusEmbedded: true,
+        isDetail: true,
+      };
+    }
+    framing =
+      preset && cleanCustom.length < 48
+        ? ensurePeriod(`${preset.framing.replace(/\.$/u, "")}, specifically emphasizing ${cleanCustom}`)
+        : ensurePeriod(capitalizeFirst(cleanCustom));
     return {
       role,
-      framing: preset && custom.length < 48
-        ? ensurePeriod(`${preset.framing.replace(/\.$/u, "")}, specifically emphasizing ${custom}`)
-        : ensurePeriod(custom),
-      detailFocus: isDetail ? custom : null,
-      isDetail,
+      framing,
+      detailFocus: null,
+      focusEmbedded: true,
+      isDetail: false,
     };
   }
   const preset = CUT_PRESETS[text.toLowerCase()];
   if (preset) {
-    return { ...preset, detailFocus: null };
+    return { ...preset, detailFocus: null, focusEmbedded: false };
   }
   return {
     role: `cut-${idx + 1}`,
-    framing: ensurePeriod(text),
+    framing: ensurePeriod(capitalizeFirst(text)),
     detailFocus: null,
-    isDetail: /\b(?:detail|seam|hinge|hardware|weave|closure|stitch|bevel)\b/iu.test(text),
+    focusEmbedded: true,
+    isDetail: DETAIL_ROLE_RE.test(text) || /\b(?:joinery|closure|bevel)\b/iu.test(text),
   };
 }
 
-function buildStagingSentence({ staging = "white", contactShadow = false, background = "", lighting = "" }) {
+function buildStagingSentence({
+  staging = "white",
+  contactShadow = false,
+  background = "",
+  lighting = "",
+  cutRole = "",
+  isLightColorway = false,
+  engine = "gpt-image",
+}) {
+  const isFlux = engine === "flux";
+  const isContextCut = String(cutRole ?? "").trim().toLowerCase() === "context";
+  const negativeFillTail = isLightColorway
+    ? ", paired with subtle dark negative-fill flags outside the frame for crisp edge-contour separation against the pure-white background"
+    : "";
+
   if (background || lighting) {
-    const bg = background ? ensurePeriod(background) : "Set against a clean neutral studio backdrop with zero extraneous props.";
-    const lt = lighting ? ensurePeriod(lighting) : "Lit by controlled diffused studio softboxes for accurate color and material separation.";
+    const bg = background
+      ? ensurePeriod(isFlux ? sanitizeFluxProse(background) : background)
+      : isFlux
+        ? "Placed against a clean neutral studio backdrop with an uncluttered open field."
+        : "Set against a clean neutral studio backdrop with zero extraneous props.";
+    const lt = lighting
+      ? ensurePeriod(isFlux ? sanitizeFluxProse(lighting) : lighting)
+      : "Lit by controlled diffused studio softboxes for accurate color and material separation.";
     return `${bg} ${lt}`.trim();
   }
   if (staging === "neutral-studio") {
-    return "Set on a clean matte neutral-gray studio sweep with no extra props, lit by a large diffused key softbox, subtle negative fill, and a narrow rim stripbox that reveals crisp edge geometry and true material reflectance.";
+    return isFlux
+      ? "Placed on a clean matte neutral-gray studio sweep in an uncluttered frame, lit by a large diffused key softbox, controlled shadow-side negative fill, and a narrow rim stripbox that reveals crisp edge geometry and true material reflectance."
+      : "Set on a clean matte neutral-gray studio sweep with no extra props, lit by a large diffused key softbox, subtle negative fill, and a narrow rim stripbox that reveals crisp edge geometry and true material reflectance.";
   }
   if (staging === "white") {
+    if (isContextCut) {
+      return isFlux
+        ? `Placed directly on a seamless pure-white studio sweep in an open uncluttered field, lit by soft even frontal studio illumination with a faint natural contact shadow grounding the resting base${negativeFillTail}.`
+        : `Set directly on a seamless pure-white studio sweep free of extraneous props or environmental depth, lit by soft even frontal studio light with a faint natural contact shadow grounding the resting base${negativeFillTail}.`;
+    }
     const shadowClause = contactShadow
-      ? "with only a faint natural contact shadow directly beneath the resting base"
+      ? isFlux
+        ? "with a faint natural contact shadow directly beneath the resting base"
+        : "with only a faint natural contact shadow directly beneath the resting base"
       : "with a clean shadowless pure-white floor finish";
-    return `Set against a seamless pure-white background without props, gradient, or environmental depth, lit by soft even frontal studio light ${shadowClause}.`;
+    return isFlux
+      ? `Placed against a seamless pure-white studio backdrop in an open uncluttered field, lit by soft even frontal studio illumination ${shadowClause}${negativeFillTail}.`
+      : `Set against a seamless pure-white background without props, gradient, or environmental depth, lit by soft even frontal studio light ${shadowClause}${negativeFillTail}.`;
   }
   throw new Error(`Unsupported staging "${staging}". Expected "white" or "neutral-studio" (or pass custom background/lighting).`);
+}
+
+function resolveFramingForCut(cut, { isWhiteStaging, isFlux }) {
+  const isContextDefault =
+    cut.role.toLowerCase() === "context" && cut.framing === CUT_PRESETS.context.framing;
+  if (isContextDefault && isWhiteStaging) {
+    return isFlux
+      ? "Clean functional scale-and-stance cut showing the product resting naturally upright on the pure-white studio sweep so real-world resting posture, weight balance, and dimensional scale read clearly."
+      : "Clean functional scale-and-stance cut showing the product resting naturally upright on the pure-white studio sweep so real-world resting posture, weight balance, and dimensional scale read clearly.";
+  }
+  return isFlux ? ensurePeriod(capitalizeFirst(sanitizeFluxProse(cut.framing))) : cut.framing;
 }
 
 function buildPromptForCut({
@@ -136,13 +235,57 @@ function buildPromptForCut({
   cutNumber,
   totalCuts,
   stagingSentence,
+  isWhiteStaging,
   ratio,
   engine,
 }) {
+  const framingSentence = resolveFramingForCut(cut, { isWhiteStaging, isFlux: engine === "flux" });
+
+  if (engine === "flux") {
+    const fluxProduct = sanitizeFluxProse(product);
+    const fluxConstruction = sanitizeFluxProse(construction).replace(/\.$/u, "");
+    const fluxMaterials = materials ? sanitizeFluxProse(materials) : "";
+    const fluxParts = [
+      `A standalone single-cut commercial studio product photograph of ${fluxProduct}, framing cut ${cutNumber} of ${totalCuts} (${cut.role}) as one full-frame product image.`,
+      hasRefImages
+        ? `Exact reference product construction stays locked across the series${multiColor ? " with uniform structure across colorways" : ""}: ${fluxConstruction}, holding identical component count, silhouette, proportions, relative placement, seams, closures, and emblem state.`
+        : `Product construction stays locked across the series: ${fluxConstruction}, holding consistent component count, silhouette, proportions, seams, closures, and emblem state.`,
+    ];
+    if (colorway) {
+      fluxParts.push(
+        `Rendered exclusively in the authorized ${colorway} colorway with uniform true-to-life pigment and surface tone across all matching components.`,
+      );
+    }
+    if (fluxMaterials) {
+      fluxParts.push(`Surface material finish and optical behavior show ${ensurePeriod(fluxMaterials)}`);
+    }
+    fluxParts.push(framingSentence);
+    if (cut.isDetail) {
+      const focusLead =
+        cut.detailFocus && !cut.focusEmbedded
+          ? `Highlighting ${sanitizeFluxProse(cut.detailFocus)} at clear buyer-inspection PDP scale,`
+          : "At clear buyer-inspection PDP scale,";
+      fluxParts.push(
+        `${focusLead} material quality, seam alignment, and assembly accuracy read sharply from edge to edge in deep close-up focus.`,
+      );
+    }
+    fluxParts.push(stagingSentence);
+    fluxParts.push(
+      "Crisp studio optical acuity, faithful color reproduction, smooth specular highlight rolloff, and clean unlettered, unbranded background surfaces.",
+    );
+    return fluxParts.join(" ").replace(/\s+/gu, " ").trim();
+  }
+
   const parts = [];
-  parts.push(
-    `A commercial product studio photograph of ${product}, delivered as one standalone single-cut image (cut ${cutNumber} of ${totalCuts}: ${cut.role}); do not compose a collage, multi-panel grid, split frame, or contact sheet.`,
-  );
+  if (engine === "seedream") {
+    parts.push(
+      `A commercial catalog product studio photograph of ${product}, framed as one standalone single-cut image (cut ${cutNumber} of ${totalCuts}: ${cut.role}); do not compose a collage, multi-panel grid, split frame, or contact sheet.`,
+    );
+  } else {
+    parts.push(
+      `A commercial product studio photograph of ${product}, delivered as one standalone single-cut image (cut ${cutNumber} of ${totalCuts}: ${cut.role}); do not compose a collage, multi-panel grid, split frame, or contact sheet.`,
+    );
+  }
 
   if (hasRefImages) {
     parts.push(
@@ -171,20 +314,35 @@ function buildPromptForCut({
   }
 
   if (materials) {
-    parts.push(`Material finish and optical behavior: ${ensurePeriod(materials)}`);
+    parts.push(
+      engine === "seedream"
+        ? `Tactile material finish and studio light response reveal ${ensurePeriod(materials)}`
+        : `Material finish and optical behavior: ${ensurePeriod(materials)}`,
+    );
   }
 
-  parts.push(cut.framing);
+  parts.push(framingSentence);
 
   if (cut.isDetail) {
-    const focusClause = cut.detailFocus
-      ? `Show ${cut.detailFocus} at clear buyer-inspection PDP scale`
-      : "Show buyer-relevant construction joints, seams, hardware, edge finish, and surface grain at clear PDP inspection scale";
-    parts.push(`${focusClause} so material quality and assembly accuracy read sharply without shallow-focus blur obscuring key edges.`);
+    if (cut.detailFocus && !cut.focusEmbedded) {
+      parts.push(
+        `Show ${cut.detailFocus} at clear buyer-inspection PDP scale so material quality and assembly accuracy read sharply without shallow-focus blur obscuring key edges.`,
+      );
+    } else {
+      parts.push(
+        "At clear buyer-inspection PDP scale, material quality, joinery precision, and assembly accuracy read sharply across every edge without shallow-focus blur obscuring key details.",
+      );
+    }
   }
 
   parts.push(stagingSentence);
-  parts.push("Crisp studio optical acuity, accurate color reproduction, natural highlight rolloff, and no on-screen text, watermarks, badges, or measurement overlays.");
+  parts.push(
+    engine === "seedream"
+      ? "Crisp commercial studio micro-contrast, accurate color reproduction, controlled specular highlight rolloff across edges and surfaces, and no on-screen text, watermarks, badges, or measurement overlays."
+      : engine === "midjourney"
+        ? "Crisp studio optical acuity, accurate color reproduction, and natural highlight rolloff."
+        : "Crisp studio optical acuity, accurate color reproduction, natural highlight rolloff, and no on-screen text, watermarks, badges, or measurement overlays.",
+  );
 
   let body = parts.join(" ").replace(/\s+/gu, " ").trim();
   if (engine === "midjourney") {
@@ -248,23 +406,28 @@ export function buildMulticutSeries(options = {}) {
     }
   }
 
-  if (coverAllColors && rawColors.length > cutSpecs.length) {
+  if (rawColors.length > cutSpecs.length) {
     throw new Error(
-      `Colorway coverage conflict: requested output count (${cutSpecs.length}) is smaller than required verified colorways (${rawColors.length}: ${rawColors.join(", ")}). Resolve count vs colorway coverage before execution.`,
+      `Colorway coverage conflict: requested output count (${cutSpecs.length}) is smaller than supplied authorized colorways (${rawColors.length}: ${rawColors.join(", ")}). Increase cut count or narrow colorways so no authorized colorway is silently dropped.`,
     );
   }
 
-  const stagingSentence = buildStagingSentence({
-    staging: options.staging ?? "white",
-    contactShadow: Boolean(options.contactShadow),
-    background: options.background ?? "",
-    lighting: options.lighting ?? "",
-  });
-
+  const stagingMode = options.staging ?? "white";
+  const isWhiteStaging = stagingMode === "white" && !options.background && !options.lighting;
   const multiColor = rawColors.length > 1;
   const rows = cutSpecs.map((cut, index) => {
     const cutNumber = index + 1;
     const colorway = rawColors.length > 0 ? rawColors[index % rawColors.length] : null;
+    const isLightColorway = isWhiteStaging && LIGHT_COLORWAY_RE.test(`${colorway ?? ""} ${product}`);
+    const stagingSentence = buildStagingSentence({
+      staging: stagingMode,
+      contactShadow: Boolean(options.contactShadow),
+      background: options.background ?? "",
+      lighting: options.lighting ?? "",
+      cutRole: cut.role,
+      isLightColorway,
+      engine,
+    });
     const id = `${seriesId}-cut-${String(cutNumber).padStart(2, "0")}-${slugify(cut.role)}${colorway ? `-${slugify(colorway)}` : ""}`;
     const prompt = buildPromptForCut({
       product,
@@ -277,6 +440,7 @@ export function buildMulticutSeries(options = {}) {
       cutNumber,
       totalCuts: cutSpecs.length,
       stagingSentence,
+      isWhiteStaging,
       ratio: options.ratio ?? "4:5",
       engine,
     });

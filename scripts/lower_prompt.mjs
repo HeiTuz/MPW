@@ -4,12 +4,33 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkText } from "./check_prompt.mjs";
 
-const NATIVE_CHAR_RE = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u;
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const NATIVE_CHAR_CLASS = "\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}";
+const NATIVE_CHAR_RE = new RegExp(`[${NATIVE_CHAR_CLASS}]`, "u");
+const NAT_SINGLE = `[${NATIVE_CHAR_CLASS}]`;
+const NAT_BODY = `[${NATIVE_CHAR_CLASS}ー〜・]`;
+const NATIVE_PREFIX = `(?:[0-9]+(?:[-/:.][A-Za-z0-9]+)*(?:[A-Za-z]{1,4})?|[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])`;
+const NATIVE_SPACE_PREFIX = `(?:[0-9]+:[0-9]+|[A-Z][A-Za-z0-9]*-[0-9]+)`;
+const NATIVE_INFIX = `(?:[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])`;
+const NATIVE_MODEL_CODE = `[A-Z][A-Za-z0-9]*-?[0-9]+`;
+const NATIVE_CHUNK_G_RE = new RegExp(
+  `(?:(?<![A-Za-z0-9])(?:${NATIVE_PREFIX}(?=${NAT_SINGLE})|${NATIVE_SPACE_PREFIX}[ ]+(?=${NAT_SINGLE})))?` +
+    `${NAT_SINGLE}(?:${NAT_BODY}|${NATIVE_INFIX}(?=${NAT_SINGLE}))*` +
+    `(?:[A-Z0-9]+(?:[-/][A-Z0-9]+)*(?![A-Za-z0-9]))?` +
+    `(?:[ ]+(?:(?:${NATIVE_MODEL_CODE}[ ]+)?|${NATIVE_PREFIX}(?=\\p{sc=Hangul}))?\\p{sc=Hangul}+)*`,
+  "gu",
+);
+
 const SCRIPT_HANGUL_RE = /\p{Script=Hangul}/u;
 const SCRIPT_HAN_RE = /\p{Script=Han}/u;
 const SCRIPT_KANA_RE = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
 const LAYER_LINE_RE = /^([^—\n]{1,80}?)\s+—\s+(\S.*)$/u;
 const QUOTED_COPY_RE = /"[^"\n]{2,}"|“[^”\n]{2,}”|「[^」\n]{2,}」/u;
+const UNQUOTE_G_RE = /"[^"\n]*"|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』/gu;
+const NOT_PHOTO_OPENER_RE = /\b(?:illustration|illustrated|anime|manga|cartoon|3d|render(?:ed)?|painting|watercolou?r|drawing|sketch|vector|cgi)\b/iu;
+const SEEDREAM_REF_SENTENCE_G_RE =
+  /(?:Keep\s+参考人物[^.?!。\n]*?\bfrom it\b[.?!。]?|Keep the attached reference person's own face[^.?!。\n]*?\bfrom it\b[.?!。]?|Use Image \d+ only for[^.?!。\n]*[.?!。]?|保留所附参考人物原本的脸型[^。?!\n]*[。?!]?)/giu;
 
 const SEEDREAM_REF_KEEP =
   "Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it.";
@@ -42,8 +63,60 @@ const SOUL_SECTION_ORDER = [
   "camera",
 ];
 
-const LOWERCASE_STARTER_RE =
-  /^(?:A|An|The|Her|His|Their|She|He|They|It|Its|One|Two|Three|Each|All|Some|No|None|Behind|Beside|Above|Below|Around|Across|Inside|Outside|Under|Over|On|In|At|From|With|Without|Soft|Warm|Cool|Deep|Dark|Light|Pale|Bright|Clean|Clear|Crisp|Empty|Fine|Very|Full|Flat|Glossy|Hair-thin|Held|Loose|Low|Matching|Medium-length|Modern|Muted|Natural|Relaxed|Restrained|Sharp|Sheer|Shot|Slim|Small|Smooth|Straight|Thin|Tiny|Ultra-thin|Wide)(?=[\s,])/u;
+const PROPER_STARTER_WORDS = new Set([
+  "I",
+  "Kodak",
+  "Fujifilm",
+  "Fuji",
+  "Hasselblad",
+  "Zeiss",
+  "Leica",
+  "Sony",
+  "Canon",
+  "Nikon",
+  "Phase",
+  "Leaf",
+  "Ilford",
+  "CineStill",
+  "Contax",
+  "Yashica",
+  "Ricoh",
+  "Olympus",
+  "Pentax",
+  "Rolleiflex",
+  "Polaroid",
+  "Instax",
+  "Holga",
+  "Lomography",
+  "Minolta",
+  "Mamiya",
+  "Bolex",
+  "Paris",
+  "Parisian",
+  "Seoul",
+  "Tokyo",
+  "Shinjuku",
+  "Shibuya",
+  "Hong",
+  "Kowloon",
+  "Beijing",
+  "Jiangnan",
+  "California",
+  "Venice",
+  "New",
+  "Manhattan",
+  "Brooklyn",
+  "French",
+  "Korean",
+  "Chinese",
+  "Japanese",
+  "East",
+  "European",
+  "Asian",
+  "American",
+  "London",
+  "Showa",
+]);
 
 const KNOWN_RATIO_RE =
   /(?:1[ \t]?[:：][ \t]?1|2[ \t]?[:：][ \t]?3|3[ \t]?[:：][ \t]?2|3[ \t]?[:：][ \t]?4|4[ \t]?[:：][ \t]?3|4[ \t]?[:：][ \t]?5|5[ \t]?[:：][ \t]?4|9[ \t]?[:：][ \t]?16|16[ \t]?[:：][ \t]?9|9[ \t]?[:：][ \t]?21|21[ \t]?[:：][ \t]?9|1[ \t]?[:：][ \t]?2|2[ \t]?[:：][ \t]?1|1[ \t]?[:：][ \t]?3|3[ \t]?[:：][ \t]?1|2\.39[ \t]?[:：][ \t]?1|1\.85[ \t]?[:：][ \t]?1)/;
@@ -95,8 +168,18 @@ function ensurePeriod(sentence) {
 
 function lowercaseStarter(text) {
   const trimmed = text.trim();
-  if (!LOWERCASE_STARTER_RE.test(trimmed)) return trimmed;
-  return trimmed[0].toLowerCase() + trimmed.slice(1);
+  if (!trimmed) return trimmed;
+  const firstTokenMatch = /^([A-Za-z][A-Za-z0-9'-]*)/u.exec(trimmed);
+  if (!firstTokenMatch) return trimmed;
+  const word = firstTokenMatch[1];
+  const bare = word.replace(/'s$/iu, "");
+  if (/^[A-Z0-9-]{2,}$/u.test(bare)) return trimmed;
+  if (PROPER_STARTER_WORDS.has(bare) || PROPER_STARTER_WORDS.has(word)) return trimmed;
+  if (/[a-z][A-Z]/u.test(bare)) return trimmed;
+  if (/^[A-Z][a-z'-]*$/u.test(word)) {
+    return word[0].toLowerCase() + trimmed.slice(1);
+  }
+  return trimmed;
 }
 
 function capitalizeFirst(text) {
@@ -265,8 +348,9 @@ function isLowResMedium(mediumSentence, finishSection) {
 
 function buildSeedreamFinish({ hasPerson, lowRes, hasQuotedCopy, finishSection }) {
   const noTextPart = hasQuotedCopy ? "" : "on-screen text, ";
+  const finText = finishSection ? finishSection.rawLines.join(" ") : "";
+  const wherePhrase = /\bphotographed\s+in\s+a\s+studio\b/iu.test(finText) ? "in a studio" : "on location";
   if (lowRes) {
-    const finText = finishSection ? finishSection.rawLines.join(" ") : "";
     const resolutionLine =
       finishSection?.items.find((item) => /resolution|no individual pores/iu.test(item.desc))?.desc ??
       "Soft edges and smeared fine texture, the resolution of a 480-line camcorder.";
@@ -274,30 +358,30 @@ function buildSeedreamFinish({ hasPerson, lowRes, hasQuotedCopy, finishSection }
     if (hasPerson) {
       return [
         cleanRes,
-        `This is a real person photographed on location, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark, collage border or extra fingers.`,
+        `This is a real person photographed ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark, collage border or extra fingers.`,
       ];
     }
     return [
       cleanRes,
-      `This is a real photograph shot on location, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark or collage border.`,
+      `This is a real photograph shot ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark or collage border.`,
     ];
   }
 
   if (hasPerson) {
     return [
       "Ultra-realistic photographic detail with real skin pores and real fabric weave.",
-      `This is a real person photographed on location, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark, collage border or extra fingers.`,
+      `This is a real person photographed ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark, collage border or extra fingers.`,
     ];
   }
 
   return [
     "Ultra-realistic photographic detail with real surface texture and natural material wear.",
-    `This is a real photograph shot on location, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark or collage border.`,
+    `This is a real photograph shot ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark or collage border.`,
   ];
 }
 
 function orderedBodySections(sections, preferredOrder) {
-  const skip = new Set(["identity reference", "finish"]);
+  const skip = new Set(["identity reference", "finish", "keep"]);
   const byNorm = new Map();
   const extras = [];
   for (const sec of sections) {
@@ -331,17 +415,19 @@ function scriptCoverage(text) {
 }
 
 function countNativeChunks(text) {
-  return (text.match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]+/gu) ?? []).length;
+  return (text.match(NATIVE_CHUNK_G_RE) ?? []).length;
 }
 
 function compressSentenceForSoul(sentence) {
-  const withoutSemicolon = sentence.replace(/;\s*[^.;!?]+(?=[.!?]?$)/u, "");
-  if (withoutSemicolon.length < sentence.length && withoutSemicolon.trim().length > 15) {
-    return ensurePeriod(withoutSemicolon);
+  const semiMatch = /;\s*[^.;!?]+(?=[.!?]?$)/u.exec(sentence);
+  if (semiMatch && !NATIVE_CHAR_RE.test(semiMatch[0])) {
+    const withoutSemicolon = sentence.slice(0, semiMatch.index).trim();
+    if (withoutSemicolon.length > 15) return ensurePeriod(withoutSemicolon);
   }
-  const withoutTrailingClause = sentence.replace(/,\s*(?:so|while|keeping|with)\s+[^,.!?]+(?=[.!?]?$)/iu, "");
-  if (withoutTrailingClause.length < sentence.length && withoutTrailingClause.trim().length > 15) {
-    return ensurePeriod(withoutTrailingClause);
+  const trailMatch = /,\s*(?:so|while|keeping|with\s+only|leaving|casting)\s+[^,.!?]+(?=[.!?]?$)/iu.exec(sentence);
+  if (trailMatch && !NATIVE_CHAR_RE.test(trailMatch[0])) {
+    const withoutTrailing = sentence.slice(0, trailMatch.index).trim();
+    if (withoutTrailing.length > 15) return ensurePeriod(withoutTrailing);
   }
   return sentence;
 }
@@ -391,13 +477,14 @@ function trimSoulSentencesToCap(entries, maxBytes, preserveThreeScripts) {
   return join(current);
 }
 
+const SAFE_TRAILING_CLAUSE_RES = [
+  /;\s*[^.;!?]+(?=[.!?]?$)/u,
+  /\s*,\s*(?:while|where|when|though|although|so\s+(?:that|the|her|his|its?|nothing|each|every)|as\s+(?:it|the|she|he|if)|and\s+(?:the|her|his|its?)\s+[a-z]+\s+[a-z]+|each\s+with|with\s+(?:only|no|nothing|zero|a|an|the|fine|small|soft|gentle)|the\s+camera\s+(?:at|on|set)|(?:a\s+few|her|his)\s+(?:[a-z-]+\s+){1,4}(?:falling|drifting|moving|resting|just\s+past)|(?:lightly\s+|gently\s+|softly\s+)?(?:leaving|catching|keeping|holding|casting|sitting|softening|framing|resting|creating|allowing|giving|pulling|showing|turning|leading|making|adding|letting|falling|hanging|standing|leaning|looking|opening|closing|drawing|lifting|dropping|spreading|fading|rolling|melting|blending|curving|reaching|passing|trailing|floating|tied|aged|kept|placed|retouched|pulled|set|worn|held|lit|framed|paired|warmed))\b[^,.;!?]*(?=[.!?]?$)/iu,
+  /\s+(?:while\s+(?:she|he|it|the)|rather\s+than|without\s+[a-z]+ing)\b[^,.;!?]*(?=[.!?]?$)/iu,
+];
+
 function trimPureEnglishTrailingClause(sentence) {
-  const candidates = [
-    /;\s*([^.;!?]+)(?=[.!?]?$)/u,
-    /,\s*(?:so|while|and|with|keeping|without)\s+([^,.;!?]+)(?=[.!?]?$)/iu,
-    /,\s*([^,.;!?]{12,})(?=[.!?]?$)/u,
-  ];
-  for (const re of candidates) {
+  for (const re of SAFE_TRAILING_CLAUSE_RES) {
     const match = re.exec(sentence);
     if (!match) continue;
     if (NATIVE_CHAR_RE.test(match[0])) continue;
@@ -474,11 +561,22 @@ function buildSpansFromEntries(entries) {
   return { prompt: parts.join(" "), sentence_spans: spans };
 }
 
+function hasSeedreamMinMix(prompt) {
+  const trimmed = prompt.trim();
+  const firstSentence = trimmed.split(/[.!?\n]/u)[0] ?? "";
+  if (NOT_PHOTO_OPENER_RE.test(firstSentence) || /^\p{Script=Han}/u.test(trimmed)) return true;
+  const body = prompt.replace(UNQUOTE_G_RE, '""').replace(SEEDREAM_REF_SENTENCE_G_RE, " ");
+  const chunkCount = countNativeChunks(body);
+  const units = body.split(/\s+/u).filter((token) => token && !NATIVE_CHAR_RE.test(token)).length + chunkCount;
+  const minChunks = Math.min(20, Math.max(10, Math.ceil(units / 10)));
+  if (chunkCount < minChunks) return false;
+  const cov = scriptCoverage(body);
+  return cov.hangul && cov.han && cov.kana;
+}
+
 function ensureSeedreamMinMixEntries(entries, hasPerson) {
   const built = buildSpansFromEntries(entries);
-  if (!hasPerson) return built;
-  const check = checkText(built.prompt, { engine: "seedream", surface: "s3" });
-  if (!check.warnings.some((w) => w.code === "mix/thin")) return built;
+  if (!hasPerson || hasSeedreamMinMix(built.prompt)) return built;
   const updated = entries.map((e) => ({ ...e }));
   for (const [pattern, replacement] of SEEDREAM_CHUNK_ENRICHMENTS) {
     for (let i = 0; i < updated.length; i += 1) {
@@ -488,8 +586,7 @@ function ensureSeedreamMinMixEntries(entries, hasPerson) {
         if (candidate !== updated[i].text) {
           updated[i] = { ...updated[i], text: candidate };
           const trial = buildSpansFromEntries(updated);
-          const recheck = checkText(trial.prompt, { engine: "seedream", surface: "s3" });
-          if (!recheck.warnings.some((w) => w.code === "mix/thin")) return trial;
+          if (hasSeedreamMinMix(trial.prompt)) return trial;
           break;
         }
       }
@@ -740,31 +837,41 @@ function lowerToMidjourney(parsed, rawText, ref) {
 
   const entries = [];
   if (parsed.mediumSentence) {
-    entries.push({ text: parsed.mediumSentence.replace(ANTI_CG_PHRASE_RE, ""), priority: 0 });
+    entries.push({ text: parsed.mediumSentence.replace(ANTI_CG_PHRASE_RE, ""), priority: 0, anchorHead: null, layer: "medium" });
   }
   if (idSec && ref === "none") {
     const conciseId = extractNoRefIdentity(identityText, gender, { concise: true });
-    if (conciseId) entries.push({ text: conciseId, priority: 0 });
+    if (conciseId) entries.push({ text: conciseId, priority: 0, anchorHead: null, layer: "identity" });
   }
 
   const bodySections = orderedBodySections(parsed.sections, SOUL_SECTION_ORDER);
+  const claimedHeadKeys = new Set();
   for (const sec of bodySections) {
-    const anchorIdx = Math.max(
-      0,
-      sec.items.findIndex((it) => it.head && NATIVE_CHAR_RE.test(it.head)),
+    let anchorIdx = sec.items.findIndex(
+      (it) => it.head && NATIVE_CHAR_RE.test(it.head) && !claimedHeadKeys.has(mixKey(it.head)),
     );
+    if (anchorIdx < 0) {
+      anchorIdx = sec.items.findIndex((it) => it.head && NATIVE_CHAR_RE.test(it.head));
+    }
+    if (anchorIdx < 0) anchorIdx = 0;
+
+    let opticsSecondPrioritized = false;
     for (let idx = 0; idx < sec.items.length; idx += 1) {
       const item = sec.items[idx];
       let desc = item.desc;
       if (sec.norm === "camera") desc = cleanCameraRatio(desc);
       desc = desc.replace(ANTI_CG_PHRASE_RE, "").replace(/--[a-z]+\b/giu, "").trim();
       if (!desc) continue;
-      let text = weaveHeadIntoDesc(item.head, desc, sec.norm);
+      const text = weaveHeadIntoDesc(item.head, desc, sec.norm);
       if (idx === anchorIdx) {
-        text = compressSentenceForSoul(text);
-        entries.push({ text, priority: 0, anchorHead: item.head && NATIVE_CHAR_RE.test(item.head) ? item.head : null });
+        const anchorHead = item.head && NATIVE_CHAR_RE.test(item.head) ? item.head : null;
+        if (anchorHead) claimedHeadKeys.add(mixKey(anchorHead));
+        entries.push({ text, priority: 0, anchorHead, layer: sec.norm });
+      } else if (sec.norm === "optics" && !opticsSecondPrioritized) {
+        opticsSecondPrioritized = true;
+        entries.push({ text, priority: 1, anchorHead: null, layer: sec.norm });
       } else {
-        entries.push({ text, priority: 2, anchorHead: null });
+        entries.push({ text, priority: 2, anchorHead: null, layer: sec.norm });
       }
     }
   }
@@ -774,71 +881,175 @@ function lowerToMidjourney(parsed, rawText, ref) {
     text: hasPerson && !lowRes ? "Real photograph, natural skin texture." : "Real photograph.",
     priority: 0,
     anchorHead: null,
+    layer: "finish",
   });
 
-  const fullText = entries.map((e) => e.text).join(" ");
-  const cov = scriptCoverage(fullText);
-  const preserveThreeScripts = hasPerson && cov.hangul && cov.han && cov.kana;
-  // Drop non-anchor sentences first if over budget; keep one anchor per layer so mix/dropped never fires.
-  let active = entries.map((e) => ({ ...e }));
   const joinActive = (arr) => arr.map((e) => e.text).filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
-  if (Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
-    active = active.filter((e) => e.priority === 0 || (preserveThreeScripts && NATIVE_CHAR_RE.test(e.text) && countNativeChunks(joinActive(active.filter((x) => x !== e))) < 10));
+  const fullText = joinActive(entries);
+  const initCov = scriptCoverage(fullText);
+  const minChunks = Math.min(10, countNativeChunks(fullText));
+  const preserveThreeScripts = hasPerson && (initCov.hangul || initCov.han || initCov.kana);
+  const satisfiesMix = (arr) => {
+    if (!preserveThreeScripts) return true;
+    const str = joinActive(arr);
+    const cov = scriptCoverage(str);
+    return (
+      (!initCov.hangul || cov.hangul) &&
+      (!initCov.han || cov.han) &&
+      (!initCov.kana || cov.kana) &&
+      countNativeChunks(str) >= minChunks
+    );
+  };
+
+  let active = entries.map((e) => ({ ...e }));
+
+  // Drop priority 2 first, then priority 1 (keeping primary Optics lines when budget permits).
+  // If a dropped non-anchor sentence carries the last instance of a script (e.g. やわらかい影 on a 2nd Light line), rescue that native chunk onto its section's anchor sentence first.
+  for (const dropPrio of [2, 1]) {
+    for (let i = active.length - 1; i >= 0; i -= 1) {
+      if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
+      if (active[i].priority !== dropPrio) continue;
+      const without = active.filter((_, idx) => idx !== i);
+      if (satisfiesMix(without)) {
+        active = without;
+        continue;
+      }
+      if (preserveThreeScripts) {
+        const chunks = active[i].text.match(NATIVE_CHUNK_G_RE) ?? [];
+        const anchorIdx = without.findIndex((e) => e.layer === active[i].layer && e.priority === 0);
+        const targetIdx = anchorIdx >= 0 ? anchorIdx : without.findIndex((e) => e.priority === 0 && e.layer !== "medium" && e.layer !== "finish");
+        if (chunks.length > 0 && targetIdx >= 0) {
+          const rescuedChunk = chunks.find((c) => SCRIPT_KANA_RE.test(c)) ?? chunks[0];
+          const targetText = without[targetIdx].text.replace(/[.!?。]+$/u, "");
+          const rescuedTrial = without.map((e, idx) =>
+            idx === targetIdx ? { ...e, text: `${targetText} with ${rescuedChunk}.` } : e,
+          );
+          if (satisfiesMix(rescuedTrial)) {
+            active = rescuedTrial;
+          }
+        }
+      }
+    }
   }
-  // Compress trailing clauses and prepositional modifiers on anchor sentences while preserving every layer's anchorHead and 3-script floor.
-  const SUB_CLAUSE_TAIL_RE = /\s+(?:while|so\s+that|so\s+the|as\s+the|keeping|leaving|creating|allowing|giving|rendered\s+with|framed\s+with)\b[^.!?]+(?=[.!?]$)/iu;
-  const PREP_TAIL_RE = /\s+(?:under|with|without|inside|across|along|beneath|against|behind|around|through|beside|near|at|in)\s+[^.!?,;]{8,}(?=[.!?]$)/iu;
-  for (const allowPrepTrim of [false, true]) {
+
+  // Compress anchor sentences progressively while preserving every layer's anchorHead and script/chunk floor.
+  const SUB_CLAUSE_TAIL_RE =
+    /\s*,?\s*(?:while|so\s+that|so\s+the|as\s+the|as\s+if|keeping|leaving|creating|allowing|giving|showing|pulling|rendered\s+with|framed\s+with)\b[^.!?]+(?=[.!?]$)/iu;
+  const PREP_TAIL_RE =
+    /\s*,?\s*(?:under|with|without|inside|across|along|beneath|against|behind|around|through|beside|near|at|in|from)\s+[^.!?,;]{8,}(?=[.!?]$)/iu;
+  const COORD_TAIL_RE = /\s*,\s*(?:and\s+)?[^,.;!?]{14,}(?=[.!?]$)/iu;
+
+  const tryUpdateAt = (idx, candidateText) => {
+    const curEntry = active[idx];
+    if (!candidateText || candidateText === curEntry.text || candidateText.length >= curEntry.text.length) return false;
+    if (curEntry.anchorHead && !mixKey(candidateText).includes(mixKey(curEntry.anchorHead))) return false;
+    const trial = active.map((x, j) => (j === idx ? { ...x, text: candidateText } : x));
+    if (!satisfiesMix(trial)) return false;
+    active = trial;
+    return true;
+  };
+
+  for (const stage of ["safe", "sub", "prep", "coord"]) {
     let passChanged = true;
     while (passChanged && Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
       passChanged = false;
       for (let i = active.length - 2; i >= 0; i -= 1) {
         if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
         const cur = active[i].text;
-        let next = trimPureEnglishTrailingClause(cur);
-        const minStart = active[i].anchorHead ? cur.indexOf(active[i].anchorHead) + active[i].anchorHead.length : 10;
-        if (next === cur) {
-          const cutIdx = Math.max(cur.lastIndexOf(";"), cur.lastIndexOf(","));
-          if (cutIdx >= Math.max(24, minStart + 18)) {
-            next = ensurePeriod(cur.slice(0, cutIdx).trim());
-          } else {
-            const tailMatch = SUB_CLAUSE_TAIL_RE.exec(cur);
-            if (tailMatch && tailMatch.index >= Math.max(24, minStart + 14)) {
-              next = ensurePeriod(cur.slice(0, tailMatch.index).trim());
-            }
-          }
+        const minStart = active[i].anchorHead
+          ? Math.max(0, cur.indexOf(active[i].anchorHead)) + active[i].anchorHead.length
+          : 10;
+        let next = cur;
+        if (stage === "safe") {
+          next = compressSentenceForSoul(cur);
+          if (next === cur) next = trimPureEnglishTrailingClause(cur);
+        } else if (stage === "sub") {
+          const m = SUB_CLAUSE_TAIL_RE.exec(cur);
+          if (m && m.index >= Math.max(20, minStart + 10)) next = ensurePeriod(cur.slice(0, m.index).trim());
+        } else if (stage === "prep") {
+          const m = PREP_TAIL_RE.exec(cur);
+          if (m && m.index >= Math.max(20, minStart + 10)) next = ensurePeriod(cur.slice(0, m.index).trim());
+        } else if (stage === "coord") {
+          const m = COORD_TAIL_RE.exec(cur);
+          if (m && m.index >= Math.max(22, minStart + 12)) next = ensurePeriod(cur.slice(0, m.index).trim());
         }
-        if (next === cur && allowPrepTrim) {
-          const prepMatch = PREP_TAIL_RE.exec(cur);
-          if (prepMatch && prepMatch.index >= Math.max(22, minStart + 14)) {
-            next = ensurePeriod(cur.slice(0, prepMatch.index).trim());
-          }
-        }
-        if (next !== cur && (!active[i].anchorHead || next.includes(active[i].anchorHead))) {
-          const trial = active.map((x, idx) => (idx === i ? { ...x, text: next } : x));
-          const trialStr = joinActive(trial);
-          const tCov = scriptCoverage(trialStr);
-          if (!preserveThreeScripts || (tCov.hangul && tCov.han && tCov.kana && countNativeChunks(trialStr) >= 10)) {
-            active = trial;
-            passChanged = true;
-          }
-        }
+        if (tryUpdateAt(i, next)) passChanged = true;
       }
     }
   }
+
+  // Final compact lead-in and closer trim if still a few bytes over 1,500B.
+  if (Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
+    const finishIdx = active.findIndex((e) => e.layer === "finish");
+    if (finishIdx >= 0 && active[finishIdx].text !== "Real photograph.") {
+      tryUpdateAt(finishIdx, "Real photograph.");
+    }
+    for (let i = 0; i < active.length; i += 1) {
+      if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
+      const compacted = active[i].text.replace(/^(?:With|For|In)\s+([^,]{1,40}),\s+/u, "$1: ");
+      tryUpdateAt(i, compacted);
+    }
+  }
+
   const body = trimSoulSentencesToCap(active, maxBodyBytes, preserveThreeScripts);
   return `${body}${flagTail}`.trim();
 }
 
 const FLUX_GEAR_REWRITES = [
-  [/\b(?:Hasselblad\s+(?:503CW|H3DII-39|X2D\s*100C)|Phase\s+One\s+(?:P45\+?|IQ4)|Leaf\s+Aptus-II|Fujifilm\s+GFX\s*\S*|Mamiya\s+RB67)\b/giu, "medium-format camera"],
-  [/\b(?:Zeiss\s+(?:Makro-)?Planar\s+\d+mm\s*f\/[\d.]+|\d{2,3}mm\s*f\/[\d.]+)\b/giu, "prime portrait optics"],
-  [/\b(?:Sony\s+A7\S*|Canon\s+EOS\s+\S*|Nikon\s+\S*|Leica\s+\S*)\b/giu, "high-resolution full-frame camera"],
-  [/\b(?:Kodak\s+Portra\s*\d*|Fujifilm\s+Pro\s*400H)\b/giu, "warm color-negative tonal response"],
-  [/\b(?:Kodak\s+Gold\s*200|Kodak\s+ColorPlus\s*200|Fujifilm\s+Superia\s*\d*)\b/giu, "warm consumer color-film gradation"],
-  [/\b(?:Kodak\s+Ektachrome\s*\S*|Fujichrome\s+\S*|Provia\s*\d*F?|Velvia\s*\d*|Astia\s*\d*F?)\b/giu, "clean reversal-film color separation"],
-  [/\b(?:CineStill\s*800T|Vision3\s*\d*T)\b/giu, "tungsten cinema-film halation and color response"],
-  [/\b(?:Kodak\s+Tri-X\s*\d*|Ilford\s+HP5\s*(?:Plus)?)\b/giu, "silver-halide monochrome tonal gradation"],
+  // Medium-format digital backs & bodies (longest/most-specific first)
+  [/\b(?:Hasselblad\s+(?:503CW(?:\s+medium-format\s+V-system\s+body)?|H3DII-39|H6D(?:-100c)?|X2D\s*100C|X2D|907X(?:\s*50C)?)|Phase\s+One\s+(?:P45\+?|IQ4(?:\s*150MP)?)(?:\s+\d{2,3}-megapixel\s+CCD\s+digital\s+back)?|Leaf\s+Aptus(?:-II)?(?:\s+\d{2,3}-megapixel(?:\s+Dalsa)?\s+CCD\s+digital\s+back)?|Fujifilm\s+GFX(?:\s*(?:100\s*II|100S|100))?|Fuji\s+(?:GX680\s*III|GW690III|GA645Zi))\b/giu, "medium-format 16-bit studio camera capture"],
+  [/\b(?:Hasselblad\s+XPan|Fujifilm\s+TX-1)\b/giu, "panoramic wide-format analog capture"],
+  [/\b(?:Hasselblad\s+500C\/M|Hasselblad|Mamiya\s+(?:RB67(?:\s+Pro\s+SD)?|7\s*II|645(?:\s+Pro)?)|Mamiya|Pentax\s+67(?:\s*II)?|Contax\s+645|Plaubel\s+Makina\s+67|Linhof\s+Technika(?:\s+4x5)?)\b/giu, "medium-format camera system"],
+  [/\b(?:Rolleiflex(?:\s+2\.8F)?|Rollei\s+35S?)\b/giu, "square medium-format twin-lens optical system"],
+  // Cinema cameras & camcorders
+  [/\b(?:ARRI\s+Alexa\s+Mini(?:\s+LF)?|ARRI\s+16(?:SR3|SR2|SB)|Arriflex(?:\s+\w+)?|ARRI|RED\s+Komodo(?:\s+6K)?|RED(?=\s+(?:camera|cinema|digital|sensor))|Bolex(?:\s+H16(?:\s+Reflex)?)?|Aaton\s+(?:XTR(?:\s+Prod)?|Minima)|Panavision(?:\s+Millennium)?|Moviecam(?:\s+Compact)?)\b/giu, "cinema motion-picture camera capture"],
+  [/\b(?:Sony\s+Handycam\s+DCR-PC100|Sony\s+DCR-TRV900|Sony\s+Handycam|DCR-PC100|DCR-TRV900|Handycam|Panasonic\s+NV-DS9|Victor\s+MiniDV|JVC\s+GR-DVL9000)\b/giu, "compact standard-definition handheld camcorder"],
+  // Instant, toy & disposable cameras
+  [/\b(?:Polaroid\s+(?:SX-70|600(?:\s+Sun\s+660)?|Spectra)|Polaroid)\b/giu, "white-bordered instant-print film capture"],
+  [/\b(?:Fujifilm\s+Instax\s+Wide|instax\s+WIDE(?:\s+300)?|instax\s+mini(?:\s+50S)?|Instax)\b/giu, "instant-print snapshot film capture"],
+  [/\b(?:Holga(?:\s+120N)?|Lomography\s+Diana\s+F\+|Lomography)\b/giu, "plastic-lens lo-fi vignette film camera"],
+  [/(?:Fujifilm\s+)?(?:水中)?写ルンです(?:\s+single-use\s+film\s+camera)?|\b(?:Fujifilm\s+QuickSnap|QuickSnap|Utsurundesu|Kodak\s+FunSaver)\b/giu, "fixed-focus single-use plastic-lens film camera"],
+  // Compact digital & Y2K cameras
+  [/\b(?:Ricoh\s+GR\s+(?:Digital|IIIx|21)|Ricoh\s+GR1[sv]|Ricoh\s+GR|Ricoh\s+Caplio\s+R1|Ricoh)\b/giu, "sharp wide-angle street compact camera"],
+  [/\b(?:Sony\s+Cyber-shot(?:\s+DSC-(?:T1|P10)|\s+DSC(?:\s+compact)?)?|Cyber-shot(?:\s+DSC(?:-(?:T1|P10))?)?|Sony\s+DSC-W35|Canon\s+PowerShot\s+(?:G2|A40|SD1000)|PowerShot(?:\s+G2)?|Canon\s+IXY(?:\s+Digital\s+900\s+IS|\s+400)?|Nikon\s+Coolpix(?:\s+(?:995|3100))?|Coolpix(?:\s+\d+)?|Olympus\s+Camedia(?:\s+C-3040)?|Olympus\s+mju[- ]mini\s+Digital|Casio\s+EXILIM(?:\s+EX-\S+)?|EXILIM(?:\s+EX-\S+)?|Fujifilm\s+FinePix\s+(?:F401|Z1)|FinePix(?:\s+\w+)?|Konica\s+Minolta\s+DiMAGE(?:\s+Xt)?|DiMAGE(?:\s+Xt)?|Panasonic\s+Lumix\s+DMC-(?:LX3|FX7)|Lumix(?:\s+DMC-\w+)?|Pentax\s+Optio\s+S4|Sanyo\s+Xacti(?:\s+DMX-C1)?|Samsung\s+Digimax\s+A400|Kodak\s+EasyShare\s+CX4200)\b/giu, "early-2000s small-sensor CCD compact camera"],
+  // 35mm film & digital rangefinders, SLRs, mirrorless
+  [/\b(?:Contax\s+(?:T3|T2|G2|G1|RTS\s*III|RTS3|Aria|RX)|CONTAX\s+T3|Contax)\b/giu, "crisp high-microcontrast 35mm compact rangefinder"],
+  [/\b(?:Yashica\s+(?:T4|Electro\s+35)|Yashica)\b/giu, "warm punchy 35mm compact film camera"],
+  [/\b(?:Olympus\s+(?:OM-1|OM-4T|mju-II|mju\s*II|mju\s*I|PEN\s+EE-3|XA|35\s+RC|Stylus\s+Zoom(?:\s+115)?)|Olympus)\b/giu, "compact analog film camera"],
+  [/\b(?:Pentax\s+(?:K1000|Spotmatic(?:\s+F)?)|Pentax)\b/giu, "mechanical analog SLR camera"],
+  [/\b(?:Minolta\s+(?:TC-1|CLE|Dynax\s+7|Freedom\s+Zoom(?:\s+90\s+Date)?|X-700)|Minolta)\b/giu, "compact 35mm film camera"],
+  [/\b(?:Konica\s+(?:Hexar(?:\s+(?:AF|RF))?|Big\s+Mini(?:\s+F)?|C35(?:\s+EF)?)|Konica)\b/giu, "quiet 35mm street film camera"],
+  [/\b(?:Leica\s+(?:M11(?:-P)?|M10(?:-R|-P)?|Monochrom|M9|M7|M6(?:\s+TTL)?|M4|M3|MP|M-A|CL|Minilux|Q3|Q2|Q|SL2(?:-S)?)|Leica)\b/giu, "crisp high-microcontrast rangefinder camera"],
+  [/\b(?:Sony\s+(?:FX3|A1|A7R\s*(?:V|IV|III)|A7S\s*III|A7C\s*II|A7\s*(?:IV|III))|Sony)\b/giu, "high-resolution full-frame digital camera"],
+  [/\b(?:Canon\s+(?:EOS\s+(?:R5(?:\s*C)?|R6(?:\s+Mark\s+II)?|5D\s+Mark\s+IV|1V|1N|3)|EOS-1V|5D\s+Mark\s+(?:IV|II)|New\s+F-1|F-1|AE-1(?:\s+Program)?|A-1|Canonet\s+QL17(?:\s+G-III)?|Sure\s+Shot|Speedlite)|Canonet\s+QL17(?:\s+G-III)?|Canon)\b/giu, "natural-tone full-frame camera"],
+  [/\b(?:Nikon\s+(?:Z9|Z8|Z7\s*II|Z6(?:\s*II)?|Zf|D850|F100|F3|FM3A|FM2|FM|35Ti|28Ti|L35AF)|Nikon)\b/giu, "clean neutral-contrast full-frame camera"],
+  [/\b(?:Fujifilm\s+(?:X-Pro3|X-T5|X-T4|X-H2S|X100V|X100VI|Natura\s+Classica|Klasse(?:\s+[WS])?))\b/giu, "compact color-profiled camera"],
+  // Named lenses (before bare brand catch-alls)
+  [/\b(?:(?:Carl\s+)?Zeiss\s+(?:Makro-)?Planar(?:\s+\d+mm\s*f\/[\d.]+)?|(?:Makro-)?Planar(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "flat-field sharp portrait optics with creamy falloff"],
+  [/\b(?:(?:Carl\s+)?Zeiss\s+Sonnar(?:\s+\d+mm\s*f\/[\d.]+)?|Sonnar(?:\s+\d+mm(?:\s*f\/[\d.]+)?)?)\b/giu, "warm high-contrast compact prime optics"],
+  [/\b(?:(?:Carl\s+)?Zeiss\s+Biogon(?:\s+\d+mm\s*f\/[\d.]+)?|Biogon(?:\s+\d+mm(?:\s*f\/[\d.]+)?)?)\b/giu, "low-distortion wide-angle prime optics"],
+  [/\b(?:(?:Carl\s+)?Zeiss\s+Distagon(?:\s+\d+mm\s*f\/[\d.]+)?|Distagon(?:\s+\d+mm(?:\s*f\/[\d.]+)?)?)\b/giu, "crisp wide-to-normal prime optics"],
+  [/\b(?:(?:Carl\s+)?Zeiss\s+Tessar|Tessar(?:\s+\d+mm)?|(?:Carl\s+)?Zeiss\s+Super\s+Speed(?:\s+T1\.3)?|Carl\s+Zeiss|Zeiss)\b/giu, "high-acuity prime glass optics"],
+  [/\b(?:APO-Summicron(?:-M)?(?:\s+\d+mm\s*f\/[\d.]+(?:\s+ASPH)?)?|Summicron(?:-[MC])?(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "balanced high-sharpness prime optics"],
+  [/\b(?:Summilux(?:-M)?(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "fast wide-aperture prime optics with soft highlight glow"],
+  [/\b(?:Noctilux(?:-M)?(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "ultra-shallow-focus wide-aperture optics"],
+  [/\b(?:(?:SMC\s+|Super-Multi-Coated\s+)?Takumar(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "warm vintage-coated portrait optics"],
+  [/\b(?:(?:F\.)?Zuiko(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "crisp compact vintage prime optics"],
+  [/\b(?:(?:AI\s+)?Nikkor(?:\s+\d+mm\s*f\/[\d.]+[A-Z]?)?)\b/giu, "clean natural-contrast prime optics"],
+  [/\b(?:(?:[GM]-)?Rokkor(?:\s+\d+mm)?)\b/giu, "smooth vintage-contrast prime optics"],
+  [/\b(?:Cooke(?:\s+(?:Speed\s+Panchro|S4\/i|Look|lens))?|Ang[eé]nieux(?:\s+12-120mm|\s+zoom)?|Helios\s+44-2(?:\s+58mm\s*f\/2)?|(?:EBC\s+)?Fujinon(?:\s+GX\s+M\s+100mm(?:\s*f\/4)?)?|Hexanon|XCD\s+45mm(?:\s*f\/4\s*P)?|EF\s+24-70mm\s*f\/2\.8L|FD\s+\d+mm\s*f\/[\d.]+L?)\b/giu, "characterful optical glass rendering"],
+  [/\b\d{2,3}(?:-\d{2,3})?mm\s*f\/[\d.]+(?:-[\d.]+)?\b/giu, "prime portrait optics"],
+  // Film stocks & color simulation profiles
+  [/\b(?:Kodak\s+Portra\s*\d*|Portra\s*\d+|Fujifilm\s+Pro\s*400H|Fujicolor\s+Pro\s*400H|Pro\s*400H)(?:\s+(?:color(?:\s+negative)?|\d+mm)\s*(?:film|negative)?)?\b/giu, "warm fine-grain color-negative tonal response"],
+  [/\b(?:Kodak\s+Gold\s*\d*(?:\s+120)?|Kodak\s+ColorPlus\s*\d*|Kodak\s+Ultramax\s*\d*|Ultramax(?:\s*400)?|Kodak\s+Pro\s+Image\s*\d*|Fujifilm\s+Superia(?:\s+X-TRA)?\s*\d*|Fujicolor\s+(?:Superia\s*\d*|100|Venus\s*800)|Fuji\s+Superia\s*\d*|Superia(?:\s+Premium)?\s*\d+|Fujifilm\s+Natura\s*1600|Natura\s*1600|Fujicolor\s+Reala\s*\d*|Fujifilm\s+Reala\s*\d*|Reala\s+Ace|Agfa(?:\s+Vista)?\s*\d*)(?:\s+color(?:\s+negative)?\s*(?:film)?)?\b/giu, "warm consumer color-negative gradation with fine organic grain"],
+  [/\b(?:Kodak\s+Ektachrome\s*[A-Z0-9]*|Ektachrome(?:\s*[A-Z0-9]+)?|Kodak\s+Ektar\s*\d*|Ektar(?:\s*100)?|Kodachrome(?:\s*\d+)?|Fujichrome\s+(?:Provia|Velvia|Astia|Sensia|Fortia)\s*[A-Z0-9]*|Fujifilm\s+(?:Provia|Velvia|Astia)\s*[A-Z0-9]*|(?:Provia|Velvia|Astia|Sensia)\s*\d+[A-Z]*|Fortia\s+SP)(?:\s+slide\s+film)?\b/giu, "clean vivid slide-film color separation"],
+  [/\b(?:CineStill\s*(?:800T|50D)?|(?:Kodak\s+)?Vision3\s*(?:500T|250D|200T|50D)(?:-inspired)?|Kodak\s+(?:5245|5279|5293))(?:\s+(?:35mm\s+)?cinema\s+negative)?\b/giu, "tungsten cinema-negative halation and color response"],
+  [/\b(?:(?:Fujifilm\s+)?Classic\s+Neg(?:ative)?\.?|クラシックネガ)\b/giu, "muted cyan-shadow classic-negative color profile"],
+  [/\b(?:Classic\s+Chrome)\b/giu, "restrained documentary desaturated color profile"],
+  [/\b(?:(?:Fujifilm|Fuji)\s+Eterna(?:\s+\d+[A-Z]?)?|ETERNA\s+250D|Eterna(?:\s+\d+[A-Z]?)?)\b/giu, "low-saturation cinema-gamma tonal profile"],
+  [/\b(?:Kodak\s+Tri-X(?:\s+Reversal\s+7266|\s*400)?|Tri-X(?:\s+Reversal\s+7266|\s*400)?|Kodak\s+T-Max(?:\s*\d+)?|T-Max(?:\s*\d+)?|Kodak\s+(?:Plus-X|Double-X(?:\s+5222)?)|Ilford\s+(?:HP5(?:\s+Plus)?|Delta(?:\s+\d+)?|FP4(?:\s+Plus)?|XP2(?:\s+Super)?)|HP5(?:\s+Plus)?|Delta\s+(?:3200|400|100)|FP4(?:\s+Plus)?|XP2(?:\s+Super)?|Ilford|Fomapan(?:\s*\d+)?|(?:Fujifilm\s+)?(?:Neopan(?:\s+100)?\s+)?Acros(?:\s+100)?(?:\s*II)?|Acros|(?:Fujifilm\s+)?Neopan(?:\s*400)?)(?:\s+black-and-white(?:\s+35mm)?\s*(?:film|negative))?\b/giu, "silver-halide monochrome tonal gradation with crisp grain"],
+  // Remaining bare brand catch-alls
+  [/\b(?:Fujifilm|Fuji|Kodak)\b/giu, "analog photographic"],
 ];
 
 function rewriteGearToOpticalResults(text) {
@@ -846,7 +1057,15 @@ function rewriteGearToOpticalResults(text) {
   for (const [re, rep] of FLUX_GEAR_REWRITES) {
     out = out.replace(re, rep);
   }
-  return out.replace(/\s{2,}/gu, " ").replace(/\s+([,.;:!?])/gu, "$1").trim();
+  out = out
+    .replace(/\ban\s+(?=[bcdfghjklmnpqrstvwxyz])/giu, (m) => (m[0] === "A" ? "A " : "a "))
+    .replace(/\ba\s+(?=[aeiou](?!ni\b|se\b|ne\b))/giu, (m) => (m[0] === "A" ? "An " : "an "))
+    .replace(/\b(camera|film|capture|optics)\s+\1\b/giu, "$1")
+    .replace(/\banalog photographic\s+(?:color\s+)?film\b/giu, "analog color-film emulsion")
+    .replace(/\s{2,}/gu, " ")
+    .replace(/\s+([,.;:!?])/gu, "$1")
+    .trim();
+  return out;
 }
 
 function lowerToFlux(parsed, rawText, ref) {
@@ -1118,6 +1337,14 @@ export function patchSeedreamPrompt(seedreamText, patches, options = {}) {
       }
       entries = nextEntries;
     } else {
+      if (layer === "camera") {
+        const mergedFrameTailRe = /,?\s*\bfrom\s+(?:a|an)\s+[^.]*?\bframe\b[^.]*(?=[.!?。]?$)/iu;
+        entries = entries.map((e) =>
+          e.layer === "optics" && mergedFrameTailRe.test(e.text)
+            ? { ...e, text: ensurePeriod(e.text.replace(mergedFrameTailRe, "").trim()) }
+            : e,
+        );
+      }
       const targetRank = fullOrder.indexOf(layer);
       let insertAt = entries.findIndex((e) => fullOrder.indexOf(e.layer) > targetRank);
       if (insertAt < 0) insertAt = entries.length;
@@ -1243,13 +1470,32 @@ function parseCliArgs(argv) {
   return opts;
 }
 
-export function runCli(argv, stdinText = "") {
+function resolveInputFile(fileArg) {
+  const direct = path.resolve(fileArg);
+  if (fs.existsSync(direct)) return direct;
+  const fromRoot = path.join(skillRoot, fileArg);
+  if (fs.existsSync(fromRoot)) return fromRoot;
+  return direct;
+}
+
+export function runCli(argv = process.argv.slice(2), stdinText) {
   try {
-    const opts = parseCliArgs(argv);
+    const opts = parseCliArgs(Array.isArray(argv) ? argv : []);
     if (opts.help) {
       return { status: 0, stdout: `${USAGE}\n`, stderr: "" };
     }
-    const input = opts.file ? fs.readFileSync(path.resolve(opts.file), "utf8") : stdinText;
+    let input = "";
+    if (opts.file) {
+      input = fs.readFileSync(resolveInputFile(opts.file), "utf8");
+    } else if (stdinText !== undefined) {
+      input = stdinText;
+    } else if (!process.stdin.isTTY) {
+      try {
+        input = fs.readFileSync(0, "utf8");
+      } catch {
+        input = "";
+      }
+    }
     if (opts.patches.length > 0) {
       const result = patchSeedreamPrompt(input, opts.patches);
       const stdout = opts.json ? `${JSON.stringify(result, null, 2)}\n` : `${result.prompt}\n`;
