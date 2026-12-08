@@ -136,13 +136,13 @@ Kodak Portra 400 — Muted cool-warm balance with creamy 高光 on the glaze and
 | **Soul 2** | **2,000자 이내** 단일 밀도 문단(`##` 헤딩 금지) | 피사체 묘사 + 호출 파라미터 Soul ID | 긍정 매체 선언(`a real photograph`), 구어 금지문 금지 | **필름 브랜드명 금지**(`Kodak`/`Portra`/`Fujifilm`/`CineStill`/`Ilford`/`Vision3` → 테두리 유발), `flawless/porcelain/glass skin` 금지, `--` 금지 | `references/image/soul-v2-director.md#산출 형식~실측 법칙,최종 체크` |
 | **Midjourney** | **1,500자 이내** 단일 압축 구절 + 말미 플래그(`--ar W:H --raw --no illustration, anime, cgi, text, watermark`). `##` 헤딩 금지 | 비율·CJK 핵심 단서 유지 + `--oref`/`--sref` | 모든 배제는 `--no` 안으로(본문 `never illustration` 금지) | `##` 헤딩 금지, 원하는 사물 단어와 충돌하는 `--no` 금지 | `references/midjourney-identity.md#5,6` |
 
-## 7. 사진 추출 2-Pass 계약 (`gpt-image-extract`: 관찰 → 조립)
+## 7. 사진 추출 2-Pass 계약 (`seedream-extract` · `gpt-image-extract`: 관찰 → 조립)
 
 사진 추출은 **Pass 1(관찰표 선확정) → Pass 2(관찰표 기반 13층 조립)** 2단계로 분리하며, **룩 카드 대조는 Pass 1 관찰 확정 뒤(`Look-After`)**에만 수행한다(관찰 전 카드 주입 시 장소·필름 스톡·메이크업 공기 환각 발생).
 
 ### Pass 1: 의존성 게이트 관찰표 (이미지 확인, 문안 조립 금지)
 
-1. **대조적 핵심 3축 선확정**: 비슷한 일반 사진과 이 사진을 가장 크게 가르는 3가지를 빛 방향·경도, 하이라이트 백화(`白飛び`)/블랙포인트(`黒つぶれ`), 매체·셔터 블러·심도, 프레이밍·크롭 중에서 먼저 고정한다.
+1. **매체·대조적 핵심 3축 선확정**: 아래 매체 표지로 첫 문장 매체를 고르고(영화 스틸 `film still` · 35mm 필름 `35mm film snapshot` · 일회용 `disposable-camera snapshot` · 콤팩트 CCD `compact digital camera snapshot` · 폰 `smartphone photo` · 셀카 `front-camera selfie` · 직광 플래시 `direct-flash snapshot` · 에디토리얼/중형 `editorial portrait`), 빛 방향·경도, 하이라이트 백화(`白飛び`)/블랙포인트(`黒つぶれ`), 심도·크롭 중 이 사진을 가르는 3축을 먼저 고정한다.
 2. **기본 `Lock / Replace / Drop` 계약 (전체 장면 기본 Lock)**:
    - **Drop**: 덧씌운 워터마크, 카메라 날짜 스탬프(`02/23/2023` 등), 자막·테두리, 원본 인물의 타고난 얼굴 생김새·나이(조건절 밖).
    - **Replace**: 초점이 맞은 단일 인물은 `## Identity Reference` 조건문(§3 통일 동아시아 공식)으로 치환. 강한 모션블러나 얼굴이 흐린 다인 스냅은 `## Identity Reference`를 생략하고 실루엣·의상만 중립 서술. 사용자가 변경("배경만 흰 벽으로")을 붙이면 변경 대상만 새 값으로 쓰고, 그 물리 결과(흰 벽 반사광·그림자 완화·블랙포인트 상승)를 `Light`·`Optics`에 전파한다.

@@ -43,7 +43,12 @@ export const BUNDLES = {
   // GPT Image 지정 원본 편집(image-brief §1·§2.1·§6~§9 + 편집 패턴 §3.3). 참조 사진의 역할·관찰이 필요하면 from-image.md#1을 덧붙인다.
   "gpt-image-edit": ["references/image/surfaces.md#0", "references/image/image-brief.md#1,2.1,6,7,8,9", "references/image/surface-contracts.md#3.3"],
   "gpt-image-edit-structured": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0,2", "references/image/image-brief.md#7,8", "references/image/surface-contracts.md#3.3,3.4"],
-  // 사진(첨부 이미지)을 보고 그 사진을 다시 만들 프롬프트를 쓸 때. 4-매크로 압축 계약 + §12 추출 정본(대상 미정·Seedream 5.5는 lower_prompt.mjs --engine seedream으로 평탄화).
+  // 사진(첨부 이미지)을 보고 그 사진을 다시 만들 프롬프트를 쓸 때. 기본(Seedream 5.5)은 1파트 seedream-extract, GPT Image 지정이나 §12 전체 예시는 gpt-image-extract.
+  "seedream-extract": [
+    "references/image/surfaces.md#0",
+    "references/image/bundle-compact.md#0~3,6,7",
+    "references/image/seedream-5-5.md#생성·참조 이미지",
+  ],
   "gpt-image-extract": ["references/image/surfaces.md#0", "references/image/bundle-compact.md#0~3", "references/image/image-brief.md#12"],
   // 영상 생성.
   video: ["references/image/surfaces.md#0", "references/image/lanes.md#영상 공통 규칙,이미지 슬롯 기본값", "references/image/model-routing.md#6"],

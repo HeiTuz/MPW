@@ -43,7 +43,7 @@
 
 역할이 불명확하고 선택에 따라 얼굴·상품·카피 등 보존 결과가 달라질 때만 해당 역할을 확인한다. 출처가 불명이라는 이유만으로 편집 대상을 취향 레퍼런스로 낮추지 않는다.
 
-사진을 보고 그 사진을 다시 만들 새 프롬프트를 쓰는 요청은 [image-brief.md](image-brief.md) §12(`gpt-image-extract`)다. 매체 판별과 룩 카드 대조는 같은 문서 §12.0이다.
+사진을 보고 그 사진을 다시 만들 새 프롬프트를 쓰는 요청은 기본이 `seedream-extract` 번들([bundle-compact.md](bundle-compact.md) §7)이고, GPT Image 12층 프롬프트로 뽑을 때만 [image-brief.md](image-brief.md) §12(`gpt-image-extract`)를 쓴다. 매체 판별과 룩 카드 대조는 [bundle-compact.md](bundle-compact.md) §7·[image-brief.md](image-brief.md) §12.0이다.
 
 ### 1.2 혼합 입력 — 레퍼런스가 여럿일 때
 

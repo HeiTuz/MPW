@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { outline, facts, readBranch, branchLetters, parseCard, listCards } from "./read_look.mjs";
+import { outline, facts, readBranch, branchLetters, parseCard, listCards, compileLook, runCli } from "./read_look.mjs";
 
 const scripts = path.dirname(fileURLToPath(import.meta.url));
 const looks = path.join(scripts, "../references/image/looks");
@@ -174,27 +174,50 @@ assert.match(readBranch(text, { branch: "A", set: "S99" }).error, /set not found
 assert.match(readBranch(text, { branch: "A", pair: 99 }).error, /pair not found/);
 assert.match(readBranch(text, {}).error, /--branch/);
 
-// The documented commands run as printed.
-const run = (...args) => spawnSync(process.execPath, [path.join(scripts, "read_look.mjs"), ...args], { encoding: "utf8" });
-const slug = cards[0].replace(/\.md$/, "");
-assert.equal(run(slug, "--outline").status, 0);
-assert.equal(run(slug, "--branch", "A", "--set", "S1", "--pair", "2").status, 0);
-assert.equal(run(`references/image/looks/${slug}.md`, "--outline").status, 0);
-assert.equal(run(slug).status, 2);
-assert.equal(run("no-such-card", "--outline").status, 2);
-assert.equal(run(slug, "--branch", "Z").status, 2);
+// The documented commands run as printed (fast in-process runCli checks + 2 real subprocess smoke checks).
+const runSubprocess = (...args) => spawnSync(process.execPath, [path.join(scripts, "read_look.mjs"), ...args], { encoding: "utf8" });
+async function runInProcess(...args) {
+  let stdout = "";
+  let stderr = "";
+  const origOut = process.stdout.write;
+  const origErr = process.stderr.write;
+  process.stdout.write = (chunk) => {
+    stdout += String(chunk);
+    return true;
+  };
+  process.stderr.write = (chunk) => {
+    stderr += String(chunk);
+    return true;
+  };
+  try {
+    const status = await runCli(args);
+    return { status, stdout, stderr };
+  } finally {
+    process.stdout.write = origOut;
+    process.stderr.write = origErr;
+  }
+}
 
-assert.equal(run(slug, "--facts").status, 0);
-assert.equal(run(slug, "--branch", "A", "--no-pairs").status, 0);
-assert.equal(run(slug, "--set", "S1", "--pair", "1", "--only").status, 0);
-assert.equal(run(slug, "--branch", "A", "--full").stdout, readBranch(text, { branch: "A", full: true }).text);
-assert.equal(run(slug, "--only").status, 2, "--only needs --set");
-assert.equal(run(slug, "--branch", "A", "--no-pairs", "--pair", "1").status, 2, "--no-pairs and --pair conflict");
-assert.equal(run("--help").status, 0);
+const slug = cards[0].replace(/\.md$/, "");
+// Subprocess smoke check #1
+assert.equal(runSubprocess(slug, "--outline").status, 0);
+assert.equal((await runInProcess(slug, "--branch", "A", "--set", "S1", "--pair", "2")).status, 0);
+assert.equal((await runInProcess(`references/image/looks/${slug}.md`, "--outline")).status, 0);
+assert.equal((await runInProcess(slug)).status, 2);
+assert.equal((await runInProcess("no-such-card", "--outline")).status, 2);
+assert.equal((await runInProcess(slug, "--branch", "Z")).status, 2);
+
+assert.equal((await runInProcess(slug, "--facts")).status, 0);
+assert.equal((await runInProcess(slug, "--branch", "A", "--no-pairs")).status, 0);
+assert.equal((await runInProcess(slug, "--set", "S1", "--pair", "1", "--only")).status, 0);
+assert.equal((await runInProcess(slug, "--branch", "A", "--full")).stdout, readBranch(text, { branch: "A", full: true }).text);
+assert.equal((await runInProcess(slug, "--only")).status, 2, "--only needs --set");
+assert.equal((await runInProcess(slug, "--branch", "A", "--no-pairs", "--pair", "1")).status, 2, "--no-pairs and --pair conflict");
+assert.equal((await runInProcess("--help")).status, 0);
 
 // --list: one line per card from the index, the 갈래 column and the head paragraph left out, small enough to read whole.
 {
-  const listed = run("--list");
+  const listed = await runInProcess("--list");
   assert.equal(listed.status, 0);
   const lines = listed.stdout.trim().split("\n");
   assert.equal(lines.length, cards.length, "one line per card");
@@ -211,4 +234,83 @@ assert.equal(run("--help").status, 0);
 const ceilings = { facts: 9100, outline: 10800, branch: 14600, branchNoPairs: 12800 };
 for (const [name, limit] of Object.entries(ceilings)) assert.ok(biggest[name] <= limit, `${name}: largest read ${biggest[name]} bytes is over ${limit}`);
 
-console.log(`read_look: ${cards.length} cards, outline, facts and every branch read; ${namedChecks} set-named tokens all printed with --set; image output NOT RUN.`);
+// --compile: deterministic direct assembly from any look card into Seedream (default), GPT Image, Nano Banana, Soul, Midjourney, and FLUX, for female and male subjects.
+{
+  for (const file of ["studio-medium-format-ccd.md", "wong-kar-wai.md", "seoul-cool-porcelain.md", "japan-ccd-daylight.md", "california-golden-hour.md", "forbidden-city-vermilion-gold.md", "rainy-night-shinjuku.md"]) {
+    const cardText = fs.readFileSync(path.join(looks, file), "utf8");
+    for (const engine of ["seedream", "gpt-image", "nano-banana", "soul", "midjourney", "flux"]) {
+      for (const gender of ["female", "male"]) {
+        const res = await compileLook(cardText, { engine, gender });
+        assert.equal(res.error, undefined, `${file} ${engine} ${gender}: ${res.error}`);
+        assert.equal(res.validation.ok, true, `${file} ${engine} ${gender} errors: ${JSON.stringify(res.validation.errors)}`);
+        assert.deepEqual(res.validation.warnings, [], `${file} ${engine} ${gender} warnings: ${JSON.stringify(res.validation.warnings)}`);
+        if (engine === "midjourney") {
+          assert.ok(Buffer.byteLength(res.prompt, "utf8") <= 1500, `${file} midjourney ${gender} <= 1500B`);
+        }
+        assert.doesNotMatch(res.prompt, /\bsleek surface\b|\bsurface 39-megapixel\b|\bcrimson silk surface\b/iu, `${file} ${engine}: no noun corruption`);
+      }
+    }
+  }
+
+  // Quality & semantic coherence assertions across look cards and branches
+  const studioCard = fs.readFileSync(path.join(looks, "studio-medium-format-ccd.md"), "utf8");
+  const ccdGpt = await compileLook(studioCard, { engine: "gpt-image", gender: "female" });
+  assert.match(ccdGpt.prompt, /Phase One P45 39-megapixel CCD digital back/u);
+  assert.match(ccdGpt.prompt, /sleek low bun/u);
+  assert.match(ccdGpt.prompt, /photographed in a studio/u, "studio look card uses photographed in a studio");
+  assert.doesNotMatch(ccdGpt.prompt, /casting やわらかい影/u, "negative-fill studio card omits soft-shadow fallback");
+  assert.doesNotMatch(ccdGpt.prompt, /compact camera medium/iu, "39MP medium-format CCD must not get compact native-resolution Finish");
+
+  const ccdMacro = await compileLook(studioCard, { branch: "C", engine: "gpt-image", gender: "female" });
+  assert.equal(ccdMacro.validation.ok, true);
+  assert.deepEqual(ccdMacro.validation.warnings, []);
+  assert.match(ccdMacro.prompt, /Natural skin translucency/u);
+  assert.doesNotMatch(ccdMacro.prompt, /subsurface scattering/iu, "OpenPBR shader jargon normalized to photographic translucency");
+
+  const ccdFemaleD = await compileLook(studioCard, { branch: "D", engine: "gpt-image", gender: "female" });
+  assert.doesNotMatch(ccdFemaleD.prompt, /남자 드레스 삭스/u, "female subject filters out male-only tokens");
+  assert.deepEqual(ccdFemaleD.validation.warnings, []);
+
+  // Direct flash & deep focus coherence
+  const flashGpt = await compileLook(fs.readFileSync(path.join(looks, "y2k-ccd-flash.md"), "utf8"), { branch: "A", engine: "gpt-image", gender: "female" });
+  assert.doesNotMatch(flashGpt.prompt, /casting やわらかい影/u, "direct flash omits casting やわらかい影");
+
+  const dispGpt = await compileLook(fs.readFileSync(path.join(looks, "utsurundesu-disposable.md"), "utf8"), { branch: "A", engine: "gpt-image", gender: "female" });
+  assert.doesNotMatch(dispGpt.prompt, /背景のボケ|smooth 虚化/u, "disposable deep-focus card omits bokeh suffixes");
+  assert.match(dispGpt.prompt, /of a single-use film camera/u, "native resolution uses indefinite article");
+
+  // Branch-aware medium/realism & matte/monochrome enrichment
+  const dvBranchB = await compileLook(fs.readFileSync(path.join(looks, "japan-dv-dreamcore.md"), "utf8"), { branch: "B", engine: "gpt-image", gender: "female" });
+  assert.match(dvBranchB.prompt, /VHS-C camcorder/u, "branch B selects VHS-C camcorder medium override");
+  assert.match(dvBranchB.prompt, /of a 480-line camcorder/u, "480-line camcorder carries indefinite article");
+
+  const trixBranchC = await compileLook(fs.readFileSync(path.join(looks, "trix-humanist-bw.md"), "utf8"), { branch: "C", engine: "gpt-image", gender: "female" });
+  assert.match(trixBranchC.prompt, /Ilford HP5 Plus/u, "branch C selects Ilford HP5 Plus medium override");
+  assert.doesNotMatch(trixBranchC.prompt, /은은한 광택|keeping natural 윤기/u, "monochrome look omits glossy enrichment suffixes");
+
+  const calGolden = await compileLook(fs.readFileSync(path.join(looks, "california-golden-hour.md"), "utf8"), { branch: "A", engine: "gpt-image", gender: "female" });
+  assert.match(calGolden.prompt, /California golden hour film photograph shot on Kodak Portra 400/u, "mediumOpener stays uncorrupted by scrubOutsideAliases");
+
+  const proviaB = await compileLook(fs.readFileSync(path.join(looks, "japan-provia-astia-film.md"), "utf8"), { branch: "B", engine: "gpt-image", gender: "female" });
+  assert.match(proviaB.prompt, /analog SLR/u, "35mm SLR normalized to analog SLR to avoid focal conflict");
+  assert.deepEqual(proviaB.validation.warnings, []);
+
+  // Male pronoun adaptation: possessive 'her <noun>' -> 'his <noun>', never 'him <noun>'
+  const wkwMaleC = await compileLook(fs.readFileSync(path.join(looks, "wong-kar-wai.md"), "utf8"), { branch: "C", engine: "gpt-image", gender: "male" });
+  assert.match(wkwMaleC.prompt, /from his face/u);
+  assert.doesNotMatch(wkwMaleC.prompt, /\b(?:from|beside|over|around|near)\s+him\s+(?:face|cheek|eyes|shoulders|head|hand)\b/iu);
+  assert.doesNotMatch(wkwMaleC.prompt, /색수차 억제/u, "halation card skips 색수차 억제 fallback");
+
+  // Subprocess smoke check #2 + in-process --compile check
+  const cliInProc = await runInProcess("wong-kar-wai", "--compile", "--branch", "A", "--set", "S1", "--pair", "1", "--json");
+  assert.equal(cliInProc.status, 0, cliInProc.stderr);
+  const cliCompiled = runSubprocess("wong-kar-wai", "--compile", "--branch", "A", "--set", "S1", "--pair", "1", "--json");
+  assert.equal(cliCompiled.status, 0, cliCompiled.stderr);
+  const parsedCompiled = JSON.parse(cliCompiled.stdout);
+  assert.equal(parsedCompiled.engine, "seedream");
+  assert.equal(parsedCompiled.validation.ok, true);
+  assert.deepEqual(parsedCompiled.validation.warnings, []);
+  assert.doesNotMatch(parsedCompiled.prompt, /^## |\r?\n/mu, "Seedream compiled look prompt is a single paragraph");
+}
+
+console.log(`read_look: ${cards.length} cards, outline, facts, compile and every branch read; ${namedChecks} set-named tokens all printed with --set; image output NOT RUN.`);

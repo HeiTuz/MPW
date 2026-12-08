@@ -26,10 +26,10 @@ function parseArgs(argv) {
       if (options[key].some((value) => !value) || new Set(options[key]).size !== options[key].length) throw new Error(`invalid --${key}`);
     }
   }
-  for (const key of ["concurrency", "timeout"]) {
-    options[key] = Number(options[key]);
-    if (!Number.isSafeInteger(options[key]) || options[key] < 1) throw new Error(`--${key} must be a positive integer`);
-  }
+  options.concurrency = Number(options.concurrency);
+  if (!Number.isSafeInteger(options.concurrency) || options.concurrency < 1) throw new Error("--concurrency must be a positive integer");
+  options.timeout = Number(options.timeout);
+  if (!Number.isFinite(options.timeout) || options.timeout <= 0) throw new Error("--timeout must be a positive number");
   if (options.runner !== null && !["chat", "agy"].includes(options.runner)) throw new Error("--runner must be chat or agy");
   if (options.runner !== null && options.runnerCommand !== null) throw new Error("--runner and --runner-command cannot be combined");
   options.runner = options.runner ?? "chat";
@@ -187,8 +187,8 @@ async function pool(items, concurrency, worker) {
   }));
 }
 
-async function main() {
-  const options = parseArgs(process.argv.slice(2));
+export async function main(argv = process.argv.slice(2), { log = console.log } = {}) {
+  const options = parseArgs(argv);
   preflightInputs(options);
   const { known, cases } = loadCases(options.cases, options.ids);
   const reviews = options.reviews ? selectedReviews(options.reviews, known, new Set(cases.map((item) => item.id))) : null;
@@ -200,7 +200,7 @@ async function main() {
     for (const job of jobs) {
       const folder = path.join(out, job.modelSlug, `${job.caseIndex + 1}-${slug(job.item.id)}`);
       const values = { model: job.model, skill: path.join(folder, "skill"), cwd: path.join(folder, "cwd"), prompt_file: path.join(folder, "prompt.txt"), out_file: path.join(folder, "response.txt") };
-      console.log(displayCommand(runnerSpec(options, values)));
+      log(displayCommand(runnerSpec(options, values)));
     }
     return 0;
   }
@@ -209,7 +209,7 @@ async function main() {
   // Only the restricted writer snapshot is visible to default model tools.
   const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "mpw-live-eval-work-"));
   try {
-    return await collect(options, cases, reviews, slugs, out, jobs, workRoot);
+    return await collect(options, cases, reviews, slugs, out, jobs, workRoot, log);
   } finally {
     fs.rmSync(workRoot, { recursive: true, force: true });
   }
@@ -272,7 +272,7 @@ function summarizeTelemetry(traced) {
   };
 }
 
-async function collect(options, cases, reviews, slugs, out, jobs, workRoot) {
+async function collect(options, cases, reviews, slugs, out, jobs, workRoot, log = console.log) {
   const evaluatedCases = path.join(out, "cases.json");
   fs.writeFileSync(evaluatedCases, `${JSON.stringify({ cases }, null, 2)}\n`);
   let reviewFile = null;
@@ -344,13 +344,24 @@ async function collect(options, cases, reviews, slugs, out, jobs, workRoot) {
   }
   const summary = { cases: options.cases, evaluated_cases: evaluatedCases, selected_ids: cases.map((item) => item.id), revision: { source_head: head.stdout.trim(), writer_skill_sha256: skillDigest }, writer_isolation: options.runnerCommand ? "custom-unverified" : options.runner === "agy" ? "agy-installed-skill" : "request-only-restricted-tools", runner: options.runnerCommand ?? (options.runner === "agy" ? "agy" : "chat/completions"), launch_errors: launchErrors, results: summaries };
   fs.writeFileSync(path.join(out, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
-  console.log(`results: ${out}`);
-  for (const item of summaries) console.log(`${item.model}: checker=${item.checker_exit} ${JSON.stringify(item.counts)}${item.failures.length ? ` not_run=${JSON.stringify(item.failures)}` : ""}${item.criteria_access_suspected.length ? ` criteria_access_suspected=${JSON.stringify(item.criteria_access_suspected)}` : ""}`);
+  log(`results: ${out}`);
+  for (const item of summaries) log(`${item.model}: checker=${item.checker_exit} ${JSON.stringify(item.counts)}${item.failures.length ? ` not_run=${JSON.stringify(item.failures)}` : ""}${item.criteria_access_suspected.length ? ` criteria_access_suspected=${JSON.stringify(item.criteria_access_suspected)}` : ""}`);
   const codes = summaries.map((item) => item.checker_exit);
   return launchErrors.length || codes.includes(2) ? 2 : codes.includes(1) ? 1 : codes.includes(3) ? 3 : 0;
 }
 
-main().then((code) => { process.exitCode = code; }).catch((error) => {
-  console.error(`run_live_eval: ${error.message}`);
-  process.exitCode = 2;
-});
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+}
+
+if (isMainModule()) {
+  main().then((code) => { process.exitCode = code; }).catch((error) => {
+    console.error(`run_live_eval: ${error.message}`);
+    process.exitCode = 2;
+  });
+}

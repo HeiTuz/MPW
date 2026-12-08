@@ -108,6 +108,67 @@ try {
       const result = await run(setup(), ["update", "--bogus"]);
       assert.equal(result.status, 2);
     })(),
+    (async () => {
+      const ctx = setup();
+      const [
+        searchRes,
+        lookRes,
+        refsRes,
+        checkRes,
+        lowerRes,
+        faceRes,
+        i2vRes,
+        multicutRes,
+        helpSub,
+      ] = await Promise.all([
+        run(ctx, ["search", "503CW P45 화보", "--limit", "2"]),
+        run(ctx, ["look", "studio-medium-format-ccd", "--compile", "--engine", "seedream", "--json"]),
+        run(ctx, ["refs", "--list"]),
+        run(ctx, ["check", "examples/seedream-p45-eyewear-catalog.prompt.txt", "--engine", "seedream"]),
+        run(ctx, ["lower", "examples/studio-portrait.prompt.txt", "--engine", "midjourney", "--json"]),
+        run(ctx, ["face", "--seed", "mpw-cli-test", "--format", "json"]),
+        run(ctx, ["i2v", "examples/seedream-p45-eyewear-catalog.prompt.txt", "--engine", "seedance", "--json"]),
+        run(ctx, [
+          "multicut",
+          "--product",
+          "square acetate eyeglasses",
+          "--construction",
+          "6mm black frame, keyhole bridge, five-barrel steel hinges",
+          "--cuts",
+          "front,detail",
+          "--json",
+        ]),
+        run(ctx, ["help", "lower"]),
+      ]);
+
+      assert.equal(searchRes.status, 0, searchRes.stderr);
+      assert.match(searchRes.stdout, /studio-medium-format-ccd/u);
+
+      assert.equal(lookRes.status, 0, lookRes.stderr);
+      assert.equal(JSON.parse(lookRes.stdout).validation.ok, true);
+
+      assert.equal(refsRes.status, 0, refsRes.stderr);
+      assert.match(refsRes.stdout, /seedream-extract/u);
+
+      assert.equal(checkRes.status, 0, checkRes.stderr);
+      assert.equal(JSON.parse(checkRes.stdout).ok, true);
+
+      assert.equal(lowerRes.status, 0, lowerRes.stderr);
+      assert.equal(JSON.parse(lowerRes.stdout).validation.ok, true);
+
+      assert.equal(faceRes.status, 0, faceRes.stderr);
+      const faceData = JSON.parse(faceRes.stdout);
+      assert.ok(Array.isArray(faceData) ? faceData.length >= 1 : Boolean(faceData));
+
+      assert.equal(i2vRes.status, 0, i2vRes.stderr);
+      assert.equal(JSON.parse(i2vRes.stdout).validation.ok, true);
+
+      assert.equal(multicutRes.status, 0, multicutRes.stderr);
+      assert.equal(JSON.parse(multicutRes.stdout).ok, true);
+
+      assert.equal(helpSub.status, 0, helpSub.stderr);
+      assert.match(helpSub.stdout, /--engine seedream\|soul/u);
+    })(),
   ]);
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });

@@ -248,6 +248,7 @@ if (!onlyCard) {
     'seoul-cool-porcelain': ['쿨톤 도자기 피부 화보', '블루 그레이 미니멀 인물', 'Cool porcelain skin portrait'],
     'seoul-night-cinema': ['서울 밤 시네마 택시 장면', 'Seoul night cinema'],
     'south-france-summer-overexposure': ['남프랑스 한여름 과노출 사진', 'Soleil du Midi'],
+    'studio-medium-format-ccd': ['중형 CCD 스튜디오 화보', '503CW P45 editorial'],
     'trix-humanist-bw': ['트라이엑스 흑백 인문 사진', 'Tri-X humanist street'],
     'utsurundesu-disposable': ['우츠룬데스 일회용 카메라 사진', '写ルンです'],
     'venice-beach-polaroid-light-leak': ['베니스 비치 폴라로이드 인물', 'Venice Beach Polaroid'],

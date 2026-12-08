@@ -41,17 +41,28 @@ class ImageVariationCompilerTests(unittest.TestCase):
 
     def test_default_axis_choices_pass_assembled_phrasing_checks(self):
         request = {"concept": "a blue cup", "style": "", "locks": {}, "output_prefix": "images"}
+        manifest_rows = []
         for index in range(8):
+            # Select each default choice on every axis across eight seeds.
+            seed = sum(index * 8 ** position for position in range(len(MODULE.AXES)))
+            prompt = MODULE.compile_variations(request, 1, seed)[0]["full_prompt"]
+            manifest_rows.append({"id": f"axis-{index}", "full_prompt": prompt})
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest_path = Path(tmp) / "manifest.jsonl"
+            manifest_path.write_text(
+                "\n".join(json.dumps(item, ensure_ascii=False) for item in manifest_rows) + "\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                ["node", str(ROOT / "scripts/check_prompt.mjs"),
+                 "--profile", "assembled", "--surface", "s1", "--manifest", str(manifest_path)],
+                capture_output=True, text=True, check=False, timeout=15,
+            )
+        manifest_report = json.loads(result.stdout)
+        self.assertEqual(len(manifest_report["rows"]), 8, manifest_report)
+        for index, report in enumerate(manifest_report["rows"]):
             with self.subTest(index=index):
-                # Select each default choice on every axis across eight seeds.
-                seed = sum(index * 8 ** position for position in range(len(MODULE.AXES)))
-                prompt = MODULE.compile_variations(request, 1, seed)[0]["full_prompt"]
-                result = subprocess.run(
-                    ["node", str(ROOT / "scripts/check_prompt.mjs"),
-                     "--profile", "assembled", "--surface", "s1"],
-                    input=prompt, capture_output=True, text=True, check=False, timeout=10,
-                )
-                report = json.loads(result.stdout)
+                self.assertTrue(report["ok"], report)
                 self.assertNotIn("phrasing/exclusion-list", [error["code"] for error in report["errors"]], report)
                 self.assertNotIn("phrasing/negation", [warning["code"] for warning in report["warnings"]], report)
                 self.assertNotIn("phrasing/noise-trigger", [warning["code"] for warning in report["warnings"]], report)

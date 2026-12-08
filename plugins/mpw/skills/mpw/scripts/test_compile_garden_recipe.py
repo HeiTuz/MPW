@@ -136,22 +136,38 @@ class CompileGardenRecipeTests(unittest.TestCase):
         self.assertIn("FAIL if", text)
 
     def test_image_renderers_pass_assembled_phrasing_checks(self) -> None:
+        cases: list[tuple[str, str]] = []
+        manifest_rows: list[dict[str, str]] = []
         for mode in ("IMAGE", "IMAGE_COMPOSITE"):
             for engine in ("generic-image", "gpt-image-2", "higgsfield"):
+                recipe = copy.deepcopy(self.recipe)
+                recipe["intended_use"].update(mode=mode, engine=engine)
+                bundle = self.compiler.compile_recipe(recipe)
                 with self.subTest(mode=mode, engine=engine):
-                    recipe = copy.deepcopy(self.recipe)
-                    recipe["intended_use"].update(mode=mode, engine=engine)
-                    bundle = self.compiler.compile_recipe(recipe)
                     self.assertEqual([], self.contracts.validate_document(bundle, recipe))
-                    result = subprocess.run(
-                        ["node", str(ROOT / "scripts/check_prompt.mjs"),
-                         "--profile", "assembled", "--surface", "s1"],
-                        input=bundle["handoff"]["prompt_blocks"][0]["text"],
-                        capture_output=True, text=True, check=False, timeout=10,
-                    )
-                    report = json.loads(result.stdout)
-                    self.assertNotIn("phrasing/exclusion-list", [error["code"] for error in report["errors"]], report)
-                    self.assertNotIn("phrasing/negation", [warning["code"] for warning in report["warnings"]], report)
+                cases.append((mode, engine))
+                manifest_rows.append({
+                    "id": f"{mode}:{engine}",
+                    "prompt": bundle["handoff"]["prompt_blocks"][0]["text"],
+                })
+        with tempfile.TemporaryDirectory() as directory:
+            manifest_path = Path(directory) / "manifest.jsonl"
+            manifest_path.write_text(
+                "\n".join(json.dumps(item, ensure_ascii=False) for item in manifest_rows) + "\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                ["node", str(ROOT / "scripts/check_prompt.mjs"),
+                 "--profile", "assembled", "--surface", "s1", "--manifest", str(manifest_path)],
+                capture_output=True, text=True, check=False, timeout=15,
+            )
+        manifest_report = json.loads(result.stdout)
+        self.assertEqual(len(manifest_report["rows"]), len(cases), manifest_report)
+        for (mode, engine), report in zip(cases, manifest_report["rows"]):
+            with self.subTest(mode=mode, engine=engine):
+                self.assertTrue(report["ok"], report)
+                self.assertNotIn("phrasing/exclusion-list", [error["code"] for error in report["errors"]], report)
+                self.assertNotIn("phrasing/negation", [warning["code"] for warning in report["warnings"]], report)
 
 
     def test_gpt_image_renderer_preserves_requested_palette_without_inventing_colors(self) -> None:

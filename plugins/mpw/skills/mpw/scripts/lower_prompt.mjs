@@ -4,12 +4,33 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkText } from "./check_prompt.mjs";
 
-const NATIVE_CHAR_RE = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u;
+const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const NATIVE_CHAR_CLASS = "\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}";
+const NATIVE_CHAR_RE = new RegExp(`[${NATIVE_CHAR_CLASS}]`, "u");
+const NAT_SINGLE = `[${NATIVE_CHAR_CLASS}]`;
+const NAT_BODY = `[${NATIVE_CHAR_CLASS}ー〜・]`;
+const NATIVE_PREFIX = `(?:[0-9]+(?:[-/:.][A-Za-z0-9]+)*(?:[A-Za-z]{1,4})?|[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])`;
+const NATIVE_SPACE_PREFIX = `(?:[0-9]+:[0-9]+|[A-Z][A-Za-z0-9]*-[0-9]+)`;
+const NATIVE_INFIX = `(?:[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])`;
+const NATIVE_MODEL_CODE = `[A-Z][A-Za-z0-9]*-?[0-9]+`;
+const NATIVE_CHUNK_G_RE = new RegExp(
+  `(?:(?<![A-Za-z0-9])(?:${NATIVE_PREFIX}(?=${NAT_SINGLE})|${NATIVE_SPACE_PREFIX}[ ]+(?=${NAT_SINGLE})))?` +
+    `${NAT_SINGLE}(?:${NAT_BODY}|${NATIVE_INFIX}(?=${NAT_SINGLE}))*` +
+    `(?:[A-Z0-9]+(?:[-/][A-Z0-9]+)*(?![A-Za-z0-9]))?` +
+    `(?:[ ]+(?:(?:${NATIVE_MODEL_CODE}[ ]+)?|${NATIVE_PREFIX}(?=\\p{sc=Hangul}))?\\p{sc=Hangul}+)*`,
+  "gu",
+);
+
 const SCRIPT_HANGUL_RE = /\p{Script=Hangul}/u;
 const SCRIPT_HAN_RE = /\p{Script=Han}/u;
 const SCRIPT_KANA_RE = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
 const LAYER_LINE_RE = /^([^—\n]{1,80}?)\s+—\s+(\S.*)$/u;
 const QUOTED_COPY_RE = /"[^"\n]{2,}"|“[^”\n]{2,}”|「[^」\n]{2,}」/u;
+const UNQUOTE_G_RE = /"[^"\n]*"|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』/gu;
+const NOT_PHOTO_OPENER_RE = /\b(?:illustration|illustrated|anime|manga|cartoon|3d|render(?:ed)?|painting|watercolou?r|drawing|sketch|vector|cgi)\b/iu;
+const SEEDREAM_REF_SENTENCE_G_RE =
+  /(?:Keep\s+参考人物[^.?!。\n]*?\bfrom it\b[.?!。]?|Keep the attached reference person's own face[^.?!。\n]*?\bfrom it\b[.?!。]?|Use Image \d+ only for[^.?!。\n]*[.?!。]?|保留所附参考人物原本的脸型[^。?!\n]*[。?!]?)/giu;
 
 const SEEDREAM_REF_KEEP =
   "Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it.";
@@ -42,8 +63,60 @@ const SOUL_SECTION_ORDER = [
   "camera",
 ];
 
-const LOWERCASE_STARTER_RE =
-  /^(?:A|An|The|Her|His|Their|She|He|They|It|Its|One|Two|Three|Each|All|Some|No|None|Behind|Beside|Above|Below|Around|Across|Inside|Outside|Under|Over|On|In|At|From|With|Without|Soft|Warm|Cool|Deep|Dark|Light|Pale|Bright|Clean|Clear|Crisp|Empty|Fine|Very|Full|Flat|Glossy|Hair-thin|Held|Loose|Low|Matching|Medium-length|Modern|Muted|Natural|Relaxed|Restrained|Sharp|Sheer|Shot|Slim|Small|Smooth|Straight|Thin|Tiny|Ultra-thin|Wide)(?=[\s,])/u;
+const PROPER_STARTER_WORDS = new Set([
+  "I",
+  "Kodak",
+  "Fujifilm",
+  "Fuji",
+  "Hasselblad",
+  "Zeiss",
+  "Leica",
+  "Sony",
+  "Canon",
+  "Nikon",
+  "Phase",
+  "Leaf",
+  "Ilford",
+  "CineStill",
+  "Contax",
+  "Yashica",
+  "Ricoh",
+  "Olympus",
+  "Pentax",
+  "Rolleiflex",
+  "Polaroid",
+  "Instax",
+  "Holga",
+  "Lomography",
+  "Minolta",
+  "Mamiya",
+  "Bolex",
+  "Paris",
+  "Parisian",
+  "Seoul",
+  "Tokyo",
+  "Shinjuku",
+  "Shibuya",
+  "Hong",
+  "Kowloon",
+  "Beijing",
+  "Jiangnan",
+  "California",
+  "Venice",
+  "New",
+  "Manhattan",
+  "Brooklyn",
+  "French",
+  "Korean",
+  "Chinese",
+  "Japanese",
+  "East",
+  "European",
+  "Asian",
+  "American",
+  "London",
+  "Showa",
+]);
 
 const KNOWN_RATIO_RE =
   /(?:1[ \t]?[:：][ \t]?1|2[ \t]?[:：][ \t]?3|3[ \t]?[:：][ \t]?2|3[ \t]?[:：][ \t]?4|4[ \t]?[:：][ \t]?3|4[ \t]?[:：][ \t]?5|5[ \t]?[:：][ \t]?4|9[ \t]?[:：][ \t]?16|16[ \t]?[:：][ \t]?9|9[ \t]?[:：][ \t]?21|21[ \t]?[:：][ \t]?9|1[ \t]?[:：][ \t]?2|2[ \t]?[:：][ \t]?1|1[ \t]?[:：][ \t]?3|3[ \t]?[:：][ \t]?1|2\.39[ \t]?[:：][ \t]?1|1\.85[ \t]?[:：][ \t]?1)/;
@@ -95,8 +168,18 @@ function ensurePeriod(sentence) {
 
 function lowercaseStarter(text) {
   const trimmed = text.trim();
-  if (!LOWERCASE_STARTER_RE.test(trimmed)) return trimmed;
-  return trimmed[0].toLowerCase() + trimmed.slice(1);
+  if (!trimmed) return trimmed;
+  const firstTokenMatch = /^([A-Za-z][A-Za-z0-9'-]*)/u.exec(trimmed);
+  if (!firstTokenMatch) return trimmed;
+  const word = firstTokenMatch[1];
+  const bare = word.replace(/'s$/iu, "");
+  if (/^[A-Z0-9-]{2,}$/u.test(bare)) return trimmed;
+  if (PROPER_STARTER_WORDS.has(bare) || PROPER_STARTER_WORDS.has(word)) return trimmed;
+  if (/[a-z][A-Z]/u.test(bare)) return trimmed;
+  if (/^[A-Z][a-z'-]*$/u.test(word)) {
+    return word[0].toLowerCase() + trimmed.slice(1);
+  }
+  return trimmed;
 }
 
 function capitalizeFirst(text) {
@@ -265,8 +348,9 @@ function isLowResMedium(mediumSentence, finishSection) {
 
 function buildSeedreamFinish({ hasPerson, lowRes, hasQuotedCopy, finishSection }) {
   const noTextPart = hasQuotedCopy ? "" : "on-screen text, ";
+  const finText = finishSection ? finishSection.rawLines.join(" ") : "";
+  const wherePhrase = /\bphotographed\s+in\s+a\s+studio\b/iu.test(finText) ? "in a studio" : "on location";
   if (lowRes) {
-    const finText = finishSection ? finishSection.rawLines.join(" ") : "";
     const resolutionLine =
       finishSection?.items.find((item) => /resolution|no individual pores/iu.test(item.desc))?.desc ??
       "Soft edges and smeared fine texture, the resolution of a 480-line camcorder.";
@@ -274,30 +358,30 @@ function buildSeedreamFinish({ hasPerson, lowRes, hasQuotedCopy, finishSection }
     if (hasPerson) {
       return [
         cleanRes,
-        `This is a real person photographed on location, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark, collage border or extra fingers.`,
+        `This is a real person photographed ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark, collage border or extra fingers.`,
       ];
     }
     return [
       cleanRes,
-      `This is a real photograph shot on location, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark or collage border.`,
+      `This is a real photograph shot ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark or collage border.`,
     ];
   }
 
   if (hasPerson) {
     return [
       "Ultra-realistic photographic detail with real skin pores and real fabric weave.",
-      `This is a real person photographed on location, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark, collage border or extra fingers.`,
+      `This is a real person photographed ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark, collage border or extra fingers.`,
     ];
   }
 
   return [
     "Ultra-realistic photographic detail with real surface texture and natural material wear.",
-    `This is a real photograph shot on location, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark or collage border.`,
+    `This is a real photograph shot ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark or collage border.`,
   ];
 }
 
 function orderedBodySections(sections, preferredOrder) {
-  const skip = new Set(["identity reference", "finish"]);
+  const skip = new Set(["identity reference", "finish", "keep"]);
   const byNorm = new Map();
   const extras = [];
   for (const sec of sections) {
@@ -331,28 +415,38 @@ function scriptCoverage(text) {
 }
 
 function countNativeChunks(text) {
-  return (text.match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]+/gu) ?? []).length;
+  return (text.match(NATIVE_CHUNK_G_RE) ?? []).length;
 }
 
 function compressSentenceForSoul(sentence) {
-  const withoutSemicolon = sentence.replace(/;\s*[^.;!?]+(?=[.!?]?$)/u, "");
-  if (withoutSemicolon.length < sentence.length && withoutSemicolon.trim().length > 15) {
-    return ensurePeriod(withoutSemicolon);
+  const semiMatch = /;\s*[^.;!?]+(?=[.!?]?$)/u.exec(sentence);
+  if (semiMatch && !NATIVE_CHAR_RE.test(semiMatch[0])) {
+    const withoutSemicolon = sentence.slice(0, semiMatch.index).trim();
+    if (withoutSemicolon.length > 15) return ensurePeriod(withoutSemicolon);
   }
-  const withoutTrailingClause = sentence.replace(/,\s*(?:so|while|keeping|with)\s+[^,.!?]+(?=[.!?]?$)/iu, "");
-  if (withoutTrailingClause.length < sentence.length && withoutTrailingClause.trim().length > 15) {
-    return ensurePeriod(withoutTrailingClause);
+  const trailMatch = /,\s*(?:so|while|keeping|with\s+only|leaving|casting)\s+[^,.!?]+(?=[.!?]?$)/iu.exec(sentence);
+  if (trailMatch && !NATIVE_CHAR_RE.test(trailMatch[0])) {
+    const withoutTrailing = sentence.slice(0, trailMatch.index).trim();
+    if (withoutTrailing.length > 15) return ensurePeriod(withoutTrailing);
   }
   return sentence;
 }
 
 function trimSoulSentencesToCap(entries, maxBytes, preserveThreeScripts) {
   const join = (list) => list.map((e) => e.text).filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
+  const initialCombined = join(entries);
+  const initCov = scriptCoverage(initialCombined);
+  const minChunks = Math.min(10, countNativeChunks(initialCombined));
   const keepsScripts = (candidateList) => {
     if (!preserveThreeScripts) return true;
     const combined = join(candidateList);
     const cov = scriptCoverage(combined);
-    return cov.hangul && cov.han && cov.kana && countNativeChunks(combined) >= 10;
+    return (
+      (!initCov.hangul || cov.hangul) &&
+      (!initCov.han || cov.han) &&
+      (!initCov.kana || cov.kana) &&
+      countNativeChunks(combined) >= minChunks
+    );
   };
 
   let current = entries.map((e) => ({ ...e }));
@@ -383,13 +477,14 @@ function trimSoulSentencesToCap(entries, maxBytes, preserveThreeScripts) {
   return join(current);
 }
 
+const SAFE_TRAILING_CLAUSE_RES = [
+  /;\s*[^.;!?]+(?=[.!?]?$)/u,
+  /\s*,\s*(?:while|where|when|though|although|so\s+(?:that|the|her|his|its?|nothing|each|every)|as\s+(?:it|the|she|he|if)|and\s+(?:the|her|his|its?)\s+[a-z]+\s+[a-z]+|each\s+with|with\s+(?:only|no|nothing|zero|a|an|the|fine|small|soft|gentle)|the\s+camera\s+(?:at|on|set)|(?:a\s+few|her|his)\s+(?:[a-z-]+\s+){1,4}(?:falling|drifting|moving|resting|just\s+past)|(?:lightly\s+|gently\s+|softly\s+)?(?:leaving|catching|keeping|holding|casting|sitting|softening|framing|resting|creating|allowing|giving|pulling|showing|turning|leading|making|adding|letting|falling|hanging|standing|leaning|looking|opening|closing|drawing|lifting|dropping|spreading|fading|rolling|melting|blending|curving|reaching|passing|trailing|floating|tied|aged|kept|placed|retouched|pulled|set|worn|held|lit|framed|paired|warmed))\b[^,.;!?]*(?=[.!?]?$)/iu,
+  /\s+(?:while\s+(?:she|he|it|the)|rather\s+than|without\s+[a-z]+ing)\b[^,.;!?]*(?=[.!?]?$)/iu,
+];
+
 function trimPureEnglishTrailingClause(sentence) {
-  const candidates = [
-    /;\s*([^.;!?]+)(?=[.!?]?$)/u,
-    /,\s*(?:so|while|and|with|keeping|without)\s+([^,.;!?]+)(?=[.!?]?$)/iu,
-    /,\s*([^,.;!?]{12,})(?=[.!?]?$)/u,
-  ];
-  for (const re of candidates) {
+  for (const re of SAFE_TRAILING_CLAUSE_RES) {
     const match = re.exec(sentence);
     if (!match) continue;
     if (NATIVE_CHAR_RE.test(match[0])) continue;
@@ -403,13 +498,13 @@ function trimPureEnglishTrailingClause(sentence) {
 
 function trimSeedreamToWordBudget(entries, maxWords = 599, maxCodepoints = 4500) {
   const join = (list) => list.map((e) => e.text).filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
-  let current = entries.map((e) => ({ ...e }));
+  let current = entries.map((e) => ({ ...e, text: (e.text || "").replace(/\s+/gu, " ").trim() })).filter((e) => e.text);
 
   const overBudget = (list) => {
     const text = join(list);
     return countWords(text) > maxWords || countCodepoints(text) > maxCodepoints;
   };
-  if (!overBudget(current)) return join(current);
+  if (!overBudget(current)) return current;
 
   for (const prio of [2, 1]) {
     let changed = true;
@@ -437,7 +532,7 @@ function trimSeedreamToWordBudget(entries, maxWords = 599, maxCodepoints = 4500)
     }
   }
 
-  return join(current);
+  return current;
 }
 
 const SEEDREAM_CHUNK_ENRICHMENTS = [
@@ -449,25 +544,55 @@ const SEEDREAM_CHUNK_ENRICHMENTS = [
   [/\bsoft shadows?\b/iu, "やわらかい影"],
 ];
 
-function ensureSeedreamMinMix(text, hasPerson) {
-  if (!hasPerson) return text;
-  const check = checkText(text, { engine: "seedream", surface: "s3" });
-  const hasThin = check.warnings.some((w) => w.code === "mix/thin");
-  if (!hasThin) return text;
-  let enriched = text;
+function buildSpansFromEntries(entries) {
+  const spans = [];
+  let cursor = 0;
+  const parts = [];
+  for (let i = 0; i < entries.length; i += 1) {
+    const text = (entries[i].text || "").replace(/\s+/gu, " ").trim();
+    if (!text) continue;
+    if (parts.length > 0) cursor += 1;
+    const start = cursor;
+    const end = start + text.length;
+    spans.push({ layer: entries[i].layer ?? "body", index: spans.length, start, end, text });
+    parts.push(text);
+    cursor = end;
+  }
+  return { prompt: parts.join(" "), sentence_spans: spans };
+}
+
+function hasSeedreamMinMix(prompt) {
+  const trimmed = prompt.trim();
+  const firstSentence = trimmed.split(/[.!?\n]/u)[0] ?? "";
+  if (NOT_PHOTO_OPENER_RE.test(firstSentence) || /^\p{Script=Han}/u.test(trimmed)) return true;
+  const body = prompt.replace(UNQUOTE_G_RE, '""').replace(SEEDREAM_REF_SENTENCE_G_RE, " ");
+  const chunkCount = countNativeChunks(body);
+  const units = body.split(/\s+/u).filter((token) => token && !NATIVE_CHAR_RE.test(token)).length + chunkCount;
+  const minChunks = Math.min(20, Math.max(10, Math.ceil(units / 10)));
+  if (chunkCount < minChunks) return false;
+  const cov = scriptCoverage(body);
+  return cov.hangul && cov.han && cov.kana;
+}
+
+function ensureSeedreamMinMixEntries(entries, hasPerson) {
+  const built = buildSpansFromEntries(entries);
+  if (!hasPerson || hasSeedreamMinMix(built.prompt)) return built;
+  const updated = entries.map((e) => ({ ...e }));
   for (const [pattern, replacement] of SEEDREAM_CHUNK_ENRICHMENTS) {
-    if (NATIVE_CHAR_RE.test(replacement) && pattern.test(enriched)) {
-      const candidate = enriched.replace(pattern, replacement);
-      if (candidate !== enriched) {
-        enriched = candidate;
-        const recheck = checkText(enriched, { engine: "seedream", surface: "s3" });
-        if (!recheck.warnings.some((w) => w.code === "mix/thin")) {
-          return enriched;
+    for (let i = 0; i < updated.length; i += 1) {
+      if (updated[i].layer === "identity reference" || updated[i].layer === "finish") continue;
+      if (NATIVE_CHAR_RE.test(replacement) && pattern.test(updated[i].text)) {
+        const candidate = updated[i].text.replace(pattern, replacement);
+        if (candidate !== updated[i].text) {
+          updated[i] = { ...updated[i], text: candidate };
+          const trial = buildSpansFromEntries(updated);
+          if (hasSeedreamMinMix(trial.prompt)) return trial;
+          break;
         }
       }
     }
   }
-  return enriched;
+  return buildSpansFromEntries(updated);
 }
 
 function lowerToSeedream(parsed, rawText, ref) {
@@ -486,14 +611,14 @@ function lowerToSeedream(parsed, rawText, ref) {
     );
 
   const entries = [];
-  if (parsed.mediumSentence) entries.push({ text: parsed.mediumSentence, priority: 0 });
+  if (parsed.mediumSentence) entries.push({ text: parsed.mediumSentence, priority: 0, layer: "medium" });
 
   if (idSec) {
     if (ref === "keep") {
-      entries.push({ text: SEEDREAM_REF_KEEP, priority: 0 });
+      entries.push({ text: SEEDREAM_REF_KEEP, priority: 0, layer: "identity reference" });
     } else {
       for (const s of extractNoRefIdentity(identityText, gender, { concise: false })) {
-        entries.push({ text: s, priority: 0 });
+        entries.push({ text: s, priority: 0, layer: "identity reference" });
       }
     }
   }
@@ -508,18 +633,18 @@ function lowerToSeedream(parsed, rawText, ref) {
         desc = cleanCameraRatio(desc);
       }
       if (!desc) continue;
-      entries.push({ text: weaveHeadIntoDesc(item.head, desc, sec.norm), priority: prio });
+      entries.push({ text: weaveHeadIntoDesc(item.head, desc, sec.norm), priority: prio, layer: sec.norm });
     }
   }
 
   const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
   const hasQuotedCopy = QUOTED_COPY_RE.test(rawText);
   for (const s of buildSeedreamFinish({ hasPerson, lowRes, hasQuotedCopy, finishSection: finSec })) {
-    entries.push({ text: s, priority: 0 });
+    entries.push({ text: s, priority: 0, layer: "finish" });
   }
 
-  const budgeted = trimSeedreamToWordBudget(entries, 599, 4500);
-  return ensureSeedreamMinMix(budgeted, hasPerson);
+  const budgetedEntries = trimSeedreamToWordBudget(entries, 599, 4500);
+  return ensureSeedreamMinMixEntries(budgetedEntries, hasPerson);
 }
 
 function lowerToSoul(parsed, ref) {
@@ -680,14 +805,577 @@ function lowerToNanoBanana(parsed, ref) {
   return [para1, para2, para3].filter(Boolean).join("\n\n");
 }
 
+function extractAspectRatio(parsed, hasPerson) {
+  const camSec = parsed.sectionMap.get("camera");
+  const camText = camSec ? camSec.rawLines.join(" ") : "";
+  const match = KNOWN_RATIO_RE.exec(camText) ?? KNOWN_RATIO_RE.exec(parsed.mediumSentence);
+  if (match) return match[0].replace(/\s+/gu, "").replace("：", ":");
+  return hasPerson ? "3:4" : "4:3";
+}
+
+function lowerToMidjourney(parsed, rawText, ref) {
+  const idSec = parsed.sectionMap.get("identity reference");
+  const finSec = parsed.sectionMap.get("finish");
+  const identityText = idSec ? idSec.rawLines.join(" ") : "";
+  const allBodyText = parsed.sections
+    .filter((s) => s.norm !== "identity reference" && s.norm !== "finish")
+    .flatMap((s) => s.rawLines)
+    .join(" ");
+  const gender = detectGender(parsed.mediumSentence, identityText, allBodyText);
+  const hasPerson =
+    Boolean(idSec) ||
+    /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|she|he|her|his)\b/iu.test(
+      `${parsed.mediumSentence} ${allBodyText}`,
+    );
+  const ratio = extractAspectRatio(parsed, hasPerson);
+  const hasQuotedCopy = QUOTED_COPY_RE.test(rawText);
+  const exclusions = hasQuotedCopy
+    ? "illustration, anime, 3d render, cgi, watermark"
+    : "illustration, anime, 3d render, cgi, text, watermark";
+  const flagTail = ` --ar ${ratio} --raw --no ${exclusions}`;
+  const maxBodyBytes = Math.max(400, 1500 - Buffer.byteLength(flagTail, "utf8"));
+
+  const entries = [];
+  if (parsed.mediumSentence) {
+    entries.push({ text: parsed.mediumSentence.replace(ANTI_CG_PHRASE_RE, ""), priority: 0, anchorHead: null, layer: "medium" });
+  }
+  if (idSec && ref === "none") {
+    const conciseId = extractNoRefIdentity(identityText, gender, { concise: true });
+    if (conciseId) entries.push({ text: conciseId, priority: 0, anchorHead: null, layer: "identity" });
+  }
+
+  const bodySections = orderedBodySections(parsed.sections, SOUL_SECTION_ORDER);
+  const claimedHeadKeys = new Set();
+  for (const sec of bodySections) {
+    let anchorIdx = sec.items.findIndex(
+      (it) => it.head && NATIVE_CHAR_RE.test(it.head) && !claimedHeadKeys.has(mixKey(it.head)),
+    );
+    if (anchorIdx < 0) {
+      anchorIdx = sec.items.findIndex((it) => it.head && NATIVE_CHAR_RE.test(it.head));
+    }
+    if (anchorIdx < 0) anchorIdx = 0;
+
+    let opticsSecondPrioritized = false;
+    for (let idx = 0; idx < sec.items.length; idx += 1) {
+      const item = sec.items[idx];
+      let desc = item.desc;
+      if (sec.norm === "camera") desc = cleanCameraRatio(desc);
+      desc = desc.replace(ANTI_CG_PHRASE_RE, "").replace(/--[a-z]+\b/giu, "").trim();
+      if (!desc) continue;
+      const text = weaveHeadIntoDesc(item.head, desc, sec.norm);
+      if (idx === anchorIdx) {
+        const anchorHead = item.head && NATIVE_CHAR_RE.test(item.head) ? item.head : null;
+        if (anchorHead) claimedHeadKeys.add(mixKey(anchorHead));
+        entries.push({ text, priority: 0, anchorHead, layer: sec.norm });
+      } else if (sec.norm === "optics" && !opticsSecondPrioritized) {
+        opticsSecondPrioritized = true;
+        entries.push({ text, priority: 1, anchorHead: null, layer: sec.norm });
+      } else {
+        entries.push({ text, priority: 2, anchorHead: null, layer: sec.norm });
+      }
+    }
+  }
+
+  const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
+  entries.push({
+    text: hasPerson && !lowRes ? "Real photograph, natural skin texture." : "Real photograph.",
+    priority: 0,
+    anchorHead: null,
+    layer: "finish",
+  });
+
+  const joinActive = (arr) => arr.map((e) => e.text).filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
+  const fullText = joinActive(entries);
+  const initCov = scriptCoverage(fullText);
+  const minChunks = Math.min(10, countNativeChunks(fullText));
+  const preserveThreeScripts = hasPerson && (initCov.hangul || initCov.han || initCov.kana);
+  const satisfiesMix = (arr) => {
+    if (!preserveThreeScripts) return true;
+    const str = joinActive(arr);
+    const cov = scriptCoverage(str);
+    return (
+      (!initCov.hangul || cov.hangul) &&
+      (!initCov.han || cov.han) &&
+      (!initCov.kana || cov.kana) &&
+      countNativeChunks(str) >= minChunks
+    );
+  };
+
+  let active = entries.map((e) => ({ ...e }));
+
+  // Drop priority 2 first, then priority 1 (keeping primary Optics lines when budget permits).
+  // If a dropped non-anchor sentence carries the last instance of a script (e.g. やわらかい影 on a 2nd Light line), rescue that native chunk onto its section's anchor sentence first.
+  for (const dropPrio of [2, 1]) {
+    for (let i = active.length - 1; i >= 0; i -= 1) {
+      if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
+      if (active[i].priority !== dropPrio) continue;
+      const without = active.filter((_, idx) => idx !== i);
+      if (satisfiesMix(without)) {
+        active = without;
+        continue;
+      }
+      if (preserveThreeScripts) {
+        const chunks = active[i].text.match(NATIVE_CHUNK_G_RE) ?? [];
+        const anchorIdx = without.findIndex((e) => e.layer === active[i].layer && e.priority === 0);
+        const targetIdx = anchorIdx >= 0 ? anchorIdx : without.findIndex((e) => e.priority === 0 && e.layer !== "medium" && e.layer !== "finish");
+        if (chunks.length > 0 && targetIdx >= 0) {
+          const rescuedChunk = chunks.find((c) => SCRIPT_KANA_RE.test(c)) ?? chunks[0];
+          const targetText = without[targetIdx].text.replace(/[.!?。]+$/u, "");
+          const rescuedTrial = without.map((e, idx) =>
+            idx === targetIdx ? { ...e, text: `${targetText} with ${rescuedChunk}.` } : e,
+          );
+          if (satisfiesMix(rescuedTrial)) {
+            active = rescuedTrial;
+          }
+        }
+      }
+    }
+  }
+
+  // Compress anchor sentences progressively while preserving every layer's anchorHead and script/chunk floor.
+  const SUB_CLAUSE_TAIL_RE =
+    /\s*,?\s*(?:while|so\s+that|so\s+the|as\s+the|as\s+if|keeping|leaving|creating|allowing|giving|showing|pulling|rendered\s+with|framed\s+with)\b[^.!?]+(?=[.!?]$)/iu;
+  const PREP_TAIL_RE =
+    /\s*,?\s*(?:under|with|without|inside|across|along|beneath|against|behind|around|through|beside|near|at|in|from)\s+[^.!?,;]{8,}(?=[.!?]$)/iu;
+  const COORD_TAIL_RE = /\s*,\s*(?:and\s+)?[^,.;!?]{14,}(?=[.!?]$)/iu;
+
+  const tryUpdateAt = (idx, candidateText) => {
+    const curEntry = active[idx];
+    if (!candidateText || candidateText === curEntry.text || candidateText.length >= curEntry.text.length) return false;
+    if (curEntry.anchorHead && !mixKey(candidateText).includes(mixKey(curEntry.anchorHead))) return false;
+    const trial = active.map((x, j) => (j === idx ? { ...x, text: candidateText } : x));
+    if (!satisfiesMix(trial)) return false;
+    active = trial;
+    return true;
+  };
+
+  for (const stage of ["safe", "sub", "prep", "coord"]) {
+    let passChanged = true;
+    while (passChanged && Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
+      passChanged = false;
+      for (let i = active.length - 2; i >= 0; i -= 1) {
+        if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
+        const cur = active[i].text;
+        const minStart = active[i].anchorHead
+          ? Math.max(0, cur.indexOf(active[i].anchorHead)) + active[i].anchorHead.length
+          : 10;
+        let next = cur;
+        if (stage === "safe") {
+          next = compressSentenceForSoul(cur);
+          if (next === cur) next = trimPureEnglishTrailingClause(cur);
+        } else if (stage === "sub") {
+          const m = SUB_CLAUSE_TAIL_RE.exec(cur);
+          if (m && m.index >= Math.max(20, minStart + 10)) next = ensurePeriod(cur.slice(0, m.index).trim());
+        } else if (stage === "prep") {
+          const m = PREP_TAIL_RE.exec(cur);
+          if (m && m.index >= Math.max(20, minStart + 10)) next = ensurePeriod(cur.slice(0, m.index).trim());
+        } else if (stage === "coord") {
+          const m = COORD_TAIL_RE.exec(cur);
+          if (m && m.index >= Math.max(22, minStart + 12)) next = ensurePeriod(cur.slice(0, m.index).trim());
+        }
+        if (tryUpdateAt(i, next)) passChanged = true;
+      }
+    }
+  }
+
+  // Final compact lead-in and closer trim if still a few bytes over 1,500B.
+  if (Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
+    const finishIdx = active.findIndex((e) => e.layer === "finish");
+    if (finishIdx >= 0 && active[finishIdx].text !== "Real photograph.") {
+      tryUpdateAt(finishIdx, "Real photograph.");
+    }
+    for (let i = 0; i < active.length; i += 1) {
+      if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
+      const compacted = active[i].text.replace(/^(?:With|For|In)\s+([^,]{1,40}),\s+/u, "$1: ");
+      tryUpdateAt(i, compacted);
+    }
+  }
+
+  const body = trimSoulSentencesToCap(active, maxBodyBytes, preserveThreeScripts);
+  return `${body}${flagTail}`.trim();
+}
+
+const FLUX_GEAR_REWRITES = [
+  // Medium-format digital backs & bodies (longest/most-specific first)
+  [/\b(?:Hasselblad\s+(?:503CW(?:\s+medium-format\s+V-system\s+body)?|H3DII-39|H6D(?:-100c)?|X2D\s*100C|X2D|907X(?:\s*50C)?)|Phase\s+One\s+(?:P45\+?|IQ4(?:\s*150MP)?)(?:\s+\d{2,3}-megapixel\s+CCD\s+digital\s+back)?|Leaf\s+Aptus(?:-II)?(?:\s+\d{2,3}-megapixel(?:\s+Dalsa)?\s+CCD\s+digital\s+back)?|Fujifilm\s+GFX(?:\s*(?:100\s*II|100S|100))?|Fuji\s+(?:GX680\s*III|GW690III|GA645Zi))\b/giu, "medium-format 16-bit studio camera capture"],
+  [/\b(?:Hasselblad\s+XPan|Fujifilm\s+TX-1)\b/giu, "panoramic wide-format analog capture"],
+  [/\b(?:Hasselblad\s+500C\/M|Hasselblad|Mamiya\s+(?:RB67(?:\s+Pro\s+SD)?|7\s*II|645(?:\s+Pro)?)|Mamiya|Pentax\s+67(?:\s*II)?|Contax\s+645|Plaubel\s+Makina\s+67|Linhof\s+Technika(?:\s+4x5)?)\b/giu, "medium-format camera system"],
+  [/\b(?:Rolleiflex(?:\s+2\.8F)?|Rollei\s+35S?)\b/giu, "square medium-format twin-lens optical system"],
+  // Cinema cameras & camcorders
+  [/\b(?:ARRI\s+Alexa\s+Mini(?:\s+LF)?|ARRI\s+16(?:SR3|SR2|SB)|Arriflex(?:\s+\w+)?|ARRI|RED\s+Komodo(?:\s+6K)?|RED(?=\s+(?:camera|cinema|digital|sensor))|Bolex(?:\s+H16(?:\s+Reflex)?)?|Aaton\s+(?:XTR(?:\s+Prod)?|Minima)|Panavision(?:\s+Millennium)?|Moviecam(?:\s+Compact)?)\b/giu, "cinema motion-picture camera capture"],
+  [/\b(?:Sony\s+Handycam\s+DCR-PC100|Sony\s+DCR-TRV900|Sony\s+Handycam|DCR-PC100|DCR-TRV900|Handycam|Panasonic\s+NV-DS9|Victor\s+MiniDV|JVC\s+GR-DVL9000)\b/giu, "compact standard-definition handheld camcorder"],
+  // Instant, toy & disposable cameras
+  [/\b(?:Polaroid\s+(?:SX-70|600(?:\s+Sun\s+660)?|Spectra)|Polaroid)\b/giu, "white-bordered instant-print film capture"],
+  [/\b(?:Fujifilm\s+Instax\s+Wide|instax\s+WIDE(?:\s+300)?|instax\s+mini(?:\s+50S)?|Instax)\b/giu, "instant-print snapshot film capture"],
+  [/\b(?:Holga(?:\s+120N)?|Lomography\s+Diana\s+F\+|Lomography)\b/giu, "plastic-lens lo-fi vignette film camera"],
+  [/(?:Fujifilm\s+)?(?:水中)?写ルンです(?:\s+single-use\s+film\s+camera)?|\b(?:Fujifilm\s+QuickSnap|QuickSnap|Utsurundesu|Kodak\s+FunSaver)\b/giu, "fixed-focus single-use plastic-lens film camera"],
+  // Compact digital & Y2K cameras
+  [/\b(?:Ricoh\s+GR\s+(?:Digital|IIIx|21)|Ricoh\s+GR1[sv]|Ricoh\s+GR|Ricoh\s+Caplio\s+R1|Ricoh)\b/giu, "sharp wide-angle street compact camera"],
+  [/\b(?:Sony\s+Cyber-shot(?:\s+DSC-(?:T1|P10)|\s+DSC(?:\s+compact)?)?|Cyber-shot(?:\s+DSC(?:-(?:T1|P10))?)?|Sony\s+DSC-W35|Canon\s+PowerShot\s+(?:G2|A40|SD1000)|PowerShot(?:\s+G2)?|Canon\s+IXY(?:\s+Digital\s+900\s+IS|\s+400)?|Nikon\s+Coolpix(?:\s+(?:995|3100))?|Coolpix(?:\s+\d+)?|Olympus\s+Camedia(?:\s+C-3040)?|Olympus\s+mju[- ]mini\s+Digital|Casio\s+EXILIM(?:\s+EX-\S+)?|EXILIM(?:\s+EX-\S+)?|Fujifilm\s+FinePix\s+(?:F401|Z1)|FinePix(?:\s+\w+)?|Konica\s+Minolta\s+DiMAGE(?:\s+Xt)?|DiMAGE(?:\s+Xt)?|Panasonic\s+Lumix\s+DMC-(?:LX3|FX7)|Lumix(?:\s+DMC-\w+)?|Pentax\s+Optio\s+S4|Sanyo\s+Xacti(?:\s+DMX-C1)?|Samsung\s+Digimax\s+A400|Kodak\s+EasyShare\s+CX4200)\b/giu, "early-2000s small-sensor CCD compact camera"],
+  // 35mm film & digital rangefinders, SLRs, mirrorless
+  [/\b(?:Contax\s+(?:T3|T2|G2|G1|RTS\s*III|RTS3|Aria|RX)|CONTAX\s+T3|Contax)\b/giu, "crisp high-microcontrast 35mm compact rangefinder"],
+  [/\b(?:Yashica\s+(?:T4|Electro\s+35)|Yashica)\b/giu, "warm punchy 35mm compact film camera"],
+  [/\b(?:Olympus\s+(?:OM-1|OM-4T|mju-II|mju\s*II|mju\s*I|PEN\s+EE-3|XA|35\s+RC|Stylus\s+Zoom(?:\s+115)?)|Olympus)\b/giu, "compact analog film camera"],
+  [/\b(?:Pentax\s+(?:K1000|Spotmatic(?:\s+F)?)|Pentax)\b/giu, "mechanical analog SLR camera"],
+  [/\b(?:Minolta\s+(?:TC-1|CLE|Dynax\s+7|Freedom\s+Zoom(?:\s+90\s+Date)?|X-700)|Minolta)\b/giu, "compact 35mm film camera"],
+  [/\b(?:Konica\s+(?:Hexar(?:\s+(?:AF|RF))?|Big\s+Mini(?:\s+F)?|C35(?:\s+EF)?)|Konica)\b/giu, "quiet 35mm street film camera"],
+  [/\b(?:Leica\s+(?:M11(?:-P)?|M10(?:-R|-P)?|Monochrom|M9|M7|M6(?:\s+TTL)?|M4|M3|MP|M-A|CL|Minilux|Q3|Q2|Q|SL2(?:-S)?)|Leica)\b/giu, "crisp high-microcontrast rangefinder camera"],
+  [/\b(?:Sony\s+(?:FX3|A1|A7R\s*(?:V|IV|III)|A7S\s*III|A7C\s*II|A7\s*(?:IV|III))|Sony)\b/giu, "high-resolution full-frame digital camera"],
+  [/\b(?:Canon\s+(?:EOS\s+(?:R5(?:\s*C)?|R6(?:\s+Mark\s+II)?|5D\s+Mark\s+IV|1V|1N|3)|EOS-1V|5D\s+Mark\s+(?:IV|II)|New\s+F-1|F-1|AE-1(?:\s+Program)?|A-1|Canonet\s+QL17(?:\s+G-III)?|Sure\s+Shot|Speedlite)|Canonet\s+QL17(?:\s+G-III)?|Canon)\b/giu, "natural-tone full-frame camera"],
+  [/\b(?:Nikon\s+(?:Z9|Z8|Z7\s*II|Z6(?:\s*II)?|Zf|D850|F100|F3|FM3A|FM2|FM|35Ti|28Ti|L35AF)|Nikon)\b/giu, "clean neutral-contrast full-frame camera"],
+  [/\b(?:Fujifilm\s+(?:X-Pro3|X-T5|X-T4|X-H2S|X100V|X100VI|Natura\s+Classica|Klasse(?:\s+[WS])?))\b/giu, "compact color-profiled camera"],
+  // Named lenses (before bare brand catch-alls)
+  [/\b(?:(?:Carl\s+)?Zeiss\s+(?:Makro-)?Planar(?:\s+\d+mm\s*f\/[\d.]+)?|(?:Makro-)?Planar(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "flat-field sharp portrait optics with creamy falloff"],
+  [/\b(?:(?:Carl\s+)?Zeiss\s+Sonnar(?:\s+\d+mm\s*f\/[\d.]+)?|Sonnar(?:\s+\d+mm(?:\s*f\/[\d.]+)?)?)\b/giu, "warm high-contrast compact prime optics"],
+  [/\b(?:(?:Carl\s+)?Zeiss\s+Biogon(?:\s+\d+mm\s*f\/[\d.]+)?|Biogon(?:\s+\d+mm(?:\s*f\/[\d.]+)?)?)\b/giu, "low-distortion wide-angle prime optics"],
+  [/\b(?:(?:Carl\s+)?Zeiss\s+Distagon(?:\s+\d+mm\s*f\/[\d.]+)?|Distagon(?:\s+\d+mm(?:\s*f\/[\d.]+)?)?)\b/giu, "crisp wide-to-normal prime optics"],
+  [/\b(?:(?:Carl\s+)?Zeiss\s+Tessar|Tessar(?:\s+\d+mm)?|(?:Carl\s+)?Zeiss\s+Super\s+Speed(?:\s+T1\.3)?|Carl\s+Zeiss|Zeiss)\b/giu, "high-acuity prime glass optics"],
+  [/\b(?:APO-Summicron(?:-M)?(?:\s+\d+mm\s*f\/[\d.]+(?:\s+ASPH)?)?|Summicron(?:-[MC])?(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "balanced high-sharpness prime optics"],
+  [/\b(?:Summilux(?:-M)?(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "fast wide-aperture prime optics with soft highlight glow"],
+  [/\b(?:Noctilux(?:-M)?(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "ultra-shallow-focus wide-aperture optics"],
+  [/\b(?:(?:SMC\s+|Super-Multi-Coated\s+)?Takumar(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "warm vintage-coated portrait optics"],
+  [/\b(?:(?:F\.)?Zuiko(?:\s+\d+mm\s*f\/[\d.]+)?)\b/giu, "crisp compact vintage prime optics"],
+  [/\b(?:(?:AI\s+)?Nikkor(?:\s+\d+mm\s*f\/[\d.]+[A-Z]?)?)\b/giu, "clean natural-contrast prime optics"],
+  [/\b(?:(?:[GM]-)?Rokkor(?:\s+\d+mm)?)\b/giu, "smooth vintage-contrast prime optics"],
+  [/\b(?:Cooke(?:\s+(?:Speed\s+Panchro|S4\/i|Look|lens))?|Ang[eé]nieux(?:\s+12-120mm|\s+zoom)?|Helios\s+44-2(?:\s+58mm\s*f\/2)?|(?:EBC\s+)?Fujinon(?:\s+GX\s+M\s+100mm(?:\s*f\/4)?)?|Hexanon|XCD\s+45mm(?:\s*f\/4\s*P)?|EF\s+24-70mm\s*f\/2\.8L|FD\s+\d+mm\s*f\/[\d.]+L?)\b/giu, "characterful optical glass rendering"],
+  [/\b\d{2,3}(?:-\d{2,3})?mm\s*f\/[\d.]+(?:-[\d.]+)?\b/giu, "prime portrait optics"],
+  // Film stocks & color simulation profiles
+  [/\b(?:Kodak\s+Portra\s*\d*|Portra\s*\d+|Fujifilm\s+Pro\s*400H|Fujicolor\s+Pro\s*400H|Pro\s*400H)(?:\s+(?:color(?:\s+negative)?|\d+mm)\s*(?:film|negative)?)?\b/giu, "warm fine-grain color-negative tonal response"],
+  [/\b(?:Kodak\s+Gold\s*\d*(?:\s+120)?|Kodak\s+ColorPlus\s*\d*|Kodak\s+Ultramax\s*\d*|Ultramax(?:\s*400)?|Kodak\s+Pro\s+Image\s*\d*|Fujifilm\s+Superia(?:\s+X-TRA)?\s*\d*|Fujicolor\s+(?:Superia\s*\d*|100|Venus\s*800)|Fuji\s+Superia\s*\d*|Superia(?:\s+Premium)?\s*\d+|Fujifilm\s+Natura\s*1600|Natura\s*1600|Fujicolor\s+Reala\s*\d*|Fujifilm\s+Reala\s*\d*|Reala\s+Ace|Agfa(?:\s+Vista)?\s*\d*)(?:\s+color(?:\s+negative)?\s*(?:film)?)?\b/giu, "warm consumer color-negative gradation with fine organic grain"],
+  [/\b(?:Kodak\s+Ektachrome\s*[A-Z0-9]*|Ektachrome(?:\s*[A-Z0-9]+)?|Kodak\s+Ektar\s*\d*|Ektar(?:\s*100)?|Kodachrome(?:\s*\d+)?|Fujichrome\s+(?:Provia|Velvia|Astia|Sensia|Fortia)\s*[A-Z0-9]*|Fujifilm\s+(?:Provia|Velvia|Astia)\s*[A-Z0-9]*|(?:Provia|Velvia|Astia|Sensia)\s*\d+[A-Z]*|Fortia\s+SP)(?:\s+slide\s+film)?\b/giu, "clean vivid slide-film color separation"],
+  [/\b(?:CineStill\s*(?:800T|50D)?|(?:Kodak\s+)?Vision3\s*(?:500T|250D|200T|50D)(?:-inspired)?|Kodak\s+(?:5245|5279|5293))(?:\s+(?:35mm\s+)?cinema\s+negative)?\b/giu, "tungsten cinema-negative halation and color response"],
+  [/\b(?:(?:Fujifilm\s+)?Classic\s+Neg(?:ative)?\.?|クラシックネガ)\b/giu, "muted cyan-shadow classic-negative color profile"],
+  [/\b(?:Classic\s+Chrome)\b/giu, "restrained documentary desaturated color profile"],
+  [/\b(?:(?:Fujifilm|Fuji)\s+Eterna(?:\s+\d+[A-Z]?)?|ETERNA\s+250D|Eterna(?:\s+\d+[A-Z]?)?)\b/giu, "low-saturation cinema-gamma tonal profile"],
+  [/\b(?:Kodak\s+Tri-X(?:\s+Reversal\s+7266|\s*400)?|Tri-X(?:\s+Reversal\s+7266|\s*400)?|Kodak\s+T-Max(?:\s*\d+)?|T-Max(?:\s*\d+)?|Kodak\s+(?:Plus-X|Double-X(?:\s+5222)?)|Ilford\s+(?:HP5(?:\s+Plus)?|Delta(?:\s+\d+)?|FP4(?:\s+Plus)?|XP2(?:\s+Super)?)|HP5(?:\s+Plus)?|Delta\s+(?:3200|400|100)|FP4(?:\s+Plus)?|XP2(?:\s+Super)?|Ilford|Fomapan(?:\s*\d+)?|(?:Fujifilm\s+)?(?:Neopan(?:\s+100)?\s+)?Acros(?:\s+100)?(?:\s*II)?|Acros|(?:Fujifilm\s+)?Neopan(?:\s*400)?)(?:\s+black-and-white(?:\s+35mm)?\s*(?:film|negative))?\b/giu, "silver-halide monochrome tonal gradation with crisp grain"],
+  // Remaining bare brand catch-alls
+  [/\b(?:Fujifilm|Fuji|Kodak)\b/giu, "analog photographic"],
+];
+
+function rewriteGearToOpticalResults(text) {
+  let out = text;
+  for (const [re, rep] of FLUX_GEAR_REWRITES) {
+    out = out.replace(re, rep);
+  }
+  out = out
+    .replace(/\ban\s+(?=[bcdfghjklmnpqrstvwxyz])/giu, (m) => (m[0] === "A" ? "A " : "a "))
+    .replace(/\ba\s+(?=[aeiou](?!ni\b|se\b|ne\b))/giu, (m) => (m[0] === "A" ? "An " : "an "))
+    .replace(/\b(camera|film|capture|optics)\s+\1\b/giu, "$1")
+    .replace(/\banalog photographic\s+(?:color\s+)?film\b/giu, "analog color-film emulsion")
+    .replace(/\s{2,}/gu, " ")
+    .replace(/\s+([,.;:!?])/gu, "$1")
+    .trim();
+  return out;
+}
+
+function lowerToFlux(parsed, rawText, ref) {
+  const idSec = parsed.sectionMap.get("identity reference");
+  const finSec = parsed.sectionMap.get("finish");
+  const identityText = idSec ? idSec.rawLines.join(" ") : "";
+  const allBodyText = parsed.sections
+    .filter((s) => s.norm !== "identity reference" && s.norm !== "finish")
+    .flatMap((s) => s.rawLines)
+    .join(" ");
+  const gender = detectGender(parsed.mediumSentence, identityText, allBodyText);
+  const hasPerson =
+    Boolean(idSec) ||
+    /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|she|he|her|his)\b/iu.test(
+      `${parsed.mediumSentence} ${allBodyText}`,
+    );
+
+  const parts = [];
+  if (parsed.mediumSentence) {
+    parts.push(ensurePeriod(rewriteGearToOpticalResults(parsed.mediumSentence.replace(ANTI_CG_PHRASE_RE, ""))));
+  }
+  if (idSec) {
+    if (ref === "keep") {
+      const possessive = gender === "male" ? "his" : "her";
+      parts.push(`Preserve the attached reference subject's facial structure, natural complexion, and proportions while styling ${possessive} wardrobe, light, and environment from this scene.`);
+    } else {
+      for (const s of extractNoRefIdentity(identityText, gender, { concise: false })) {
+        parts.push(ensurePeriod(glossNanoIdentity(s)));
+      }
+    }
+  }
+
+  const bodySections = orderedBodySections(parsed.sections, SEEDREAM_SECTION_ORDER);
+  for (const sec of bodySections) {
+    for (const item of sec.items) {
+      let desc = item.desc.replace(/\s+—\s+/gu, ", ").replace(ANTI_CG_PHRASE_RE, "").trim();
+      if (sec.norm === "camera") desc = cleanCameraRatio(desc);
+      desc = rewriteGearToOpticalResults(desc);
+      if (!desc) continue;
+      parts.push(ensurePeriod(capitalizeFirst(desc)));
+    }
+  }
+
+  const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
+  const hasQuotedCopy = QUOTED_COPY_RE.test(rawText);
+  const cleanSurfaceTail = hasQuotedCopy
+    ? "keeping surrounding surfaces clean and uncrowded around the lettering."
+    : "with clean, unlettered, unbranded background surfaces.";
+  parts.push(
+    lowRes
+      ? `Authentic low-resolution optical texture with soft edges, ${cleanSurfaceTail}`
+      : `Natural photographic clarity with honest surface and material micro-texture, ${cleanSurfaceTail}`,
+  );
+  return parts.filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
+}
+
+const LAYER_ALIAS_MAP = new Map([
+  ["medium", "medium"],
+  ["opener", "medium"],
+  ["identity", "identity reference"],
+  ["identity reference", "identity reference"],
+  ["identity-reference", "identity reference"],
+  ["scene", "scene"],
+  ["배경", "scene"],
+  ["장소", "scene"],
+  ["pose", "pose"],
+  ["포즈", "pose"],
+  ["props", "props and nails"],
+  ["props-nails", "props and nails"],
+  ["props and nails", "props and nails"],
+  ["소품", "props and nails"],
+  ["expression", "expression"],
+  ["표정", "expression"],
+  ["hair", "hair and makeup"],
+  ["makeup", "hair and makeup"],
+  ["hair-makeup", "hair and makeup"],
+  ["hair and makeup", "hair and makeup"],
+  ["헤어", "hair and makeup"],
+  ["메이크업", "hair and makeup"],
+  ["outfit", "outfit"],
+  ["의상", "outfit"],
+  ["legwear", "legwear"],
+  ["레그웨어", "legwear"],
+  ["style", "style"],
+  ["스타일", "style"],
+  ["light", "light"],
+  ["lighting", "light"],
+  ["조명", "light"],
+  ["빛", "light"],
+  ["optics", "optics"],
+  ["광학", "optics"],
+  ["camera", "camera"],
+  ["카메라", "camera"],
+  ["구도", "camera"],
+  ["finish", "finish"],
+  ["마무리", "finish"],
+]);
+
+export function normalizeLayerName(raw) {
+  const key = String(raw ?? "").trim().toLowerCase().replace(/\s+/gu, " ");
+  const mapped = LAYER_ALIAS_MAP.get(key);
+  if (!mapped) {
+    throw new Error(`Unknown layer "${raw}". Expected one of: ${SEEDREAM_SECTION_ORDER.join(", ")}, medium, identity, finish.`);
+  }
+  return mapped;
+}
+
+function splitParagraphIntoSentences(text) {
+  const clean = text.replace(/\s+/gu, " ").trim();
+  if (!clean) return [];
+  const sentences = [];
+  let start = 0;
+  let inQuotes = false;
+  for (let i = 0; i < clean.length; i += 1) {
+    const ch = clean[i];
+    if (ch === '"' || ch === "“" || ch === "”") inQuotes = !inQuotes;
+    if (!inQuotes && (ch === "." || ch === "!" || ch === "?" || ch === "。")) {
+      const prev = clean.slice(Math.max(0, i - 3), i);
+      const next = clean[i + 1] ?? "";
+      // Do not split inside decimal apertures like f/2.8 or numbers 1.5
+      if (ch === "." && /\d$/u.test(prev) && /^\d/u.test(next)) continue;
+      if (next === "" || /\s/u.test(next)) {
+        const s = clean.slice(start, i + 1).trim();
+        if (s) sentences.push(s);
+        start = i + 1;
+        while (start < clean.length && /\s/u.test(clean[start])) start += 1;
+        i = start - 1;
+      }
+    }
+  }
+  if (start < clean.length) {
+    const tail = clean.slice(start).trim();
+    if (tail) sentences.push(tail);
+  }
+  return sentences;
+}
+
+function classifySeedreamSentence(sentence, idx, total) {
+  if (idx === 0 && /^(?:An?\s+|This\s+is\s+an?\s+)[^.]{0,140}\b(?:photograph|snapshot|still|selfie|portrait)\b/iu.test(sentence)) {
+    return "medium";
+  }
+  if (/^Keep\s+参考人物/u.test(sentence) || /^(?:She|He)\s+(?:is\s+an?\s+\d{2}-year-old|has\s+(?:natural\s+)?8등신)/iu.test(sentence)) {
+    return "identity reference";
+  }
+  if (
+    idx >= total - 2 &&
+    (/^(?:Ultra-realistic|The frame holds|Soft edges and smeared|This is a real (?:person|photograph))\b/iu.test(sentence) ||
+      /\bnot an illustration,\s*anime,\s*3D render\b/iu.test(sentence))
+  ) {
+    return "finish";
+  }
+  if (/^Shot on\b|\b(?:digital back|color negative|slide film|16-bit|micro-contrast|film grain|胶片颗粒|噪点|白飛び|黒つぶれ)\b/iu.test(sentence)) {
+    return /\b(?:frame|eye level)\b/iu.test(sentence) && !/^Shot on\b/iu.test(sentence) ? "camera" : "optics";
+  }
+  if (/\b(?:vertical|horizontal|square)\b[^.]{0,60}\bframe\b|\beye level\b|自然透视|パンフォーカス|\b(?:waist-up|chest-up|full-body|head-to-toe|close-up)\s+frame\b/iu.test(sentence)) {
+    return "camera";
+  }
+  // Subject-anchored garment, hair/makeup, legwear, and props sentences often mention incidental light interaction ("catching the rim light")
+  if (
+    /^(?:Her|His)\s+[^.]{0,50}\b(?:hair|brows?|skin|complexion|lips?)\b/iu.test(sentence) ||
+    /\b(?:ponytail|low bun|bangs|tightline|eyeliner|blush|lip tint)\b|シースルーバング|로우번|素肌感|豆沙唇|野生毛流感|점막 아이라인/iu.test(sentence)
+  ) {
+    return "hair and makeup";
+  }
+  if (/^(?:She|He)\s+wears\b/iu.test(sentence) || (/\b(?:turtleneck|cardigan|blazer|trench|blouse|trousers|slacks|skirt|dress|suit)\b/iu.test(sentence) && !/\b(?:softbox|stripbox|key light|negative fill)\b/iu.test(sentence))) {
+    return "outfit";
+  }
+  if (/\b(?:tights|stockings|socks|hosiery|ankle socks|denier)\b|스타킹|양말/iu.test(sentence)) {
+    return "legwear";
+  }
+  if (
+    (/\b(?:eyeglasses|glasses|sunglasses|watch|cup|mug|umbrella|handbag|book|smartphone|necklace|earrings?|ring|nails?|manicure)\b|眼镜|안경|네일|우산/iu.test(sentence) &&
+      !/\b(?:softbox|stripbox|key light|negative fill)\b/iu.test(sentence) &&
+      !/\b(?:stands|sits|leans)\b/iu.test(sentence))
+  ) {
+    return "props and nails";
+  }
+  if (/\b(?:softbox|stripbox|key light|backlight|rim light|catchlight|眼神光|やわらかい影|daylight|sunlight|window light|flash|strobe|negative fill)\b/iu.test(sentence)) {
+    return "light";
+  }
+  if (/^(?:Inside|In\s+a|Behind|On\s+a|At\s+a|Across)\b/iu.test(sentence)) {
+    return "scene";
+  }
+  if (/\b(?:gaze|smile|expression|brows\s+relaxed|unsmiling)\b|표정|눈빛|눈웃음|物思い/iu.test(sentence) && !/\b(?:stands|sits|walks|leans)\b/iu.test(sentence)) {
+    return "expression";
+  }
+  if (/\b(?:stands|sits|seated|leans|walks|crouches|turns|stance|posture)\b|반측면/iu.test(sentence)) {
+    return "pose";
+  }
+  if (/\b(?:backdrop|studio|cafe|café|street|room|wall|courtyard|alley|interior)\b/iu.test(sentence)) {
+    return "scene";
+  }
+  return "style";
+}
+
+export function segmentSeedreamPrompt(seedreamText) {
+  const sentences = splitParagraphIntoSentences(seedreamText);
+  return buildSpansFromEntries(
+    sentences.map((text, idx) => ({
+      text,
+      layer: classifySeedreamSentence(text, idx, sentences.length),
+    })),
+  ).sentence_spans;
+}
+
+function formatPatchValue(rawValue, layerNorm) {
+  const trimmed = String(rawValue ?? "").trim();
+  if (!trimmed) throw new Error(`Empty replacement value for layer "${layerNorm}".`);
+  if (["medium", "identity reference", "finish"].includes(layerNorm)) {
+    return ensurePeriod(trimmed.replace(/\s+—\s+/gu, ", "));
+  }
+  const match = LAYER_LINE_RE.exec(trimmed);
+  if (match) {
+    let desc = match[2].trim();
+    if (layerNorm === "camera") desc = cleanCameraRatio(desc);
+    return weaveHeadIntoDesc(match[1].trim(), desc, layerNorm);
+  }
+  return ensurePeriod(capitalizeFirst(trimmed));
+}
+
+export function patchSeedreamPrompt(seedreamText, patches, options = {}) {
+  if (typeof seedreamText !== "string" || !seedreamText.trim()) {
+    throw new Error("seedreamText must be a non-empty single-paragraph Seedream prompt.");
+  }
+  const normalizedPatches = [];
+  if (Array.isArray(patches)) {
+    for (const item of patches) {
+      if (typeof item === "string") {
+        const eq = item.indexOf("=");
+        if (eq <= 0) throw new Error(`Invalid --patch "${item}". Expected <layer>=<text>.`);
+        normalizedPatches.push({ layer: normalizeLayerName(item.slice(0, eq)), value: item.slice(eq + 1) });
+      } else if (item && typeof item === "object") {
+        normalizedPatches.push({ layer: normalizeLayerName(item.layer), value: item.value });
+      }
+    }
+  } else if (patches && typeof patches === "object") {
+    for (const [k, v] of Object.entries(patches)) {
+      normalizedPatches.push({ layer: normalizeLayerName(k), value: v });
+    }
+  }
+  if (!normalizedPatches.length) {
+    throw new Error("At least one layer patch is required.");
+  }
+
+  const baseSpans = Array.isArray(options.spans) && options.spans.length
+    ? options.spans
+    : segmentSeedreamPrompt(seedreamText);
+  let entries = baseSpans.map((s) => ({ layer: s.layer, text: s.text }));
+
+  const fullOrder = ["medium", "identity reference", ...SEEDREAM_SECTION_ORDER, "finish"];
+  const patchedLayers = [];
+
+  for (const { layer, value } of normalizedPatches) {
+    const formatted = formatPatchValue(value, layer);
+    patchedLayers.push(layer);
+    const firstIdx = entries.findIndex((e) => e.layer === layer);
+    if (firstIdx >= 0) {
+      const nextEntries = [];
+      let replaced = false;
+      for (const e of entries) {
+        if (e.layer === layer) {
+          if (!replaced) {
+            nextEntries.push({ layer, text: formatted });
+            replaced = true;
+          }
+        } else {
+          nextEntries.push(e);
+        }
+      }
+      entries = nextEntries;
+    } else {
+      if (layer === "camera") {
+        const mergedFrameTailRe = /,?\s*\bfrom\s+(?:a|an)\s+[^.]*?\bframe\b[^.]*(?=[.!?。]?$)/iu;
+        entries = entries.map((e) =>
+          e.layer === "optics" && mergedFrameTailRe.test(e.text)
+            ? { ...e, text: ensurePeriod(e.text.replace(mergedFrameTailRe, "").trim()) }
+            : e,
+        );
+      }
+      const targetRank = fullOrder.indexOf(layer);
+      let insertAt = entries.findIndex((e) => fullOrder.indexOf(e.layer) > targetRank);
+      if (insertAt < 0) insertAt = entries.length;
+      entries.splice(insertAt, 0, { layer, text: formatted });
+    }
+  }
+
+  const built = buildSpansFromEntries(entries);
+  const validation = checkText(built.prompt, { engine: "seedream", surface: "s3" });
+  return {
+    prompt: built.prompt,
+    engine: "seedream",
+    patched_layers: [...new Set(patchedLayers)],
+    sentence_spans: built.sentence_spans,
+    words: countWords(built.prompt),
+    bytes: Buffer.byteLength(built.prompt, "utf8"),
+    codepoints: countCodepoints(built.prompt),
+    validation,
+  };
+}
+
+const SUPPORTED_LOWER_ENGINES = new Set(["seedream", "soul", "nano-banana", "midjourney", "flux"]);
+
 export function lowerPrompt(layerText, options = {}) {
   if (typeof layerText !== "string" || !layerText.trim()) {
     throw new Error("layerText must be a non-empty string.");
   }
   const engine = options.engine ?? "seedream";
   const ref = options.ref ?? "keep";
-  if (engine !== "seedream" && engine !== "soul" && engine !== "nano-banana") {
-    throw new Error(`Unsupported engine "${engine}". Expected "seedream", "soul", or "nano-banana".`);
+  if (!SUPPORTED_LOWER_ENGINES.has(engine)) {
+    throw new Error(`Unsupported engine "${engine}". Expected "seedream", "soul", "nano-banana", "midjourney", or "flux".`);
   }
   if (ref !== "keep" && ref !== "none") {
     throw new Error(`Unsupported ref "${ref}". Expected "keep" or "none".`);
@@ -695,24 +1383,34 @@ export function lowerPrompt(layerText, options = {}) {
 
   const parsed = parseLayeredPrompt(layerText);
   let prompt;
+  let sentence_spans = null;
   if (engine === "seedream") {
-    prompt = lowerToSeedream(parsed, layerText, ref);
+    const built = lowerToSeedream(parsed, layerText, ref);
+    prompt = built.prompt;
+    sentence_spans = built.sentence_spans;
   } else if (engine === "soul") {
     prompt = lowerToSoul(parsed, ref);
-  } else {
+  } else if (engine === "nano-banana") {
     prompt = lowerToNanoBanana(parsed, ref);
+  } else if (engine === "midjourney") {
+    prompt = lowerToMidjourney(parsed, layerText, ref);
+  } else {
+    prompt = lowerToFlux(parsed, layerText, ref);
   }
 
   const checkOpts =
-    engine === "seedream"
-      ? { engine: "seedream", surface: "s3", sourceText: layerText }
-      : { engine, surface: "s3" };
+    engine === "seedream" || engine === "midjourney"
+      ? { engine, surface: "s3", sourceText: layerText }
+      : engine === "flux"
+        ? { engine: "unknown", surface: "s3" }
+        : { engine, surface: "s3" };
   const validation = checkText(prompt, checkOpts);
 
   return {
     prompt,
     engine,
     ref,
+    ...(sentence_spans ? { sentence_spans } : {}),
     words: countWords(prompt),
     bytes: Buffer.byteLength(prompt, "utf8"),
     codepoints: countCodepoints(prompt),
@@ -720,16 +1418,19 @@ export function lowerPrompt(layerText, options = {}) {
   };
 }
 
-export const USAGE = `usage: node scripts/lower_prompt.mjs --engine seedream|soul|nano-banana [--ref keep|none] [--json] [file]
-  Deterministically lower a layered GPT Image prompt to Seedream, Soul 2, or Nano Banana format.
+export const USAGE = `usage: node scripts/lower_prompt.mjs --engine seedream|soul|nano-banana|midjourney|flux [--ref keep|none] [--json] [file]
+       node scripts/lower_prompt.mjs --patch <layer>=<text> [--patch <layer>=<text> ...] [--json] [seedream-file]
+  Deterministically lower a layered GPT Image prompt to Seedream, Soul 2, Nano Banana, Midjourney, or FLUX format,
+  or patch specific layer sentence(s) in-place inside a single-paragraph Seedream prompt.
   Reads stdin when no positional file path is given.
-  --engine seedream|soul|nano-banana   target engine (required)
-  --ref keep|none                      reference mode (default: keep)
-  --json                               output structured JSON including validation summary
-  --help, -h                           show this help`;
+  --engine seedream|soul|nano-banana|midjourney|flux   target engine
+  --ref keep|none                                      reference mode (default: keep)
+  --patch <layer>=<line>                               replace layer sentence(s) inside a Seedream prompt
+  --json                                               output structured JSON including validation & sentence_spans
+  --help, -h                                           show this help`;
 
 function parseCliArgs(argv) {
-  const opts = { engine: null, ref: "keep", json: false, help: false, file: null };
+  const opts = { engine: null, ref: "keep", patches: [], json: false, help: false, file: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") {
@@ -752,6 +1453,12 @@ function parseCliArgs(argv) {
       opts.ref = val;
       continue;
     }
+    if (arg === "--patch" || arg.startsWith("--patch=")) {
+      const val = arg.startsWith("--patch=") ? arg.slice(8) : argv[++i];
+      if (!val) throw new Error("Missing value for --patch");
+      opts.patches.push(val);
+      continue;
+    }
     if (arg.startsWith("-")) {
       throw new Error(`Unknown option: ${arg}`);
     }
@@ -761,6 +1468,48 @@ function parseCliArgs(argv) {
     opts.file = arg;
   }
   return opts;
+}
+
+function resolveInputFile(fileArg) {
+  const direct = path.resolve(fileArg);
+  if (fs.existsSync(direct)) return direct;
+  const fromRoot = path.join(skillRoot, fileArg);
+  if (fs.existsSync(fromRoot)) return fromRoot;
+  return direct;
+}
+
+export function runCli(argv = process.argv.slice(2), stdinText) {
+  try {
+    const opts = parseCliArgs(Array.isArray(argv) ? argv : []);
+    if (opts.help) {
+      return { status: 0, stdout: `${USAGE}\n`, stderr: "" };
+    }
+    let input = "";
+    if (opts.file) {
+      input = fs.readFileSync(resolveInputFile(opts.file), "utf8");
+    } else if (stdinText !== undefined) {
+      input = stdinText;
+    } else if (!process.stdin.isTTY) {
+      try {
+        input = fs.readFileSync(0, "utf8");
+      } catch {
+        input = "";
+      }
+    }
+    if (opts.patches.length > 0) {
+      const result = patchSeedreamPrompt(input, opts.patches);
+      const stdout = opts.json ? `${JSON.stringify(result, null, 2)}\n` : `${result.prompt}\n`;
+      return { status: result.validation.ok ? 0 : 1, stdout, stderr: "" };
+    }
+    if (!opts.engine) {
+      throw new Error("--engine seedream|soul|nano-banana|midjourney|flux (or --patch <layer>=<text>) is required");
+    }
+    const result = lowerPrompt(input, { engine: opts.engine, ref: opts.ref });
+    const stdout = opts.json ? `${JSON.stringify(result, null, 2)}\n` : `${result.prompt}\n`;
+    return { status: result.validation.ok ? 0 : 1, stdout, stderr: "" };
+  } catch (error) {
+    return { status: 1, stdout: "", stderr: `lower_prompt: ${error.message}\n` };
+  }
 }
 
 async function readStdin() {
@@ -779,25 +1528,17 @@ function isMainModule() {
 }
 
 if (isMainModule()) {
+  const argv = process.argv.slice(2);
+  let needsStdin = false;
   try {
-    const opts = parseCliArgs(process.argv.slice(2));
-    if (opts.help) {
-      console.log(USAGE);
-      process.exit(0);
-    }
-    if (!opts.engine) {
-      throw new Error("--engine seedream|soul|nano-banana is required");
-    }
-    const input = opts.file ? fs.readFileSync(path.resolve(opts.file), "utf8") : await readStdin();
-    const result = lowerPrompt(input, { engine: opts.engine, ref: opts.ref });
-    if (opts.json) {
-      console.log(JSON.stringify(result, null, 2));
-    } else {
-      console.log(result.prompt);
-    }
-    process.exitCode = result.validation.ok ? 0 : 1;
-  } catch (error) {
-    console.error(`lower_prompt: ${error.message}`);
-    process.exitCode = 1;
+    const preview = parseCliArgs(argv);
+    needsStdin = !preview.help && !preview.file && (Boolean(preview.engine) || preview.patches.length > 0);
+  } catch {
+    needsStdin = false;
   }
+  const stdinText = needsStdin ? await readStdin() : "";
+  const { status, stdout, stderr } = runCli(argv, stdinText);
+  if (stdout) process.stdout.write(stdout);
+  if (stderr) process.stderr.write(stderr);
+  process.exitCode = status;
 }

@@ -1,6 +1,6 @@
 {
   "name": "mpw",
-  "version": "5.2.5",
+  "version": "5.3.0",
   "description": "이미지·영상 생성·편집 요청을 대상 모델·표면에 맞는 실행 프롬프트로 컴파일하는 스킬",
   "author": {
     "name": "HeiTuz",

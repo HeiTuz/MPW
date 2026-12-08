@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
+import { execute } from "./check_prompt.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const examplesDir = path.join(root, "examples");
@@ -16,6 +17,9 @@ const ENGINE_BY_EXAMPLE = {
   "seedream-p45-eyewear-catalog.prompt.txt": "seedream",
   "nano-banana-editorial-portrait.prompt.txt": "nano-banana",
   "gemini-omni-ref-video.prompt.txt": "gemini-omni",
+  "veo-cinematic-dialogue.prompt.txt": "veo",
+  "seedance-eyewear-i2v.prompt.txt": "seedance",
+  "grok-video-rainy-neon.prompt.txt": "grok-video",
 };
 
 if (examples.length === 0) {
@@ -23,7 +27,7 @@ if (examples.length === 0) {
   process.exit(1);
 }
 
-function checkExample(name) {
+function checkExampleCliSmoke(name) {
   const file = path.join(examplesDir, name);
   const engine = ENGINE_BY_EXAMPLE[name] ?? "gpt-image";
   const body = fs.readFileSync(file, "utf8");
@@ -50,22 +54,33 @@ function checkExample(name) {
   });
 }
 
-const concurrency = process.env.MPW_TEST_RUNNER === "1" ? Math.min(2, examples.length) : examples.length;
-const outcomes = new Array(examples.length);
-let nextIdx = 0;
-await Promise.all(Array.from({ length: concurrency }, async () => {
-  while (nextIdx < examples.length) {
-    const idx = nextIdx++;
-    outcomes[idx] = await checkExample(examples[idx]);
-  }
-}));
-for (const { name, status, stdout, stderr } of outcomes) {
-  let report;
-  try {
-    report = JSON.parse(stdout);
-  } catch {
-    report = null;
-  }
+async function checkExampleInProcess(name) {
+  const file = path.join(examplesDir, name);
+  const engine = ENGINE_BY_EXAMPLE[name] ?? "gpt-image";
+  const body = fs.readFileSync(file, "utf8");
+  const report = await execute(["--profile", "native", "--engine", engine, "--surface", "s3"], body);
+  return { name, status: report.ok ? 0 : 1, report, stdout: JSON.stringify(report, null, 2), stderr: "" };
+}
+
+const [cliSmoke, outcomes] = await Promise.all([
+  checkExampleCliSmoke(examples[0]),
+  Promise.all(examples.map((name) => checkExampleInProcess(name))),
+]);
+
+let smokeReport = null;
+try {
+  smokeReport = JSON.parse(cliSmoke.stdout);
+} catch {
+  smokeReport = null;
+}
+if (cliSmoke.status !== 0 || smokeReport?.ok !== true) {
+  console.error(`FAIL CLI smoke ${cliSmoke.name}`);
+  process.stderr.write(cliSmoke.stdout);
+  process.stderr.write(cliSmoke.stderr);
+  process.exit(1);
+}
+
+for (const { name, status, report, stdout, stderr } of outcomes) {
   if (status !== 0 || report?.ok !== true) {
     console.error(`FAIL ${name}`);
     process.stderr.write(stdout);

@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { main as runLiveEvalMain } from "./run_live_eval.mjs";
 
 const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "run_live_eval.mjs");
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "mpw-live-eval-test-"));
@@ -61,33 +62,36 @@ try {
   const validReviewsText = JSON.stringify([{ id: "exact", verdict: "pass", reason: "exact response inspected" }]);
   const casesFile = path.join(temporary, "cases.json");
   const reviewsFile = path.join(temporary, "reviews.json");
-  const fake = path.join(temporary, "fake-runner.mjs");
-  const probe = path.join(temporary, "probe-runner.mjs");
+  const fake = path.join(temporary, "fake-runner.sh");
+  const probe = path.join(temporary, "probe-runner.sh");
   const hang = path.join(temporary, "hang-runner.mjs");
 
   fs.writeFileSync(casesFile, validCasesText);
   fs.writeFileSync(reviewsFile, validReviewsText);
   fs.writeFileSync(fake, [
-    'import fs from "node:fs";',
-    'const [promptFile, outFile] = process.argv.slice(2);',
-    'const prompt = fs.readFileSync(promptFile, "utf8");',
-    'fs.appendFileSync(process.env.MPW_FAKE_CALLS, `${prompt}\\n`);',
-    'if (prompt === "FAIL") process.exit(7);',
-    'fs.writeFileSync(outFile, prompt === "EXACT" ? "answer" : prompt === "EMPTY" ? "" : "candidate");',
-  ].join("\n"));
+    "#!/bin/sh",
+    'prompt=$(cat "$1")',
+    'printf "%s\\n" "$prompt" >> "$MPW_FAKE_CALLS"',
+    '[ "$prompt" = "FAIL" ] && exit 7',
+    'if [ "$prompt" = "EXACT" ]; then printf "answer" > "$2"',
+    'elif [ "$prompt" = "EMPTY" ]; then : > "$2"',
+    'else printf "candidate" > "$2"; fi',
+    "",
+  ].join("\n"), { mode: 0o755 });
   fs.writeFileSync(probe, [
-    'import fs from "node:fs";',
-    'const [promptFile, outFile] = process.argv.slice(2);',
-    'if (fs.readFileSync(promptFile, "utf8") === "PEEK") console.log("cat scripts/fixtures/behavioral/cases.json");',
-    'fs.writeFileSync(outFile, process.cwd());',
-  ].join("\n"));
+    "#!/bin/sh",
+    'prompt=$(cat "$1")',
+    '[ "$prompt" = "PEEK" ] && echo "cat scripts/fixtures/behavioral/cases.json"',
+    'printf "%s" "$PWD" > "$2"',
+    "",
+  ].join("\n"), { mode: 0o755 });
   fs.writeFileSync(hang, [
     'import { spawn } from "node:child_process";',
     'spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { stdio: "inherit" });',
     "setTimeout(() => {}, 60000);",
   ].join("\n"));
 
-  const runner = `${process.execPath} ${fake} {prompt_file} {out_file}`;
+  const runner = `/bin/sh ${fake} {prompt_file} {out_file}`;
   const runCase = (extra, out, { casesPath = casesFile, reviewsPath = reviewsFile, callsPath, timeoutMs } = {}) =>
     spawnAsync(
       [script, "--models", "test-model", "--cases", casesPath,
@@ -111,19 +115,19 @@ try {
   ];
 
   const tasks = [
-    // Start the 1s timeout test first so it overlaps with the remaining fast cases.
+    // Start the fractional timeout test first so it overlaps with the remaining fast cases.
     async () => {
       // A timeout stops the runner's whole process group, including a grandchild holding the output pipe.
       const out = path.join(temporary, "hang");
       const started = Date.now();
       const hung = await spawnAsync(
-        [script, "--models", "test-model", "--cases", casesFile, "--ids", "exact", "--timeout", "1",
+        [script, "--models", "test-model", "--cases", casesFile, "--ids", "exact", "--timeout", "0.15",
           "--out", out, "--runner-command", `${process.execPath} ${hang}`],
         { timeoutMs: 30000 },
       );
       assert.equal(hung.status, 3, hung.stderr + hung.stdout);
       assert.ok(Date.now() - started < 20000, "timeout did not release the process group");
-      assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out, "summary.json"), "utf8")).results[0].failures, [{ id: "exact", reason: "timeout after 1s" }]);
+      assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out, "summary.json"), "utf8")).results[0].failures, [{ id: "exact", reason: "timeout after 0.15s" }]);
     },
     ...invalidInputs.map((invalid, index) => async () => {
       const dir = path.join(temporary, `invalid-case-${index}`);
@@ -183,7 +187,7 @@ try {
       const dry = await runCase(["--ids", "exact", "--dry-run"], preview, { callsPath: dryCalls });
       assert.equal(dry.status, 0, dry.stderr);
       assert.equal(dry.stdout.trim().split("\n").length, 1);
-      assert.match(dry.stdout, /fake-runner\.mjs/);
+      assert.match(dry.stdout, /fake-runner\.sh/);
       assert.equal(fs.existsSync(preview), false);
       assert.equal(fs.readFileSync(dryCalls, "utf8"), before);
     },
@@ -205,10 +209,18 @@ try {
       ["--models", "test-model", "--runner", "chat", "--runner-command", runner],
       ["--models", "test-model", "--runner", "invalid"],
       ["--models", "a,b", "--reviews", reviewsFile, "--dry-run"],
-    ].map((argv) => async () => {
-      const rejected = await spawnAsync([script, "--cases", casesFile, ...argv]);
-      assert.equal(rejected.status, 2, JSON.stringify(argv) + rejected.stdout);
-      assert.match(rejected.stderr, /run_live_eval:/);
+      ["--models", "test-model", "--timeout", "0", "--dry-run"],
+    ].map((argv, index) => async () => {
+      if (index === 0) {
+        const rejected = await spawnAsync([script, "--cases", casesFile, ...argv]);
+        assert.equal(rejected.status, 2, JSON.stringify(argv) + rejected.stdout);
+        assert.match(rejected.stderr, /run_live_eval:/);
+      } else {
+        await assert.rejects(
+          () => runLiveEvalMain(["--cases", casesFile, ...argv], { log: () => {} }),
+          /.+/,
+        );
+      }
     }),
     // --runner agy --dry-run prints live_eval_agy.mjs invocations without creating output artifacts.
     async () => {
@@ -231,47 +243,81 @@ try {
       const agyCases = path.join(dir, "agy-cases.json");
       const agyOut = path.join(dir, "out");
       const argLog = path.join(dir, "agy-args.jsonl");
+      const passArgLog = path.join(dir, "agy-pass-args.jsonl");
+      const otherArgLog = path.join(dir, "agy-other-args.jsonl");
       fs.writeFileSync(
         mockAgy,
         [
-          `#!${process.execPath}`,
-          'import fs from "node:fs";',
-          'const argv = process.argv.slice(2);',
-          'fs.appendFileSync(process.env.MPW_TEST_AGY_ARGS, JSON.stringify(argv) + "\\n");',
-          'const prompt = argv[argv.indexOf("-p") + 1];',
-          'const events = [];',
-          'if (prompt === "CASE_FULL") {',
-          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "read_file", tool_info: { parameters: { Path: "/opt/plugins/mpw/skills/mpw/SKILL.md" } } } });',
-          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/read_refs.mjs --bundle image" } } } });',
-          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/read_refs.mjs --bundle seedream" } } } });',
-          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/find_tokens.mjs studio" } } } });',
-          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/read_look.mjs --outline" } } } });',
-          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/lower_prompt.mjs --engine seedream" } } } });',
-          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/check_prompt.mjs --engine seedream" } } } });',
-          '  events.push({ event: "result", result: { status: "SUCCESS", conversation_id: "conv-1", response: "answer", usage: { input_tokens: 120, output_tokens: 30, total_tokens: 150 } } });',
-          '} else if (prompt === "CASE_MIN") {',
-          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "read_file", tool_info: { parameters: { Path: "/Users/example/.agents/skills/mpw/SKILL.md" } } } });',
-          '  events.push({ event: "step_update", step_update: { step_type: "tool", state: "DONE", tool_name: "run_command", tool_info: { parameters: { CommandLine: "node scripts/check_prompt.mjs --engine gpt-image" } } } });',
-          '  events.push({ event: "result", result: { status: "SUCCESS", conversation_id: "conv-2", response: "answer", usage: { input_tokens: 80, output_tokens: 20, total_tokens: 100 } } });',
-          '} else if (prompt === "CASE_ERR") {',
-          '  events.push({ event: "result", result: { status: "ERROR", conversation_id: "conv-3", response: "" } });',
-          '  process.stderr.write("error referencing fixtures/behavioral/cases.json\\n");',
-          '} else if (prompt === "CASE_BLANK") {',
-          '  events.push({ event: "result", result: { status: "SUCCESS", conversation_id: "conv-4", response: "   \\n" } });',
-          '}',
-          'for (const ev of events) console.log(JSON.stringify(ev));',
+          "#!/bin/sh",
+          'first=1; line="["',
+          'prev=""; prompt=""',
+          'for a in "$@"; do',
+          '  [ "$prev" = "-p" ] && prompt="$a"',
+          '  prev="$a"',
+          '  esc=$(printf "%s" "$a" | sed \'s/\\\\/\\\\\\\\/g; s/"/\\\\"/g\')',
+          '  if [ "$first" = "1" ]; then line="${line}\\"${esc}\\""; first=0; else line="${line},\\"${esc}\\""; fi',
+          "done",
+          'printf "%s]\\n" "$line" >> "$MPW_TEST_AGY_ARGS"',
+          'if [ "$prompt" = "CASE_FULL" ]; then',
+          '  cat <<\'EOF\'',
+          '{"event":"step_update","step_update":{"step_type":"tool","state":"DONE","tool_name":"read_file","tool_info":{"parameters":{"Path":"/opt/plugins/mpw/skills/mpw/SKILL.md"}}}}',
+          '{"event":"step_update","step_update":{"step_type":"tool","state":"DONE","tool_name":"run_command","tool_info":{"parameters":{"CommandLine":"node scripts/read_refs.mjs --bundle image"}}}}',
+          '{"event":"step_update","step_update":{"step_type":"tool","state":"DONE","tool_name":"run_command","tool_info":{"parameters":{"CommandLine":"node scripts/read_refs.mjs --bundle seedream"}}}}',
+          '{"event":"step_update","step_update":{"step_type":"tool","state":"DONE","tool_name":"run_command","tool_info":{"parameters":{"CommandLine":"node scripts/find_tokens.mjs studio"}}}}',
+          '{"event":"step_update","step_update":{"step_type":"tool","state":"DONE","tool_name":"run_command","tool_info":{"parameters":{"CommandLine":"node scripts/read_look.mjs --outline"}}}}',
+          '{"event":"step_update","step_update":{"step_type":"tool","state":"DONE","tool_name":"run_command","tool_info":{"parameters":{"CommandLine":"node scripts/lower_prompt.mjs --engine seedream"}}}}',
+          '{"event":"step_update","step_update":{"step_type":"tool","state":"DONE","tool_name":"run_command","tool_info":{"parameters":{"CommandLine":"node scripts/check_prompt.mjs --engine seedream"}}}}',
+          '{"event":"result","result":{"status":"SUCCESS","conversation_id":"conv-1","response":"answer","usage":{"input_tokens":120,"output_tokens":30,"total_tokens":150}}}',
+          "EOF",
+          'elif [ "$prompt" = "CASE_MIN" ]; then',
+          '  cat <<\'EOF\'',
+          '{"event":"step_update","step_update":{"step_type":"tool","state":"DONE","tool_name":"read_file","tool_info":{"parameters":{"Path":"/Users/example/.agents/skills/mpw/SKILL.md"}}}}',
+          '{"event":"step_update","step_update":{"step_type":"tool","state":"DONE","tool_name":"run_command","tool_info":{"parameters":{"CommandLine":"node scripts/check_prompt.mjs --engine gpt-image"}}}}',
+          '{"event":"result","result":{"status":"SUCCESS","conversation_id":"conv-2","response":"answer","usage":{"input_tokens":80,"output_tokens":20,"total_tokens":100}}}',
+          "EOF",
+          'elif [ "$prompt" = "CASE_ERR" ]; then',
+          '  printf "%s\\n" \'{"event":"result","result":{"status":"ERROR","conversation_id":"conv-3","response":""}}\'',
+          '  printf "%s\\n" "error referencing fixtures/behavioral/cases.json" >&2',
+          'elif [ "$prompt" = "CASE_BLANK" ]; then',
+          '  cat <<\'EOF\'',
+          '{"event":"result","result":{"status":"SUCCESS","conversation_id":"conv-4","response":"   \\n"}}',
+          "EOF",
+          "fi",
+          "",
         ].join("\n"),
+        { mode: 0o755 },
       );
-      fs.chmodSync(mockAgy, 0o755);
       fs.writeFileSync(agyCases, JSON.stringify({ cases: [
         { id: "full", request: "CASE_FULL", expected: "answer", format: { kind: "plain" }, auto_pass: true },
         { id: "minimal", request: "CASE_MIN", expected: "answer", format: { kind: "plain" }, auto_pass: true },
         { id: "err", request: "CASE_ERR", expected: "answer", format: { kind: "plain" }, auto_pass: true },
       ] }));
-      const agyRun = await spawnAsync(
-        [script, "--models", "gemini-mock", "--cases", agyCases, "--out", agyOut, "--runner", "agy", "--timeout", "30"],
-        { env: { ...process.env, MPW_AGY_BIN: mockAgy, MPW_TEST_AGY_ARGS: argLog } },
-      );
+      const passOut = path.join(dir, "out-pass");
+      const agyRunnerScript = path.join(path.dirname(script), "live_eval_agy.mjs");
+      const blankPrompt = path.join(dir, "blank-prompt.txt");
+      const blankOut = path.join(dir, "blank-out.txt");
+      const blankTrace = path.join(dir, "blank-trace.json");
+      const missingTrace = path.join(dir, "missing-trace.json");
+      fs.writeFileSync(blankPrompt, "CASE_BLANK");
+
+      const [agyRun, passRun, blankRes, missingRes] = await Promise.all([
+        spawnAsync(
+          [script, "--models", "gemini-mock", "--cases", agyCases, "--out", agyOut, "--runner", "agy", "--concurrency", "3", "--timeout", "30"],
+          { env: { ...process.env, MPW_AGY_BIN: mockAgy, MPW_TEST_AGY_ARGS: argLog } },
+        ),
+        spawnAsync(
+          [script, "--models", "gemini-mock", "--cases", agyCases, "--ids", "full,minimal", "--out", passOut, "--runner", "agy"],
+          { env: { ...process.env, MPW_AGY_BIN: mockAgy, MPW_TEST_AGY_ARGS: passArgLog } },
+        ),
+        spawnAsync(
+          [agyRunnerScript, "gemini-mock", blankPrompt, blankOut, dir, "10"],
+          { env: { ...process.env, MPW_AGY_BIN: mockAgy, MPW_TEST_AGY_ARGS: otherArgLog, MPW_EVAL_TRACE_FILE: blankTrace } },
+        ),
+        spawnAsync(
+          [agyRunnerScript, "gemini-mock", blankPrompt, blankOut, dir, "10"],
+          { env: { ...process.env, MPW_AGY_BIN: path.join(dir, "does-not-exist"), MPW_EVAL_TRACE_FILE: missingTrace } },
+        ),
+      ]);
       assert.equal(agyRun.status, 3, agyRun.stderr + agyRun.stdout);
 
       const recordedCalls = fs.readFileSync(argLog, "utf8").trim().split("\n").map((line) => JSON.parse(line));
@@ -328,11 +374,6 @@ try {
       assert.ok(telemetry.avg_duration_ms >= 0);
 
       // Verify exact 1.0 rates on a clean 2-case passing run.
-      const passOut = path.join(dir, "out-pass");
-      const passRun = await spawnAsync(
-        [script, "--models", "gemini-mock", "--cases", agyCases, "--ids", "full,minimal", "--out", passOut, "--runner", "agy"],
-        { env: { ...process.env, MPW_AGY_BIN: mockAgy, MPW_TEST_AGY_ARGS: argLog } },
-      );
       assert.equal(passRun.status, 0, passRun.stderr + passRun.stdout);
       const passSummary = JSON.parse(fs.readFileSync(path.join(passOut, "summary.json"), "utf8"));
       assert.equal(passSummary.results[0].telemetry.read_skill_rate, 1);
@@ -342,24 +383,10 @@ try {
       assert.equal(passSummary.results[0].telemetry.total_tokens, 250);
 
       // Verify blank response and missing MPW_AGY_BIN fail cleanly and still write trace.json.
-      const agyRunnerScript = path.join(path.dirname(script), "live_eval_agy.mjs");
-      const blankPrompt = path.join(dir, "blank-prompt.txt");
-      const blankOut = path.join(dir, "blank-out.txt");
-      const blankTrace = path.join(dir, "blank-trace.json");
-      fs.writeFileSync(blankPrompt, "CASE_BLANK");
-      const blankRes = await spawnAsync(
-        [agyRunnerScript, "gemini-mock", blankPrompt, blankOut, dir, "10"],
-        { env: { ...process.env, MPW_AGY_BIN: mockAgy, MPW_TEST_AGY_ARGS: argLog, MPW_EVAL_TRACE_FILE: blankTrace } },
-      );
       assert.notEqual(blankRes.status, 0);
       assert.equal(fs.existsSync(blankOut), false);
       assert.equal(JSON.parse(fs.readFileSync(blankTrace, "utf8")).status, "SUCCESS");
 
-      const missingTrace = path.join(dir, "missing-trace.json");
-      const missingRes = await spawnAsync(
-        [agyRunnerScript, "gemini-mock", blankPrompt, blankOut, dir, "10"],
-        { env: { ...process.env, MPW_AGY_BIN: path.join(dir, "does-not-exist"), MPW_EVAL_TRACE_FILE: missingTrace } },
-      );
       assert.notEqual(missingRes.status, 0);
       assert.ok(JSON.parse(fs.readFileSync(missingTrace, "utf8")).error);
     },
@@ -387,7 +414,7 @@ try {
       const probeCases = path.join(dir, "probe-cases.json");
       fs.writeFileSync(probeCases, JSON.stringify({ cases: [{ id: "where", request: "WHERE", format: { kind: "plain" } }, { id: "peek", request: "PEEK", format: { kind: "plain" } }] }));
       const probeOut = path.join(dir, "probe");
-      const probed = await spawnAsync([script, "--models", "test-model", "--cases", probeCases, "--out", probeOut, "--runner-command", `${process.execPath} ${probe} {prompt_file} {out_file}`]);
+      const probed = await spawnAsync([script, "--models", "test-model", "--cases", probeCases, "--out", probeOut, "--runner-command", `/bin/sh ${probe} {prompt_file} {out_file}`]);
       assert.equal(probed.status, 3, probed.stderr + probed.stdout);
       const probeResponses = JSON.parse(fs.readFileSync(path.join(probeOut, "responses-test-model.json"), "utf8"));
       assert.deepEqual(probeResponses.map((item) => item.id), ["where"], "a contaminated custom response cannot be scored");
@@ -420,18 +447,20 @@ try {
     async () => {
       const dir = path.join(temporary, "flush-race-case");
       fs.mkdirSync(dir);
-      const flushRunner = path.join(dir, "flush-runner.mjs");
+      const flushRunner = path.join(dir, "flush-runner.sh");
       const flushCases = path.join(dir, "flush-cases.json");
       const flushOut = path.join(dir, "out");
+      const x4096 = "x".repeat(4096);
+      const y2048 = "y".repeat(2048);
       fs.writeFileSync(flushRunner, [
-        'import fs from "node:fs";',
-        'const [promptFile, outFile] = process.argv.slice(2);',
-        'const id = fs.readFileSync(promptFile, "utf8");',
-        'process.stdout.write(`STDOUT:${id}:` + "x".repeat(4096) + "\\n");',
-        'process.stderr.write(`STDERR:${id}:` + "y".repeat(2048) + "\\n");',
-        'if (id.startsWith("TAINT-")) console.log("scripts/fixtures/behavioral/cases.json");',
-        'fs.writeFileSync(outFile, "answer");',
-      ].join("\n"));
+        "#!/bin/sh",
+        'id=$(cat "$1")',
+        `printf 'STDOUT:%s:${x4096}\\n' "$id"`,
+        `printf 'STDERR:%s:${y2048}\\n' "$id" >&2`,
+        'case "$id" in TAINT-*) echo "scripts/fixtures/behavioral/cases.json" ;; esac',
+        'printf "answer" > "$2"',
+        "",
+      ].join("\n"), { mode: 0o755 });
       const jobCount = 24;
       const items = Array.from({ length: jobCount }, (_, idx) => ({
         id: `c${idx}`,
@@ -441,11 +470,11 @@ try {
         auto_pass: true,
       }));
       fs.writeFileSync(flushCases, JSON.stringify({ cases: items }));
-      const flushRun = await spawnAsync([
-        script, "--models", "test-model", "--cases", flushCases, "--out", flushOut,
-        "--concurrency", "16", "--runner-command", `${process.execPath} ${flushRunner} {prompt_file} {out_file}`,
-      ]);
-      assert.equal(flushRun.status, 3, flushRun.stderr + flushRun.stdout);
+      const flushStatus = await runLiveEvalMain([
+        "--models", "test-model", "--cases", flushCases, "--out", flushOut,
+        "--concurrency", "16", "--runner-command", `/bin/sh ${flushRunner} {prompt_file} {out_file}`,
+      ], { log: () => {} });
+      assert.equal(flushStatus, 3);
       const summary = JSON.parse(fs.readFileSync(path.join(flushOut, "summary.json"), "utf8"));
       const expectedTainted = items.filter((item) => item.request.startsWith("TAINT-")).map((item) => item.id);
       assert.deepEqual(summary.results[0].criteria_access_suspected, expectedTainted);
