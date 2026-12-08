@@ -7,7 +7,7 @@ Expression 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이
 | 토큰 | 별칭 | 문화권 | 태그 | 화면에 보이는 모습 | 종류 |
 |---|---|---|---|---|---|
 | 눈웃음 | 눈 웃음; 笑眼; 月牙眼; eye smile | KR | 밝음; 다정; 웃음; 청순; 아이폰 원본 셀카; 아이폰 셀카; iPhone native selfie | The eyes curve into crescents as the lower lids rise with the smile, the mouth soft and relaxed. | look |
-| 무표정 | 무 표정; 아무 표정 없음; 无表情; neutral face; blank expression; 무표정 칠 | KR | 차분; 미니멀; 시크; 고요; 쿨톤 도자기 피부; 블루 그레이 미니멀; 냉백 도자기 피부; 회청색 미니멀; 清冷瓷肌; 极简灰蓝 | Brows, eyes and mouth rest at neutral with no muscle tension, leaving a smooth, unreadable face. | look |
+| 무표정 | 무 표정; 아무 표정 없음; 无表情; neutral face; blank expression; 무표정 칠; 완전 무표정 | KR | 차분; 미니멀; 시크; 고요; 쿨톤 도자기 피부; 블루 그레이 미니멀; 냉백 도자기 피부; 회청색 미니멀; 清冷瓷肌; 极简灰蓝 | Brows, eyes and mouth rest at neutral with no muscle tension, leaving a smooth, unreadable face. | look |
 | 멍때리기 | 멍 때리기; 멍한 표정; 发呆; 放空; blank stare; zoning out | KR | 나른함; 오후; 일상; 무심; 아이폰 원본 셀카; 아이폰 셀카; iPhone native selfie | The gaze goes unfocused on a point in the air, the lids relaxed, the lips softly parted and the brow smooth. | look |
 | 썩소 | 썩은 미소; 비웃는 미소; 嗤笑; smirk; 비웃는 썩소 | KR | 냉소; 시크; 도도; 장난기 | One mouth corner pulls up and sideways into a thin dry smile that never reaches the eyes. | look |
 | 피식 | 피식 웃음; 픽 웃음; short exhale laugh; 피식 헛웃음; 헛웃음; 冷笑气音 | KR | 무심; 냉소; 장난기; 일상 | A short puff of air escapes through barely parted lips as one mouth corner twitches up, the eyes staying mostly still. | look |

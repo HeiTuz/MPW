@@ -109,6 +109,9 @@ Props and nails 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토�
 | 무반사 광학 렌즈 투과 | 안경 렌즈 AR 반사; 무반사 코팅 렌즈; optical lens AR transmission; anti-reflective glass; 光学镜片镀膜 | KR | 재질; 안경 렌즈; 투과; 무반사 코팅; 광학; 투명; P45 | Clear optical glass transmits the iris and lashes sharply with minimal haze while grazing light catches a faint green-violet anti-reflective sheen near the lens rim. | look |
 | 브러시드 메탈 헤어라인 | 헤어라인 금속; 아노다이징 메탈 질감; brushed metal hairline; anisotropic metal sheen; 拉丝金属质感 | KR | 재질; 금속; 메탈; 헤어라인; 시계; 상업 제품; P45 | Fine directional brush lines stretch highlights into soft satin bands across machined metal, holding crisp specular glints along chamfered edges. | look |
 | 유약 세라믹 광택층 | 도자기 유약 광택; 세라믹 글레이즈; glazed ceramic sheen; ceramic glaze depth; 陶瓷釉面光泽 | KR | 재질; 세라믹; 도자기; 유약; 광택; 상업 제품; P45 | A glassy clear glaze pools softly over curved stoneware, throwing curved studio reflections across the surface while subtle mineral speckles stay visible underneath. | look |
+| 안경 경첩 | 배럴 힌지; 안경 다리 경첩; eyewear barrel hinge; temple hinge; 眼镜铰链 | KR | 안경; 부분; 금속; 하드웨어; 디테일 | Small machined metal barrel hinge joining the eyeglass temple arm to the front frame, catching a crisp narrow specular glint at the fold. | item |
+| 코받침 | 안경 코받침; 노즈패드; nose pads; eyewear bridge pads; 鼻托 | KR | 안경; 부분; 브리지; 하드웨어; 디테일 | Paired clear silicone or thin metal nose pads on tiny gooseneck arms resting neatly against the bridge of the nose beneath the eyeglass frame. | item |
+| 메탈 버클 | 브러시드 메탈 버클; 가방 버클; 금속 버클; brushed metal buckle; bag hardware buckle; 金属搭扣 | KR | 가방; 가죽; 부분; 금속; 하드웨어; 디테일 | Machined brushed-metal clasp or pin buckle fastening a leather strap or belt, with clean chamfered edges catching soft directional sheen. | item |
 
 ## CN
 

@@ -225,6 +225,7 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 단청 | 궁궐 단청; 단청 문양; dancheong | KR | 고궁; 부분; 처마; 색 | Bands and patterns of green, blue, red and yellow painted along the timber eaves, beams and brackets of a palace or temple. | item |
 | 기둥 | 궁궐 기둥; 붉은 기둥; vermilion pillar | KR | 고궁; 부분; 목구조; 붉은색 | Tall round timber pillars painted vermilion, standing in a row on stone bases under the eaves of a palace hall. | item |
 | 연마 석재 매트 질감 | 혼드 스톤; 매트 대리석 질감; 석재 미세 기공; honed stone matte; matte marble texture; 哑光石材肌理 | KR | 재질; 석재; 대리석; 매트; 건축; 상업 제품; P45 | Honed matte stone and limestone diffuse studio light evenly across mineral veins and tiny natural pits, leaving a quiet low-sheen bounce with no mirror glare. | look |
+| 목재 창틀 | 나무 창틀; 우드 창틀; wooden window sash; wooden window frame | KR | 실내; 부분; 창; 목구조 | Joined natural-wood window frame and sash moldings framing the glass pane, showing matte grain and crisp mitered corners in side light. | item |
 
 ## CN
 
@@ -447,6 +448,7 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 飞檐 | 翘角; 飞檐翘角 | CN | 古建; 园林; 부분; 지붕 | Roof corners of a Chinese roof sweeping up in a curve. | item |
 | 青砖 | 青砖墙; grey-blue brick | CN | 园林; 胡同; 江南; 부분; 벽돌 | Small grey-blue fired bricks laid in neat courses, matte. | item |
 | 回廊 | 游廊; covered corridor | CN | 园林; 古建; 부분; 복도 | A covered walkway of dark columns and a railing around a courtyard. | place |
+| 格子窗 | 雕花木窗; 传统格子窗; 격자창; latticed wooden window | CN | 古建; 园林; 부분; 격자; 창 | Traditional wooden window filled with fine geometric latticework that divides daylight into crisp patterned shadows across the interior. | item |
 
 ## JP
 
@@ -700,6 +702,7 @@ Scene 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 床の間 | とこのま; 도코노마; tokonoma; alcove | JP | 和室; 부분; 실내 | A shallow raised alcove in a tatami room holding a scroll and flowers. | place |
 | 瓦 | かわら; roof tiles | JP | 和室; 町家; 부분; 지붕 | Overlapping grey-black clay tiles on an old Japanese roof. | item |
 | 軒 | のき; 노키; eaves | JP | 和室; 町家; 부분; 지붕 | The projecting edge of a tiled roof over a veranda or shopfront. | item |
+| 敷居 | しきい; 시키이; 문지방 홈; sliding-door track; wooden threshold | JP | 和室; 町家; 부분; 목구조; 바닥 | Narrow grooved timber threshold recessed into the floor to guide shoji or fusuma sliding panels cleanly along a tatami room edge. | item |
 
 ## US
 
