@@ -35,6 +35,12 @@ lacks("natural perspective — The camera stands back with a standard-to-moderat
 has("A 超广角 lens up close. 自然透视 — the face keeps natural perspective.", "coherence/focal");
 has("A 広角レンズ up close, natural perspective face.", "coherence/focal");
 lacks("自然透视 — The camera stands back with a 标准至中长焦 lens, so the face keeps natural perspective with no 广角 stretch on the nose or forehead.", "coherence/focal");
+// Physical micro-dimensions and part measurements are not camera focal lengths.
+lacks("Her lips are softly parted 2-3mm. Shot on a 50mm lens with natural perspective.", "coherence/focal");
+lacks("Thin 4mm straps and a 6mm thick acetate rim, captured on an 85mm portrait lens.", "coherence/focal");
+lacks("A 12mm strap and 10mm thick rim, shot on an 85mm lens with natural perspective.", "coherence/focal");
+has("A 24mm wide-angle lens with natural perspective.", "coherence/focal");
+has("A 6mm fisheye lens with natural perspective.", "coherence/focal");
 
 // identity-skin: skin colour outside the identity paragraph while the reference tone is kept.
 const identity = "## Identity Reference\nIf a model reference is provided, keep her own skin tone. If none is provided, she has cool fair skin.\n\n";

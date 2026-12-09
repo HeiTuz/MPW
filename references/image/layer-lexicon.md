@@ -16,8 +16,8 @@
 | 층 | 파일 | 행 수 | KR | CN | JP | US | FR |
 |---|---|---|---|---|---|---|---|
 | Optics | [lexicon/optics.md](lexicon/optics.md) | 509 | 43 | 56 | 193 | 180 | 37 |
-| Light | [lexicon/light.md](lexicon/light.md) | 336 | 70 | 79 | 58 | 85 | 44 |
-| Pose | [lexicon/pose.md](lexicon/pose.md) | 597 | 107 | 157 | 102 | 132 | 99 |
+| Light | [lexicon/light.md](lexicon/light.md) | 337 | 71 | 79 | 58 | 85 | 44 |
+| Pose | [lexicon/pose.md](lexicon/pose.md) | 598 | 108 | 157 | 102 | 132 | 99 |
 | Outfit | [lexicon/outfit.md](lexicon/outfit.md) | 770 | 180 | 136 | 195 | 135 | 124 |
 | Legwear | [lexicon/legwear.md](lexicon/legwear.md) | 278 | 49 | 52 | 68 | 73 | 36 |
 | Style | [lexicon/style.md](lexicon/style.md) | 728 | 150 | 86 | 159 | 186 | 147 |
@@ -25,7 +25,7 @@
 | Expression | [lexicon/expression.md](lexicon/expression.md) | 413 | 105 | 82 | 86 | 63 | 77 |
 | Props and nails | [lexicon/props-nails.md](lexicon/props-nails.md) | 652 | 106 | 129 | 182 | 123 | 112 |
 | Scene | [lexicon/scene.md](lexicon/scene.md) | 1143 | 220 | 218 | 249 | 257 | 199 |
-| Camera | [lexicon/camera.md](lexicon/camera.md) | 126 | 28 | 30 | 25 | 20 | 23 |
+| Camera | [lexicon/camera.md](lexicon/camera.md) | 128 | 30 | 30 | 25 | 20 | 23 |
 | Camera motion | [lexicon/camera-motion.md](lexicon/camera-motion.md) | 75 | 15 | 15 | 15 | 15 | 15 |
 | Subject motion | [lexicon/subject-motion.md](lexicon/subject-motion.md) | 75 | 15 | 15 | 15 | 15 | 15 |
 | Audio cue | [lexicon/audio-cue.md](lexicon/audio-cue.md) | 75 | 15 | 15 | 15 | 15 | 15 |
