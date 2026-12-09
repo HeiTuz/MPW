@@ -27,6 +27,24 @@ if (examples.length === 0) {
   process.exit(1);
 }
 
+const readmePath = path.join(examplesDir, "README.md");
+const readmeText = fs.readFileSync(readmePath, "utf8");
+const listedInReadme = new Set(
+  Array.from(readmeText.matchAll(/\b([a-z0-9][a-z0-9._-]*\.prompt\.txt)\b/g), (match) => match[1]),
+);
+const onDisk = new Set(examples);
+const missingFromReadme = examples.filter((name) => !listedInReadme.has(name));
+const missingOnDisk = [...listedInReadme].filter((name) => !onDisk.has(name)).sort();
+if (missingFromReadme.length || missingOnDisk.length) {
+  if (missingFromReadme.length) {
+    console.error(`FAIL examples/README.md missing on-disk examples: ${missingFromReadme.join(", ")}`);
+  }
+  if (missingOnDisk.length) {
+    console.error(`FAIL examples/README.md references missing files: ${missingOnDisk.join(", ")}`);
+  }
+  process.exit(1);
+}
+
 function checkExampleCliSmoke(name) {
   const file = path.join(examplesDir, name);
   const engine = ENGINE_BY_EXAMPLE[name] ?? "gpt-image";

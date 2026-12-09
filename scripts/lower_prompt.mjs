@@ -554,6 +554,62 @@ function compressSentenceForSoul(sentence) {
   return sentence;
 }
 
+const SUB_CLAUSE_TAIL_RE =
+  /\s*,?\s*\b(?:while|so\s+that|so\s+the|as\s+the|as\s+if|keeping|leaving|creating|allowing|giving|showing|pulling|rendered\s+with|framed\s+with)\b[^.!?]+(?=[.!?]$)/iu;
+const PREP_TAIL_RE =
+  /\s+(?:,\s*)?\b(?:under|with|without|inside|across|along|beneath|against|behind|around|through|beside|near|at|in|from)\b\s+[^.!?,;]{8,}(?=[.!?]$)/iu;
+const COORD_TAIL_RE = /\s*,\s*(?:and\s+)?[^,.;!?]{14,}(?=[.!?]$)/iu;
+const DANGLING_END_RE =
+  /\b(?:a|an|the|that|this|these|those|which|who|whose|and|or|but|with|to|of|in|on|at|for|from|as|so|everything|its|her|his|their|my|your|our)$/iu;
+
+function compressEntriesProgressively(entries, maxBytes, satisfiesMix, { skipLayers = new Set(["identity", "finish"]) } = {}) {
+  const join = (list) => list.map((e) => e.text).filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
+  let active = entries.map((e) => ({ ...e }));
+
+  const tryUpdateAt = (idx, candidateText) => {
+    const curEntry = active[idx];
+    if (!candidateText || candidateText === curEntry.text || candidateText.length >= curEntry.text.length) return false;
+    if (DANGLING_END_RE.test(candidateText.replace(/[.!?。]+$/u, "").trim())) return false;
+    if (curEntry.anchorHead && !mixKey(candidateText).includes(mixKey(curEntry.anchorHead))) return false;
+    const trial = active.map((x, j) => (j === idx ? { ...x, text: candidateText } : x));
+    if (!satisfiesMix(trial)) return false;
+    active = trial;
+    return true;
+  };
+
+  for (const stage of ["safe", "sub", "prep", "coord"]) {
+    let passChanged = true;
+    while (passChanged && Buffer.byteLength(join(active), "utf8") > maxBytes) {
+      passChanged = false;
+      for (let i = active.length - 1; i >= 0; i -= 1) {
+        if (Buffer.byteLength(join(active), "utf8") <= maxBytes) break;
+        if (skipLayers.has(active[i].layer)) continue;
+        const cur = active[i].text;
+        const minStart = active[i].anchorHead
+          ? Math.max(0, cur.indexOf(active[i].anchorHead)) + active[i].anchorHead.length
+          : 10;
+        let next = cur;
+        if (stage === "safe") {
+          next = compressSentenceForSoul(cur);
+          if (next === cur) next = trimPureEnglishTrailingClause(cur);
+        } else if (stage === "sub") {
+          const m = SUB_CLAUSE_TAIL_RE.exec(cur);
+          if (m && m.index >= Math.max(20, minStart + 10)) next = ensurePeriod(cur.slice(0, m.index).trim());
+        } else if (stage === "prep") {
+          const m = PREP_TAIL_RE.exec(cur);
+          if (m && m.index >= Math.max(20, minStart + 10)) next = ensurePeriod(cur.slice(0, m.index).trim());
+        } else if (stage === "coord") {
+          const m = COORD_TAIL_RE.exec(cur);
+          if (m && m.index >= Math.max(22, minStart + 12)) next = ensurePeriod(cur.slice(0, m.index).trim());
+        }
+        if (tryUpdateAt(i, next)) passChanged = true;
+      }
+    }
+  }
+
+  return active;
+}
+
 function trimSoulSentencesToCap(entries, maxBytes, preserveThreeScripts) {
   const join = (list) => list.map((e) => e.text).filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
   const initialCombined = join(entries);
@@ -576,13 +632,21 @@ function trimSoulSentencesToCap(entries, maxBytes, preserveThreeScripts) {
 
   const priorityOrder = [2, 1];
   for (const prio of priorityOrder) {
-    for (let i = current.length - 1; i >= 0; i -= 1) {
-      if (Buffer.byteLength(join(current), "utf8") <= maxBytes) return join(current);
-      if (current[i].priority !== prio) continue;
-      const compressed = compressSentenceForSoul(current[i].text);
-      if (compressed !== current[i].text) {
-        const trial = current.map((e, idx) => (idx === i ? { ...e, text: compressed } : e));
-        if (keepsScripts(trial)) current = trial;
+    let changed = true;
+    while (changed && Buffer.byteLength(join(current), "utf8") > maxBytes) {
+      changed = false;
+      for (let i = current.length - 1; i >= 0; i -= 1) {
+        if (Buffer.byteLength(join(current), "utf8") <= maxBytes) return join(current);
+        if (current[i].priority !== prio) continue;
+        let compressed = compressSentenceForSoul(current[i].text);
+        if (compressed === current[i].text) compressed = trimPureEnglishTrailingClause(current[i].text);
+        if (compressed !== current[i].text) {
+          const trial = current.map((e, idx) => (idx === i ? { ...e, text: compressed } : e));
+          if (keepsScripts(trial)) {
+            current = trial;
+            changed = true;
+          }
+        }
       }
     }
   }
@@ -621,6 +685,23 @@ function trimSoulSentencesToCap(entries, maxBytes, preserveThreeScripts) {
           ) {
             current = rescuedTrial;
           }
+        }
+      }
+    }
+  }
+
+  if (Buffer.byteLength(join(current), "utf8") > maxBytes) {
+    current = compressEntriesProgressively(current, maxBytes, keepsScripts);
+  }
+
+  if (Buffer.byteLength(join(current), "utf8") > maxBytes) {
+    const finishIdx = current.findIndex((e) => e.layer === "finish");
+    if (finishIdx >= 0) {
+      for (const shorter of ["Natural skin texture, a real photograph.", "Real photograph."]) {
+        if (Buffer.byteLength(join(current), "utf8") <= maxBytes) break;
+        if (current[finishIdx].text.length > shorter.length) {
+          const trial = current.map((e, idx) => (idx === finishIdx ? { ...e, text: shorter } : e));
+          if (keepsScripts(trial)) current = trial;
         }
       }
     }
@@ -832,9 +913,19 @@ function lowerToSoul(parsed, ref) {
 
   const highPrio = new Set(["light", "optics", "camera", "pose", "outfit"]);
   const bodySections = orderedBodySections(parsed.sections, SOUL_SECTION_ORDER);
+  const claimedHeadKeys = new Set();
   for (const sec of bodySections) {
-    const prio = highPrio.has(sec.norm) ? 1 : 2;
-    for (const item of sec.items) {
+    let anchorIdx = sec.items.findIndex(
+      (it) => it.head && NATIVE_CHAR_RE.test(it.head) && !claimedHeadKeys.has(mixKey(it.head)),
+    );
+    if (anchorIdx < 0) {
+      anchorIdx = sec.items.findIndex((it) => it.head && NATIVE_CHAR_RE.test(it.head));
+    }
+    if (anchorIdx < 0) anchorIdx = 0;
+
+    const nonAnchorPrio = highPrio.has(sec.norm) ? 1 : 2;
+    for (let idx = 0; idx < sec.items.length; idx += 1) {
+      const item = sec.items[idx];
       let desc = item.desc;
       if (sec.norm === "camera") desc = cleanCameraRatio(desc);
       desc = desc.replace(ANTI_CG_PHRASE_RE, "");
@@ -842,7 +933,13 @@ function lowerToSoul(parsed, ref) {
       if (!desc) continue;
       const head = item.head && NATIVE_CHAR_RE.test(item.head) ? stripFilmBrandsForSoul(item.head) : null;
       const sentence = weaveHeadIntoDesc(head, desc, sec.norm, { gender });
-      entries.push({ text: sentence, priority: prio, layer: sec.norm });
+      if (idx === anchorIdx) {
+        const anchorHead = head && NATIVE_CHAR_RE.test(head) ? head : null;
+        if (anchorHead) claimedHeadKeys.add(mixKey(anchorHead));
+        entries.push({ text: sentence, priority: 0, anchorHead, layer: sec.norm });
+      } else {
+        entries.push({ text: sentence, priority: nonAnchorPrio, anchorHead: null, layer: sec.norm });
+      }
     }
   }
 
@@ -1092,13 +1189,7 @@ function lowerToMidjourney(parsed, rawText, ref) {
   }
 
   // Compress anchor sentences progressively while preserving every layer's anchorHead and script/chunk floor.
-  const SUB_CLAUSE_TAIL_RE =
-    /\s*,?\s*\b(?:while|so\s+that|so\s+the|as\s+the|as\s+if|keeping|leaving|creating|allowing|giving|showing|pulling|rendered\s+with|framed\s+with)\b[^.!?]+(?=[.!?]$)/iu;
-  const PREP_TAIL_RE =
-    /\s+(?:,\s*)?\b(?:under|with|without|inside|across|along|beneath|against|behind|around|through|beside|near|at|in|from)\b\s+[^.!?,;]{8,}(?=[.!?]$)/iu;
-  const COORD_TAIL_RE = /\s*,\s*(?:and\s+)?[^,.;!?]{14,}(?=[.!?]$)/iu;
-  const DANGLING_END_RE =
-    /\b(?:a|an|the|that|this|these|those|which|who|whose|and|or|but|with|to|of|in|on|at|for|from|as|so|everything|its|her|his|their|my|your|our)$/iu;
+  active = compressEntriesProgressively(active, maxBodyBytes, satisfiesMix, { skipLayers: new Set(["finish"]) });
 
   const tryUpdateAt = (idx, candidateText) => {
     const curEntry = active[idx];
@@ -1110,35 +1201,6 @@ function lowerToMidjourney(parsed, rawText, ref) {
     active = trial;
     return true;
   };
-
-  for (const stage of ["safe", "sub", "prep", "coord"]) {
-    let passChanged = true;
-    while (passChanged && Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
-      passChanged = false;
-      for (let i = active.length - 2; i >= 0; i -= 1) {
-        if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
-        const cur = active[i].text;
-        const minStart = active[i].anchorHead
-          ? Math.max(0, cur.indexOf(active[i].anchorHead)) + active[i].anchorHead.length
-          : 10;
-        let next = cur;
-        if (stage === "safe") {
-          next = compressSentenceForSoul(cur);
-          if (next === cur) next = trimPureEnglishTrailingClause(cur);
-        } else if (stage === "sub") {
-          const m = SUB_CLAUSE_TAIL_RE.exec(cur);
-          if (m && m.index >= Math.max(20, minStart + 10)) next = ensurePeriod(cur.slice(0, m.index).trim());
-        } else if (stage === "prep") {
-          const m = PREP_TAIL_RE.exec(cur);
-          if (m && m.index >= Math.max(20, minStart + 10)) next = ensurePeriod(cur.slice(0, m.index).trim());
-        } else if (stage === "coord") {
-          const m = COORD_TAIL_RE.exec(cur);
-          if (m && m.index >= Math.max(22, minStart + 12)) next = ensurePeriod(cur.slice(0, m.index).trim());
-        }
-        if (tryUpdateAt(i, next)) passChanged = true;
-      }
-    }
-  }
 
   // Final compact lead-in and closer trim if still a few bytes over 1,500B.
   if (Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
@@ -1687,7 +1749,7 @@ export function lowerPrompt(layerText, options = {}) {
   }
 
   const checkOpts =
-    engine === "seedream" || engine === "midjourney"
+    engine === "seedream" || engine === "midjourney" || engine === "soul"
       ? { engine, surface: "s3", sourceText: layerText }
       : engine === "flux"
         ? { engine: "unknown", surface: "s3" }

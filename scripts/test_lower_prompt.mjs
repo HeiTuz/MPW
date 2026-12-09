@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkText } from "./check_prompt.mjs";
 import { lowerPrompt, patchSeedreamPrompt, segmentSeedreamPrompt, runCli } from "./lower_prompt.mjs";
+import { compileLook } from "./read_look.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const scriptPath = path.join(root, "scripts", "lower_prompt.mjs");
@@ -90,7 +91,7 @@ for (const spec of EXAMPLE_SPECS) {
   assert.deepEqual(sNone.validation.errors, []);
   assert.deepEqual(sNone.validation.warnings, []);
 
-  // 3. Soul (--ref keep and --ref none)
+  // 3. Soul (--ref keep and --ref none, with --source mix/dropped verification)
   for (const ref of ["keep", "none"]) {
     const soulRes = lowerPrompt(layerText, { engine: "soul", ref });
     assert.equal(soulRes.engine, "soul");
@@ -101,6 +102,10 @@ for (const spec of EXAMPLE_SPECS) {
     assert.equal(soulRes.validation.ok, true, `${spec.file} soul (${ref}) ok`);
     assert.deepEqual(soulRes.validation.errors, [], `${spec.file} soul (${ref}) errors`);
     assert.deepEqual(soulRes.validation.warnings, [], `${spec.file} soul (${ref}) warnings`);
+    const soulSourceCheck = checkText(soulRes.prompt, { engine: "soul", surface: "s3", sourceText: layerText });
+    assert.equal(soulSourceCheck.ok, true, `${spec.file} soul (${ref}) --source ok`);
+    assert.deepEqual(soulSourceCheck.errors, [], `${spec.file} soul (${ref}) --source errors`);
+    assert.deepEqual(soulSourceCheck.warnings, [], `${spec.file} soul (${ref}) --source warnings`);
   }
 
   // 4. Nano Banana (--ref keep and --ref none)
@@ -336,4 +341,32 @@ assert.deepEqual(camcorderSeedream.validation.errors, []);
   assert.match(dailyFlux.prompt, /Keeping a bare face, no makeup/u, "flux restores grammatical lead for bare 'No makeup'");
 }
 
-console.log("lower_prompt PASS: 4 portrait examples + still-life x (seedream, soul, nano-banana, midjourney, flux), spans, layer patcher, FLUX gear rewrites, and CLI checks.");
+// Regression test: all 29 look cards compiled via read_look (--engine gpt-image) -> lower_prompt (--engine soul) -> check_prompt (--engine soul --source)
+{
+  const looksDir = path.join(root, "references", "image", "looks");
+  const lookFiles = fs
+    .readdirSync(looksDir)
+    .filter((f) => f.endsWith(".md") && !["INDEX.md", "index.md", "LICENSE-Iris.md"].includes(f))
+    .sort();
+  assert.equal(lookFiles.length, 29, `expected 29 look cards, got ${lookFiles.length}`);
+  for (const file of lookFiles) {
+    const slug = file.replace(/\.md$/, "");
+    const cardText = fs.readFileSync(path.join(looksDir, file), "utf8");
+    const compiled = await compileLook(cardText, { engine: "gpt-image" });
+    assert.ok(compiled && compiled.prompt && !compiled.error, `${slug} compileLook failed: ${compiled?.error}`);
+    for (const ref of ["keep", "none"]) {
+      const soulRes = lowerPrompt(compiled.prompt, { engine: "soul", ref });
+      assert.ok(soulRes.bytes <= 2000, `${slug} soul (${ref}) bytes=${soulRes.bytes} must be <= 2000`);
+      assert.doesNotMatch(soulRes.prompt, /^## |\r?\n/mu, `${slug} soul (${ref}) single paragraph`);
+      assert.equal(soulRes.validation.ok, true, `${slug} soul (${ref}) validation.ok`);
+      assert.deepEqual(soulRes.validation.errors, [], `${slug} soul (${ref}) errors: ${JSON.stringify(soulRes.validation.errors)}`);
+      assert.deepEqual(soulRes.validation.warnings, [], `${slug} soul (${ref}) warnings: ${JSON.stringify(soulRes.validation.warnings)}`);
+      const sourceCheck = checkText(soulRes.prompt, { engine: "soul", surface: "s3", sourceText: compiled.prompt });
+      assert.equal(sourceCheck.ok, true, `${slug} soul (${ref}) --source ok`);
+      assert.deepEqual(sourceCheck.errors, [], `${slug} soul (${ref}) --source errors`);
+      assert.deepEqual(sourceCheck.warnings, [], `${slug} soul (${ref}) --source warnings: ${JSON.stringify(sourceCheck.warnings)}`);
+    }
+  }
+}
+
+console.log("lower_prompt PASS: 4 portrait examples + still-life x (seedream, soul, nano-banana, midjourney, flux), 29 look cards soul --source, spans, layer patcher, FLUX gear rewrites, and CLI checks.");
