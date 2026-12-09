@@ -76,6 +76,7 @@ Light 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. 
 | 그레이징 라이트 | 레이킹 라이트; 사광 텍스처 조명; grazing light; raking light; 掠射光 | KR | 측면 사광; 질감 강조; 미세 요철; 재질; P45 | Low-angle directional light skims almost parallel across the surface, lifting fine wool fibers, pebbled leather grain, stone pits and skin texture into crisp micro-relief. | look |
 | 클램쉘 라이트 | 클램쉘 뷰티 라이트; 상하 대칭 뷰티광; clamshell lighting; clamshell light; 贝壳光 | KR | 뷰티; 정면광; 그림자 완화; 인물; P45 | An angled overhead key paired with a soft lower reflector opens shadows under the eyes and jaw while keeping natural skin texture and twin stacked catchlights intact. | look |
 | 뷰티 디쉬 | 뷰티디시; 뷰티 디시 키라이트; beauty dish; 雷达罩 | KR | 뷰티; 스튜디오; 선명한 대비; 원형 눈빛; P45 | A parabolic beauty dish produces crisper shadow transitions and stronger facial micro-contrast than a softbox, with one compact round catchlight in each eye. | gear |
+| 시계 방향 사광 | 시계 방향 조명; 클락 페이스 조명; clock-face directional light; 10 o'clock key light | KR | 방향광; 사광; 림라이트; 정밀 각도; 조명 | Directional key or rim light placed by clock-face angle such as 10 to 11 o'clock front-left or 2 o'clock golden rim; suited to GPT Image and Seedream, avoiding numeric clock directions on Soul V2. | look |
 
 ## CN
 

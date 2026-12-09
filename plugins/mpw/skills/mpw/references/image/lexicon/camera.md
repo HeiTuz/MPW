@@ -34,6 +34,8 @@ Camera 층에서 쓰는 원어 토큰 사전이다. 프레이밍·카메라 높�
 | 니샷 | 무릎 위 샷; 니 샷; knee shot; three-quarter shot; 七分身 | KR | 무릎 위; 코트; 전신과 상반신 사이 | The frame cuts just above or below the knees, showing outfit proportions and hand gestures while keeping the face clearly readable. | look |
 | 로우 웨이스트 샷 | 허리 높이 로우 샷; 낮은 허리 시점; waist-level angle; ウエストレベル | KR | 허리 높이; 자연스러운 상승감 | The camera sits at waist height and looks slightly upward, giving the subject quiet presence without dramatic low-angle distortion. | look |
 | 어깨너머 투샷 | 어깨 너머 커플 샷; 대화 투샷; over-the-shoulder two shot; 过肩双人 | KR | 커플; 대화; 시선 교환; 깊이감 | Seen past the soft out-of-focus shoulder and cheek of one person in the near foreground, the second person faces them sharply across the table or street. | look |
+| 수평 프레임 누운 구도 | 수평 누운 구도; 0도 수평 프레임; level horizontal lying frame; zero-roll horizontal frame | KR | 수평; 누운 구도; 침대; 0도 롤; 구도 | A level zero-degree horizontal frame capturing a subject lying sideways so the sideways head and body orientation comes from posture rather than camera roll. | look |
+| 넓은 하늘 헤드룸 | 넓은 상단 여백; 하늘 헤드룸; generous sky headroom; open backdrop headroom | KR | 헤드룸; 여백; 하늘; 개방감; 구도 | Generous 40 to 60 percent open sky or quiet uninterrupted backdrop headroom above the subject, letting the upper frame breathe cleanly. | look |
 
 ## CN
 

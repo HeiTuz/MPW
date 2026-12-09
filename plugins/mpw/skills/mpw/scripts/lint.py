@@ -32,6 +32,7 @@ falls back to a minimal frontmatter parse when PyYAML is missing).
 """
 import calendar, hashlib, json, operator, os, re, sys, unicodedata, pathlib
 from datetime import date, timedelta
+from urllib.parse import unquote
 
 ROOT = pathlib.Path(__file__).absolute().parent.parent
 FILES = [
@@ -810,20 +811,93 @@ def documentation_scan_files(root):
     return list(dict.fromkeys(name for name in names if (root / name).is_file()))
 
 
-def markdown_link_target(raw):
-    """Return a local path component, ignoring anchors, titles, and external URI schemes."""
+HEADING_RE = re.compile(r"^[ ]{0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+[ \t]*)?$")
+FENCE_RE = re.compile(r"^[ ]{0,3}(`{3,}|~{3,})")
+INLINE_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+INLINE_CODE_RE = re.compile(r"`([^`]*)`")
+HTML_TAG_RE = re.compile(r"<[^>]+>")
+HTML_ANCHOR_RE = re.compile(r"""<a\b[^>]*(?:id|name)=["']([^"']+)["']""", re.I)
+
+
+def markdown_link_parts(raw):
+    """Return (target, anchor) for a local Markdown link, or (None, None) for external links."""
     raw = raw.strip()
     if raw.startswith("<"):
         end = raw.find(">")
         if end == -1:
-            return None
+            return None, None
         raw = raw[1:end]
     else:
         raw = raw.split(None, 1)[0]
-    target = raw.split("#", 1)[0]
-    if not target or "://" in target or target.startswith(("mailto:", "/")):
-        return None
-    return target
+    if "#" in raw:
+        target, anchor = raw.split("#", 1)
+    else:
+        target, anchor = raw, None
+    if target and ("://" in target or target.startswith(("mailto:", "/"))):
+        return None, None
+    if not target and anchor is None:
+        return None, None
+    return target, anchor
+
+
+def markdown_link_target(raw):
+    """Return a local path component, ignoring anchors, titles, and external URI schemes."""
+    target, _ = markdown_link_parts(raw)
+    return target or None
+
+
+def github_heading_slug(heading):
+    """Generate a GitHub-style heading anchor slug (preserving Unicode/Korean letters)."""
+    text = INLINE_LINK_RE.sub(r"\1", heading)
+    text = INLINE_CODE_RE.sub(r"\1", text)
+    text = HTML_TAG_RE.sub("", text)
+    text = text.strip().lower()
+    chars = []
+    for ch in text:
+        if ch in ("\ufe0e", "\ufe0f", "\u200d"):
+            continue
+        if ch in (" ", "-", "_"):
+            chars.append(ch)
+        elif unicodedata.category(ch)[0] in ("L", "M", "N"):
+            chars.append(ch)
+    return "".join(chars).replace(" ", "-")
+
+
+def extract_markdown_anchors(text):
+    """Return the set of GitHub-style heading anchors (with -1, -2 duplicate suffixes) in text."""
+    anchors = set()
+    counts = {}
+    in_fence = None
+    for line in text.splitlines():
+        fence = FENCE_RE.match(line)
+        if fence:
+            marker = fence.group(1)
+            if in_fence is None:
+                in_fence = (marker[0], len(marker))
+            elif marker[0] == in_fence[0] and len(marker) >= in_fence[1]:
+                in_fence = None
+            continue
+        if in_fence is not None:
+            continue
+        for html_match in HTML_ANCHOR_RE.finditer(line):
+            anchors.add(html_match.group(1).strip().lower())
+        heading = HEADING_RE.match(line)
+        if not heading:
+            continue
+        base = github_heading_slug(heading.group(2))
+        if not base:
+            continue
+        if base not in counts:
+            counts[base] = 0
+            slug = base
+        else:
+            counts[base] += 1
+            slug = f"{base}-{counts[base]}"
+            while slug in anchors:
+                counts[base] += 1
+                slug = f"{base}-{counts[base]}"
+        anchors.add(slug)
+    return anchors
 
 
 def link_base(root, source):
@@ -926,34 +1000,52 @@ def check_links_and_orphans(root, errors, *, md_files=None, md_entries=None, tex
     doc_names = {rel for _, rel in md_entries}
     graph = {name: set() for name in doc_names}
     resolve_cache = {}
+    anchor_cache = {}
     for source, source_name in md_entries:
         text = read_cached_text(source, source_name, text_cache)
         if "](" not in text:
             continue
         base = root if source_name.startswith("agents/") else source.parent
         for match in LINK_PATTERN.finditer(text):
-            target = markdown_link_target(match.group(1))
-            if target is None:
+            target, anchor = markdown_link_parts(match.group(1))
+            if target is None and anchor is None:
                 continue
-            ckey = (base, target)
-            cached = resolve_cache.get(ckey)
-            if cached is None:
-                resolved = (base / target).resolve()
-                try:
-                    relative = resolved.relative_to(root_resolved)
-                except ValueError:
-                    cached = (False, None, False)
-                else:
-                    cached = (True, relative.as_posix(), resolved.is_file())
-                resolve_cache[ckey] = cached
-            in_repo, target_name, exists = cached
-            if not in_repo:
-                errors.append(f"{source_name}:{line_of(text, match.start())}: [I2] relative link escapes repository ({target})")
-                continue
-            if not exists:
-                errors.append(f"{source_name}:{line_of(text, match.start())}: [I2] broken relative link ({target})")
-            elif target_name in graph:
-                graph[source_name].add(target_name)
+            if target == "":
+                in_repo, target_name, exists, resolved_path = True, source_name, True, source
+            else:
+                ckey = (base, target)
+                cached = resolve_cache.get(ckey)
+                if cached is None:
+                    resolved = (base / target).resolve()
+                    try:
+                        relative = resolved.relative_to(root_resolved)
+                    except ValueError:
+                        cached = (False, None, False, None)
+                    else:
+                        cached = (True, relative.as_posix(), resolved.is_file(), resolved)
+                    resolve_cache[ckey] = cached
+                in_repo, target_name, exists, resolved_path = cached
+                if not in_repo:
+                    errors.append(f"{source_name}:{line_of(text, match.start())}: [I2] relative link escapes repository ({target})")
+                    continue
+                if not exists:
+                    errors.append(f"{source_name}:{line_of(text, match.start())}: [I2] broken relative link ({target})")
+                elif target_name in graph:
+                    graph[source_name].add(target_name)
+            if exists and anchor is not None and target_name.endswith(".md"):
+                norm_anchor = unquote(anchor).strip().lower()
+                if not norm_anchor:
+                    continue
+                target_anchors = anchor_cache.get(target_name)
+                if target_anchors is None:
+                    target_text = read_cached_text(resolved_path, target_name, text_cache)
+                    target_anchors = extract_markdown_anchors(target_text)
+                    anchor_cache[target_name] = target_anchors
+                if norm_anchor not in target_anchors:
+                    link_display = f"{target}#{anchor}" if target else f"#{anchor}"
+                    errors.append(
+                        f"{source_name}:{line_of(text, match.start())}: [I2] broken markdown anchor ({link_display} -> missing #{norm_anchor} in {target_name})"
+                    )
 
     reachable = set()
     pending = ["SKILL.md"]

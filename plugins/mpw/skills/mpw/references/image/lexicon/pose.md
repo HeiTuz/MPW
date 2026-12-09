@@ -113,6 +113,7 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 의자 등받이에 팔 걸치기 | 남성 의자 팔 걸치기; 의자 비스듬히 앉기; 카페 의자 팔 걸침; draped arm on chair back; relaxed side chair sit | KR | 남성; 맨즈웨어; 앉은 자세; 카페; 여유 | Seated turned slightly sideways on a wooden or leather chair with one arm draped along the top of the backrest and the legs planted wide. | look |
 | 헤드폰 한쪽 벗고 걷기 | 헤드폰 한쪽 귀에 걸고 걷기; 헤드폰 벗으며 걷기; walking with one-ear headphones; lifting headphone earcup | KR | 남성; 맨즈웨어; 걷기; 음악; 스트리트; 소품 필요 | Mid-stride on a city sidewalk with one hand lifting a single over-ear headphone cup off the ear toward the neck while the head turns sideways. | look |
 | 백팩 한쪽 어깨 메기 | 가방 한쪽 어깨 메기; 백팩 한쪽만 메기; one-shoulder backpack carry; slung backpack stride | KR | 남성; 맨즈웨어; 캠퍼스; 걷기; 캐주얼; 소품 필요 | A canvas or nylon backpack hangs off one shoulder with the hand gripping the front strap near the chest and the other arm swinging loosely. | look |
+| 누운 측면 뺨 눌림 | 옆으로 누운 뺨 눌림; 베개 뺨 압박; 옆으로 눕기; cheek pressed into pillow; lying sideways cheek compression | KR | 침대; 눕기; 측면; 베개; 휴식; 접촉 압박; 장소:침대 | Lying sideways with the lower cheek resting into a soft pillow or duvet, showing realistic soft-tissue compression along the cheek and relaxed cervical alignment without forcing the head upright. | look |
 
 ## CN
 

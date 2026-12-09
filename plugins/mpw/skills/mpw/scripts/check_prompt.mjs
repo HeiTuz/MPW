@@ -565,7 +565,8 @@ const COH_DECIMAL_RE = /\d。\d/u;
 const COH_OVER_FACE_RE = /\b(?:hair|strands?|fringe|bangs|curtains?)\b[^.\n]{0,60}\b(?:(?:falls?|falling|hangs?|drapes?)\s+(?:across|over)|(?:across|over)\s+(?:her|his|the|one|both)\s+(?:face|eyes?|brows?)|covers?|covering|hides?|hiding|veils?)\b[^.\n]{0,30}\b(?:face|eyes?|brows?)\b/iu;
 const COH_KEPT_CLEAR_RE = /\b(?:stays?|stay|kept|keeps?)\s+clear\b|\bno\s+(?:hair|strands?)\s+(?:across|over|covering)\b/iu;
 const COH_AWAY_FROM_FACE_RE = /\b(?:never|not|no|without|away from|off|tucked)\b/iu;
-const COH_MM_RE = /(?<![\p{L}\p{N}_.])(\d{1,3})(?:\s?mm|[ -]?millimet(?:er|re)s?)\b(?!\s+(?:film|grain|negative|stock|format|cinema|print|slide|super|photographs?|photos?|stills?|frames?|snapshots?|camera(?!\s+lens)|slr|dslr|tlr|rangefinder|compact|reflex|motion[- ]?picture|half[- ]?frame|single[- ]?lens))/giu;
+const COH_MM_RE = /(?<![\p{L}\p{N}_.])(\d{1,3})(?:\s?mm|[ -]?millimet(?:er|re)s?)\b(?!\s+(?:film|grain|negative|stock|format|cinema|print|slide|super|photographs?|photos?|stills?|frames?|snapshots?|camera(?!\s+lens)|slr|dslr|tlr|rangefinder|compact|reflex|motion[- ]?picture|half[- ]?frame|single[- ]?lens))(?![\s-]+(?:gap|parted|apart|open|straps?|rim|frame|bevel|thick(?:ness)?|wide(?![\s-]+(?:angle|lens|shot|view|open))|width|margin|border|clearance|cuff|hem|heel|sole|wire|chain|diameter|bead|drop|padding|seam|stitch)\b)/giu;
+const COH_MM_EXPLICIT_LENS_RE = /^[\s-]*(?:lens|focal|fisheye|equivalent)\b/iu;
 const COH_WIDE_WORD_RE = /\b(?:ultra[- ]?wide|fish[- ]?eye|wide[- ]angle\s+(?:lens|shot|view|selfie)|wide\s+lens)\b|超广角|广角镜头|广角 lens|広角レンズ|広角 lens/iu;
 const COH_NO_STRETCH_RE = /\bno\s+(?:wide[- ]angle\s+stretch|distortion)\b|\bundistorted\b|\bdistortion[- ]free\b|无畸变|自然透视|natural perspective/iu;
 const COH_PORCELAIN_BASE_RE = /瓷肌|瓷肤|도자기 피부|포슬린 스킨|\bporcelain[- ](?:skin|finish)\b/giu;
@@ -587,7 +588,9 @@ function inspectCoherence(result, text, instruction) {
   if (sentences.some((sentence) => COH_OVER_FACE_RE.test(sentence) && !COH_AWAY_FROM_FACE_RE.test(sentence)) && COH_KEPT_CLEAR_RE.test(instruction)) {
     emit(result, CODE_REGISTRY.occlusion, "Hair is written over the face while another line keeps the face clear.", { hint: "Keep one: turn off the face-clear line when the look needs hair across the face." });
   }
-  const mm = [...instruction.matchAll(COH_MM_RE)].map((match) => Number(match[1]));
+  const mm = [...instruction.matchAll(COH_MM_RE)]
+    .filter((match) => Number(match[1]) >= 8 || COH_MM_EXPLICIT_LENS_RE.test(instruction.slice(match.index + match[0].length)))
+    .map((match) => Number(match[1]));
   // A bare 广角 is not here: the lens fixed line writes "no 广角 stretch", so only the lens forms count.
   const wideWord = COH_WIDE_WORD_RE.test(instruction);
   const noStretch = COH_NO_STRETCH_RE.test(instruction);
