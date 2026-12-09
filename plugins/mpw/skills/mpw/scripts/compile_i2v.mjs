@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkText } from "./check_prompt.mjs";
-import { loadLayer, search } from "./find_tokens.mjs";
+import { loadAll, loadLayer, search } from "./find_tokens.mjs";
 
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SUPPORTED_VIDEO_ENGINES = new Set(["seedance", "grok-video", "gemini-omni", "veo", "video"]);
@@ -42,9 +42,113 @@ function durationArticle(duration, capitalized = false) {
   return isAn ? "an" : "a";
 }
 
+const CURATED_I2V_GLOSS_ENTRIES = [
+  ["성수동 노출콘크리트 카페", "Seongsu raw-concrete cafe"],
+  ["니트 울 잔털 퍼즈", "fine wool surface fuzz"],
+  ["광택 아세테이트 코트", "polished acetate clear coat"],
+  ["무반사 광학 렌즈 투과", "anti-reflective optical lenses"],
+  ["흰 무지 배경지", "seamless paper backdrop"],
+  ["무지 배경지", "seamless backdrop"],
+  ["점막 아이라인", "tightline"],
+  ["은은한 광택", "subtle sheen"],
+  ["눈높이 촬영", "eye level"],
+  ["표정이 담담하다", "keeping a calm expression"],
+  ["입꼬리가 살짝 올라간다", "the mouth corners lift slightly"],
+  ["입꼬리가 살짝 올라가고", "the mouth corners lift slightly"],
+  ["눈꺼풀이 나른하다", "heavy relaxed eyelids"],
+  ["레이어드 컷", "layered cut"],
+  ["네거티브 필", "negative fill"],
+  ["바스트 샷", "bust shot"],
+  ["턱 괴기", "chin-resting"],
+  ["落地窗柔光", "soft floor-to-ceiling window light"],
+  ["精纺高领羊绒衫", "fine-gauge merino wool turtleneck knit"],
+  ["黑框方框眼镜", "black square eyeglasses"],
+  ["标准至中长焦", "standard-to-short-telephoto"],
+  ["窓格眼神光", "window-pane catchlight"],
+  ["窗格眼神光", "window-pane catchlight"],
+  ["やわらかい影", "soft shadows"],
+  ["背景のボケ", "background bokeh"],
+  ["シースルーバング", "see-through bangs"],
+  ["パンフォーカス", "deep focus"],
+  ["バストアップ", "waist-up"],
+  ["カーディガン", "cardigan"],
+  ["카디건", "cardigan"],
+  ["가디건", "cardigan"],
+  ["소프트박스", "softbox"],
+  ["스트립박스", "stripbox"],
+  ["로우번", "low bun"],
+  ["맨손톱", "bare natural nails"],
+  ["네일", "manicured nails"],
+  ["꾸안꾸", "effortlessly understated"],
+  ["반측면", "three-quarter"],
+  ["아아", "iced black coffee"],
+  ["桜色チーク", "soft sakura blush"],
+  ["素肌感", "bare-skin"],
+  ["豆沙唇", "rose-beige lip"],
+  ["野生毛流感", "natural brushed brows"],
+  ["胶片颗粒", "fine film grain"],
+  ["自然透视", "natural perspective"],
+  ["空気感", "air"],
+  ["物思い", "pensive"],
+  ["眼神光", "catchlight"],
+  ["内眼线", "tightline"],
+  ["卧蚕", "soft under-eye fullness"],
+  ["西日", "late-afternoon"],
+  ["高光", "highlights"],
+  ["暗部", "shadows"],
+  ["虚化", "background blur"],
+  ["哑光", "matte"],
+  ["大景深", "deep depth of field"],
+  ["透け感", "sheer translucency"],
+  ["余白", "negative space"],
+  ["여백", "negative space"],
+  ["윤기", "natural sheen"],
+  ["질감", "texture"],
+  ["실루엣", "silhouette"],
+  ["선예도", "sharpness"],
+  ["계조", "tonal gradation"],
+  ["분위기", "atmosphere"],
+  ["극사실", "ultra-realistic"],
+  ["실사", "real"],
+];
+
+let cachedI2vGlossEntries = null;
+function getI2vGlossEntries() {
+  if (cachedI2vGlossEntries) return cachedI2vGlossEntries;
+  const map = new Map();
+  for (const [k, v] of CURATED_I2V_GLOSS_ENTRIES) {
+    map.set(k, v);
+  }
+  const cjkRe = new RegExp(`[${CJK_CHAR_CLASS}]`, "u");
+  for (const layer of loadAll()) {
+    for (const row of layer.rows) {
+      const enAlias = row.aliases.find(
+        (a) => /^[A-Za-z][A-Za-z0-9\s-]{2,40}$/u.test(a.trim()) && !cjkRe.test(a),
+      );
+      if (!enAlias) continue;
+      for (const name of [row.token, ...row.aliases]) {
+        const trimmed = name.trim();
+        if (trimmed.length >= 2 && cjkRe.test(trimmed) && !map.has(trimmed)) {
+          map.set(trimmed, enAlias.trim().toLowerCase());
+        }
+      }
+    }
+  }
+  cachedI2vGlossEntries = [...map.entries()].sort((a, b) => b[0].length - a[0].length);
+  return cachedI2vGlossEntries;
+}
+
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function stripNativeGlossesToCleanEnglish(text) {
-  let out = text
-    .replace(CJK_LEAD_PHRASE_RE, "")
+  let out = text.replace(CJK_LEAD_PHRASE_RE, "");
+  for (const [token, gloss] of getI2vGlossEntries()) {
+    if (!out.includes(token)) continue;
+    out = out.replace(new RegExp(escapeRegExp(token), "gu"), ` ${gloss} `);
+  }
+  out = out
     .replace(CJK_INLINE_GLOSS_RE, " ")
     .replace(/\s*\(\s*[、,·\u30fb\u30fc\s-]*\)\s*/gu, " ")
     .replace(/\s{2,}/gu, " ");
@@ -53,6 +157,11 @@ function stripNativeGlossesToCleanEnglish(text) {
   do {
     prev = out;
     out = out
+      .replace(/\b([A-Za-z-]+(?:\s+[A-Za-z-]+){0,6})\s+\1\b/giu, "$1")
+      .replace(/\ba\s+soft\s+shadows\b/giu, "soft shadows")
+      .replace(/\bwindow-pane catchlight\s+catchlight\b/giu, "window-pane catchlight")
+      .replace(/\banti-reflective optical lenses\s+clear optical glass\b/giu, "anti-reflective optical glass lenses")
+      .replace(/\b(soft|clear|smooth|quiet|calm|clean|matte|fine|natural)\s+\1\b/giu, "$1")
       .replace(/\b(?:in|on|at|with|as|of|to|from|into|inside|under|for|by)\s+(?:(?:a|an|the|soft|subtle|quiet|calm|clean|clear|smooth|humid|gradual)\s+)?(?=[,.;!?]|$)/giu, "")
       .replace(/\b(?:in|on|at|with|as|of|to|from)\s*(?=[,.;!?]|$)/giu, "")
       .replace(/\b(?:in|on|at|with|as|of|to|from)\s+(?=\b(?:and|or|but)\b)/giu, "")

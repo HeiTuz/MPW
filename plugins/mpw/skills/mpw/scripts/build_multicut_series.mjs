@@ -12,6 +12,7 @@ const SUPPORTED_ENGINES = new Set(["gpt-image", "seedream", "nano-banana", "flux
 const HEX_COLOR_RE = /#[0-9a-f]{3,8}\b/iu;
 const DETAIL_ROLE_RE = /\b(?:closeup|close-up|detail|pdp|macro|hinge|seam|stitch|hardware|clasp|weave|label)\b/iu;
 const LIGHT_COLORWAY_RE = /\b(?:white|ivory|cream|off-white|ecru|bone|alabaster|pearl|chalk|porcelain|oat|milk)\b|화이트|아이보리|크림|백색/iu;
+const GLOSSY_FINISH_RE = /\b(?:polished|gloss(?:y)?|clear-coat|lacquer|crystal|glass|mirror|chrome|patent|vitrified|glazed|satin|silk)\b|광택|유약/iu;
 
 const FLUX_BRAND_REWRITES = [
   [/\b(?:Hasselblad(?:\s+\S+)?|Phase\s+One(?:\s+\S+)?|Leaf\s+Aptus(?:-II)?|Fujifilm\s+GFX(?:\s*\S+)?|Mamiya(?:\s+\S+)?|Pentax\s+67|Rolleiflex(?:\s+\S+)?|Contax\s+645)\b/giu, "medium-format studio optics"],
@@ -190,6 +191,21 @@ function buildStagingSentence({
       : "Lit by controlled diffused studio softboxes for accurate color and material separation.";
     return `${bg} ${lt}`.trim();
   }
+  if (engine === "seedream") {
+    const seedreamAir = " inside clean studio 空気感";
+    if (staging === "neutral-studio" && !background && !lighting) {
+      return `Set on a clean matte neutral-gray studio sweep with no extra props${seedreamAir}, lit by a large diffused key softbox, subtle negative fill, and a narrow rim stripbox that reveals crisp edge geometry and true material reflectance.`;
+    }
+    if (staging === "white" && !background && !lighting) {
+      if (isContextCut) {
+        return `Set directly on a seamless pure-white studio sweep free of extraneous props or environmental depth${seedreamAir}, lit by soft even frontal studio light with a faint natural contact shadow grounding the resting base${negativeFillTail}.`;
+      }
+      const shadowClause = contactShadow
+        ? "with only a faint natural contact shadow directly beneath the resting base"
+        : "with a clean shadowless pure-white floor finish";
+      return `Set against a seamless pure-white background without props, gradient, or environmental depth${seedreamAir}, lit by soft even frontal studio light ${shadowClause}${negativeFillTail}.`;
+    }
+  }
   if (staging === "neutral-studio") {
     return isFlux
       ? "Placed on a clean matte neutral-gray studio sweep in an uncluttered frame, lit by a large diffused key softbox, controlled shadow-side negative fill, and a narrow rim stripbox that reveals crisp edge geometry and true material reflectance."
@@ -313,10 +329,13 @@ function buildPromptForCut({
     }
   }
 
+  const isGlossyFinish = GLOSSY_FINISH_RE.test(`${product} ${materials} ${colorway ?? ""}`);
+  const seedreamFinishToken = isGlossyFinish ? "은은한 광택" : "哑光";
+
   if (materials) {
     parts.push(
       engine === "seedream"
-        ? `Tactile material finish and studio light response reveal ${ensurePeriod(materials)}`
+        ? `Tactile material finish and studio light response reveal ${ensurePeriod(materials).replace(/\.$/u, "")} with true ${seedreamFinishToken} 질감.`
         : `Material finish and optical behavior: ${ensurePeriod(materials)}`,
     );
   }
@@ -335,10 +354,12 @@ function buildPromptForCut({
     }
   }
 
+  const hasMmDimension = /\b\d{1,3}\s*mm\b/iu.test(`${product} ${construction} ${materials}`);
+  const seedreamSpaceToken = hasMmDimension ? "clean catalog 余白" : "自然透视";
   parts.push(stagingSentence);
   parts.push(
     engine === "seedream"
-      ? "Crisp commercial studio micro-contrast, accurate color reproduction, controlled specular highlight rolloff across edges and surfaces, and no on-screen text, watermarks, badges, or measurement overlays."
+      ? `Crisp commercial studio 선예도 micro-contrast, accurate 白平衡 color reproduction, controlled 高光 and clean 暗部 rolloff without 白飛び or 黒つぶれ across ${materials ? "edges and surfaces" : `honest ${seedreamFinishToken} 질감 surfaces`} with ${seedreamSpaceToken}, and no on-screen text, watermarks, badges, or measurement overlays.`
       : engine === "midjourney"
         ? "Crisp studio optical acuity, accurate color reproduction, and natural highlight rolloff."
         : "Crisp studio optical acuity, accurate color reproduction, natural highlight rolloff, and no on-screen text, watermarks, badges, or measurement overlays.",

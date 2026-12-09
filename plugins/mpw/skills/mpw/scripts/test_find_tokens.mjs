@@ -384,7 +384,7 @@ const candidateSlugs = (q) => firstCandidates(q).map((c) => c.slug);
     const block = out.split('## 문장 속 낱말\n')[1];
     assert.ok(block, 'a 한옥 + 新中式 query prints the part block');
     const lines = block.trim().split('\n').slice(1).filter((line) => !line.startsWith('(+'));
-    assert.ok(lines.length >= 2 && lines.length <= 4, `${lines.length} part rows`);
+    assert.ok(lines.length >= 2 && lines.length <= 6, `${lines.length} part rows`);
     const found = lines.map((line) => partRows.find((r) => line.startsWith(`${r.token} — ${r.looks}`)));
     assert.ok(found.every(Boolean), 'every printed part row is a 부분 row');
     assert.ok(new Set(found.map((r) => r.layer)).size >= 2, 'part rows come from more than one layer');
@@ -418,6 +418,18 @@ const candidateSlugs = (q) => firstCandidates(q).map((c) => c.slug);
     const long = longRes.stdout.split('## 문장 속 낱말\n')[1];
     assert.ok(!long.includes('more: --limit') && long.trim().split('\n').length - 1 === 4 + Number(more[1]), 'the suggested --limit shows every part row');
     assert.equal(krJson.words_more, Number(more[1]));
+  }
+  {
+    const multi = runLocalJson(['--q', '한복,고궁', '--json']);
+    const outfitTokens = multi.words.filter((w) => w.layer === 'outfit').map((w) => w.token);
+    const sceneTokens = multi.words.filter((w) => w.layer === 'scene').map((w) => w.token);
+    assert.ok(multi.words.length > 4 && multi.words.length <= 9, `multi-owner query scales past 4 (got ${multi.words.length})`);
+    assert.ok(outfitTokens.includes('고름') && outfitTokens.includes('동정'), `한복,고궁 must surface outfit parts 고름/동정 (got ${outfitTokens.join(', ')})`);
+    assert.ok(sceneTokens.includes('박석') && sceneTokens.includes('단청'), `한복,고궁 must surface scene parts 박석/단청 (got ${sceneTokens.join(', ')})`);
+    const singleHanok = runLocalJson(['--q', '한옥', '--json']);
+    const singleHanbok = runLocalJson(['--q', '한복', '--json']);
+    assert.ok(singleHanok.words.length <= 4, `single-owner 한옥 stays compact <=4 (got ${singleHanok.words.length})`);
+    assert.ok(singleHanbok.words.length <= 4, `single-owner 한복 stays compact <=4 (got ${singleHanbok.words.length})`);
   }
 
   // Layer rows are candidates for one image

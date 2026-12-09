@@ -854,7 +854,7 @@ function particleStems(key) {
 }
 const mixRoot = resolve(dirname(modulePath), "../references/image");
 const CACHE_DIR = resolve(tmpdir(), "mpw-cache-v1");
-const CACHE_VERSION = 3;
+const CACHE_VERSION = 4;
 const EMPTY_TAGS = Object.freeze([]);
 const FACT_TAG_RE = /^(?:밤 한정|한낮 한정|긴 기장|스타킹류|몸:(?:등|정면)|장소:.+)$/u;
 const mixCache = new Map();
@@ -985,6 +985,7 @@ function readMixSources(root) {
       }
     }
     const known = new Set();
+    const seedreamWords = new Set();
     const rowsByToken = new Map();
     const rowsByName = new Map();
     const elsewhereNative = new Set();
@@ -1025,6 +1026,9 @@ function readMixSources(root) {
         for (const name of [row.token, ...row.aliases]) {
           const nameKey = mixKey(name);
           known.add(nameKey);
+          for (const word of name.split(/[\s\-·・,/()]+/u)) {
+            if (NATIVE_CHAR.test(word) && word.length >= 2) seedreamWords.add(mixKey(word));
+          }
           let nameList = rowsByName.get(nameKey);
           if (!nameList) { nameList = []; rowsByName.set(nameKey, nameList); }
           nameList.push(row);
@@ -1032,6 +1036,11 @@ function readMixSources(root) {
             let ownerList = ownersByName.get(nameKey);
             if (!ownerList) { ownerList = []; ownersByName.set(nameKey, ownerList); }
             ownerList.push({ row, slug: layer.slug });
+          }
+        }
+        for (const tag of rawRow.tags) {
+          for (const word of tag.split(/[\s\-·・,/()]+/u)) {
+            if (NATIVE_CHAR.test(word) && word.length >= 2) seedreamWords.add(mixKey(word));
           }
         }
         if (isPart) {
@@ -1136,7 +1145,7 @@ function readMixSources(root) {
       if (group) for (const token of cells.slice(2).join(" ").match(/`[^`]+`/gu) ?? []) finish.set(mixKey(token.slice(1, -1)), group);
     }
     const elsewhereNames = { native: [...elsewhereNative], latin: [...elsewhereLatin] };
-    const data = { known, rowsByToken, rowsByName, elsewhereNames, phrases, jpPhrases, photo, finish, owners };
+    const data = { known, seedreamWords, rowsByToken, rowsByName, elsewhereNames, phrases, jpPhrases, photo, finish, owners };
     if (!noCache) {
       mixCache.set(resolvedRoot, { sig, data });
       let tmpFile;
@@ -1321,6 +1330,17 @@ const MIX_GLOSS_ALIAS_RE = /^[a-z][a-z -]*$/iu;
 const MIX_FRENCH_SCENE_RE = /\b(?:paris|seine|france|french|lyon|marseille|provence|montmartre)\b/iu;
 const MIX_OPTICS_CAMERA_RE = /^(?:Optics|Camera)$/u;
 const MIX_EXPRESSION_RE = /^Expression$/u;
+const MIX_PAREN_LATIN_CJK_RE = /([A-Za-z][A-Za-z0-9' -]{1,48}?)\s*\(\s*([\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}][^()\n]{0,24}?)\s*\)/gu;
+const MIX_PAREN_CJK_LATIN_RE = /([\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}][\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}\s·・-]{0,20}?)\s*\(\s*([A-Za-z][A-Za-z0-9' -]{1,48}?)\s*\)/gu;
+const TAIL_ALIAS_CACHE = new Map();
+function tailAliasPattern(alias) {
+  let re = TAIL_ALIAS_CACHE.get(alias);
+  if (!re) {
+    re = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(alias)}$`, "iu");
+    TAIL_ALIAS_CACHE.set(alias, re);
+  }
+  return re;
+}
 
 function inspectMix(result, instruction) {
   const sections = layerSections(instruction).filter((section) => section.name === null || MIX_ALPHA_RE.test(section.name));
@@ -1389,6 +1409,33 @@ function inspectMix(result, instruction) {
       if (gloss || ((latin ? outsideLower.includes(alias.toLowerCase()) : outside.includes(alias)) && aliasPattern(alias, true).test(outside))) renamed.push(`${item.head} / ${alias}`);
     }
   }
+  // Parenthetical English-CJK gloss duplication: "sleek low bun (로우번)" or "로우번 (low bun)" when the English phrase is a known alias of that row.
+  for (const entry of named) {
+    for (const match of entry.text.matchAll(MIX_PAREN_LATIN_CJK_RE)) {
+      const latinPart = match[1].trim();
+      const nativePart = match[2].trim();
+      const rows = sources.rowsByName.get(mixKey(nativePart)) ?? [];
+      for (const alias of new Set(rows.flatMap((row) => [row.token, ...row.aliases]))) {
+        if (NATIVE_CHAR.test(alias) || alias.length < 4) continue;
+        if (tailAliasPattern(alias).test(latinPart)) {
+          renamed.push(`${nativePart} / ${alias}`);
+          break;
+        }
+      }
+    }
+    for (const match of entry.text.matchAll(MIX_PAREN_CJK_LATIN_RE)) {
+      const nativePart = match[1].trim();
+      const latinPart = match[2].trim();
+      const rows = sources.rowsByName.get(mixKey(nativePart)) ?? [];
+      for (const alias of new Set(rows.flatMap((row) => [row.token, ...row.aliases]))) {
+        if (NATIVE_CHAR.test(alias) || alias.length < 4) continue;
+        if (aliasPattern(alias).test(latinPart)) {
+          renamed.push(`${nativePart} / ${alias}`);
+          break;
+        }
+      }
+    }
+  }
   if (renamed.length) {
     emit(result, CODE_REGISTRY.mixRenamed, `One thing is called by two names: ${[...new Set(renamed)].slice(0, 3).join(" | ")}`, { hint: "Keep the original-language name. Replace its English gloss with what is visible: position, extent, surface or light (image-brief.md §2.1)." });
   }
@@ -1415,6 +1462,11 @@ function inspectMix(result, instruction) {
   // French-only lexicon line heads are flagged when used in a KR/CN/JP mixed prompt that is not a French scene.
   const unquotedInstruction = unquote(instruction);
   const scripts = cjkScripts(unquotedInstruction);
+  const nonIdentityText = [
+    first,
+    ...sections.filter((section) => section.name && section.name !== "Identity Reference")
+      .flatMap((section) => section.lines.map((line) => unquote(line))),
+  ].join("\n");
   if ((hasCjkFinish || scripts.length > 0) && !MIX_FRENCH_SCENE_RE.test(`${first} ${sceneLines}`)) {
     const french = lines.filter((item) => item.section !== "Finish").map((item) => item.head)
       .filter((head) => { const rows = sources.rowsByToken.get(mixKey(head)) ?? []; return rows.length && rows.every((row) => row.culture.length === 1 && row.culture[0] === "FR"); });
@@ -1423,10 +1475,11 @@ function inspectMix(result, instruction) {
   // Free KR/CN/JP+English mixing check (regardless of scene culture):
   // - At least 65% of non-Finish line heads must be original-language tokens (when body has >= 8 lines).
   // - At least 50% of non-Finish line descriptions must carry original-language words (when body has >= 8 lines).
-  // - All three KR/CN/JP scripts (Hangul, Han, Kana) must appear in full prompts (body >= 8; >= 2 in compact snippets).
+  // - All three KR/CN/JP scripts (Hangul, Han, Kana) must appear in full prompts outside Identity Reference (body >= 8; >= 2 in compact snippets).
   // - Optics/Camera must carry a photo term and Expression must carry an expression word.
   if (person && isPhotoPrompt) {
     const body = lines.filter((item) => item.section !== "Finish");
+    const bodyScripts = body.length > 0 ? cjkScripts(nonIdentityText) : scripts;
     const nativeHeads = body.filter((item) => NATIVE_CHAR.test(item.head)).length;
     const nativeSentences = body.filter((item) => item.chunks.length > 0).length;
     const inSection = (pattern) => body.filter((item) => pattern.test(item.section));
@@ -1436,7 +1489,7 @@ function inspectMix(result, instruction) {
     const thin = [];
     if (body.length >= 8 && nativeHeads * 100 < body.length * 65) thin.push(`${nativeHeads} of ${body.length} line heads are original-language tokens (under 65%)`);
     if (body.length >= 8 && nativeSentences * 2 < body.length) thin.push(`${nativeSentences} of ${body.length} line descriptions carry original-language words (under 50%)`);
-    if (scripts.length < minScripts) thin.push(`only ${scripts.length} KR/CN/JP script(s) used (${scripts.join(", ") || "none"}; need ${minScripts === 3 ? "all 3 of" : "at least 2 of"} Hangul/Han/Kana)`);
+    if (bodyScripts.length < minScripts) thin.push(`only ${bodyScripts.length} KR/CN/JP script(s) used (${bodyScripts.join(", ") || "none"}; need ${minScripts === 3 ? "all 3 of" : "at least 2 of"} Hangul/Han/Kana)`);
     if (optics.length && !optics.some((item) => item.chunks.some((chunk) => sources.photo.rows.has(mixKey(chunk)) || sources.photo.compress.has(mixKey(chunk))) || sources.photo.rows.has(mixKey(item.head)) || sources.photo.compress.has(mixKey(item.head)))) thin.push("no photo term in Optics or Camera");
     if (expression.length && !expression.some((item) => item.chunks.length || NATIVE_CHAR.test(item.head))) thin.push("no expression word in Expression");
     if (thin.length) emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages: ${thin.join("; ")}.`, { hint: "Keep English as the sentence frame and freely choose the most accurate KR, CN or JP tokens at line heads (>=65%) and inside line descriptions (>=50%) with Hangul + Han + Kana, plus photo terms in Optics/Camera and expression words in Expression (image-brief.md §2.1)." });
@@ -1466,24 +1519,72 @@ function repeatsRefClause(text) {
 }
 const MIX_ENGINES = new Set(["seedream", "midjourney", "soul"]);
 const PERSON_WORD = /\b(?:wom[ae]n|m[ae]n|girls?|boys?|persons?|people|models?|students?|lad(?:y|ies)|she|he|her|his)\b/iu;
-function inspectEngineMix(result, instruction) {
+const SEEDREAM_REF_PREFIX_G_RE = /\bKeep\s+参考人物(?:の顔(?:立ち|形)?)?/giu;
+const SEEDREAM_LOWERED_HEAD_G_RE = /(?:^|[.!?]\s+)(?:With|For|In)\s+([^,.;!?\n]{1,36}),/gu;
+const SEEDREAM_PART_OWNERS = new Set(["한복", "旗袍", "고궁", "한옥", "和室"]);
+function seedreamChunkListed(chunk, sources, loweredHeads) {
+  if (isListed(chunk, sources.known, loweredHeads) || expressionListed(chunk, sources, loweredHeads)) return true;
+  if (sources.seedreamWords && isListed(chunk, sources.seedreamWords, loweredHeads)) return true;
+  const words = chunk.replace(NATIVE_SPACE_PREFIX_RE, "").split(/\s+/u).filter(Boolean);
+  if (words.length >= 2 && words.every((w) => isListed(w, sources.known, loweredHeads) || (sources.seedreamWords && isListed(w, sources.seedreamWords, loweredHeads)))) return true;
+  return false;
+}
+function inspectSeedreamUnlistedAndParts(result, mixBody, chunks, sourceText) {
+  if (!chunks.length) return;
+  const sources = mixSources();
+  if (!sources) return;
+  const headList = [...mixBody.matchAll(SEEDREAM_LOWERED_HEAD_G_RE)].map((m) => headWords(m[1].trim()));
+  if (typeof sourceText === "string" && sourceText.trim()) {
+    for (const section of layerSections(unquote(sourceText))) {
+      if (!section.name || section.name === "Identity Reference" || section.name === "Finish") continue;
+      for (const line of section.lines) {
+        const m = LAYER_LINE.exec(line);
+        if (m) headList.push(headWords(m[1].trim()));
+      }
+    }
+  }
+  const loweredHeads = buildHeadRunSet(headList);
+  const chunkWordCount = (chunk) => chunk.replace(NATIVE_SPACE_PREFIX_RE, "").split(/\s+/u).filter(Boolean).length;
+  const unlisted = [...new Set(chunks.filter((chunk) =>
+    chunkWordCount(chunk) < 3 && !seedreamChunkListed(chunk, sources, loweredHeads)))];
+  if (unlisted.length) {
+    emit(result, CODE_REGISTRY.mixUnlisted, `${unlisted.length} original-language word(s) not in the lexicon, a look card or fixed-lines.md: ${unlisted.slice(0, 5).join(" | ")}`, { evidence: unlisted.slice(0, 5), hint: "Take original-language words only from the lexicon, a look card or fixed-lines.md, or the user's own words; write anything else in English (image-brief.md §2)." });
+  }
+  const bodyKey = mixKey(mixBody);
+  let shown = 0;
+  for (const [row, { parts, others }] of sources.owners) {
+    if (shown >= 2 || !SEEDREAM_PART_OWNERS.has(row.token)) continue;
+    if (!bodyKey.includes(mixKey(row.token))) continue;
+    if ([...parts, ...others].some((part) => (part.keys ?? part.names.map(mixKey)).some((key) => bodyKey.includes(key)))) continue;
+    shown++;
+    emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages: ${row.token} is called, but none of its part names is written in the original language (${[...parts, ...others].slice(0, 6).map((part) => part.token).join(" | ")}).`, { hint: "Call the parts the frame shows by these names inside the English sentence (find_tokens prints them under 문장 속 낱말) instead of describing them in English; leave out a part the frame does not show (image-brief.md §2.1)." });
+  }
+}
+function inspectEngineMix(result, instruction, sourceText) {
   const firstSentence = instruction.trim().split(/[.!?\n]/u)[0] ?? "";
   if (!MIX_ENGINES.has(result.engine) || !PERSON_WORD.test(instruction) || NOT_PHOTO.test(firstSentence) || /^\p{Script=Han}/u.test(instruction.trim())) return;
   const cleaned = unquote(instruction);
-  const body = result.engine === "seedream" ? cleaned.replace(SEEDREAM_REF_SENTENCE_G_RE, " ") : cleaned;
+  const body = result.engine === "seedream"
+    ? cleaned.replace(SEEDREAM_REF_SENTENCE_G_RE, " ").replace(SEEDREAM_REF_PREFIX_G_RE, " ")
+    : cleaned;
   const chunks = chunksOf(body);
   // chunksOf merges spaced Hangul into one chunk, so the floor counts English tokens plus chunks, not raw whitespace tokens.
   const units = body.split(/\s+/u).filter((token) => token && !NATIVE_CHAR.test(token)).length + chunks.length;
   const minChunks = result.engine === "seedream" ? Math.min(20, Math.max(10, Math.ceil(units / 10))) : 10;
+  const uniqueChunks = new Set(chunks.map(mixKey)).size;
+  const minUnique = Math.max(6, Math.ceil(minChunks * 0.55));
   const scripts = cjkScripts(body);
   const reasons = [];
   if (chunks.length < minChunks) reasons.push(`${chunks.length} original-language word(s) (fewer than ${minChunks})`);
+  if (uniqueChunks < minUnique) reasons.push(`only ${uniqueChunks} distinct original-language word(s) (fewer than ${minUnique})`);
   if (scripts.length < 3) reasons.push(`only ${scripts.length} KR/CN/JP script(s) (${scripts.join(", ") || "none"}; need all 3 of Hangul/Han/Kana)`);
-  if (!reasons.length) return;
-  const hint = result.engine === "seedream"
-    ? "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely in the scene body (at least 20 words for >=200-word Seedream prompts, scaling proportionally down to 10 below 200 words, plus all 3 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1)."
-    : "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely (at least 10 words and all 3 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1).";
-  emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages in a ${result.engine} person photo prompt: ${reasons.join("; ")}.`, { hint });
+  if (reasons.length) {
+    const hint = result.engine === "seedream"
+      ? "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely in the scene body (at least 20 words for >=200-word Seedream prompts, scaling proportionally down to 10 below 200 words, plus all 3 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1)."
+      : "Keep the English sentence frame and mix KR, CN and JP names, expression words, photo terms and texture/light words freely (at least 10 words and all 3 scripts) instead of flattening to English (engine-levers.md §3, image-brief.md §2.1).";
+    emit(result, CODE_REGISTRY.mixThin, `The prompt barely mixes languages in a ${result.engine} person photo prompt: ${reasons.join("; ")}.`, { hint });
+  }
+  if (result.engine === "seedream") inspectSeedreamUnlistedAndParts(result, body, chunks, sourceText);
 }
 
 // engine-levers.md §3 ("펴는 것은 모양이지 원어가 아니다") and §4 step 3: the flattened prompt keeps the original-language names of the layer prompt it was made from.
@@ -2351,7 +2452,7 @@ export function checkText(input, options = {}) {
   if (result.profile === "native" && result.engine !== "gpt-image") {
     // Other engines run inspectCoherence, inspectEngineMix, and engine-agnostic document contracts (syntax placeholders/weights, safety, copy-ban conflicts).
     inspectCoherence(result, text, instruction);
-    inspectEngineMix(result, mixBody);
+    inspectEngineMix(result, mixBody, options.sourceText);
     inspectDocumentContracts(result, text, instruction);
     return result;
   }

@@ -7,13 +7,14 @@ import { fileURLToPath } from "node:url";
 import { compileI2v, runCli } from "./compile_i2v.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const cafeStill = fs.readFileSync(path.join(root, "examples/seedream-cafe-portrait.prompt.txt"), "utf8");
 const seedreamStill = fs.readFileSync(path.join(root, "examples/seedream-p45-eyewear-catalog.prompt.txt"), "utf8");
 const layeredStill = fs.readFileSync(path.join(root, "examples/studio-portrait.prompt.txt"), "utf8");
 const teacupStill = fs.readFileSync(path.join(root, "examples/teacup-still-life.prompt.txt"), "utf8");
 
-// 1. All 5 video engines bridge cleanly from Seedream portrait, layered portrait, and inanimate still-life prompts with 0 errors and 0 warnings.
+// 1. All 5 video engines bridge cleanly from Seedream cafe/eyewear portraits, layered portrait, and inanimate still-life prompts with 0 errors and 0 warnings.
 for (const engine of ["seedance", "grok-video", "gemini-omni", "veo", "video"]) {
-  for (const [label, still] of [["seedream", seedreamStill], ["layered", layeredStill], ["teacup", teacupStill]]) {
+  for (const [label, still] of [["cafe", cafeStill], ["seedream", seedreamStill], ["layered", layeredStill], ["teacup", teacupStill]]) {
     const out = compileI2v(still, { engine, duration: 6 });
     assert.equal(out.validation.ok, true, `${engine} (${label}) errors: ${JSON.stringify(out.validation.errors)}`);
     assert.deepEqual(out.validation.warnings, [], `${engine} (${label}) warnings: ${JSON.stringify(out.validation.warnings)}`);
@@ -21,7 +22,26 @@ for (const engine of ["seedance", "grok-video", "gemini-omni", "veo", "video"]) 
     assert.doesNotMatch(out.prompt, /[\u30fc\u30fb]/u, `${engine} (${label}) stripped Katakana prolonged/middle-dot marks`);
     assert.doesNotMatch(out.prompt, /\b(?:in|on|at|with|as|of|to|from)\s*[,.;!?]/iu, `${engine} (${label}) no stranded prepositions: ${out.prompt}`);
     assert.doesNotMatch(out.prompt, /[.,;!?]{2,}/u, `${engine} (${label}) no double punctuation`);
+    assert.doesNotMatch(
+      out.prompt,
+      /\binside a quiet in late afternoon\b|\bglass of packed with\b|\bcasts a across\b|\binside clear with\b|\ba soft shadows\b|\b(\w+(?:\s+\w+){0,4})\s+\1\b/iu,
+      `${engine} (${label}) fluent English without CJK-deletion holes or duplicate phrases: ${out.prompt}`,
+    );
   }
+}
+
+// 1a. Lexicon-backed inline CJK glosses preserve nouns cleanly in English video prompts
+{
+  const cafeOut = compileI2v(cafeStill, { engine: "veo", duration: 6 });
+  assert.match(cafeOut.prompt, /Seongsu raw-concrete cafe/iu);
+  assert.match(cafeOut.prompt, /iced black coffee/iu);
+  assert.match(cafeOut.prompt, /cardigan/iu);
+  assert.match(cafeOut.prompt, /soft shadows/iu);
+  assert.match(cafeOut.prompt, /window-pane catchlight/iu);
+
+  const p45Out = compileI2v(seedreamStill, { engine: "veo", duration: 6 });
+  assert.match(p45Out.prompt, /fine wool surface fuzz/iu);
+  assert.doesNotMatch(p45Out.prompt, /fine-gauge merino wool turtleneck knit\s+fine-gauge/iu);
 }
 
 // 1b. studio-portrait.prompt.txt ("no visible grain", Hangul "비" inside syllables) never triggers rainy-street motion or eyewear/watch macro defaults.

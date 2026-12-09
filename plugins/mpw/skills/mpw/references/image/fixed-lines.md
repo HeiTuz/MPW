@@ -149,7 +149,7 @@
 | FR | `Photographie` | `photoréaliste` | `prise de vue réelle` |
 | US·그 밖(영어) | `photograph` | `photorealistic` | `real photograph` |
 
-행은 §문화권 고르기대로 한·중·일(KR·CN·JP) 원어 행 가운데 고른다.
+행은 §문화권 고르기대로 한·중·일(KR·CN·JP) 원어 행 가운데 고른다(JP `anti-cg`는 `実写撮影`도 같은 뜻으로 쓴다).
 
 - `closer`: `<closer 토큰> — The whole frame reads as <첫 줄의 매체>, not a <반대 매체>.` 카드의 고정 사실이 closer 토큰을 주면 그것을 쓰고(왕가위 카드는 `港片剧照`, 반대 매체는 스냅·화보), 카드가 없으면 위 표의 `closer` 기본으로 `<closer 기본> — The whole frame reads as a real <첫 줄의 매체>.`를 쓴다. 매체 이름이 `photograph`·`snapshot`·`still`로 끝나지 않으면 끝에 `photograph`를 붙인다(`clean digital`이면 `a real clean digital photograph`, `candid street-style photograph`면 이름 그대로). 사진 추출에서 카드가 없으면 사진 문화권의 말로 부른 매체 이름도 closer 토큰이 된다(일본 스냅이면 `実写スナップ`). 끄는 조건 없음.
 - `realism`: `<realism 토큰> — Ultra-realistic 8K photographic detail: real pores on the skin, real weave in the fabric, real wear on the surfaces.` 인물 없는 사진은 `real <장면의 재질 둘> and real wear on the surfaces`로 바꾼다. 끄는 조건: 그림·3D 매체를 요청함. 사용자가 피부 디테일을 빼 달라고 했으면 `real pores on the skin,`만 뺀다. 일반 35mm·중형 필름(고운~보통 입자)은 이 8K 줄을 그대로 쓴다. 아래 두 경우에만 이 줄 대신 매체의 해상도를 말하는 `native resolution — The frame holds the resolution of a <그 매체> and no more: <그 매체가 만드는 질감 한 구절>.`을 쓴다. 이 줄에는 숫자 품질 표기를 쓰지 않고, 금지 한 줄(`anti-cg`)은 그대로 붙는다.
@@ -178,6 +178,9 @@
 사진 추출의 '화면 밖은 비우고 화면 안에서 판독이 흐린 칸만 채운다'는 규칙은 [image-brief.md](image-brief.md) §12.0이 정한다.
 
 ## 압축 낱말
+
+- **구조 `부분` 낱말**(사전 `부분` 태그: 의복 `라펠`·`고름`, 소품 `안경 경첩`, 건축 `목재 창틀`·`格子窗`): 화면에 보이는 구체 부위는 길이와 무관하게 영어 문장 안에 직접 이름 붙여 쓴다.
+- **압축 낱말**(아래 표의 사진·빛·질감 단축어): 길이 상한에 걸려 영어 구절을 줄여야 할 때만 바꾼다.
 
 길이가 넘쳤을 때만 읽는다([image-brief.md](image-brief.md) §1·§2.1 4항). 위 '문장 속 낱말'에 더해 쓰는 사진 용어·빛·질감 낱말이고, 영어 구절보다 UTF-8 바이트가 적을 때만 바꾼다. 빈 칸은 '뜻'의 영어다. '생성으로 확인하지 않은 낱말' 소절의 낱말은 생성으로 확인하지 않았으니 결과가 이상하면 먼저 의심한다. 효과 낱말은 방향이나 정도를 말하는 낱말과 함께 쓴다(a cool 色温度, a very shallow 景深). 색온도는 방향어가 효과를 내고, 낱말이 그 위에 더하는 것은 확인되지 않았다.
 

@@ -297,7 +297,22 @@ function cleanCameraRatio(desc) {
   return out;
 }
 
-function weaveHeadIntoDesc(head, desc, sectionNorm) {
+const OUTFIT_PROP_NOUNS =
+  "knit|sweater|cardigan|blazer|coat|trench|jacket|shirt|blouse|top|tee|dress|skirt|trousers|slacks|pants|vest|waistcoat|stockings|tights|socks|eyeglasses|glasses|sunglasses|watch|cup|mug|teacup|umbrella|bag|handbag|clutch|necklace|earrings?|ring|nails?|beanie|scarf|hat|belt|shoes?|boots?|heels?|qipao|cheongsam|hanbok|yukata|kimono|robe|uniform|suit|parka|hoodie|jeans|denim|shorts|overcoat|cloak|cape|fan|book|paperback|camera|phone|cigarette|bottle|glass|flower|bouquet|ribbon|hairpin|comb|mirror|parasol|lantern|ribbon|collar|choker|bracelet|pendant|gloves?|beret|cap|tote|satchel|backpack";
+const SCENE_NOUNS =
+  "studio|cafe|café|hall|gallery|room|alley|lane|street|park|corridor|backdrop|wall|plinth|interior|courtyard|shop|bookshop|kitchen|window|railing|rooftop|arcade|bridge|station|platform|beach|shore|garden|palace|temple|shrine|pavilion|sidewalk|crosswalk|bar|diner|counter|table|desk|sofa|bed|porch|balcony|staircase|elevator|subway|train|bus|car|pier|harbor|alleyway|square|plaza|market|greenhouse|forest|field|hill|road|highway|classroom|library|terrace|veranda|doorway|archway|facade|storefront|parapet";
+const LIGHT_NOUNS =
+  "softbox|stripbox|light|sunlight|daylight|backlight|rim\\s+light|key\\s+light|fill|flash|strobe|lamp|lamplight|neon|glow|beam|ray|window|sky|shade|shadow|bulb|lantern|reflection|catchlight|sun|moonlight|fluorescent";
+
+const OUTFIT_MOD_NOUN_RE = new RegExp(`^(A|An|The)\\s+([^,.;]{1,60}?)\\s+(${OUTFIT_PROP_NOUNS})\\b(.*)$`, "iu");
+const OUTFIT_DIRECT_NOUN_RE = new RegExp(`^(A|An|The)\\s+(${OUTFIT_PROP_NOUNS})\\b(.*)$`, "iu");
+const SCENE_MOD_NOUN_RE = new RegExp(`^(A|An|The)\\s+([^,.;]{1,60}?)\\s+(${SCENE_NOUNS})\\b(.*)$`, "iu");
+const SCENE_DIRECT_NOUN_RE = new RegExp(`^(A|An|The)\\s+(${SCENE_NOUNS})\\b(.*)$`, "iu");
+const LIGHT_MOD_NOUN_RE = new RegExp(`^(A|An|The)\\s+([a-z-]+(?:\\s+[a-z-]+){0,2})\\s+(${LIGHT_NOUNS})\\b(.*)$`, "iu");
+const BARE_PARTICIPLE_RE =
+  /^(?:Held|Carried|Resting|Tucked|Pinned|Draped|Worn|Placed|Set|Hung|Hanging|Folded|Clipped|Tied|Wrapped|Balanced|Propped|Supported)\b/iu;
+
+function weaveHeadIntoDesc(head, desc, sectionNorm, context = {}) {
   const cleanDesc = desc.replace(/\s+—\s+/gu, ", ").trim();
   if (!head || !NATIVE_CHAR_RE.test(head)) {
     return ensurePeriod(cleanDesc);
@@ -306,18 +321,125 @@ function weaveHeadIntoDesc(head, desc, sectionNorm) {
     return ensurePeriod(cleanDesc);
   }
   const starter = lowercaseStarter(cleanDesc);
-  let prefix = "With";
-  if (sectionNorm === "pose") {
-    prefix = "In";
-  } else if (
-    sectionNorm === "hair and makeup" ||
-    sectionNorm === "outfit" ||
-    sectionNorm === "legwear" ||
-    sectionNorm === "props and nails"
-  ) {
-    prefix = "For";
+  const poss = context.gender === "male" ? "His" : "Her";
+
+  if (sectionNorm === "outfit" || sectionNorm === "legwear" || sectionNorm === "props and nails") {
+    const modM = OUTFIT_MOD_NOUN_RE.exec(cleanDesc);
+    if (modM) {
+      return ensurePeriod(`${modM[1]} ${modM[2]} ${head} ${modM[3]}${modM[4]}`);
+    }
+    const dirM = OUTFIT_DIRECT_NOUN_RE.exec(cleanDesc);
+    if (dirM) {
+      return ensurePeriod(`${dirM[1]} ${head} ${dirM[2]}${dirM[3]}`);
+    }
+    if (BARE_PARTICIPLE_RE.test(cleanDesc)) {
+      return ensurePeriod(`A ${head} is ${starter}`);
+    }
+    if (/^No\s+/iu.test(cleanDesc)) {
+      return ensurePeriod(`Keeping ${head}, ${starter}`);
+    }
+    const wearsM = /^(She|He)\s+wears\s+(a|an|the)\s+(.+)$/iu.exec(cleanDesc);
+    if (wearsM) {
+      return ensurePeriod(`${wearsM[1]} wears ${wearsM[2]} ${head} ${wearsM[3]}`);
+    }
+    if (sectionNorm === "outfit") return ensurePeriod(`Styled in ${head}, ${starter}`);
+    if (sectionNorm === "legwear") return ensurePeriod(`Paired with ${head}, ${starter}`);
+    return ensurePeriod(`Featuring ${head}, ${starter}`);
   }
-  return ensurePeriod(`${prefix} ${head}, ${starter}`);
+
+  if (sectionNorm === "scene") {
+    const modM = SCENE_MOD_NOUN_RE.exec(cleanDesc);
+    if (modM) {
+      return ensurePeriod(`${modM[1]} ${modM[2]} ${head} ${modM[3]}${modM[4]}`);
+    }
+    const dirM = SCENE_DIRECT_NOUN_RE.exec(cleanDesc);
+    if (dirM) {
+      return ensurePeriod(`${dirM[1]} ${head} ${dirM[2]}${dirM[3]}`);
+    }
+    return ensurePeriod(`Set in ${head}, ${starter}`);
+  }
+
+  if (sectionNorm === "hair and makeup") {
+    if (/^No\s+makeup\b/iu.test(cleanDesc)) {
+      return ensurePeriod(`Keeping ${head}, ${starter}`);
+    }
+    const artAdjM = /^(A|An|The)\s+([a-z-]+)\s+(.+)$/iu.exec(cleanDesc);
+    if (artAdjM) {
+      return ensurePeriod(`${artAdjM[1]} ${artAdjM[2]} ${head} ${artAdjM[3]}`);
+    }
+    const artM = /^(A|An|The)\s+(.+)$/iu.exec(cleanDesc);
+    if (artM) {
+      return ensurePeriod(`${artM[1]} ${head} ${artM[2]}`);
+    }
+    return ensurePeriod(`Styled in ${head}, ${starter}`);
+  }
+
+  if (sectionNorm === "pose") {
+    if (/^(?:She|He)\s+stands\b/iu.test(cleanDesc)) {
+      return ensurePeriod(`Holding a ${head} stance, ${starter}`);
+    }
+    if (/^(?:Seated|Standing|Leaning|Walking|Turning|Crouching|Resting|Angled|Posed|Facing|Half-turned|Turned)\b/iu.test(cleanDesc)) {
+      return ensurePeriod(`Holding ${head}, ${starter}`);
+    }
+    return ensurePeriod(`Posed in ${head}, ${starter}`);
+  }
+
+  if (sectionNorm === "expression") {
+    if (
+      /^(?:The\s+|Her\s+|His\s+|Eyes|Brows|Upper\s+lids|One\s+brow|Lashes|Lips|Gaze|Mouth|A\s+|An\s+|She\s+|He\s+)/iu.test(
+        cleanDesc,
+      )
+    ) {
+      return ensurePeriod(`Showing ${head}, ${starter}`);
+    }
+    return ensurePeriod(`${poss} ${head} expression shows ${starter}`);
+  }
+
+  if (sectionNorm === "light") {
+    const lightM = LIGHT_MOD_NOUN_RE.exec(cleanDesc);
+    if (lightM) {
+      return ensurePeriod(`${lightM[1]} ${lightM[2]} ${head} ${lightM[3]}${lightM[4]}`);
+    }
+    const litByM = /^(Lit|Illuminated)\s+by\s+(.+)$/iu.exec(cleanDesc);
+    if (litByM) {
+      return ensurePeriod(`${litByM[1]} by ${head}, ${litByM[2]}`);
+    }
+    return ensurePeriod(`Lit by ${head}, ${starter}`);
+  }
+
+  if (sectionNorm === "optics") {
+    const shotOnM = /^Shot\s+on\s+(.+)$/iu.exec(cleanDesc);
+    if (shotOnM) {
+      return ensurePeriod(`Shot on ${head} with ${shotOnM[1]}`);
+    }
+    const shotWithM = /^Shot\s+with\s+(.+)$/iu.exec(cleanDesc);
+    if (shotWithM) {
+      return ensurePeriod(`Shot with ${head}, ${shotWithM[1]}`);
+    }
+    return ensurePeriod(`Shot with ${head}, ${starter}`);
+  }
+
+  if (sectionNorm === "camera") {
+    const framedM = /^Framed\s+(.+)$/iu.exec(cleanDesc);
+    if (framedM) {
+      return ensurePeriod(`Framed in ${head}, ${framedM[1]}`);
+    }
+    const shotM = /^Shot\s+(.+)$/iu.exec(cleanDesc);
+    if (shotM) {
+      return ensurePeriod(`Shot in ${head}, ${shotM[1]}`);
+    }
+    return ensurePeriod(`Framed in ${head}, ${starter}`);
+  }
+
+  if (sectionNorm === "style") {
+    const artAdjM = /^(A|An|The)\s+([a-z-]+)\s+(.+)$/iu.exec(cleanDesc);
+    if (artAdjM) {
+      return ensurePeriod(`${artAdjM[1]} ${artAdjM[2]} ${head} ${artAdjM[3]}`);
+    }
+    return ensurePeriod(`Styled with ${head} restraint, ${starter}`);
+  }
+
+  return ensurePeriod(`Featuring ${head}, ${starter}`);
 }
 
 function stripFilmBrandsForSoul(text) {
@@ -470,7 +592,37 @@ function trimSoulSentencesToCap(entries, maxBytes, preserveThreeScripts) {
       if (Buffer.byteLength(join(current), "utf8") <= maxBytes) return join(current);
       if (current[i].priority !== prio) continue;
       const trial = current.filter((_, idx) => idx !== i);
-      if (keepsScripts(trial)) current = trial;
+      if (keepsScripts(trial)) {
+        current = trial;
+        continue;
+      }
+      if (preserveThreeScripts) {
+        const chunks = current[i].text.match(NATIVE_CHUNK_G_RE) ?? [];
+        const sameLayerIdx = trial.findIndex((e) => e.layer && e.layer === current[i].layer);
+        const targetIdx =
+          sameLayerIdx >= 0
+            ? sameLayerIdx
+            : trial.findIndex((e) => e.layer !== "medium" && e.layer !== "identity" && e.layer !== "finish");
+        if (chunks.length > 0 && targetIdx >= 0) {
+          const trialText = join(trial);
+          const trialCov = scriptCoverage(trialText);
+          const needed =
+            (!trialCov.kana && chunks.find((c) => SCRIPT_KANA_RE.test(c))) ||
+            (!trialCov.hangul && chunks.find((c) => SCRIPT_HANGUL_RE.test(c))) ||
+            (!trialCov.han && chunks.find((c) => SCRIPT_HAN_RE.test(c))) ||
+            chunks[0];
+          const targetText = trial[targetIdx].text.replace(/[.!?。]+$/u, "");
+          const rescuedTrial = trial.map((e, idx) =>
+            idx === targetIdx ? { ...e, text: `${targetText} with ${needed}.` } : e,
+          );
+          if (
+            keepsScripts(rescuedTrial) &&
+            Buffer.byteLength(join(rescuedTrial), "utf8") < Buffer.byteLength(join(current), "utf8")
+          ) {
+            current = rescuedTrial;
+          }
+        }
+      }
     }
   }
 
@@ -578,13 +730,19 @@ function ensureSeedreamMinMixEntries(entries, hasPerson) {
   const built = buildSpansFromEntries(entries);
   if (!hasPerson || hasSeedreamMinMix(built.prompt)) return built;
   const updated = entries.map((e) => ({ ...e }));
+  const enrichedIndices = new Set();
   for (const [pattern, replacement] of SEEDREAM_CHUNK_ENRICHMENTS) {
+    const replNativeChunks = replacement.match(NATIVE_CHUNK_G_RE) ?? [];
     for (let i = 0; i < updated.length; i += 1) {
+      if (enrichedIndices.has(i)) continue;
       if (updated[i].layer === "identity reference" || updated[i].layer === "finish") continue;
+      const entryKey = mixKey(updated[i].text);
+      if (replNativeChunks.some((tok) => entryKey.includes(mixKey(tok)))) continue;
       if (NATIVE_CHAR_RE.test(replacement) && pattern.test(updated[i].text)) {
         const candidate = updated[i].text.replace(pattern, replacement);
         if (candidate !== updated[i].text) {
           updated[i] = { ...updated[i], text: candidate };
+          enrichedIndices.add(i);
           const trial = buildSpansFromEntries(updated);
           if (hasSeedreamMinMix(trial.prompt)) return trial;
           break;
@@ -633,7 +791,7 @@ function lowerToSeedream(parsed, rawText, ref) {
         desc = cleanCameraRatio(desc);
       }
       if (!desc) continue;
-      entries.push({ text: weaveHeadIntoDesc(item.head, desc, sec.norm), priority: prio, layer: sec.norm });
+      entries.push({ text: weaveHeadIntoDesc(item.head, desc, sec.norm, { gender }), priority: prio, layer: sec.norm });
     }
   }
 
@@ -664,12 +822,12 @@ function lowerToSoul(parsed, ref) {
 
   const entries = [];
   if (parsed.mediumSentence) {
-    entries.push({ text: stripFilmBrandsForSoul(parsed.mediumSentence), priority: 0 });
+    entries.push({ text: stripFilmBrandsForSoul(parsed.mediumSentence), priority: 0, layer: "medium" });
   }
 
   if (idSec && ref === "none") {
     const conciseId = extractNoRefIdentity(identityText, gender, { concise: true });
-    if (conciseId) entries.push({ text: conciseId, priority: 0 });
+    if (conciseId) entries.push({ text: conciseId, priority: 0, layer: "identity" });
   }
 
   const highPrio = new Set(["light", "optics", "camera", "pose", "outfit"]);
@@ -683,8 +841,8 @@ function lowerToSoul(parsed, ref) {
       desc = stripFilmBrandsForSoul(desc);
       if (!desc) continue;
       const head = item.head && NATIVE_CHAR_RE.test(item.head) ? stripFilmBrandsForSoul(item.head) : null;
-      const sentence = weaveHeadIntoDesc(head, desc, sec.norm);
-      entries.push({ text: sentence, priority: prio });
+      const sentence = weaveHeadIntoDesc(head, desc, sec.norm, { gender });
+      entries.push({ text: sentence, priority: prio, layer: sec.norm });
     }
   }
 
@@ -692,7 +850,7 @@ function lowerToSoul(parsed, ref) {
   const tail = hasPerson && !lowRes
     ? "Natural skin texture, visible pores, a real photograph."
     : "A real photograph.";
-  entries.push({ text: tail, priority: 0 });
+  entries.push({ text: tail, priority: 0, layer: "finish" });
 
   const fullText = entries.map((e) => e.text).join(" ");
   const cov = scriptCoverage(fullText);
@@ -766,6 +924,7 @@ function lowerToNanoBanana(parsed, ref) {
         let desc = item.desc.replace(/\s+—\s+/gu, ", ").replace(ANTI_CG_PHRASE_RE, "").trim();
         if (cleanRatio) desc = cleanCameraRatio(desc);
         if (!desc) continue;
+        desc = restoreEnglishClauseSubject(desc, sec.norm);
         out.push(ensurePeriod(capitalizeFirst(desc)));
       }
     }
@@ -862,7 +1021,7 @@ function lowerToMidjourney(parsed, rawText, ref) {
       if (sec.norm === "camera") desc = cleanCameraRatio(desc);
       desc = desc.replace(ANTI_CG_PHRASE_RE, "").replace(/--[a-z]+\b/giu, "").trim();
       if (!desc) continue;
-      const text = weaveHeadIntoDesc(item.head, desc, sec.norm);
+      const text = weaveHeadIntoDesc(item.head, desc, sec.norm, { gender });
       if (idx === anchorIdx) {
         const anchorHead = item.head && NATIVE_CHAR_RE.test(item.head) ? item.head : null;
         if (anchorHead) claimedHeadKeys.add(mixKey(anchorHead));
@@ -934,14 +1093,17 @@ function lowerToMidjourney(parsed, rawText, ref) {
 
   // Compress anchor sentences progressively while preserving every layer's anchorHead and script/chunk floor.
   const SUB_CLAUSE_TAIL_RE =
-    /\s*,?\s*(?:while|so\s+that|so\s+the|as\s+the|as\s+if|keeping|leaving|creating|allowing|giving|showing|pulling|rendered\s+with|framed\s+with)\b[^.!?]+(?=[.!?]$)/iu;
+    /\s*,?\s*\b(?:while|so\s+that|so\s+the|as\s+the|as\s+if|keeping|leaving|creating|allowing|giving|showing|pulling|rendered\s+with|framed\s+with)\b[^.!?]+(?=[.!?]$)/iu;
   const PREP_TAIL_RE =
-    /\s*,?\s*(?:under|with|without|inside|across|along|beneath|against|behind|around|through|beside|near|at|in|from)\s+[^.!?,;]{8,}(?=[.!?]$)/iu;
+    /\s+(?:,\s*)?\b(?:under|with|without|inside|across|along|beneath|against|behind|around|through|beside|near|at|in|from)\b\s+[^.!?,;]{8,}(?=[.!?]$)/iu;
   const COORD_TAIL_RE = /\s*,\s*(?:and\s+)?[^,.;!?]{14,}(?=[.!?]$)/iu;
+  const DANGLING_END_RE =
+    /\b(?:a|an|the|that|this|these|those|which|who|whose|and|or|but|with|to|of|in|on|at|for|from|as|so|everything|its|her|his|their|my|your|our)$/iu;
 
   const tryUpdateAt = (idx, candidateText) => {
     const curEntry = active[idx];
     if (!candidateText || candidateText === curEntry.text || candidateText.length >= curEntry.text.length) return false;
+    if (DANGLING_END_RE.test(candidateText.replace(/[.!?。]+$/u, "").trim())) return false;
     if (curEntry.anchorHead && !mixKey(candidateText).includes(mixKey(curEntry.anchorHead))) return false;
     const trial = active.map((x, j) => (j === idx ? { ...x, text: candidateText } : x));
     if (!satisfiesMix(trial)) return false;
@@ -986,7 +1148,10 @@ function lowerToMidjourney(parsed, rawText, ref) {
     }
     for (let i = 0; i < active.length; i += 1) {
       if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
-      const compacted = active[i].text.replace(/^(?:With|For|In)\s+([^,]{1,40}),\s+/u, "$1: ");
+      const compacted = active[i].text.replace(
+        /^(?:With|For|In|Framed in|Shot with|Shot on|Lit by|Posed in|Showing|Styled in|Styled with|Featuring|Wearing|Paired with|Set in|Keeping|Holding)\s+([^,]{1,40}),\s+/u,
+        "$1: ",
+      );
       tryUpdateAt(i, compacted);
     }
   }
@@ -1068,6 +1233,125 @@ function rewriteGearToOpticalResults(text) {
   return out;
 }
 
+const FLUX_CJK_GLOSS_MAP = [
+  [/입꼬리가\s*살짝\s*올라가고/gu, "the mouth corners lift slightly,"],
+  [/입꼬리가\s*살짝\s*올라간다/gu, "the mouth corners lift slightly"],
+  [/미간이\s*편안하다/gu, "the brow stays relaxed"],
+  [/눈꺼풀이\s*나른하다/gu, "his eyelids feel heavy and drowsy"],
+  [/맑고\s*촉촉하다/gu, "clear and hydrated"],
+  [/표정이\s*담담하다/gu, "keeping a calm expression"],
+  [/은은한\s*광택/gu, "subtle sheen"],
+  [/눈높이\s*촬영/gu, "eye-level framing"],
+  [/점막\s*아이라인/gu, "tightline eyeliner"],
+  [/표준\s*렌즈/gu, "standard lens"],
+  [/표준至中长焦|标准至中长焦|標準〜中望遠/gu, "standard-to-short-telephoto"],
+  [/背景のボケ/gu, "background bokeh"],
+  [/やわらかい影/gu, "soft shadows"],
+  [/パンフォーカス/gu, "deep focus"],
+  [/バストアップ/gu, "chest-up framing"],
+  [/シースルーバング/gu, "airy see-through bangs"],
+  [/窓格眼神光|窗格眼神光/gu, "window-pane catchlight"],
+  [/眼神光/gu, "catchlight"],
+  [/空気感/gu, "quiet atmosphere"],
+  [/大景深/gu, "deep depth of field"],
+  [/自然透视/gu, "natural perspective"],
+  [/아웃포커싱/gu, "shallow background blur"],
+  [/白飛び/gu, "blown highlights"],
+  [/黒つぶれ/gu, "crushed shadows"],
+  [/过曝/gu, "blowing out"],
+  [/高光/gu, "highlights"],
+  [/暗部/gu, "shadows"],
+  [/哑光/gu, "matte"],
+  [/虚化/gu, "soft blur"],
+  [/透け感/gu, "sheer translucency"],
+  [/透明感|투명감/gu, "clear translucency"],
+  [/素肌感/gu, "bare-skin finish"],
+  [/余白|여백/gu, "negative space"],
+  [/柔光/gu, "soft diffused light"],
+  [/逆光/gu, "backlight"],
+  [/自然光|자연광/gu, "natural daylight"],
+  [/光晕/gu, "soft halation"],
+  [/噪点/gu, "fine grain"],
+  [/立领/gu, "stand collar"],
+  [/盘扣/gu, "frog buttons"],
+  [/고름/gu, "ribbon tie"],
+  [/동정/gu, "white collar strip"],
+  [/帯/gu, "wide sash"],
+  [/障子/gu, "latticed sliding doors"],
+  [/창살/gu, "latticed wooden frames"],
+  [/처마/gu, "curved eaves"],
+  [/飞檐/gu, "upturned eaves"],
+  [/윤기/gu, "natural sheen"],
+  [/질감/gu, "surface texture"],
+  [/실루엣/gu, "silhouette"],
+  [/분위기/gu, "atmosphere"],
+  [/선예도/gu, "sharpness"],
+  [/계조/gu, "tonal gradation"],
+  [/눈웃음/gu, "gentle eye-smile"],
+  [/미소/gu, "soft smile"],
+  [/눈빛|시선/gu, "gaze"],
+  [/ボケ/gu, "bokeh"],
+  [/きょとん|ぼんやり/gu, "quietly pensive"],
+  [/셀카/gu, "selfie"],
+  [/广角|広角/gu, "wide-angle"],
+  [/小脸/gu, "a small face"],
+  [/오똑한\s*콧대/gu, "a defined nose bridge"],
+  [/턱선/gu, "jawline"],
+  [/맑고\s*흰\s*피부/gu, "clear, fair skin"],
+  [/피부결/gu, "skin texture"],
+  [/피부/gu, "skin"],
+  [/모공/gu, "pores"],
+  [/8등신/gu, "8-head proportions"],
+  [/小头/gu, "a small head"],
+  [/直角肩/gu, "level shoulders"],
+  [/天鹅颈/gu, "a long neck"],
+  [/얼굴형/gu, "face shape"],
+  [/이목구비/gu, "facial features"],
+];
+
+function restoreEnglishClauseSubject(desc, sectionNorm) {
+  const clean = desc.trim();
+  if (!clean) return clean;
+  if (BARE_PARTICIPLE_RE.test(clean)) {
+    const subj =
+      sectionNorm === "props and nails"
+        ? "The prop"
+        : sectionNorm === "outfit"
+          ? "The garment"
+          : sectionNorm === "legwear"
+            ? "The hosiery"
+            : "It";
+    return `${subj} is ${lowercaseStarter(clean)}`;
+  }
+  if (/^No\s+makeup\b/iu.test(clean)) {
+    return `Keeping a bare face, ${lowercaseStarter(clean)}`;
+  }
+  if (/^Framed\s+(?:from|at|in|as|to)\b/iu.test(clean)) {
+    return `The shot is ${lowercaseStarter(clean)}`;
+  }
+  return clean;
+}
+
+function stripCjkForFlux(text) {
+  let out = text;
+  for (const [re, rep] of FLUX_CJK_GLOSS_MAP) {
+    out = out.replace(re, rep);
+  }
+  out = out
+    .replace(new RegExp(`[${NATIVE_CHAR_CLASS}ー〜・]+`, "gu"), " ")
+    .replace(/\b(soft|matte|clean|natural|sheer|smooth|quiet|deep|crisp|subtle|fine|clear|open|calm|gentle)\s+\1\b/giu, "$1")
+    .replace(/\b(bokeh|highlights|shadows|sheen|atmosphere|texture|space|blur|focus|grain|light)\s+\1\b/giu, "$1")
+    .replace(/\bwith\s+clean\s+negative space\b/giu, "with clean negative space")
+    .replace(/\bin\s+quiet\s+quiet\b/giu, "in quiet")
+    .replace(/\b(inside|in|with|of|on|at)\s+(?=[,.;!?]|$)/giu, "")
+    .replace(/\s*\(\s*[、,·\u30fb\u30fc\s-]*\)\s*/gu, " ")
+    .replace(/\s{2,}/gu, " ")
+    .replace(/\s+([,.;:!?])/gu, "$1")
+    .replace(/,\s*,/gu, ",")
+    .trim();
+  return out;
+}
+
 function lowerToFlux(parsed, rawText, ref) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
@@ -1085,7 +1369,9 @@ function lowerToFlux(parsed, rawText, ref) {
 
   const parts = [];
   if (parsed.mediumSentence) {
-    parts.push(ensurePeriod(rewriteGearToOpticalResults(parsed.mediumSentence.replace(ANTI_CG_PHRASE_RE, ""))));
+    parts.push(
+      ensurePeriod(stripCjkForFlux(rewriteGearToOpticalResults(parsed.mediumSentence.replace(ANTI_CG_PHRASE_RE, "")))),
+    );
   }
   if (idSec) {
     if (ref === "keep") {
@@ -1093,7 +1379,7 @@ function lowerToFlux(parsed, rawText, ref) {
       parts.push(`Preserve the attached reference subject's facial structure, natural complexion, and proportions while styling ${possessive} wardrobe, light, and environment from this scene.`);
     } else {
       for (const s of extractNoRefIdentity(identityText, gender, { concise: false })) {
-        parts.push(ensurePeriod(glossNanoIdentity(s)));
+        parts.push(ensurePeriod(stripCjkForFlux(glossNanoIdentity(s))));
       }
     }
   }
@@ -1104,7 +1390,9 @@ function lowerToFlux(parsed, rawText, ref) {
       let desc = item.desc.replace(/\s+—\s+/gu, ", ").replace(ANTI_CG_PHRASE_RE, "").trim();
       if (sec.norm === "camera") desc = cleanCameraRatio(desc);
       desc = rewriteGearToOpticalResults(desc);
+      desc = stripCjkForFlux(desc);
       if (!desc) continue;
+      desc = restoreEnglishClauseSubject(desc, sec.norm);
       parts.push(ensurePeriod(capitalizeFirst(desc)));
     }
   }

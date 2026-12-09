@@ -39,6 +39,14 @@ for (const engine of ["gpt-image", "seedream", "nano-banana", "flux", "midjourne
     assert.match(res.rows[0].prompt, /do not compose a collage,\s*multi-panel grid/iu);
     assert.match(res.rows[0].prompt, /ignoring any other colors that appear in the reference set/iu);
   }
+  if (engine === "seedream") {
+    const nativeChunks = res.rows[0].prompt.match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]+(?:\s+\p{sc=Hangul}+)*/gu) ?? [];
+    assert.ok(nativeChunks.length >= 6, `seedream multicut carries >= 6 native chunks (got ${nativeChunks.length})`);
+    assert.match(res.rows[0].prompt, /\p{sc=Hangul}/u, "seedream multicut includes Hangul");
+    assert.match(res.rows[0].prompt, /\p{sc=Han}/u, "seedream multicut includes Han");
+    assert.match(res.rows[0].prompt, /[\p{sc=Hiragana}\p{sc=Katakana}]/u, "seedream multicut includes Kana");
+    assert.match(res.rows[0].prompt, /은은한 광택/u, "glossy acetate eyeglasses uses 은은한 광택");
+  }
   assert.match(res.rows[2].prompt, /PDP scale/iu);
   // >= 48-char custom detail focus must appear once cleanly capitalized, never repeated twice
   const detailMatches = res.rows[2].prompt.match(/five-barrel brushed steel hinge and beveled acetate brow bar/giu) ?? [];

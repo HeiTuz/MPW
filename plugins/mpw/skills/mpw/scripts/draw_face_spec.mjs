@@ -767,8 +767,13 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
   if (include('ear_shape')) hairClauses.push(`${p.subj} ${p.has} ${withMix(t.ear_shape, t.ear_shape.en)}`);
   identityLines.push(`${hairClauses.join('; ')}, carrying ${withMix(t.facial_vibe, t.facial_vibe.en)}.`);
 
-  const exprHead = t.gaze_micro_mood.expr_head || '담담한 표정';
-  const exprKo = t.gaze_micro_mood.expr_ko || '표정이 담담하다';
+  const rawExprHead = t.gaze_micro_mood.expr_head === '완전 무표정'
+    ? '무표정'
+    : t.gaze_micro_mood.expr_head === '차분한 냉기'
+      ? '차분한 시선'
+      : (t.gaze_micro_mood.expr_head || '담담한 표정');
+  const exprHead = mix ? rawExprHead : 'neutral gaze';
+  const exprKo = mix ? (t.gaze_micro_mood.expr_ko || '표정이 담담하다') : null;
   const openerLine = `A bright, softly lit studio casting bust-shot photograph of ${openerNoun}, framed from the chest up against a clean pale warm-white seamless studio paper backdrop.`;
 
   const formatHairDesc = (trait, tok) => {
@@ -800,9 +805,10 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
   };
 
   const resolvedHairMix = resolveMixToken(t.hair_style_bust);
+  const hairSheen = mix ? 'with clean 윤기.' : 'with a clean natural sheen.';
   const foreheadClause = t.hair_style_bust.covers_forehead
-    ? 'keeping the eyes and jawline clearly visible with clean 윤기.'
-    : 'keeping the brows, eyes and jawline fully clear with clean 윤기.';
+    ? `keeping the eyes and jawline clearly visible ${hairSheen}`
+    : `keeping the brows, eyes and jawline fully clear ${hairSheen}`;
   const hairSentence = engine === 'seedream'
     ? `The hair is ${formatHairDesc(t.hair_style_bust, resolvedHairMix)}, ${foreheadClause}`
     : null;
@@ -813,25 +819,47 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
     {
       id: 'front',
       gptHead: 'Standing Still',
-      seedreamPhrase: '정면 응시 front-facing bust posture facing straight toward the camera',
+      seedreamPhrase: mix
+        ? '정면 응시 front-facing bust posture facing straight toward the camera'
+        : 'front-facing bust posture facing straight toward the camera',
       gptDesc: 'upright, relaxed front-facing bust posture facing straight toward the camera with both shoulders level',
     },
     {
       id: 'three_quarter_left',
-      gptHead: '3/4侧颜',
-      seedreamPhrase: '3/4侧颜 bust posture turned only slightly toward the camera',
+      gptHead: mix ? '3/4侧颜' : 'Standing Still',
+      seedreamPhrase: mix
+        ? '3/4侧颜 bust posture turned only slightly toward the camera'
+        : 'three-quarter bust posture turned only slightly toward the camera',
       gptDesc: 'upright, relaxed bust posture turned only slightly toward the camera with both shoulders level',
     },
     {
       id: 'three_quarter_right',
-      gptHead: '3/4侧颜',
-      seedreamPhrase: '3/4侧颜 bust posture turned slightly toward the opposite side',
+      gptHead: mix ? '3/4侧颜' : 'Standing Still',
+      seedreamPhrase: mix
+        ? '3/4侧颜 bust posture turned slightly toward the opposite side'
+        : 'three-quarter bust posture turned slightly toward the opposite side',
       gptDesc: 'upright, relaxed bust posture turned slightly toward the opposite side with both shoulders level',
     },
   ];
   const bustAngle = BUST_ANGLES[hashToUint32(`${spec.seed || 'default'}::bust-angle`) % BUST_ANGLES.length];
 
   if (engine === 'seedream') {
+    if (!mix) {
+      return [
+        openerLine,
+        identityLines.join(' '),
+        hairSentence,
+        'No foundation, blush, or lip color is worn, leaving the bare face and natural lip color unmasked.',
+        `${p.Subj} ${p.meets} the lens with ${t.gaze_micro_mood.en}.`,
+        `A plain muted heather-gray matte cotton crew-neck tee sits flat against the collarbones with no print, while ${p.subj} ${p.holds} an upright, relaxed ${bustAngle.seedreamPhrase} with both shoulders level.`,
+        'A bright, airy casting lookbook portrait look in low-saturation neutral tones with natural airiness against a clean seamless studio paper backdrop with no props.',
+        'Broad, gentle indoor studio diffused light from wide overhead diffusion panels and soft white wall bounce wraps evenly around the whole face, keeping both cheeks evenly lit, only faint soft shadows beneath the chin, and a soft catchlight in the upper part of each iris.',
+        'Clean neutral white balance and gentle low-contrast indoor studio rendering with softly lifted shadows and no specular glare on the forehead or nose bridge.',
+        'A vertical 3:4 bust-up frame from the top of the head to mid-chest, shot at eye level with a standard-to-short-telephoto portrait lens keeping natural facial proportions undistorted with crisp sharpness across the entire face.',
+        'Ultra-realistic photographic detail with real skin pores, natural skin texture, real hair strands and real cotton weave.',
+        'This is a real person in a realistic neutral casting bust-shot photograph, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.',
+      ].join(' ');
+    }
     return [
       openerLine,
       identityLines.join(' '),
@@ -846,6 +874,50 @@ export function formatPrompt(spec, { fullTraits = false, mix = true, engine = 's
       '극사실 ultra-realistic photographic detail with real skin pores, natural 피부결, real hair strands and real cotton weave.',
       'This is a real person in a 실사 neutral casting bust-shot photograph, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.',
     ].join(' ');
+  }
+
+  if (!mix) {
+    return [
+      openerLine,
+      '',
+      '## Identity Reference',
+      identityLines.join(' '),
+      '',
+      '## Hair and makeup',
+      gptHairLine,
+      'bare face — No foundation, blush, or lip color is worn, leaving the bare face and natural lip color unmasked.',
+      '',
+      '## Expression',
+      `${exprHead} — ${p.Subj} ${p.meets} the lens with ${t.gaze_micro_mood.en}.`,
+      '',
+      '## Outfit',
+      'plain tee — A plain muted heather-gray matte cotton crew-neck tee sits flat against the collarbones with no print or visual distraction.',
+      '',
+      '## Pose',
+      `${bustAngle.gptHead} — ${p.Subj} ${p.holds} an ${bustAngle.gptDesc}.`,
+      '',
+      '## Style',
+      'lookbook — A bright, airy casting portrait look in low-saturation neutral tones with natural airiness.',
+      '',
+      '## Scene',
+      'seamless paper — An evenly lit, clean pale warm-white matte seamless studio paper backdrop fills the frame brightly behind the shoulders with no props.',
+      '',
+      '## Light',
+      'diffused light — Broad, gentle indoor studio diffused light from wide overhead panels and soft white wall bounce wraps evenly around the whole face, keeping both cheeks equally and calmly lit with only faint soft shadows beneath the chin.',
+      'catchlight — A soft, understated diffused reflection sits gently in the upper part of each iris in calm studio air.',
+      '',
+      '## Optics',
+      'low contrast — Clean neutral white balance and gentle low-contrast indoor studio rendering with softly lifted shadows and smooth, unclipped roll-off across the forehead and nose bridge instead of specular glare.',
+      '',
+      '## Camera',
+      'bust-up — A vertical 3:4 bust frame from the top of the head to mid-chest, shot at eye level.',
+      'portrait lens — Shot with a standard-to-short-telephoto portrait lens so facial proportions stay undistorted and sharp across the entire face.',
+      '',
+      '## Finish',
+      'photograph — The whole frame reads as a real studio casting bust-shot photograph.',
+      'photorealistic — Ultra-realistic 8K photographic detail: real skin pores, real hair strands, real cotton weave.',
+      'real photograph — A real person photographed in a studio, never an illustration, anime frame, 3D render or plastic-skinned CGI.',
+    ].join('\n');
   }
 
   return [

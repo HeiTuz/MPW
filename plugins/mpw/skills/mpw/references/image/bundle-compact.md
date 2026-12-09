@@ -127,7 +127,7 @@ Kodak Portra 400 — Muted cool-warm balance with creamy 高光 on the glaze and
 
 ## 6. 타 엔진 로어링 계약 (`image-other-engine`)
 
-13층 IR로 장면을 먼저 확정(0~3절)한 뒤 대상 엔진 형식으로 평탄화한다. **인물 사진 평탄화 시 한·중·일 3종 스크립트와 본문 원어 낱말(Seedream 200단어 이상 20개 이상·미만 비례 완화, Midjourney·Soul 10개 이상)을 유지**하고 층 원어를 영어로 번역해 떨어뜨리지 않는다(`--source`로 `mix/dropped` 검사, 단 Nano Banana·중국어 단독 Seedream 제외). 전체 `engine-levers.md`를 다시 읽지 말고 아래 표와 단일 어댑터 절만 읽는다.
+13층 IR 확정(0~3절) 뒤 대상 형식으로 평탄화한다. **인물 사진 평탄화 시 한·중·일 3종 스크립트와 본문 원어 낱말(Seedream 200단어 이상 20개+·미만 비례, Midjourney·Soul 10개+)을 유지**하고 영어로 번역해 떨어뜨리지 않는다(`--source`로 `mix/dropped` 검사, Nano Banana·중국어 단독 Seedream 제외). 문장 첫머리 `"With/For <원어>,"` 반복 대신 명사·동사 자리에 바로 끼워 넣는다(예: `"a charcoal 精纺高领羊绒衫 turtleneck"`). 아래 표와 단일 어댑터 절만 읽는다.
 
 | 대상 엔진 | 형식·길이 상한 | 얼굴 고정 | 배제·anti-CG | 금지 사항 | 어댑터 경로 (`read_refs`) |
 |---|---|---|---|---|---|

@@ -351,7 +351,7 @@ function getCompiledLexIndex(loadAll) {
   return cachedLexIndex;
 }
 
-function normalizeCompiledRow(line, slug, lexIndex, cardIsFrench) {
+function normalizeCompiledRow(line, slug, lexIndex, cardIsFrench, cardCulture = "") {
   const parsed = splitHeadAndDesc(line);
   if (!parsed) return line;
   let { head, desc } = parsed;
@@ -415,83 +415,223 @@ function normalizeCompiledRow(line, slug, lexIndex, cardIsFrench) {
   }
 
   desc = desc.replace(/\b(?:a|an)\s+(surface|it)\b/giu, (m, noun) => (noun.toLowerCase() === "it" ? "it" : `a ${noun}`));
+  const partReplacements = [
+    [/\bwith a stand collar\b/iu, "with a tailored 立领", /立领/u],
+    [/\bfrog buttons\b/iu, "盘扣", /盘扣/u],
+    [/\bribbon tie\b/iu, "고름", /고름/u],
+    [/\bwhite collar strip\b/iu, "동정", /동정/u],
+    [/\bwide sash\b/iu, "帯", /帯/u],
+    [/\blatticed sliding doors\b/iu, /\bJP\b/u.test(cardCulture) ? "障子" : "창살", /障子|창살/u],
+    [/\bcurved eaves\b/iu, /\bCN\b/u.test(cardCulture) ? "飞檐" : "처마", /처마|飞檐/u],
+  ];
+  for (const [re, rep, guard] of partReplacements) {
+    if (!guard.test(`${head} ${desc}`) && re.test(desc)) {
+      desc = desc.replace(re, rep);
+    }
+  }
   if (/旗袍/u.test(`${head} ${desc}`) && !/开衩|滚边|盘扣|立领|广袖/u.test(desc)) {
-    desc = desc.replace(/\.$/u, " with a tailored 立领 collar.");
+    desc = desc.replace(/\.$/u, " with a tailored 立领.");
   }
   desc = desc.replace(/\s{2,}/gu, " ").trim();
   if (!/[.?!。]$/u.test(desc)) desc += ".";
   return `${head} — ${desc}`;
 }
 
-const DESC_ENRICH_BY_LAYER = {
-  "Hair and makeup": ", keeping natural 윤기 along the edges.",
-  Expression: ", 표정이 담담하다.",
-  Outfit: " with a clean 哑光 drape.",
-  Legwear: " with subtle 透け感.",
-  "Props and nails": " with 은은한 광택.",
-  Pose: " inside calm 空気感.",
-  Style: " with balanced 은은한 광택 and quiet restraint.",
-  Scene: " inside quiet 空気感.",
-  Light: " casting やわらかい影.",
-  Optics: " holding controlled 高光 and smooth 暗部.",
-  Camera: " with smooth 背景のボケ.",
-};
+const SMILE_OR_PLAYFUL_RE =
+  /\b(?:smile|smiling|laugh|laughter|grin|beam|joy|playful|wink|mischievous|cheerful)\b|미소|웃|하하|푸\s*리르/iu;
+const GLOSSY_OR_METALLIC_RE =
+  /\b(?:mirror(?:ed)?|gloss(?:y)?|shiny|satin|silk|wet|neon|sunglasses|eyeglass|lens(?:es)?|crystal|chrome|glazed|lacquer|patent)\b|墨镜|유약|광택/iu;
 
-function getEnrichSuffix(layerKey, ctx = {}, head = "", line = "") {
+function pickEnrichCandidate(candidates, headKey, line, usedEnrichTokens) {
+  const lineNorm = normMixKey(line);
+  for (const cand of candidates) {
+    const blocked = cand.tokens.some(
+      (tok) => usedEnrichTokens.has(normMixKey(tok)) || normMixKey(tok) === headKey || lineNorm.includes(normMixKey(tok)),
+    );
+    if (!blocked) {
+      for (const tok of cand.tokens) usedEnrichTokens.add(normMixKey(tok));
+      return cand.suffix;
+    }
+  }
+  for (const cand of candidates) {
+    const headConflict = cand.tokens.some((tok) => normMixKey(tok) === headKey || lineNorm.includes(normMixKey(tok)));
+    if (!headConflict) {
+      for (const tok of cand.tokens) usedEnrichTokens.add(normMixKey(tok));
+      return cand.suffix;
+    }
+  }
+  return "";
+}
+
+function getEnrichSuffix(layerKey, ctx = {}, head = "", line = "", usedEnrichTokens = new Set()) {
   const headKey = normMixKey(head);
-  const lineHasGloss = /\b(?:glossy|gloss|glassy|glazed|wet\s+sheen|dewy)\b|물광|水光/iu.test(line);
+  const lineHasGloss =
+    /\b(?:glossy|gloss|glassy|glazed|wet\s+sheen|dewy)\b|물광|水光/iu.test(line) || GLOSSY_OR_METALLIC_RE.test(line);
+  const preferMatte = (ctx.isMatteOrMono || MATTE_OR_MONO_RE.test(line)) && !lineHasGloss;
+
   if (layerKey === "Hair and makeup") {
-    return (ctx.isMatteOrMono || MATTE_OR_MONO_RE.test(line)) && !lineHasGloss
-      ? ", keeping a clean 哑光 finish."
-      : ", keeping natural 윤기 along the edges.";
+    const pool = preferMatte
+      ? [
+          { tokens: ["哑光"], suffix: ", keeping a clean 哑光 finish." },
+          { tokens: ["질감"], suffix: ", keeping natural 질감 along the edges." },
+          { tokens: ["투명감"], suffix: ", holding quiet 투명감." },
+        ]
+      : [
+          { tokens: ["윤기"], suffix: ", keeping natural 윤기 along the edges." },
+          { tokens: ["투명감"], suffix: ", holding soft 투명감 across the finish." },
+          { tokens: ["질감"], suffix: ", keeping natural 질감 along the edges." },
+        ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
+  }
+  if (layerKey === "Expression") {
+    if (SMILE_OR_PLAYFUL_RE.test(line)) {
+      const pool = [
+        { tokens: ["눈웃음"], suffix: " with gentle 눈웃음." },
+        { tokens: ["미소"], suffix: " with a light 미소." },
+        { tokens: ["눈빛"], suffix: " with bright 눈빛." },
+      ];
+      return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
+    }
+    const pool = [
+      { tokens: ["표정이 담담하다"], suffix: ", 표정이 담담하다." },
+      { tokens: ["눈빛"], suffix: " with steady 눈빛." },
+      { tokens: ["시선"], suffix: " with a quiet 시선." },
+    ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
+  }
+  if (layerKey === "Outfit") {
+    const pool = lineHasGloss
+      ? [
+          { tokens: ["실루엣"], suffix: " with a clean 실루엣." },
+          { tokens: ["질감"], suffix: " showing honest fabric 질감." },
+          ...(ctx.isMatteOrMono ? [] : [{ tokens: ["은은한 광택"], suffix: " catching 은은한 광택." }]),
+        ]
+      : [
+          { tokens: ["哑光"], suffix: " with a clean 哑光 drape." },
+          { tokens: ["실루엣"], suffix: " with a tailored 실루엣." },
+          { tokens: ["질감"], suffix: " showing tactile fabric 질감." },
+        ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
+  }
+  if (layerKey === "Legwear") {
+    const pool = [
+      { tokens: ["透け感"], suffix: " with subtle 透け感." },
+      { tokens: ["질감"], suffix: " with fine knit 질감." },
+    ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Props and nails") {
-    return (ctx.isMatteOrMono || MATTE_OR_MONO_RE.test(line)) && !lineHasGloss
-      ? " with a quiet 哑光 surface."
-      : " with 은은한 광택.";
+    const pool = preferMatte
+      ? [
+          { tokens: ["哑光"], suffix: " with a quiet 哑光 surface." },
+          { tokens: ["질감"], suffix: " showing crisp material 질감." },
+          { tokens: ["선예도"], suffix: " rendered with crisp 선예도." },
+        ]
+      : ctx.isMatteOrMono
+        ? [
+            { tokens: ["선예도"], suffix: " rendered with crisp 선예도." },
+            { tokens: ["질감"], suffix: " showing fine surface 질감." },
+          ]
+        : [
+            { tokens: ["은은한 광택"], suffix: " with 은은한 광택." },
+            { tokens: ["질감"], suffix: " showing fine surface 질감." },
+            { tokens: ["선예도"], suffix: " rendered with crisp 선예도." },
+          ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
+  }
+  if (layerKey === "Pose") {
+    const pool = [
+      { tokens: ["空気感"], suffix: " inside calm 空気感." },
+      { tokens: ["여백"], suffix: " with unhurried 여백." },
+      { tokens: ["분위기"], suffix: " in a quiet 분위기." },
+    ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Style") {
-    return (ctx.isMatteOrMono || MATTE_OR_MONO_RE.test(line)) && !lineHasGloss
-      ? " with a restrained 哑光 tone and quiet 空気感."
-      : " with balanced 은은한 광택 and quiet restraint.";
+    const pool = preferMatte
+      ? [
+          { tokens: ["哑光", "空気感"], suffix: " with a restrained 哑光 tone and quiet 空気感." },
+          { tokens: ["여백"], suffix: " with restrained tonal 여백." },
+          { tokens: ["분위기"], suffix: " with an understated 분위기." },
+        ]
+      : [
+          { tokens: ["은은한 광택"], suffix: " with balanced 은은한 광택 and quiet restraint." },
+          { tokens: ["분위기"], suffix: " with an unhurried editorial 분위기." },
+          { tokens: ["여백"], suffix: " with calm tonal 여백." },
+        ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
+  }
+  if (layerKey === "Scene") {
+    const pool = [
+      { tokens: ["空気感"], suffix: " inside quiet 空気感." },
+      { tokens: ["余白"], suffix: " with open architectural 余白." },
+      { tokens: ["여백"], suffix: " with calm spatial 여백." },
+      { tokens: ["분위기"], suffix: " holding a lived-in 분위기." },
+    ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Light") {
-    return ctx.isHardOrEvenLight || HARD_OR_EVEN_LIGHT_RE.test(line)
-      ? " holding clear 高光 and 暗部."
-      : " casting やわらかい影.";
+    const pool =
+      ctx.isHardOrEvenLight || HARD_OR_EVEN_LIGHT_RE.test(line)
+        ? [
+            { tokens: ["高光", "暗部"], suffix: " holding clear 高光 and 暗部." },
+            { tokens: ["자연광"], suffix: " with balanced 자연광 contrast." },
+            { tokens: ["계조"], suffix: " with clean tonal 계조." },
+          ]
+        : [
+            { tokens: ["やわらかい影"], suffix: " casting やわらかい影." },
+            { tokens: ["柔光"], suffix: " wrapping in gentle 柔光." },
+            { tokens: ["자연광"], suffix: " with calm 자연광 falloff." },
+          ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
+  }
+  if (layerKey === "Optics") {
+    const pool = [
+      { tokens: ["高光", "暗部"], suffix: " holding controlled 高光 and smooth 暗部." },
+      { tokens: ["白飛び", "黒つぶれ"], suffix: " free of 白飛び or 黒つぶれ." },
+      { tokens: ["선예도"], suffix: " with honest optical 선예도." },
+      { tokens: ["계조"], suffix: " with smooth tonal 계조." },
+    ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Camera") {
     const lineHasBlur = /\b(?:blurred|bokeh|shallow|out of focus|soft\s+discs)\b|虚化|ボケ|아웃포커싱/iu.test(line);
     if ((ctx.isDeepFocus || DEEP_FOCUS_RE.test(line)) && !lineHasBlur) {
-      return headKey === normMixKey("パンフォーカス")
-        ? " with crisp 大景深 across the scene."
-        : " with crisp パンフォーカス across the scene.";
+      const pool = [
+        { tokens: ["パンフォーカス"], suffix: " with crisp パンフォーカス across the scene." },
+        { tokens: ["大景深"], suffix: " with crisp 大景深 across the scene." },
+        { tokens: ["自然透视"], suffix: " with clean 自然透视." },
+      ];
+      return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
     }
-    return headKey === normMixKey("背景のボケ")
-      ? " with smooth 虚化."
-      : " with smooth 背景のボケ.";
+    const pool = [
+      { tokens: ["背景のボケ"], suffix: " with smooth 背景のボケ." },
+      { tokens: ["虚化"], suffix: " with smooth 虚化." },
+      { tokens: ["아웃포커싱"], suffix: " with gentle 아웃포커싱." },
+    ];
+    return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
-  return DESC_ENRICH_BY_LAYER[layerKey] ?? "";
+  return "";
 }
 
-function enrichDescIfPureAscii(line, layerKey, ctx = {}) {
+function enrichDescIfPureAscii(line, layerKey, ctx = {}, usedEnrichTokens = new Set()) {
   const parsed = splitHeadAndDesc(line);
   if (!parsed) return line;
   if (NATIVE_CJK_RE.test(parsed.desc)) return line;
-  const suffix = getEnrichSuffix(layerKey, ctx, parsed.head, line);
+  const suffix = getEnrichSuffix(layerKey, ctx, parsed.head, line, usedEnrichTokens);
   if (!suffix) return line;
   const trimmed = parsed.desc.replace(/[.?!。]+$/u, "");
   return `${parsed.head} — ${trimmed}${suffix}`;
 }
 
 const OBJECT_HER_FOLLOW_RE =
-  "(?=\\s*(?:[.,;!?)]|$|\\b(?:and|or|but|while|as|so|who|which|that|in|on|at|to|from|with|for|by|under|over|behind|beside|near|around|against|inside|outside|across|through|into|onto|toward|towards|past|above|below|before|after)\\b))";
+  "(?=\\s*(?:[.,;!?)]|$|\\b(?:and|or|but|while|as|so|who|which|that|all|just|slightly|pointed|looking|standing|sitting|leaning|holding|smiling|turning|watching|walking|reaching|facing|in|on|at|to|from|with|for|by|under|over|behind|beside|near|around|against|inside|outside|across|through|into|onto|toward|towards|past|above|below|before|after)\\b))";
 const MALE_PREP_HER_RE = new RegExp(
   `\\b(behind|beside|around|near|toward|towards|at|on|under|with|past|for|from|over|against|above|below|before|after|between|through|across|into|onto|upon|about|of)\\s+her\\b${OBJECT_HER_FOLLOW_RE}`,
   "giu",
 );
 const MALE_VERB_HER_ADJ_RE = new RegExp(
-  `\\b(keeps?|leaves?|holds?)\\s+her\\s+(sharp|clear|still|calm|warm|cool|dry|framed|lit|centered)\\b${OBJECT_HER_FOLLOW_RE}`,
+  `\\b(drops?|puts?|places?|keeps?|leaves?|holds?|frames?|centers?|catches?|pulls?|pushes?|sets?)\\s+her\\s+(dead|pointed|sharp|clear|still|calm|warm|cool|dry|framed|lit|centered|off|slightly|just|right|straight|squarely|low|high)\\b`,
   "giu",
 );
 
@@ -755,12 +895,14 @@ export async function compileLook(text, {
     import("./find_tokens.mjs"),
   ]);
   const lexIndex = getCompiledLexIndex(loadAll);
-  const cardIsFrench = /\bFR\b/u.test(meta["문화권"] ?? "");
+  const cardCulture = meta["문화권"] ?? "";
+  const cardIsFrench = /\bFR\b/u.test(cardCulture);
 
   const buildLayeredForPair = (chosenPair) => {
     const rawLayerMap = new Map();
     const lowResCard = /\b(?:small-sensor\s+ccd|ccd\s+compact|camcorder|minidv|vhs|single-use|disposable|instant-film|instant-print|polaroid|16mm|iphone|smartphone|toy[- ]camera)\b/iu.test(baseMediumOpener);
     const usedHeadsAcrossLayers = new Set();
+    const usedEnrichTokens = new Set();
 
     for (const layerSec of card.layers) {
       const slug = LAYER_TO_SLUG[layerSec.key];
@@ -787,7 +929,7 @@ export async function compileLook(text, {
         ) {
           continue;
         }
-        const normalizedLine = normalizeCompiledRow(row.line, slug, lexIndex, cardIsFrench);
+        const normalizedLine = normalizeCompiledRow(row.line, slug, lexIndex, cardIsFrench, cardCulture);
         if (!normalizedLine) continue;
 
         const normSlot = canonicalizeSlot(layerSec.key, row.slot);
@@ -843,10 +985,10 @@ export async function compileLook(text, {
     }
 
     const rawPairPose = chosenPair
-      ? normalizeCompiledRow(cleanCardLine(chosenPair[2] ?? ""), "pose", lexIndex, cardIsFrench) ?? cleanCardLine(chosenPair[2] ?? "")
+      ? normalizeCompiledRow(cleanCardLine(chosenPair[2] ?? ""), "pose", lexIndex, cardIsFrench, cardCulture) ?? cleanCardLine(chosenPair[2] ?? "")
       : "";
     const rawPairCam = chosenPair
-      ? normalizeCompiledRow(cleanCardLine(chosenPair[3] ?? ""), "camera", lexIndex, cardIsFrench) ?? cleanCardLine(chosenPair[3] ?? "")
+      ? normalizeCompiledRow(cleanCardLine(chosenPair[3] ?? ""), "camera", lexIndex, cardIsFrench, cardCulture) ?? cleanCardLine(chosenPair[3] ?? "")
       : "";
 
     const rawChosenAll = [...rawLayerMap.values(), [rawPairPose, rawPairCam]].flat().filter(Boolean).join("\n");
@@ -873,7 +1015,7 @@ export async function compileLook(text, {
     for (const [key, lines] of rawLayerMap.entries()) {
       layerMap.set(
         key,
-        lines.map((line) => enrichDescIfPureAscii(line, key, ctx)),
+        lines.map((line) => enrichDescIfPureAscii(line, key, ctx, usedEnrichTokens)),
       );
     }
 
@@ -905,10 +1047,10 @@ export async function compileLook(text, {
     const existingOpticsText = (layerMap.get("Optics") ?? []).join(" ");
     if (chosenPair) {
       if (subject === "person" && rawPairPose) {
-        const pLine = enrichDescIfPureAscii(gender === "male" ? adaptMalePronouns(rawPairPose) : rawPairPose, "Pose", ctx);
+        const pLine = enrichDescIfPureAscii(gender === "male" ? adaptMalePronouns(rawPairPose) : rawPairPose, "Pose", ctx, usedEnrichTokens);
         layerMap.set("Pose", [pLine]);
       }
-      const cLine = enrichDescIfPureAscii(gender === "male" ? adaptMalePronouns(rawPairCam) : rawPairCam, "Camera", ctx);
+      const cLine = enrichDescIfPureAscii(gender === "male" ? adaptMalePronouns(rawPairCam) : rawPairCam, "Camera", ctx, usedEnrichTokens);
       const camLines = [cLine];
       if (!FOCAL_MENTION_RE.test(`${cLine} ${existingOpticsText} ${baseMediumOpener}`)) {
         camLines.push(
@@ -954,11 +1096,15 @@ export async function compileLook(text, {
     }
     if (subject === "person" && layerMap.has("Expression")) {
       const exprs = layerMap.get("Expression");
-      if (!/표정|눈빛|눈꺼풀|입꼬리|미간|시선|きょとん|ぼんやり|眼神|嘴角/u.test(exprs.join(" "))) {
+      if (!/표정|눈빛|눈꺼풀|입꼬리|미간|시선|미소|눈웃음|きょとん|ぼんやり|眼神|嘴角/u.test(exprs.join(" "))) {
         const parsed0 = splitHeadAndDesc(exprs[0]);
         const chunks0 = (parsed0?.desc ?? "").match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]+(?:\s+\p{sc=Hangul}+)*/gu) ?? [];
         if (chunks0.length <= 1) {
-          exprs[0] = exprs[0].replace(/\.$/u, ", 표정이 담담하다.");
+          if (SMILE_OR_PLAYFUL_RE.test(exprs[0])) {
+            exprs[0] = exprs[0].replace(/\.$/u, " with gentle 눈웃음.");
+          } else {
+            exprs[0] = exprs[0].replace(/\.$/u, ", 표정이 담담하다.");
+          }
         }
       }
     }
@@ -990,27 +1136,81 @@ export async function compileLook(text, {
       }
     }
 
-    // Ensure all 3 scripts (Hangul + Han + Kana) and sufficient native density exist across body layers even when Identity/Finish are stripped.
-    const currentBody = [...layerMap.values()].flat().join("\n");
-    if (!/[\p{sc=Hiragana}\p{sc=Katakana}]/u.test(currentBody)) {
-      if (layerMap.has("Camera")) {
-        const cm = layerMap.get("Camera");
-        const p0 = splitHeadAndDesc(cm[0]);
-        if (p0 && (p0.desc.match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]+/gu) ?? []).length <= 1) {
-          cm[0] = cm[0].replace(/\.$/u, ctx.isDeepFocus ? " with crisp パンフォーカス." : " with smooth 背景のボケ.");
-        } else if (layerMap.has("Light") && !ctx.isHardOrEvenLight) {
-          const lt = layerMap.get("Light");
-          lt[0] = lt[0].replace(/\.$/u, " with やわらかい影.");
-        } else if (layerMap.has("Optics")) {
-          const op = layerMap.get("Optics");
-          op[0] = op[0].replace(/\.$/u, " without 白飛び.");
+    // Ensure balanced 3-script coverage (>= 2 Hangul, >= 2 Han, >= 2 Kana chunks) across body layers even when Identity/Finish are stripped.
+    const countBodyScripts = () => {
+      const bodyStr = [...layerMap.values()].flat().join("\n");
+      return {
+        bodyStr,
+        hangul: (bodyStr.match(/\p{sc=Hangul}+/gu) ?? []).length,
+        han: (bodyStr.match(/\p{sc=Han}+/gu) ?? []).length,
+        kana: (bodyStr.match(/[\p{sc=Hiragana}\p{sc=Katakana}]+/gu) ?? []).length,
+      };
+    };
+    const appendBodyScriptToken = (layerCandidates) => {
+      for (const { layer, token, suffix, allowed = true } of layerCandidates) {
+        if (!allowed || !layerMap.has(layer)) continue;
+        const bodyAll = [...layerMap.values()].flat().join("\n");
+        if (bodyAll.includes(token)) continue;
+        const lines = layerMap.get(layer);
+        for (let i = 0; i < lines.length; i += 1) {
+          const parsedLine = splitHeadAndDesc(lines[i]);
+          if (!parsedLine) continue;
+          const descChunks = (parsedLine.desc.match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]+(?:\s+\p{sc=Hangul}+)*/gu) ?? []).length;
+          if (descChunks >= 3) continue;
+          lines[i] = lines[i].replace(/\.$/u, suffix);
+          usedEnrichTokens.add(normMixKey(token));
+          return true;
         }
       }
-    }
-    const afterKanaBody = [...layerMap.values()].flat().join("\n");
-    if (!/\p{sc=Han}/u.test(afterKanaBody) && layerMap.has("Camera")) {
-      const cm = layerMap.get("Camera");
-      cm[0] = cm[0].replace(/\.$/u, ctx.isDeepFocus ? " with crisp 大景深." : " with smooth 虚化.");
+      return false;
+    };
+    if (subject === "person") {
+      for (let guard = 0; guard < 2 && countBodyScripts().kana < 2; guard += 1) {
+        const added = appendBodyScriptToken([
+          { layer: "Camera", token: "パンフォーカス", suffix: " with crisp パンフォーカス.", allowed: ctx.isDeepFocus },
+          { layer: "Camera", token: "背景のボケ", suffix: " with smooth 背景のボケ.", allowed: !ctx.isDeepFocus },
+          { layer: "Light", token: "やわらかい影", suffix: " casting やわらかい影.", allowed: !ctx.isHardOrEvenLight },
+          { layer: "Optics", token: "白飛び", suffix: " free of 白飛び.", allowed: true },
+          { layer: "Optics", token: "黒つぶれ", suffix: " free of 黒つぶれ.", allowed: true },
+          { layer: "Camera", token: "ボケ", suffix: " with gentle ボケ.", allowed: !ctx.isDeepFocus },
+        ]);
+        if (!added) break;
+      }
+      for (let guard = 0; guard < 2 && countBodyScripts().hangul < 2; guard += 1) {
+        const added = appendBodyScriptToken([
+          { layer: "Optics", token: "선예도", suffix: " with clean 선예도.", allowed: true },
+          { layer: "Optics", token: "계조", suffix: " with smooth tonal 계조.", allowed: true },
+          { layer: "Scene", token: "여백", suffix: " with calm 여백.", allowed: true },
+          { layer: "Style", token: "분위기", suffix: " with an understated 분위기.", allowed: true },
+          { layer: "Light", token: "자연광", suffix: " with balanced 자연광 tone.", allowed: !ctx.isStudioCard },
+          { layer: "Outfit", token: "실루엣", suffix: " with a clean 실루엣.", allowed: true },
+        ]);
+        if (!added) break;
+      }
+      for (let guard = 0; guard < 2 && countBodyScripts().han < 2; guard += 1) {
+        const added = appendBodyScriptToken([
+          { layer: "Camera", token: "大景深", suffix: " with crisp 大景深.", allowed: ctx.isDeepFocus },
+          { layer: "Camera", token: "虚化", suffix: " with smooth 虚化.", allowed: !ctx.isDeepFocus },
+          { layer: "Scene", token: "空気感", suffix: " inside quiet 空気感.", allowed: true },
+          { layer: "Scene", token: "余白", suffix: " with open 余白.", allowed: true },
+          { layer: "Optics", token: "高光", suffix: " holding controlled 高光.", allowed: true },
+        ]);
+        if (!added) break;
+      }
+    } else {
+      const curCounts = countBodyScripts();
+      if (curCounts.kana < 1 && layerMap.has("Camera")) {
+        appendBodyScriptToken([
+          { layer: "Camera", token: "パンフォーカス", suffix: " with crisp パンフォーカス.", allowed: ctx.isDeepFocus },
+          { layer: "Camera", token: "背景のボケ", suffix: " with smooth 背景のボケ.", allowed: !ctx.isDeepFocus },
+        ]);
+      }
+      if (curCounts.han < 1 && layerMap.has("Camera")) {
+        appendBodyScriptToken([
+          { layer: "Camera", token: "大景深", suffix: " with crisp 大景深.", allowed: ctx.isDeepFocus },
+          { layer: "Camera", token: "虚化", suffix: " with smooth 虚化.", allowed: !ctx.isDeepFocus },
+        ]);
+      }
     }
 
     // Count non-CJK heads; if native-head ratio < 65% (on US/FR cards), add compact KR/CN/JP fixed-line companions where slots are open.
@@ -1179,10 +1379,16 @@ export async function compileLook(text, {
         ? "native resolution — The frame holds the native resolution of a compact camera medium and no more: natural grain and surface texture with skin that shows no individual pores."
         : resolvedRealism;
     const wherePhrase = ctx.isStudioCard ? "in a studio" : "on location";
+    const antiCgToken =
+      /\bCN\b/u.test(cardCulture) && !/\bKR\b/u.test(cardCulture)
+        ? "真人实拍"
+        : /\bJP\b/u.test(cardCulture) && !/\bKR\b/u.test(cardCulture)
+          ? "実写"
+          : "실사 촬영";
     const antiCgLine =
       subject === "person"
-        ? `실사 촬영 — A real person photographed ${wherePhrase}, never an illustration, anime frame, 3D render or plastic-skinned CGI.`
-        : `실사 촬영 — A real photograph of real objects and surfaces ${wherePhrase}, never an illustration, 3D render or CGI.`;
+        ? `${antiCgToken} — A real person photographed ${wherePhrase}, never an illustration, anime frame, 3D render or plastic-skinned CGI.`
+        : `${antiCgToken} — A real photograph of real objects and surfaces ${wherePhrase}, never an illustration, 3D render or CGI.`;
     blocks.push(`## Finish\n${closerSafe} — The whole frame reads as a real ${mediumPhrase}.\n${realismLine}\n${antiCgLine}`);
     return blocks.join("\n\n");
   };

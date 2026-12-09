@@ -1141,7 +1141,7 @@ export function search({ terms, layers = null, mode = 'all', culture = null, dir
 // A row whose token or alias is one of the query terms prints whatever the limit (each named part must be called by its name, image-brief.md §2.1 rule 2); `more` counts the other rows left out.
 export const PART_TAG = '부분';
 export const PART_LIMIT = 4;
-export function takeParts(results, limit = PART_LIMIT, terms = []) {
+export function takeParts(results, limit = null, terms = []) {
   const asked = new Set(terms.map(squash));
   const named = (m) => [m.token, ...m.aliases].some((name) => asked.has(squash(name)));
   const parts = [];
@@ -1158,7 +1158,9 @@ export function takeParts(results, limit = PART_LIMIT, terms = []) {
   const exact = parts.filter(named);
   const rest = parts.filter((m) => !named(m));
   for (const m of rest.sort((a, b) => b.score - a.score)) queues.set(m.layer, [...(queues.get(m.layer) ?? []), m]);
-  const room = Math.max(0, limit - exact.length);
+  const ownerCount = Math.min(queues.size, new Set(rest.map((m) => m.tags[0] || m.layer)).size);
+  const effectiveLimit = limit ?? Math.min(9, Math.max(PART_LIMIT, ownerCount * 3));
+  const room = Math.max(0, effectiveLimit - exact.length);
   const turns = [];
   for (let i = 0; turns.length < Math.min(room, rest.length); i++) for (const q of queues.values()) if (q[i] && turns.length < room) turns.push(q[i]);
   return { layers, parts: [...exact, ...turns], more: rest.length - turns.length };
@@ -1283,8 +1285,8 @@ export function executeCli(argv = process.argv.slice(2)) {
     let more = 0;
     if (opts.random) results = drawRandom(results, opts.random);
     else {
-      // The block is short by default; a --limit above 6 asks for a long listing and gets as many parts.
-      ({ layers: results, parts, more } = takeParts(results, opts.limit > 6 ? opts.limit : Math.min(opts.limit, PART_LIMIT), opts.terms));
+      // The block scales with distinct matched owners by default (up to 9); a --limit above 6 asks for a long listing and gets as many parts.
+      ({ layers: results, parts, more } = takeParts(results, opts.limit > 6 ? opts.limit : (opts.limit < 6 ? Math.min(opts.limit, PART_LIMIT) : null), opts.terms));
       results = results.map((l) => ({ ...l, matches: l.matches.slice(0, opts.limit) }));
     }
     const candidates = isVideo ? [] : (opts.json || !cards.length ? findLookCandidates(opts.terms, cards) : []);

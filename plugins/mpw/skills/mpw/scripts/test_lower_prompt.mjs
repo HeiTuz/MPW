@@ -208,7 +208,7 @@ assert.deepEqual(soulFilmRes.validation.errors, []);
   );
 
   const sdStarterRes = lowerPrompt(gearHeavyPrompt, { engine: "seedream", ref: "keep" });
-  assert.match(sdStarterRes.prompt, /With 바스트 샷, framed from just above her hair/u, "lowercaseStarter lowercases 'Framed' after 'With <head>, '");
+  assert.match(sdStarterRes.prompt, /Framed in 바스트 샷, from just above her hair/u, "camera inline weaving avoids duplicate 'framed' and mechanical 'With' opener");
 }
 
 // CLI tests: in-process runCli + 1 real subprocess smoke check (#2)
@@ -301,7 +301,7 @@ assert.deepEqual(camcorderSeedream.validation.errors, []);
   });
   assert.equal(patchedCam.validation.ok, true, JSON.stringify(patchedCam.validation.errors));
   assert.deepEqual(patchedCam.validation.warnings, [], JSON.stringify(patchedCam.validation.warnings));
-  assert.match(patchedCam.prompt, /With 전신 샷, framed head-to-toe/u);
+  assert.match(patchedCam.prompt, /Framed in 전신 샷, head-to-toe/u);
   assert.doesNotMatch(patchedCam.prompt, /waist-up frame/iu, "merged waist-up framing tail stripped from optics when camera is patched");
 
   // Missing final layer ("finish") inserts at the very end, not before the last sentence.
@@ -310,6 +310,30 @@ assert.deepEqual(camcorderSeedream.validation.errors, []);
     finish: "This is a real person photographed on location, not an illustration, anime, 3D render or plastic CGI, with no on-screen text, watermark, collage border or extra fingers.",
   });
   assert.equal(restoredFinish.sentence_spans.at(-1).layer, "finish", "missing finish patch appends at the very end");
+}
+
+// Inline slot-grammar weaving, zero FLUX CJK leaks, no double "자연광 자연광", no Midjourney "th." truncation, and Soul 3-script rescue
+{
+  const MECH_RE = /^(?:With|For|In)\s+[^\n,]{1,40}[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}][^\n,]{0,40},/u;
+  const CJK_RE = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u;
+  for (const spec of EXAMPLE_SPECS) {
+    const layerText = fs.readFileSync(path.join(root, spec.file), "utf8");
+    for (const eng of ["seedream", "soul", "midjourney"]) {
+      const res = lowerPrompt(layerText, { engine: eng, ref: "keep" });
+      const sents = res.prompt.split(/(?<=[.?!。])\s+/u).filter((s) => CJK_RE.test(s) && !/^Keep 参考人物/.test(s));
+      const mechCount = sents.filter((s) => MECH_RE.test(s)).length;
+      assert.ok(sents.length > 0 && mechCount / sents.length < 0.15, `${spec.file} ${eng} mechanical opener rate ${mechCount}/${sents.length} must be < 15%`);
+      assert.doesNotMatch(res.prompt, /자연광\s+자연광/u, `${spec.file} ${eng} no doubled 자연광`);
+      if (eng === "midjourney") {
+        assert.doesNotMatch(res.prompt, /\bth\./u, `${spec.file} midjourney no mid-word 'th.' truncation`);
+      }
+    }
+    const fluxRes = lowerPrompt(layerText, { engine: "flux", ref: "keep" });
+    assert.doesNotMatch(fluxRes.prompt, CJK_RE, `${spec.file} flux emits zero leaked CJK characters: ${fluxRes.prompt}`);
+  }
+  const dailyFlux = lowerPrompt(fs.readFileSync(path.join(root, "examples/daily-selfie.prompt.txt"), "utf8"), { engine: "flux", ref: "keep" });
+  assert.match(dailyFlux.prompt, /The prop is held near his chest/u, "flux restores grammatical subject for bare participle");
+  assert.match(dailyFlux.prompt, /Keeping a bare face, no makeup/u, "flux restores grammatical lead for bare 'No makeup'");
 }
 
 console.log("lower_prompt PASS: 4 portrait examples + still-life x (seedream, soul, nano-banana, midjourney, flux), spans, layer patcher, FLUX gear rewrites, and CLI checks.");

@@ -295,11 +295,34 @@ for (const [name, limit] of Object.entries(ceilings)) assert.ok(biggest[name] <=
   assert.match(proviaB.prompt, /analog SLR/u, "35mm SLR normalized to analog SLR to avoid focal conflict");
   assert.deepEqual(proviaB.validation.warnings, []);
 
-  // Male pronoun adaptation: possessive 'her <noun>' -> 'his <noun>', never 'him <noun>'
+  // Male pronoun adaptation: possessive 'her <noun>' -> 'his <noun>', never 'him <noun>', and object 'beside/drops him'
   const wkwMaleC = await compileLook(fs.readFileSync(path.join(looks, "wong-kar-wai.md"), "utf8"), { branch: "C", engine: "gpt-image", gender: "male" });
   assert.match(wkwMaleC.prompt, /from his face/u);
   assert.doesNotMatch(wkwMaleC.prompt, /\b(?:from|beside|over|around|near)\s+him\s+(?:face|cheek|eyes|shoulders|head|hand)\b/iu);
   assert.doesNotMatch(wkwMaleC.prompt, /색수차 억제/u, "halation card skips 색수차 억제 fallback");
+  assert.match(wkwMaleC.prompt, /## Finish[\s\S]*真人实拍 —/u, "CN card aligns Finish anti-cg token to 真人实拍");
+
+  const dispMale = await compileLook(fs.readFileSync(path.join(looks, "utsurundesu-disposable.md"), "utf8"), { branch: "A", engine: "gpt-image", gender: "male" });
+  assert.match(dispMale.prompt, /beside him pointed/u);
+  assert.match(dispMale.prompt, /drops him dead center/u);
+  assert.match(dispMale.prompt, /## Finish[\s\S]*実写 —/u, "JP card aligns Finish anti-cg token to 実写");
+
+  const seoulFemale = await compileLook(fs.readFileSync(path.join(looks, "seoul-cool-porcelain.md"), "utf8"), { engine: "gpt-image", gender: "female" });
+  assert.match(seoulFemale.prompt, /## Finish[\s\S]*실사 촬영 —/u, "KR card aligns Finish anti-cg token to 실사 촬영");
+
+  // Body 3-script balance (>= 2 Hangul, >= 2 Han, >= 2 Kana), zero duplicate boilerplate suffixes, and no calm tag on smiling
+  for (const file of ["wong-kar-wai.md", "seoul-cool-porcelain.md", "japan-ccd-daylight.md", "california-golden-hour.md", "utsurundesu-disposable.md"]) {
+    const compiled = await compileLook(fs.readFileSync(path.join(looks, file), "utf8"), { engine: "gpt-image", gender: "female" });
+    const bodyOnly = compiled.prompt.replace(/## Identity Reference[\s\S]*?(?=\n## )/, "").replace(/## Finish[\s\S]*$/, "");
+    assert.ok((bodyOnly.match(/\p{sc=Hangul}+/gu) ?? []).length >= 2, `${file}: body has >= 2 Hangul chunks`);
+    assert.ok((bodyOnly.match(/\p{sc=Han}+/gu) ?? []).length >= 2, `${file}: body has >= 2 Han chunks`);
+    assert.ok((bodyOnly.match(/[\p{sc=Hiragana}\p{sc=Katakana}]+/gu) ?? []).length >= 2, `${file}: body has >= 2 Kana chunks`);
+    assert.doesNotMatch(bodyOnly, /\b(?:smile|smiling|laugh|laughter|grin|beam|joy|playful|wink|mischievous|cheerful)\b[^.\n]*표정이 담담하다/iu, `${file}: no calm suffix on smiling`);
+    for (const phrase of ["inside quiet 空気感.", "with a clean 哑光 drape.", "holding controlled 高光 and smooth 暗部.", "casting やわらかい影."]) {
+      assert.ok(bodyOnly.split(phrase).length <= 2, `${file}: no repeated boilerplate suffix "${phrase}"`);
+    }
+    assert.doesNotMatch(bodyOnly, /立领\s+collar/u, `${file}: no doubled '立领 collar'`);
+  }
 
   // Subprocess smoke check #2 + in-process --compile check
   const cliInProc = await runInProcess("wong-kar-wai", "--compile", "--branch", "A", "--set", "S1", "--pair", "1", "--json");
