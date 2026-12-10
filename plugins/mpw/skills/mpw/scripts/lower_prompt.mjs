@@ -475,30 +475,30 @@ function buildSeedreamFinish({ hasPerson, lowRes, hasQuotedCopy, finishSection }
   if (lowRes) {
     const resolutionLine =
       finishSection?.items.find((item) => /resolution|no individual pores/iu.test(item.desc))?.desc ??
-      "Soft edges and smeared fine texture, the resolution of a 480-line camcorder.";
+      "Soft edges, smeared 질감, native 480-line camcorder resolution.";
     const cleanRes = ensurePeriod(resolutionLine.replace(/\s+—\s+/gu, ", "));
     if (hasPerson) {
       return [
         cleanRes,
-        `This is a real person photographed ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark, collage border or extra fingers.`,
+        `実写 real person photographed ${wherePhrase}, no illustration, anime, 3D, CGI, ${noTextPart}watermark, border or extra fingers.`,
       ];
     }
     return [
       cleanRes,
-      `This is a real photograph shot ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark or collage border.`,
+      `実写 real photo shot ${wherePhrase}, no illustration, anime, 3D, CGI, ${noTextPart}watermark or border.`,
     ];
   }
 
   if (hasPerson) {
     return [
-      "Ultra-realistic photographic detail with real skin pores and real fabric weave.",
-      `This is a real person photographed ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark, collage border or extra fingers.`,
+      "극사실 실사 detail, 피부결, 선예도, 질감.",
+      `実写 real person photographed ${wherePhrase}, no illustration, anime, 3D, CGI, ${noTextPart}watermark, border or extra fingers.`,
     ];
   }
 
   return [
-    "Ultra-realistic photographic detail with real surface texture and natural material wear.",
-    `This is a real photograph shot ${wherePhrase}, not an illustration, anime, 3D render or plastic CGI, with no ${noTextPart}watermark or collage border.`,
+    "극사실 실사 detail, 선예도, 질감, natural wear.",
+    `実写 real photo shot ${wherePhrase}, no illustration, anime, 3D, CGI, ${noTextPart}watermark or border.`,
   ];
 }
 
@@ -768,6 +768,577 @@ function trimSeedreamToWordBudget(entries, maxWords = 599, maxCodepoints = 4500)
   return current;
 }
 
+const NATIVE_CHAR_G_RE = new RegExp(`[${NATIVE_CHAR_CLASS}]`, "gu");
+const NATIVE_SPACE_PREFIX_START_RE = /^(?:[0-9]+:[0-9]+|[A-Z][A-Za-z0-9]*-[0-9]+)[ ]+/u;
+
+const PROTECTED_MIX_SPANS_RE = new RegExp(
+  [
+    UNQUOTE_G_RE.source,
+    "\\bphotographed\\s+in\\s+a\\s+studio\\b",
+    "\\bof\\s+a\\s+(?:single-use\\s+film\\s+camera|480-line\\s+camcorder)\\b",
+    "\\b(?:35mm|16mm|120)\\s+film(?:\\s+camera)?\\b",
+    "\\bblack[- ]and[- ]white\\b",
+    "\\bPhase\\s+One\\s+P45\\s+39-megapixel\\s+CCD\\s+digital\\s+back\\b",
+    "\\bCalifornia\\s+golden\\s+hour\\s+film\\s+photograph\\s+shot\\s+on\\s+Kodak\\s+Portra\\s+400\\b",
+    "\\bIlford\\s+HP5\\s+Plus\\b",
+    "\\bVHS-C\\s+camcorder\\b",
+    "\\banalog\\s+SLR\\b",
+    "\\bsleek\\s+low\\s+bun\\b",
+    "\\bNatural\\s+skin\\s+translucency\\b",
+    "\\bshows\\s+only\\s+small,\\s*even\\s+ripples\\s+at\\s+the\\s+shoulders\\b",
+    "\\bwarm\\s+gray,\\s*muted\\s+blue-gray,\\s*soft\\s+rose\\b",
+    "\\bFramed\\s+in\\s+바스트\\s*샷,\\s*from\\s+just\\s+above\\s+her\\s+hair\\b",
+    "\\bfrom\\s+his\\s+face\\b",
+    "\\bbeside\\s+him\\s+pointed\\b",
+    "\\bdrops\\s+him\\s+dead\\s+center\\b",
+    "\\bheld\\s+near\\s+his\\s+chest\\b",
+    "\\bupper\\s+chest\\b",
+    "\\bbare\\s+face\\b",
+    "\\bNo\\s+makeup\\b",
+    "\\b(?:real|individual)\\s+(?:skin\\s+)?pores\\b",
+    "\\bskin\\s+tone\\b",
+    "\\bsingle-use\\s+film\\s+camera\\b",
+    "\\bcolor\\s+negative\\b",
+    "\\bsilver-gelatin\\s+film\\b",
+    "\\bwhite\\s+balance\\b",
+    "\\b(?:vertical|horizontal|square)\\s+(?:3:4\\s+|4:3\\s+|2:3\\s+|3:2\\s+|1:1\\s+)?frame\\b",
+    "\\bout\\s+of\\s+frame\\b",
+  ].join("|"),
+  "giu",
+);
+
+const SYNONYM_GROUPS = [
+  ["실루엣", "シルエット"],
+  ["투명감", "透明感", "通透"],
+  ["여백", "余白", "留白"],
+  ["분위기", "空気感", "氛围感"],
+  ["소프트박스", "ソフトボックス"],
+  ["윤기", "ツヤ", "은은한 광택", "광택"],
+  ["선예도", "锐度"],
+  ["보케", "ボケ", "背景のボケ", "虚化", "아웃포커싱"],
+  ["캐치라이트", "キャッチライト", "眼神光", "瞳の光"],
+  ["플래시", "ストロボ"],
+  ["자연광", "自然光"],
+  ["역광", "逆光"],
+  ["暗部", "그림자"],
+  ["哑光", "무광", "매트"],
+  ["질감", "피부결"],
+];
+
+const SYNONYM_LOOKUP = new Map();
+for (const group of SYNONYM_GROUPS) {
+  const keys = group.map((t) => mixKey(t));
+  for (const k of keys) SYNONYM_LOOKUP.set(k, keys);
+}
+
+export function hasSynonymInText(text, token) {
+  const tk = mixKey(token);
+  const textKey = mixKey(text);
+  if (textKey.includes(tk)) return true;
+  const group = SYNONYM_LOOKUP.get(tk);
+  if (!group) return false;
+  return group.some((gk) => textKey.includes(gk));
+}
+
+const MIX_SMILE_RE =
+  /\b(?:smile|smiling|laugh|laughter|grin|beam|joy|playful|wink|mischievous|cheerful)\b|미소|웃|하하|푸\s*리르/iu;
+
+// Verified KR/CN/JP lexicon-listed inline substitutions (balanced across KR, CN, and JP; multi-word phrases first).
+// Uses (?<![A-Za-z0-9-]) / (?![A-Za-z0-9-]) boundaries so hyphenated English compounds are never corrupted.
+export const INLINE_NATIVE_MIX_RULES = [
+  // Multi-word Lighting & Atmosphere (JP / CN / KR balanced)
+  { re: /(?<![A-Za-z0-9-])soft\s+shadows?(?![A-Za-z0-9-])/giu, token: "やわらかい影", script: "jp", guard: "noHardLight" },
+  { re: /(?<![A-Za-z0-9-])long\s+shadows?(?![A-Za-z0-9-])/giu, token: "長い影", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])cast\s+shadows?(?![A-Za-z0-9-])/giu, token: "落ち影", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])dappled\s+(?:sun)?light(?![A-Za-z0-9-])/giu, token: "木漏れ日", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])morning\s+(?:sun)?light(?![A-Za-z0-9-])/giu, token: "朝の光", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])window\s+light(?![A-Za-z0-9-])/giu, token: "窓明かり", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])streetlight(?:\s+glow)?(?![A-Za-z0-9-])/giu, token: "街灯の光", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])neon\s+signs?(?![A-Za-z0-9-])/giu, token: "ネオンサイン", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])neon\s+reflections?(?![A-Za-z0-9-])/giu, token: "ネオン反射", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])wet\s+(?:pavement|asphalt|road|street)(?![A-Za-z0-9-])/giu, token: "濡れた路面", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])blue\s+hour(?![A-Za-z0-9-])/giu, token: "ブルーアワー", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])magic\s+hour(?![A-Za-z0-9-])/giu, token: "マジックアワー", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])golden\s+hour(?![A-Za-z0-9-])/giu, token: "골든아워", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])direct\s+sunlight(?![A-Za-z0-9-])/giu, token: "직사광", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])natural\s+(?:day)?light(?![A-Za-z0-9-])/giu, token: "자연광", script: "kr", guard: "noStudio" },
+  { re: /(?<![A-Za-z0-9-])side\s+light(?:ing)?(?![A-Za-z0-9-])/giu, token: "측면광", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])front\s+light(?:ing)?(?![A-Za-z0-9-])/giu, token: "순광", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])fill\s+light(?![A-Za-z0-9-])/giu, token: "보조광", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])bounce\s+light(?![A-Za-z0-9-])/giu, token: "간접광", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])ambient\s+light(?![A-Za-z0-9-])/giu, token: "环境光", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])rim\s+light(?:ing)?(?![A-Za-z0-9-])/giu, token: "リムライト", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])hard\s+light(?:ing)?(?![A-Za-z0-9-])/giu, token: "硬光", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])(?:soft|diffused?)\s+light(?:ing)?(?![A-Za-z0-9-])/giu, token: "柔光", script: "cn", guard: "noHardLight" },
+  { re: /(?<![A-Za-z0-9-])key\s+light(?![A-Za-z0-9-])/giu, token: "柔光", script: "cn", guard: "noHardLight" },
+  { re: /(?<![A-Za-z0-9-])(?:blown|clipped)\s+highlights?(?![A-Za-z0-9-])/giu, token: "白飛び", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])crushed\s+(?:shadows?|blacks?)(?![A-Za-z0-9-])/giu, token: "黒つぶれ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])shadow\s+(?:detail|side)(?![A-Za-z0-9-])/giu, token: "暗部", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])highlight\s+roll-?off(?![A-Za-z0-9-])/giu, token: "高光滚落", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])color\s+temperature(?![A-Za-z0-9-])/giu, token: "色温", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])low\s+contrast(?![A-Za-z0-9-])/giu, token: "低对比度", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])low\s+saturation(?![A-Za-z0-9-])/giu, token: "低饱和", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])cool[- ]toned?(?![A-Za-z0-9-])/giu, token: "冷调", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])warm[- ]toned?(?![A-Za-z0-9-])/giu, token: "웜톤", script: "kr" },
+  // Multi-word Optics & Camera (JP / CN / KR balanced)
+  { re: /(?<![A-Za-z0-9-])(?:creamy\s+|smooth\s+)?background\s+(?:bokeh|blur)(?![A-Za-z0-9-])/giu, token: "背景のボケ", script: "jp", guard: "noDeepFocus" },
+  { re: /(?<![A-Za-z0-9-])foreground\s+blur(?![A-Za-z0-9-])/giu, token: "前ボケ", script: "jp", guard: "noDeepFocus" },
+  { re: /(?<![A-Za-z0-9-])shallow\s+depth(?:\s+of\s+field)?(?![A-Za-z0-9-])/giu, token: "浅景深", script: "cn", guard: "noDeepFocus" },
+  { re: /(?<![A-Za-z0-9-])deep\s+(?:depth\s+of\s+field|focus)(?![A-Za-z0-9-])/giu, token: "パンフォーカス", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])natural\s+perspective(?![A-Za-z0-9-])/giu, token: "自然透视", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])out\s+of\s+focus(?![A-Za-z0-9-])/giu, token: "虚化", script: "cn", guard: "noDeepFocus" },
+  { re: /(?<![A-Za-z0-9-])soft\s+focus(?![A-Za-z0-9-])/giu, token: "柔焦", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])film\s+grain(?![A-Za-z0-9-])/giu, token: "胶片颗粒", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])digital\s+noise(?![A-Za-z0-9-])/giu, token: "ノイズ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])lens\s+flare(?![A-Za-z0-9-])/giu, token: "レンズフレア", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])light\s+leaks?(?![A-Za-z0-9-])/giu, token: "光漏れ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])(?:motion\s+blur|camera\s+shake)(?![A-Za-z0-9-])/giu, token: "手ブレ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])tonal\s+(?:gradation|separation|transitions?)(?![A-Za-z0-9-])/giu, token: "계조", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])standard\s+lens(?![A-Za-z0-9-])/giu, token: "標準レンズ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])wide[- ]angle(?![A-Za-z0-9-])/giu, token: "広角", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])eye[- ]level(?![A-Za-z0-9-])/giu, token: "눈높이", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])high[- ]angle(?![A-Za-z0-9-])/giu, token: "ハイアングル", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])low[- ]angle(?![A-Za-z0-9-])/giu, token: "ローアングル", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])(?:waist-up|chest-up)(?![A-Za-z0-9-])/giu, token: "バストアップ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])full[- ]body(?![A-Za-z0-9-])/giu, token: "全身ショット", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])close[- ]up(?![A-Za-z0-9-])/giu, token: "特写", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])three[- ]quarter(?![A-Za-z0-9-])/giu, token: "반측면", script: "kr" },
+  // Multi-word Material, Skin, Mood, Scene
+  { re: /(?<![A-Za-z0-9-])negative\s+space(?![A-Za-z0-9-])/giu, token: "余白", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])breathing\s+room(?![A-Za-z0-9-])/giu, token: "여백", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])open\s+space(?![A-Za-z0-9-])/giu, token: "留白", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])bare[- ]skin(?![A-Za-z0-9-])/giu, token: "素肌感", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])skin\s+texture(?![A-Za-z0-9-])/giu, token: "피부결", script: "kr", guard: "noLowRes" },
+  { re: /(?<![A-Za-z0-9-])surface\s+texture(?![A-Za-z0-9-])/giu, token: "질감", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])subtle\s+sheen(?![A-Za-z0-9-])/giu, token: "은은한 광택", script: "kr", guard: "noMatteOrMono" },
+  { re: /(?<![A-Za-z0-9-])trench\s+coat(?![A-Za-z0-9-])/giu, token: "风衣", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])rainy\s+night(?![A-Za-z0-9-])/giu, token: "雨夜", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])night\s+(?:view|scene)(?![A-Za-z0-9-])/giu, token: "야경", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])compact\s+(?:digital\s+)?camera(?![A-Za-z0-9-])/giu, token: "コンデジ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])film\s+camera(?![A-Za-z0-9-])/giu, token: "フィルムカメラ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])seamless\s+paper(?![A-Za-z0-9-])/giu, token: "배경지", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:baby\s+hairs?|flyaways?|loose\s+strands?)(?![A-Za-z0-9-])/giu, token: "おくれ毛", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])creamy[- ]white(?![A-Za-z0-9-])/giu, token: "奶油白", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])dark\s+green(?![A-Za-z0-9-])/giu, token: "墨绿", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])clear\s+eyes(?![A-Za-z0-9-])/giu, token: "澄んだ瞳", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])downcast\s+eyes(?![A-Za-z0-9-])/giu, token: "伏し目", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])film\s+look(?![A-Za-z0-9-])/giu, token: "胶片感", script: "cn" },
+  // Single-word Lighting / Optics / Texture / Scene / Outfit (carefully balanced across JP, CN, KR)
+  { re: /(?<![A-Za-z0-9-])highlights?(?![A-Za-z0-9-])/giu, token: "高光", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])shadows?(?![A-Za-z0-9-])/giu, token: "暗部", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])shade(?![A-Za-z0-9-])/giu, token: "그늘", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])daylight(?![A-Za-z0-9-])/giu, token: "자연광", script: "kr", guard: "noStudio" },
+  { re: /(?<![A-Za-z0-9-])(?:backlight|backlit)(?![A-Za-z0-9-])/giu, token: "逆光", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])overcast(?![A-Za-z0-9-])/giu, token: "薄曇り", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])sunset(?![A-Za-z0-9-])/giu, token: "夕焼け", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])(?:dusk|twilight)(?![A-Za-z0-9-])/giu, token: "黄昏", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])catchlights?(?![A-Za-z0-9-])/giu, token: "キャッチライト", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])softbox(?:es)?(?![A-Za-z0-9-])/giu, token: "ソフトボックス", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])strobes?(?![A-Za-z0-9-])/giu, token: "ストロボ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])flash(?![A-Za-z0-9-])/giu, token: "플래시", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])high[- ]key(?![A-Za-z0-9-])/giu, token: "ハイキー", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])low[- ]key(?![A-Za-z0-9-])/giu, token: "ローキー", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])silhouette(?![A-Za-z0-9-])/giu, token: "シルエット", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])neon(?![A-Za-z0-9-])/giu, token: "霓虹", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])bokeh(?![A-Za-z0-9-])/giu, token: "ボケ", script: "jp", guard: "noDeepFocus" },
+  { re: /(?<![A-Za-z0-9-])blur(?:red)?(?![A-Za-z0-9-])/giu, token: "虚化", script: "cn", guard: "noDeepFocus" },
+  { re: /(?<![A-Za-z0-9-])halation(?![A-Za-z0-9-])/giu, token: "ハレーション", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])bloom(?![A-Za-z0-9-])/giu, token: "ブルーム", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])vignett(?:e|ing)(?![A-Za-z0-9-])/giu, token: "暗角", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])grain(?![A-Za-z0-9-])/giu, token: "噪点", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])noise(?![A-Za-z0-9-])/giu, token: "ノイズ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])sharpness(?![A-Za-z0-9-])/giu, token: "선예도", script: "kr", guard: "noLowRes" },
+  { re: /(?<![A-Za-z0-9-])sharp(?![A-Za-z0-9-])/giu, token: "锐度", script: "cn", guard: "noLowRes" },
+  { re: /(?<![A-Za-z0-9-])gradation(?![A-Za-z0-9-])/giu, token: "계조", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])desaturated(?![A-Za-z0-9-])/giu, token: "低饱和", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])telephoto(?![A-Za-z0-9-])/giu, token: "望遠", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])handheld(?![A-Za-z0-9-])/giu, token: "手持ち", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])selfie(?![A-Za-z0-9-])/giu, token: "셀카", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])matte(?![A-Za-z0-9-])/giu, token: "哑光", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])sheer(?![A-Za-z0-9-])/giu, token: "透け感", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])see-through(?![A-Za-z0-9-])/giu, token: "透け感", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])translucen(?:cy|t)(?![A-Za-z0-9-])/giu, token: "透明感", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])(?:sheen|glossy|gloss|luster)(?![A-Za-z0-9-])/giu, token: "ツヤ", script: "jp", guard: "noMatteOrMono" },
+  { re: /(?<![A-Za-z0-9-])texture(?![A-Za-z0-9-])/giu, token: "질감", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])atmosphere(?![A-Za-z0-9-])/giu, token: "空気感", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])mood(?![A-Za-z0-9-])/giu, token: "분위기", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])minimalist(?![A-Za-z0-9-])/giu, token: "极简", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])minimal(?![A-Za-z0-9-])/giu, token: "미니멀", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])vintage(?![A-Za-z0-9-])/giu, token: "复古", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])retro(?![A-Za-z0-9-])/giu, token: "레트로", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])cinematic(?![A-Za-z0-9-])/giu, token: "电影感", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])relaxed(?![A-Za-z0-9-])/giu, token: "松弛感", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])sepia(?![A-Za-z0-9-])/giu, token: "セピア", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])gaze(?![A-Za-z0-9-])/giu, token: "시선", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])smile(?![A-Za-z0-9-])/giu, token: "미소", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])cheekbones?(?![A-Za-z0-9-])/giu, token: "광대", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])forehead(?![A-Za-z0-9-])/giu, token: "이마", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])lips(?![A-Za-z0-9-])/giu, token: "입술", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:eyebrows?|brows)(?![A-Za-z0-9-])/giu, token: "눈썹", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:eyelashes|lashes)(?![A-Za-z0-9-])/giu, token: "속눈썹", script: "kr" },
+  // Garments, Materials, Props, Scene
+  { re: /(?<![A-Za-z0-9-])silk(?![A-Za-z0-9-])/giu, token: "真丝", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])velvet(?![A-Za-z0-9-])/giu, token: "ベルベット", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])linen(?![A-Za-z0-9-])/giu, token: "リネン", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])cashmere(?![A-Za-z0-9-])/giu, token: "캐시미어", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:knit|sweater)(?![A-Za-z0-9-])/giu, token: "니트", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])wool(?![A-Za-z0-9-])/giu, token: "울", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])jeans(?![A-Za-z0-9-])/giu, token: "ジーンズ", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])denim(?![A-Za-z0-9-])/giu, token: "데님", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])leather(?![A-Za-z0-9-])/giu, token: "가죽", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])lace(?![A-Za-z0-9-])/giu, token: "레이스", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])tweed(?![A-Za-z0-9-])/giu, token: "트위드", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])satin(?![A-Za-z0-9-])/giu, token: "새틴", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])shirt(?![A-Za-z0-9-])/giu, token: "셔츠", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])jacket(?![A-Za-z0-9-])/giu, token: "재킷", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?<!clear\s)coat(?![A-Za-z0-9-])/giu, token: "코트", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])cardigan(?![A-Za-z0-9-])/giu, token: "카디건", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:trousers|slacks)(?![A-Za-z0-9-])/giu, token: "スラックス", script: "jp" },
+  { re: /(?<![A-Za-z0-9-])skirt(?![A-Za-z0-9-])/giu, token: "스커트", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])dress(?![A-Za-z0-9-])/giu, token: "원피스", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:eyeglasses|glasses)(?![A-Za-z0-9-])/giu, token: "안경", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])sunglasses(?![A-Za-z0-9-])/giu, token: "墨镜", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])stockings(?![A-Za-z0-9-])/giu, token: "丝袜", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])tights(?![A-Za-z0-9-])/giu, token: "타이즈", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])turtleneck(?![A-Za-z0-9-])/giu, token: "터틀넥", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])hoodie(?![A-Za-z0-9-])/giu, token: "후디", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])blazer(?![A-Za-z0-9-])/giu, token: "블레이저", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])overcoat(?![A-Za-z0-9-])/giu, token: "大衣", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])boots(?![A-Za-z0-9-])/giu, token: "부츠", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])sneakers(?![A-Za-z0-9-])/giu, token: "스니커즈", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])suede(?![A-Za-z0-9-])/giu, token: "스웨이드", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])fleece(?![A-Za-z0-9-])/giu, token: "플리스", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])ribbed(?![A-Za-z0-9-])/giu, token: "골지", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])oversized(?![A-Za-z0-9-])/giu, token: "오버사이즈", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])cropped(?![A-Za-z0-9-])/giu, token: "크롭", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])umbrella(?![A-Za-z0-9-])/giu, token: "우산", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])coffee(?![A-Za-z0-9-])/giu, token: "커피", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])cup(?![A-Za-z0-9-])/giu, token: "컵", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])mirror(?![A-Za-z0-9-])/giu, token: "거울", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])curtains?(?![A-Za-z0-9-])/giu, token: "커튼", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])bench(?![A-Za-z0-9-])/giu, token: "벤치", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])bricks?(?![A-Za-z0-9-])/giu, token: "벽돌", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])metal(?![A-Za-z0-9-])/giu, token: "금속", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])river(?![A-Za-z0-9-])/giu, token: "강", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])beach(?![A-Za-z0-9-])/giu, token: "해변", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])subway(?![A-Za-z0-9-])/giu, token: "지하철", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])taxi(?![A-Za-z0-9-])/giu, token: "택시", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])lamp(?![A-Za-z0-9-])/giu, token: "램프", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])buttons?(?![A-Za-z0-9-])/giu, token: "단추", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])pockets?(?![A-Za-z0-9-])/giu, token: "주머니", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])scarf(?![A-Za-z0-9-])/giu, token: "스카프", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])necklace(?![A-Za-z0-9-])/giu, token: "목걸이", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])earrings?(?![A-Za-z0-9-])/giu, token: "귀걸이", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])nails?(?![A-Za-z0-9-])/giu, token: "네일", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])lane(?![A-Za-z0-9-])/giu, token: "골목", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])digital(?![A-Za-z0-9-])/giu, token: "디지털", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])frame(?![A-Za-z0-9-])/giu, token: "프레임", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])skin(?![A-Za-z0-9-])/giu, token: "피부", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])hand(?![A-Za-z0-9-])/giu, token: "손", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])straight\s+hair(?![A-Za-z0-9-])/giu, token: "생머리", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])medium-format(?![A-Za-z0-9-])/giu, token: "중형", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?<!color\s|slide\s|silver-gelatin\s|analog\s|35mm\s|16mm\s|120\s|single-use\s|instant\s)film(?![A-Za-z0-9-]|\s+(?:camera|grain|photograph|negative|border))/giu, token: "胶片", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])backdrop(?![A-Za-z0-9-])/giu, token: "배경지", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])studio(?![A-Za-z0-9-])/giu, token: "스튜디오", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])caf[eé](?![A-Za-z0-9-])/giu, token: "카페", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])street(?![A-Za-z0-9-])/giu, token: "거리", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])alley(?![A-Za-z0-9-])/giu, token: "골목", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])window(?![A-Za-z0-9-])/giu, token: "창문", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])concrete(?![A-Za-z0-9-])/giu, token: "콘크리트", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])glass(?![A-Za-z0-9-])/giu, token: "유리", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])morning(?![A-Za-z0-9-])/giu, token: "아침", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])afternoon(?![A-Za-z0-9-])/giu, token: "오후", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])night(?![A-Za-z0-9-])/giu, token: "밤", script: "kr" },
+  // Colors & high-frequency visual nouns
+  { re: /(?<![A-Za-z0-9-])white(?![A-Za-z0-9-])/giu, token: "화이트", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])black(?![A-Za-z0-9-])/giu, token: "블랙", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:gray|grey)(?![A-Za-z0-9-])/giu, token: "그레이", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])charcoal(?![A-Za-z0-9-])/giu, token: "차콜", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])beige(?![A-Za-z0-9-])/giu, token: "베이지", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])ivory(?![A-Za-z0-9-])/giu, token: "아이보리", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])navy(?![A-Za-z0-9-])/giu, token: "네이비", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])brown(?![A-Za-z0-9-])/giu, token: "브라운", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])camel(?![A-Za-z0-9-])/giu, token: "카멜", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])burgundy(?![A-Za-z0-9-])/giu, token: "버건디", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])olive(?![A-Za-z0-9-])/giu, token: "올리브", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])pastel(?![A-Za-z0-9-])/giu, token: "파스텔", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])cream(?![A-Za-z0-9-])/giu, token: "크림", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])silver(?![A-Za-z0-9-])/giu, token: "실버", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])red(?![A-Za-z0-9-])/giu, token: "레드", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])blue(?![A-Za-z0-9-])/giu, token: "블루", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])green(?![A-Za-z0-9-])/giu, token: "그린", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])pink(?![A-Za-z0-9-])/giu, token: "핑크", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])stillness(?![A-Za-z0-9-])/giu, token: "정적", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])contrast(?![A-Za-z0-9-])/giu, token: "대비", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:color(?:s|ing)?|tones?)(?![A-Za-z0-9-])/giu, token: "색감", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])reflections?(?![A-Za-z0-9-])/giu, token: "반사광", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:sunlight|sun)(?![A-Za-z0-9-])/giu, token: "햇빛", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])lighting(?![A-Za-z0-9-])/giu, token: "조명", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])light(?![A-Za-z0-9-])/giu, token: "빛", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])focus(?![A-Za-z0-9-])/giu, token: "초점", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])lens(?![A-Za-z0-9-])/giu, token: "렌즈", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])camera(?![A-Za-z0-9-])/giu, token: "카메라", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])portrait(?![A-Za-z0-9-])/giu, token: "인물", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])snapshot(?![A-Za-z0-9-])/giu, token: "스냅사진", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])background(?![A-Za-z0-9-])/giu, token: "배경", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])foreground(?![A-Za-z0-9-])/giu, token: "전경", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:interior|indoor)(?![A-Za-z0-9-])/giu, token: "실내", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])outdoor(?![A-Za-z0-9-])/giu, token: "야외", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])floor(?![A-Za-z0-9-])/giu, token: "바닥", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])table(?![A-Za-z0-9-])/giu, token: "테이블", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])chair(?![A-Za-z0-9-])/giu, token: "의자", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])stairs?(?![A-Za-z0-9-])/giu, token: "계단", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])sky(?![A-Za-z0-9-])/giu, token: "하늘", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])clouds?(?![A-Za-z0-9-])/giu, token: "구름", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:sea|ocean)(?![A-Za-z0-9-])/giu, token: "바다", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])trees?(?![A-Za-z0-9-])/giu, token: "나무", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])bob(?![A-Za-z0-9-])/giu, token: "단발", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])waves?(?![A-Za-z0-9-])/giu, token: "웨이브", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:bangs|fringe)(?![A-Za-z0-9-])/giu, token: "앞머리", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])ponytail(?![A-Za-z0-9-])/giu, token: "포니테일", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])hair(?![A-Za-z0-9-])/giu, token: "헤어", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])shoulders?(?![A-Za-z0-9-])/giu, token: "어깨", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])neck(?![A-Za-z0-9-])/giu, token: "목선", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])expression(?![A-Za-z0-9-])/giu, token: "표정", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:iris|pupil)(?![A-Za-z0-9-])/giu, token: "눈동자", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])lip(?![A-Za-z0-9-])/giu, token: "립", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])depth\s+of\s+field(?![A-Za-z0-9-])/giu, token: "景深", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])half[- ]body(?![A-Za-z0-9-])/giu, token: "半身", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])cool(?![A-Za-z0-9-])/giu, token: "清冷", script: "cn" },
+  { re: /(?<![A-Za-z0-9-])face(?![A-Za-z0-9-])/giu, token: "얼굴", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])eyes(?![A-Za-z0-9-])/giu, token: "눈빛", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])cheeks?(?![A-Za-z0-9-])/giu, token: "볼", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])nose(?![A-Za-z0-9-])/giu, token: "코", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])mouth(?![A-Za-z0-9-])/giu, token: "입", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])ears?(?![A-Za-z0-9-])/giu, token: "귀", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])chin(?![A-Za-z0-9-])/giu, token: "턱", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])waist(?![A-Za-z0-9-])/giu, token: "허리", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])arms?(?![A-Za-z0-9-])/giu, token: "팔", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])legs?(?![A-Za-z0-9-])/giu, token: "다리", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])chest(?![A-Za-z0-9-])/giu, token: "가슴", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])walls?(?![A-Za-z0-9-])/giu, token: "벽", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])city(?![A-Za-z0-9-])/giu, token: "도시", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])room(?![A-Za-z0-9-])/giu, token: "실내", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])space(?![A-Za-z0-9-])/giu, token: "공간", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])saturation(?![A-Za-z0-9-])/giu, token: "채도", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])exposure(?![A-Za-z0-9-])/giu, token: "노출", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])aperture(?![A-Za-z0-9-])/giu, token: "조리개", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])rain(?![A-Za-z0-9-])/giu, token: "비", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])(?:haze|mist|fog)(?![A-Za-z0-9-])/giu, token: "안개", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])summer(?![A-Za-z0-9-])/giu, token: "여름", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])winter(?![A-Za-z0-9-])/giu, token: "겨울", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])spring(?![A-Za-z0-9-])/giu, token: "봄", script: "kr" },
+  { re: /(?<![A-Za-z0-9-])autumn(?![A-Za-z0-9-])/giu, token: "가을", script: "kr" },
+];
+
+const ENGLISH_FRAME_COMPACT_RULES = [
+  [/\bfrom a comfortable working distance,?\s*/giu, ""],
+  [/\bin a natural,?\s+unforced way\b/giu, "naturally"],
+  [/\bin a natural way\b/giu, "naturally"],
+  [/\bwith zero visible brand logos\b/giu, "with no logos"],
+  [/\bwithout crushing shadow detail\b/giu, "free of 黒つぶれ"],
+  [/\bwith almost no\b/giu, "with minimal"],
+  [/\band almost nothing on\b/giu, "and bare"],
+  [/\bthat gently\b/giu, "gently"],
+  [/\bvisible across the\b/giu, "across"],
+  [/\bstraight into the lens\b/giu, "straight at lens"],
+  [/\binto the lens\b/giu, "at lens"],
+  [/\btoward the camera\b/giu, "toward lens"],
+  [/\btoward the lens\b/giu, "toward lens"],
+  [/\bin the background\b/giu, "in background"],
+  [/\bat the edge of the frame\b/giu, "at frame edge"],
+  [/\bof the frame\b/giu, "of frame"],
+  [/\bthe whole frame reads as a real\b/giu, "Reads as a real"],
+  [/\bwith a (clean|soft|subtle|faint|slight|gentle|quiet|calm|crisp|smooth|tailored|balanced|restrained|natural)\s+/giu, "with $1 "],
+  [/\bkeeping a (clean|soft|subtle|quiet|calm|natural)\s+/giu, "keeping $1 "],
+  [/\bwith natural-looking\s+/giu, "with natural "],
+  [/\bremaining clearly resolved\b/giu, "clearly resolved"],
+  [/\bremain clearly resolved\b/giu, "stay resolved"],
+  [/\bso that the\b/giu, "so"],
+  [/\bkeeping honest proportions with\b/giu, "keeping honest proportions,"],
+  [/\bfrom ceiling to floor\b/giu, "ceiling to floor"],
+  [/\bzero background clutter\b/giu, "no clutter"],
+  [/\bwith zero creases\b/giu, "crease-free"],
+  [/\band zero analog film grain\b/giu, "grain-free"],
+  [/\bwith no visible grain\b/giu, "grain-free"],
+];
+
+function maskProtectedSpans(text) {
+  const saved = [];
+  const masked = text.replace(PROTECTED_MIX_SPANS_RE, (m) => {
+    const idx = saved.length;
+    saved.push(m);
+    return `\uE000${idx}\uE001`;
+  });
+  return {
+    masked,
+    unmask: (s) => s.replace(/\uE000(\d+)\uE001/gu, (_, i) => saved[Number(i)] ?? ""),
+  };
+}
+
+export function compactEnglishFrame(text, { mode = "gpt-image" } = {}) {
+  const { masked, unmask } = maskProtectedSpans(text);
+  let out = masked;
+  for (const [re, rep] of ENGLISH_FRAME_COMPACT_RULES) {
+    out = out.replace(re, rep);
+  }
+  // Drop redundant articles and redundant English modifiers directly before native tokens (pure Style 1 compaction)
+  out = out
+    .replace(/\b(?:the|a|an)\s+(?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}])/giu, "")
+    .replace(/\b(?:smooth|clean|crisp|quiet|calm|subtle|gentle|soft|natural|open|clear|fine|tailored|balanced|editorial|restrained|honest|diffused?|understated|lived-in|tonal|tactile|optical|architectural|spatial|fabric|surface)\s+(?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}])/giu, "")
+    .replace(/\b(?:is|are)\s+(?:gathered|styled|framed|lit|set|placed|hung|draped|kept|held|cut|worn|tucked|dropped|rendered)\b/giu, (m) =>
+      m.replace(/^(?:is|are)\s+/iu, ""),
+    )
+    .replace(/\b(?:slightly|faintly|gently|softly|cleanly|calmly|quietly|lightly|unhurried|comfortable|individual)\s+/giu, "")
+    .replace(/\b(?:a|an|the)\s+(?=(?:dark|pale|soft|crisp|clean|thin|fine|thick|tall|low|high|warm|cool|small|large|long|short|wide|narrow|smooth|deep|flat|bare|plain|open|quiet|calm|even|hard|bright|natural|neutral|vertical|horizontal|square|balanced|enclosed|commercial|minimal|directional|grazing|composed|thoughtful|unretouched|beveled|octagonal|dense)\s+)/giu, "")
+    .replace(/\b(?:with|in|of|on|at|to|from)\s+(?:the|a|an)\s+/giu, (m) => `${m.split(/\s+/)[0]} `)
+    .replace(/([\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}])\s+and\s+(?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}])/gu, "$1, ");
+  if (mode === "seedream") {
+    out = out
+      .replace(/\bwhile\s+(?:the|her|his)\s+/giu, ", ")
+      .replace(/\b(?:that|which)\s+(?:sits?|stays?|keeps?|holds?|gives?|catches?|lifts?|leaves?|turns?|falls?|runs?|hangs?|frames?)\b/giu, (m) =>
+        m.replace(/^(?:that|which)\s+/iu, ""),
+      )
+      .replace(/\bwith\s+only\s+/giu, "with ")
+      .replace(/\b(?:the|a|an)\s+(?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}])/giu, "")
+      .replace(/,\s*,/gu, ",");
+  }
+  out = unmask(out)
+    .replace(/\s{2,}/gu, " ")
+    .replace(/\s+([,.;:!?])/gu, "$1")
+    .trim();
+  return out;
+}
+
+const COMPACT_CLAUSE_SPLIT_RES = [
+  /;\s*[^.;!?]+(?=[.!?]?$)/u,
+  /\s*,?\s*\b(?:so\s+that|so\s+(?:the|her|his|its?|both|every|each|nothing|she|he)|while\s+|where\s+|whose\s+|as\s+if\s+|as\s+(?:the|a|an|her|his|she|he)\s+|without\s+|rather\s+than|instead\s+of)\b[^.!?]+(?=[.!?]?$)/iu,
+  /\s*,\s*(?:its|her|his|the|one|two|a|an|each|both|leaving|catching|keeping|holding|casting|softening|framing|resting|creating|allowing|giving|pulling|showing|turning|leading|making|adding|letting|falling|hanging|drifting|curving|passing|trailing|floating|lifting|dropping|spreading|fading|rolling|melting|blending|reaching|beaded|lit|rigged|worn|cut|tucked|dropped|parted|looking)\b[^.!?]+(?=[.!?]?$)/iu,
+  /\s*,\s*and\s+[^,.;!?]+(?=[.!?]?$)/iu,
+  /\s+\b(?:from\s+about|for\s+about|at\s+about|down\s+to|all\s+the\s+way|along\s+the\s+rims?|around\s+the\s+edges?|across\s+the\s+whole|into\s+a\s+dull|toward\s+the\s+edges?)\b[^.!?]+(?=[.!?]?$)/iu,
+  /\s+\b(?:with|under|over|along|across|behind|around|against|through|into|onto|toward|towards|from|near|beside)\s+[a-z][^.!?]{8,}(?=[.!?]?$)/iu,
+];
+
+const EXTRA_DANGLING_RE =
+  /\b(?:a|an|the|that|this|these|those|which|who|whose|and|or|but|with|to|of|in|on|at|for|from|as|so|everything|its|her|his|their|my|your|our|is|are|was|were|be|been|being|has|have|had|stays?|keeps?|holds?|turns?|falls?|runs?|looks?|reads?|shows?|gives?|leaves?|catches?|lifts?|hugs?|wraps?|frames?|sits?|stands?|rests?|hangs?|curves?|angles?|tilts?|leans?|faces?|meets?|drops?|pulls?|pushes?|sets?|takes?|makes?|into|onto|over|under|behind|beside|near|around|against|across|through|along|between|by|very|slightly|faintly|softly|gently|lightly|cleanly|calmly|quietly)$/iu;
+
+export function trimVerboseEnglishTail(sentence, { minEnWords = 8, minKeepChars = 22 } = {}) {
+  const { masked, unmask } = maskProtectedSpans(sentence);
+  let cur = masked;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const enWords = unmask(cur).split(/\s+/u).filter((t) => t && !NATIVE_CHAR_RE.test(t) && /[A-Za-z]/u.test(t)).length;
+    if (enWords <= minEnWords) break;
+    let changed = false;
+    for (const re of COMPACT_CLAUSE_SPLIT_RES) {
+      const m = re.exec(cur);
+      if (!m) continue;
+      if (NATIVE_CHAR_RE.test(m[0]) || /\uE000\d+\uE001/u.test(m[0])) continue;
+      const head = cur.slice(0, m.index).trim().replace(/[,;:]+$/u, "").trim();
+      if (head.length < minKeepChars) continue;
+      const headUnmasked = unmask(head);
+      if (EXTRA_DANGLING_RE.test(headUnmasked)) continue;
+      cur = ensurePeriod(head);
+      changed = true;
+      break;
+    }
+    if (!changed) break;
+  }
+  return unmask(cur);
+}
+
+function chunkWordCountMix(chunk) {
+  return chunk.replace(NATIVE_SPACE_PREFIX_START_RE, "").split(/\s+/u).filter(Boolean).length;
+}
+
+function violatesLineMixConstraints(candidate, { isExprOrStyle = false, enforceLineFrame = false } = {}) {
+  const chunks = candidate.match(NATIVE_CHUNK_G_RE) ?? [];
+  const longPhrases = chunks.filter((c) => chunkWordCountMix(c) >= 3).length;
+  if (longPhrases > (isExprOrStyle ? 1 : 0)) return true;
+  if (enforceLineFrame) {
+    const nat = (candidate.match(NATIVE_CHAR_G_RE) ?? []).length;
+    const lat = (candidate.match(/[A-Za-z]/gu) ?? []).length;
+    if (nat >= 6 && nat > lat - 2) return true;
+  }
+  return false;
+}
+
+export function mixInlineNativeTerms(
+  text,
+  {
+    ctx = {},
+    head = "",
+    forbiddenKeys = null,
+    isExprOrStyle = false,
+    enforceLineFrame = false,
+    maxSubstitutions = 6,
+  } = {},
+) {
+  const { masked, unmask } = maskProtectedSpans(text);
+  const headNorm = head ? mixKey(head) : "";
+  let cur = masked;
+  let applied = 0;
+
+  for (const rule of INLINE_NATIVE_MIX_RULES) {
+    if (applied >= maxSubstitutions) break;
+    if (rule.guard === "noMatteOrMono" && ctx.isMatteOrMono) continue;
+    if (rule.guard === "noHardLight" && ctx.isHardOrEvenLight) continue;
+    if (rule.guard === "noDeepFocus" && ctx.isDeepFocus) continue;
+    if (rule.guard === "noLowRes" && ctx.lowResCard) continue;
+    if (rule.guard === "noStudio" && ctx.isStudioCard) continue;
+    if (rule.guard === "noSmile" && MIX_SMILE_RE.test(text)) continue;
+
+    const tokKey = mixKey(rule.token);
+    if (forbiddenKeys && forbiddenKeys.has(tokKey)) continue;
+    if (headNorm && (headNorm.includes(tokKey) || tokKey.includes(headNorm))) continue;
+    if (hasSynonymInText(unmask(cur), rule.token)) continue;
+
+    rule.re.lastIndex = 0;
+    const match = rule.re.exec(cur);
+    if (!match) continue;
+
+    // Never substitute inside parentheses right next to native text (avoids mix/renamed paren gloss).
+    const before = cur.slice(Math.max(0, match.index - 2), match.index);
+    const after = cur.slice(match.index + match[0].length, match.index + match[0].length + 2);
+    if (/\($/.test(before) || /^\)/.test(after)) continue;
+
+    // Never create `[native] + optional space + [Hangul]` which merges into an unlisted multi-token chunk!
+    const prevChar = before.trimEnd().slice(-1);
+    const nextChar = after.trimStart().slice(0, 1);
+    const tokenStartsHangul = /^\p{sc=Hangul}/u.test(rule.token);
+    const prevIsNative = prevChar ? NATIVE_CHAR_RE.test(prevChar) : false;
+    const nextIsHangul = nextChar ? /\p{sc=Hangul}/u.test(nextChar) : false;
+    if ((prevIsNative && tokenStartsHangul) || nextIsHangul) continue;
+    // Also prevent two non-Hangul native chunks glued without space
+    if (prevIsNative && !/\s$/.test(before)) continue;
+    if (nextChar && NATIVE_CHAR_RE.test(nextChar) && !/^\s/.test(after)) continue;
+
+    const candidateMasked = `${cur.slice(0, match.index)}${rule.token}${cur.slice(match.index + match[0].length)}`;
+    const candidateFull = unmask(candidateMasked);
+    if (violatesLineMixConstraints(candidateFull, { isExprOrStyle, enforceLineFrame })) continue;
+
+    cur = candidateMasked;
+    applied += 1;
+  }
+
+  return unmask(cur)
+    .replace(/\s{2,}/gu, " ")
+    .replace(/\s+([,.;:!?])/gu, "$1")
+    .trim();
+}
+
+function inferSeedreamMixContext(parsed) {
+  const finSec = parsed.sectionMap.get("finish");
+  const allText = `${parsed.mediumSentence}\n${parsed.sections.flatMap((s) => s.rawLines).join("\n")}`;
+  const isHardOrEvenLight = /직격\s*플래시|직광\s*플래시|direct\s+flash|on-camera\s+flash|hard\s+(?:clear\s+)?shadows?|네거티브\s*필|negative\s+fill|bare\s+bulb|harsh|무영|shadowless/iu.test(allText);
+  const explicitShallow = /\b(?:shallow\s+depth|wide[- ]open|razor-thin\s+focal|soft\s+discs|creamy\s+falloff)\b|아웃포커싱|浅景深/iu.test(allText);
+  const isDeepFocus = /パンフォーカス|deep\s+focus|no\s+background\s+blur|focus-free|fixed-focus|single-use|disposable/iu.test(allText) && !explicitShallow;
+  const isMatteOrMono = /哑光|\bmatte\b|무광|흑백|\bmonochrome\b|black-and-white|black\s+and\s+white|\btri-x\b|\bhp5\b|아크로스|\bacros\b/iu.test(allText);
+  const isStudioCard = /\bstudio\b|\bbackdrop\b|\bseamless\b|스튜디오|배경지|无缝背景纸/iu.test(allText);
+  const isWideOrSelfie = /\b(?:wide[- ]angle|ultra[- ]wide|fisheye|selfie|front[- ]camera|24mm|28mm|32mm)\b|广角|広角|超广角|초광각|어안|셀카/iu.test(allText);
+  const lowResCard = isLowResMedium(parsed.mediumSentence, finSec);
+  return { isHardOrEvenLight, isDeepFocus, isMatteOrMono, isStudioCard, isWideOrSelfie, lowResCard };
+}
+
 const SEEDREAM_CHUNK_ENRICHMENTS = [
   [/\bmorning daylight\b/iu, "morning 자연광 daylight"],
   [/\bdaylight\b/iu, "자연광 daylight"],
@@ -849,8 +1420,18 @@ function lowerToSeedream(parsed, rawText, ref) {
       `${parsed.mediumSentence} ${allBodyText}`,
     );
 
+  const mixCtx = inferSeedreamMixContext(parsed);
   const entries = [];
-  if (parsed.mediumSentence) entries.push({ text: parsed.mediumSentence, priority: 0, layer: "medium" });
+  if (parsed.mediumSentence) {
+    let med = mixInlineNativeTerms(parsed.mediumSentence, {
+      ctx: mixCtx,
+      isExprOrStyle: false,
+      enforceLineFrame: false,
+      maxSubstitutions: 6,
+    });
+    med = compactEnglishFrame(med, { mode: "seedream" });
+    entries.push({ text: ensurePeriod(med), priority: 0, layer: "medium" });
+  }
 
   if (idSec) {
     if (ref === "keep") {
@@ -866,13 +1447,23 @@ function lowerToSeedream(parsed, rawText, ref) {
   const bodySections = orderedBodySections(parsed.sections, SEEDREAM_SECTION_ORDER);
   for (const sec of bodySections) {
     const prio = protectedSections.has(sec.norm) ? 1 : 2;
+    const isExprOrStyle = sec.norm === "expression" || sec.norm === "style";
     for (const item of sec.items) {
       let desc = item.desc;
       if (sec.norm === "camera") {
         desc = cleanCameraRatio(desc);
       }
       if (!desc) continue;
-      entries.push({ text: weaveHeadIntoDesc(item.head, desc, sec.norm, { gender }), priority: prio, layer: sec.norm });
+      desc = trimVerboseEnglishTail(desc, { minEnWords: 5, minKeepChars: 18 });
+      let woven = weaveHeadIntoDesc(item.head, desc, sec.norm, { gender });
+      woven = mixInlineNativeTerms(woven, {
+        ctx: mixCtx,
+        isExprOrStyle,
+        enforceLineFrame: false,
+        maxSubstitutions: 16,
+      });
+      woven = compactEnglishFrame(woven, { mode: "seedream" });
+      entries.push({ text: ensurePeriod(woven), priority: prio, layer: sec.norm });
     }
   }
 
@@ -967,6 +1558,254 @@ const NANO_IDENTITY_GLOSS_MAP = [
   [/天鹅颈/gu, "a long neck"],
   [/얼굴형/gu, "face shape"],
   [/이목구비/gu, "facial features"],
+  [/長い影/gu, "long shadows"],
+  [/落ち影/gu, "cast shadows"],
+  [/木漏れ日/gu, "dappled sunlight"],
+  [/朝の光/gu, "morning light"],
+  [/窓明かり/gu, "window light"],
+  [/街灯の光/gu, "streetlight"],
+  [/ネオンサイン/gu, "neon sign"],
+  [/ネオン反射/gu, "neon reflection"],
+  [/濡れた路面/gu, "wet pavement"],
+  [/ブルーアワー/gu, "blue hour"],
+  [/マジックアワー/gu, "magic hour"],
+  [/골든아워/gu, "golden hour"],
+  [/직사광/gu, "direct sunlight"],
+  [/측면광/gu, "side light"],
+  [/순광/gu, "front light"],
+  [/보조광/gu, "fill light"],
+  [/간접광/gu, "bounce light"],
+  [/环境光/gu, "ambient light"],
+  [/リムライト/gu, "rim light"],
+  [/硬光/gu, "hard light"],
+  [/高光滚落/gu, "highlight rolloff"],
+  [/色温/gu, "color temperature"],
+  [/低对比度/gu, "low contrast"],
+  [/低饱和/gu, "low saturation"],
+  [/冷调/gu, "cool-toned"],
+  [/浅景深/gu, "shallow depth of field"],
+  [/柔焦/gu, "soft focus"],
+  [/胶片颗粒/gu, "film grain"],
+  [/レンズフレア/gu, "lens flare"],
+  [/漏光/gu, "light leak"],
+  [/手ブレ/gu, "motion blur"],
+  [/눈높이/gu, "eye-level"],
+  [/하이앵글/gu, "high-angle"],
+  [/로우앵글/gu, "low-angle"],
+  [/전신\s*샷/gu, "full-body"],
+  [/特写/gu, "close-up"],
+  [/반측면/gu, "three-quarter"],
+  [/留白/gu, "open space"],
+  [/风衣/gu, "trench coat"],
+  [/雨夜/gu, "rainy night"],
+  [/야경/gu, "night scene"],
+  [/コンデジ/gu, "compact camera"],
+  [/フィルムカメラ/gu, "film camera"],
+  [/배경지/gu, "backdrop"],
+  [/잔머리/gu, "flyaways"],
+  [/그늘/gu, "shade"],
+  [/薄曇り/gu, "overcast"],
+  [/夕焼け/gu, "sunset"],
+  [/夕暮れ/gu, "dusk"],
+  [/黄昏/gu, "dusk"],
+  [/キャッチライト/gu, "catchlight"],
+  [/瞳の光/gu, "catchlight"],
+  [/ソフトボックス/gu, "softbox"],
+  [/ストロボ/gu, "strobe"],
+  [/플래시/gu, "flash"],
+  [/ハイキー/gu, "high-key"],
+  [/ローキー/gu, "low-key"],
+  [/シルエット/gu, "silhouette"],
+  [/霓虹/gu, "neon"],
+  [/ハレーション/gu, "halation"],
+  [/ブルーム/gu, "bloom"],
+  [/暗角/gu, "vignette"],
+  [/ノイズ/gu, "noise"],
+  [/望遠/gu, "telephoto"],
+  [/ツヤ/gu, "sheen"],
+  [/미니멀/gu, "minimal"],
+  [/复古/gu, "vintage"],
+  [/레트로/gu, "retro"],
+  [/시네마틱/gu, "cinematic"],
+  [/광대/gu, "cheekbones"],
+  [/이마/gu, "forehead"],
+  [/입술/gu, "lips"],
+  [/눈썹/gu, "brows"],
+  [/속눈썹/gu, "lashes"],
+  [/真丝/gu, "silk"],
+  [/亚麻/gu, "linen"],
+  [/丝绒/gu, "velvet"],
+  [/캐시미어/gu, "cashmere"],
+  [/니트/gu, "knit"],
+  [/울/gu, "wool"],
+  [/데님/gu, "denim"],
+  [/가죽/gu, "leather"],
+  [/레이스/gu, "lace"],
+  [/트위드/gu, "tweed"],
+  [/새틴/gu, "satin"],
+  [/셔츠/gu, "shirt"],
+  [/재킷/gu, "jacket"],
+  [/코트/gu, "coat"],
+  [/카디건/gu, "cardigan"],
+  [/슬랙스/gu, "trousers"],
+  [/스커트/gu, "skirt"],
+  [/원피스/gu, "dress"],
+  [/안경/gu, "glasses"],
+  [/선글라스/gu, "sunglasses"],
+  [/스튜디오/gu, "studio"],
+  [/카페/gu, "cafe"],
+  [/거리/gu, "street"],
+  [/골목/gu, "alley"],
+  [/창문/gu, "window"],
+  [/콘크리트/gu, "concrete"],
+  [/유리/gu, "glass"],
+  [/아침/gu, "morning"],
+  [/오후/gu, "afternoon"],
+  [/밤/gu, "night"],
+  [/극사실/gu, "ultra-realistic"],
+  [/실사/gu, "photorealistic"],
+  [/実写/gu, "real-photo"],
+  [/真人实拍/gu, "real-photo"],
+  [/奶油白/gu, "creamy white"],
+  [/墨绿/gu, "dark green"],
+  [/セピア/gu, "sepia"],
+  [/웜톤/gu, "warm-toned"],
+  [/쿨톤/gu, "cool-toned"],
+  [/화이트/gu, "white"],
+  [/블랙/gu, "black"],
+  [/그레이/gu, "gray"],
+  [/차콜/gu, "charcoal"],
+  [/베이지/gu, "beige"],
+  [/아이보리/gu, "ivory"],
+  [/네이비/gu, "navy"],
+  [/브라운/gu, "brown"],
+  [/카멜/gu, "camel"],
+  [/버건디/gu, "burgundy"],
+  [/올리브/gu, "olive"],
+  [/파스텔/gu, "pastel"],
+  [/크림/gu, "cream"],
+  [/실버/gu, "silver"],
+  [/레드/gu, "red"],
+  [/블루/gu, "blue"],
+  [/그린/gu, "green"],
+  [/핑크/gu, "pink"],
+  [/锐度/gu, "sharp"],
+  [/胶片感/gu, "film look"],
+  [/松弛感/gu, "relaxed"],
+  [/极简/gu, "minimalist"],
+  [/정적/gu, "stillness"],
+  [/대비/gu, "contrast"],
+  [/색감/gu, "tones"],
+  [/반사광/gu, "reflection"],
+  [/햇빛/gu, "sunlight"],
+  [/조명/gu, "lighting"],
+  [/빛/gu, "light"],
+  [/초점/gu, "focus"],
+  [/렌즈/gu, "lens"],
+  [/카메라/gu, "camera"],
+  [/인물/gu, "portrait"],
+  [/스냅사진/gu, "snapshot"],
+  [/배경/gu, "background"],
+  [/전경/gu, "foreground"],
+  [/실내/gu, "interior"],
+  [/야외/gu, "outdoor"],
+  [/바닥/gu, "floor"],
+  [/테이블/gu, "table"],
+  [/의자/gu, "chair"],
+  [/계단/gu, "stairs"],
+  [/하늘/gu, "sky"],
+  [/구름/gu, "clouds"],
+  [/바다/gu, "sea"],
+  [/나무/gu, "trees"],
+  [/단발/gu, "bob"],
+  [/웨이브/gu, "waves"],
+  [/앞머리/gu, "bangs"],
+  [/포니테일/gu, "ponytail"],
+  [/헤어/gu, "hair"],
+  [/어깨/gu, "shoulders"],
+  [/목선/gu, "neck"],
+  [/손/gu, "hand"],
+  [/표정/gu, "expression"],
+  [/눈동자/gu, "iris"],
+  [/립/gu, "lip"],
+  [/前ボケ/gu, "foreground blur"],
+  [/光漏れ/gu, "light leak"],
+  [/標準レンズ/gu, "standard lens"],
+  [/ハイアングル/gu, "high-angle"],
+  [/ローアングル/gu, "low-angle"],
+  [/全身ショット/gu, "full-body"],
+  [/おくれ毛/gu, "loose strands"],
+  [/澄んだ瞳/gu, "clear eyes"],
+  [/伏し目/gu, "downcast eyes"],
+  [/手持ち/gu, "handheld"],
+  [/电影感/gu, "cinematic"],
+  [/ジーンズ/gu, "jeans"],
+  [/スラックス/gu, "trousers"],
+  [/景深/gu, "depth of field"],
+  [/半身/gu, "half-body"],
+  [/清冷/gu, "cool"],
+  [/얼굴/gu, "face"],
+  [/볼/gu, "cheeks"],
+  [/코/gu, "nose"],
+  [/입/gu, "mouth"],
+  [/귀/gu, "ears"],
+  [/턱/gu, "chin"],
+  [/허리/gu, "waist"],
+  [/팔/gu, "arms"],
+  [/다리/gu, "legs"],
+  [/가슴/gu, "chest"],
+  [/벽/gu, "wall"],
+  [/도시/gu, "city"],
+  [/공간/gu, "space"],
+  [/채도/gu, "saturation"],
+  [/노출/gu, "exposure"],
+  [/조리개/gu, "aperture"],
+  [/안개/gu, "haze"],
+  [/여름/gu, "summer"],
+  [/겨울/gu, "winter"],
+  [/봄/gu, "spring"],
+  [/가을/gu, "autumn"],
+  [/비/gu, "rain"],
+  [/ベルベット/gu, "velvet"],
+  [/リネン/gu, "linen"],
+  [/墨镜/gu, "sunglasses"],
+  [/丝袜/gu, "stockings"],
+  [/大衣/gu, "overcoat"],
+  [/胶片/gu, "film"],
+  [/타이즈/gu, "tights"],
+  [/터틀넥/gu, "turtleneck"],
+  [/후디/gu, "hoodie"],
+  [/블레이저/gu, "blazer"],
+  [/부츠/gu, "boots"],
+  [/스니커즈/gu, "sneakers"],
+  [/스웨이드/gu, "suede"],
+  [/플리스/gu, "fleece"],
+  [/골지/gu, "ribbed"],
+  [/오버사이즈/gu, "oversized"],
+  [/크롭/gu, "cropped"],
+  [/우산/gu, "umbrella"],
+  [/커피/gu, "coffee"],
+  [/컵/gu, "cup"],
+  [/거울/gu, "mirror"],
+  [/커튼/gu, "curtain"],
+  [/벤치/gu, "bench"],
+  [/벽돌/gu, "brick"],
+  [/금속/gu, "metal"],
+  [/강/gu, "river"],
+  [/해변/gu, "beach"],
+  [/지하철/gu, "subway"],
+  [/택시/gu, "taxi"],
+  [/램프/gu, "lamp"],
+  [/단추/gu, "buttons"],
+  [/주머니/gu, "pockets"],
+  [/스카프/gu, "scarf"],
+  [/목걸이/gu, "necklace"],
+  [/귀걸이/gu, "earrings"],
+  [/네일/gu, "nails"],
+  [/디지털/gu, "digital"],
+  [/프레임/gu, "frame"],
+  [/생머리/gu, "straight hair"],
+  [/중형/gu, "medium-format"],
 ];
 
 function glossNanoIdentity(text) {
@@ -1202,7 +2041,7 @@ function lowerToMidjourney(parsed, rawText, ref) {
     return true;
   };
 
-  // Final compact lead-in and closer trim if still a few bytes over 1,500B.
+  // Final compact lead-in, trailing native extra trim, and closer trim if still over 1,500B.
   if (Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
     const finishIdx = active.findIndex((e) => e.layer === "finish");
     if (finishIdx >= 0 && active[finishIdx].text !== "Real photograph.") {
@@ -1215,6 +2054,18 @@ function lowerToMidjourney(parsed, rawText, ref) {
         "$1: ",
       );
       tryUpdateAt(i, compacted);
+    }
+    let trimmedExtra = true;
+    while (trimmedExtra && Buffer.byteLength(joinActive(active), "utf8") > maxBodyBytes) {
+      trimmedExtra = false;
+      for (let i = active.length - 1; i >= 0; i -= 1) {
+        if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
+        if (active[i].layer === "medium" || active[i].layer === "finish") continue;
+        const next = active[i].text.replace(/,\s*[^,.;!?]{1,24}[.!?。]$/u, ".");
+        if (next !== active[i].text && tryUpdateAt(i, next)) {
+          trimmedExtra = true;
+        }
+      }
     }
   }
 
@@ -1369,6 +2220,254 @@ const FLUX_CJK_GLOSS_MAP = [
   [/天鹅颈/gu, "a long neck"],
   [/얼굴형/gu, "face shape"],
   [/이목구비/gu, "facial features"],
+  [/長い影/gu, "long shadows"],
+  [/落ち影/gu, "cast shadows"],
+  [/木漏れ日/gu, "dappled sunlight"],
+  [/朝の光/gu, "morning light"],
+  [/窓明かり/gu, "window light"],
+  [/街灯の光/gu, "streetlight"],
+  [/ネオンサイン/gu, "neon sign"],
+  [/ネオン反射/gu, "neon reflection"],
+  [/濡れた路面/gu, "wet pavement"],
+  [/ブルーアワー/gu, "blue hour"],
+  [/マジックアワー/gu, "magic hour"],
+  [/골든아워/gu, "golden hour"],
+  [/직사광/gu, "direct sunlight"],
+  [/측면광/gu, "side light"],
+  [/순광/gu, "front light"],
+  [/보조광/gu, "fill light"],
+  [/간접광/gu, "bounce light"],
+  [/环境光/gu, "ambient light"],
+  [/リムライト/gu, "rim light"],
+  [/硬光/gu, "hard light"],
+  [/高光滚落/gu, "highlight rolloff"],
+  [/色温/gu, "color temperature"],
+  [/低对比度/gu, "low contrast"],
+  [/低饱和/gu, "low saturation"],
+  [/冷调/gu, "cool-toned"],
+  [/浅景深/gu, "shallow depth of field"],
+  [/柔焦/gu, "soft focus"],
+  [/胶片颗粒/gu, "film grain"],
+  [/レンズフレア/gu, "lens flare"],
+  [/漏光/gu, "light leak"],
+  [/手ブレ/gu, "motion blur"],
+  [/눈높이/gu, "eye-level"],
+  [/하이앵글/gu, "high-angle"],
+  [/로우앵글/gu, "low-angle"],
+  [/전신\s*샷/gu, "full-body"],
+  [/特写/gu, "close-up"],
+  [/반측면/gu, "three-quarter"],
+  [/留白/gu, "open space"],
+  [/风衣/gu, "trench coat"],
+  [/雨夜/gu, "rainy night"],
+  [/야경/gu, "night scene"],
+  [/コンデジ/gu, "compact camera"],
+  [/フィルムカメラ/gu, "film camera"],
+  [/배경지/gu, "backdrop"],
+  [/잔머리/gu, "flyaways"],
+  [/그늘/gu, "shade"],
+  [/薄曇り/gu, "overcast"],
+  [/夕焼け/gu, "sunset"],
+  [/夕暮れ/gu, "dusk"],
+  [/黄昏/gu, "dusk"],
+  [/キャッチライト/gu, "catchlight"],
+  [/瞳の光/gu, "catchlight"],
+  [/ソフトボックス/gu, "softbox"],
+  [/ストロボ/gu, "strobe"],
+  [/플래시/gu, "flash"],
+  [/ハイキー/gu, "high-key"],
+  [/ローキー/gu, "low-key"],
+  [/シルエット/gu, "silhouette"],
+  [/霓虹/gu, "neon"],
+  [/ハレーション/gu, "halation"],
+  [/ブルーム/gu, "bloom"],
+  [/暗角/gu, "vignette"],
+  [/ノイズ/gu, "noise"],
+  [/望遠/gu, "telephoto"],
+  [/ツヤ/gu, "sheen"],
+  [/미니멀/gu, "minimal"],
+  [/复古/gu, "vintage"],
+  [/레트로/gu, "retro"],
+  [/시네마틱/gu, "cinematic"],
+  [/광대/gu, "cheekbones"],
+  [/이마/gu, "forehead"],
+  [/입술/gu, "lips"],
+  [/눈썹/gu, "brows"],
+  [/속눈썹/gu, "lashes"],
+  [/真丝/gu, "silk"],
+  [/亚麻/gu, "linen"],
+  [/丝绒/gu, "velvet"],
+  [/캐시미어/gu, "cashmere"],
+  [/니트/gu, "knit"],
+  [/울/gu, "wool"],
+  [/데님/gu, "denim"],
+  [/가죽/gu, "leather"],
+  [/레이스/gu, "lace"],
+  [/트위드/gu, "tweed"],
+  [/새틴/gu, "satin"],
+  [/셔츠/gu, "shirt"],
+  [/재킷/gu, "jacket"],
+  [/코트/gu, "coat"],
+  [/카디건/gu, "cardigan"],
+  [/슬랙스/gu, "trousers"],
+  [/스커트/gu, "skirt"],
+  [/원피스/gu, "dress"],
+  [/안경/gu, "glasses"],
+  [/선글라스/gu, "sunglasses"],
+  [/스튜디오/gu, "studio"],
+  [/카페/gu, "cafe"],
+  [/거리/gu, "street"],
+  [/골목/gu, "alley"],
+  [/창문/gu, "window"],
+  [/콘크리트/gu, "concrete"],
+  [/유리/gu, "glass"],
+  [/아침/gu, "morning"],
+  [/오후/gu, "afternoon"],
+  [/밤/gu, "night"],
+  [/극사실/gu, "ultra-realistic"],
+  [/실사/gu, "photorealistic"],
+  [/実写/gu, "real-photo"],
+  [/真人实拍/gu, "real-photo"],
+  [/奶油白/gu, "creamy white"],
+  [/墨绿/gu, "dark green"],
+  [/セピア/gu, "sepia"],
+  [/웜톤/gu, "warm-toned"],
+  [/쿨톤/gu, "cool-toned"],
+  [/화이트/gu, "white"],
+  [/블랙/gu, "black"],
+  [/그레이/gu, "gray"],
+  [/차콜/gu, "charcoal"],
+  [/베이지/gu, "beige"],
+  [/아이보리/gu, "ivory"],
+  [/네이비/gu, "navy"],
+  [/브라운/gu, "brown"],
+  [/카멜/gu, "camel"],
+  [/버건디/gu, "burgundy"],
+  [/올리브/gu, "olive"],
+  [/파스텔/gu, "pastel"],
+  [/크림/gu, "cream"],
+  [/실버/gu, "silver"],
+  [/레드/gu, "red"],
+  [/블루/gu, "blue"],
+  [/그린/gu, "green"],
+  [/핑크/gu, "pink"],
+  [/锐度/gu, "sharp"],
+  [/胶片感/gu, "film look"],
+  [/松弛感/gu, "relaxed"],
+  [/极简/gu, "minimalist"],
+  [/정적/gu, "stillness"],
+  [/대비/gu, "contrast"],
+  [/색감/gu, "tones"],
+  [/반사광/gu, "reflection"],
+  [/햇빛/gu, "sunlight"],
+  [/조명/gu, "lighting"],
+  [/빛/gu, "light"],
+  [/초점/gu, "focus"],
+  [/렌즈/gu, "lens"],
+  [/카메라/gu, "camera"],
+  [/인물/gu, "portrait"],
+  [/스냅사진/gu, "snapshot"],
+  [/배경/gu, "background"],
+  [/전경/gu, "foreground"],
+  [/실내/gu, "interior"],
+  [/야외/gu, "outdoor"],
+  [/바닥/gu, "floor"],
+  [/테이블/gu, "table"],
+  [/의자/gu, "chair"],
+  [/계단/gu, "stairs"],
+  [/하늘/gu, "sky"],
+  [/구름/gu, "clouds"],
+  [/바다/gu, "sea"],
+  [/나무/gu, "trees"],
+  [/단발/gu, "bob"],
+  [/웨이브/gu, "waves"],
+  [/앞머리/gu, "bangs"],
+  [/포니테일/gu, "ponytail"],
+  [/헤어/gu, "hair"],
+  [/어깨/gu, "shoulders"],
+  [/목선/gu, "neck"],
+  [/손/gu, "hand"],
+  [/표정/gu, "expression"],
+  [/눈동자/gu, "iris"],
+  [/립/gu, "lip"],
+  [/前ボケ/gu, "foreground blur"],
+  [/光漏れ/gu, "light leak"],
+  [/標準レンズ/gu, "standard lens"],
+  [/ハイアングル/gu, "high-angle"],
+  [/ローアングル/gu, "low-angle"],
+  [/全身ショット/gu, "full-body"],
+  [/おくれ毛/gu, "loose strands"],
+  [/澄んだ瞳/gu, "clear eyes"],
+  [/伏し目/gu, "downcast eyes"],
+  [/手持ち/gu, "handheld"],
+  [/电影感/gu, "cinematic"],
+  [/ジーンズ/gu, "jeans"],
+  [/スラックス/gu, "trousers"],
+  [/景深/gu, "depth of field"],
+  [/半身/gu, "half-body"],
+  [/清冷/gu, "cool"],
+  [/얼굴/gu, "face"],
+  [/볼/gu, "cheeks"],
+  [/코/gu, "nose"],
+  [/입/gu, "mouth"],
+  [/귀/gu, "ears"],
+  [/턱/gu, "chin"],
+  [/허리/gu, "waist"],
+  [/팔/gu, "arms"],
+  [/다리/gu, "legs"],
+  [/가슴/gu, "chest"],
+  [/벽/gu, "wall"],
+  [/도시/gu, "city"],
+  [/공간/gu, "space"],
+  [/채도/gu, "saturation"],
+  [/노출/gu, "exposure"],
+  [/조리개/gu, "aperture"],
+  [/안개/gu, "haze"],
+  [/여름/gu, "summer"],
+  [/겨울/gu, "winter"],
+  [/봄/gu, "spring"],
+  [/가을/gu, "autumn"],
+  [/비/gu, "rain"],
+  [/ベルベット/gu, "velvet"],
+  [/リネン/gu, "linen"],
+  [/墨镜/gu, "sunglasses"],
+  [/丝袜/gu, "stockings"],
+  [/大衣/gu, "overcoat"],
+  [/胶片/gu, "film"],
+  [/타이즈/gu, "tights"],
+  [/터틀넥/gu, "turtleneck"],
+  [/후디/gu, "hoodie"],
+  [/블레이저/gu, "blazer"],
+  [/부츠/gu, "boots"],
+  [/스니커즈/gu, "sneakers"],
+  [/스웨이드/gu, "suede"],
+  [/플리스/gu, "fleece"],
+  [/골지/gu, "ribbed"],
+  [/오버사이즈/gu, "oversized"],
+  [/크롭/gu, "cropped"],
+  [/우산/gu, "umbrella"],
+  [/커피/gu, "coffee"],
+  [/컵/gu, "cup"],
+  [/거울/gu, "mirror"],
+  [/커튼/gu, "curtain"],
+  [/벤치/gu, "bench"],
+  [/벽돌/gu, "brick"],
+  [/금속/gu, "metal"],
+  [/강/gu, "river"],
+  [/해변/gu, "beach"],
+  [/지하철/gu, "subway"],
+  [/택시/gu, "taxi"],
+  [/램프/gu, "lamp"],
+  [/단추/gu, "buttons"],
+  [/주머니/gu, "pockets"],
+  [/스카프/gu, "scarf"],
+  [/목걸이/gu, "necklace"],
+  [/귀걸이/gu, "earrings"],
+  [/네일/gu, "nails"],
+  [/디지털/gu, "digital"],
+  [/프레임/gu, "frame"],
+  [/생머리/gu, "straight hair"],
+  [/중형/gu, "medium-format"],
 ];
 
 function restoreEnglishClauseSubject(desc, sectionNorm) {
@@ -1562,8 +2661,8 @@ function classifySeedreamSentence(sentence, idx, total) {
   }
   if (
     idx >= total - 2 &&
-    (/^(?:Ultra-realistic|The frame holds|Soft edges and smeared|This is a real (?:person|photograph))\b/iu.test(sentence) ||
-      /\bnot an illustration,\s*anime,\s*3D render\b/iu.test(sentence))
+    (/^(?:극사실|실사|実写|真人实拍|Ultra-realistic|The frame holds|Soft edges|This is a real (?:person|photograph))\b/iu.test(sentence) ||
+      /\b(?:not|never|no)\s+(?:an?\s+)?illustration,\s*anime,\s*3D\b/iu.test(sentence))
   ) {
     return "finish";
   }
