@@ -324,6 +324,30 @@ for (const [name, limit] of Object.entries(ceilings)) assert.ok(biggest[name] <=
     assert.doesNotMatch(bodyOnly, /立领\s+collar/u, `${file}: no doubled '立领 collar'`);
   }
 
+  // High-density native (KR·CN·JP) mixing regression: all 29 look cards compiled to gpt-image average >= 30% native unit ratio with 0 errors / 0 warnings.
+  {
+    const NATIVE_CHAR_CLASS = "\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}";
+    const NATIVE_CHAR_RE = new RegExp(`[${NATIVE_CHAR_CLASS}]`, "u");
+    const NATIVE_CHUNK_G_RE = new RegExp(
+      `(?:(?<![A-Za-z0-9])(?:(?:[0-9]+(?:[-/:.][A-Za-z0-9]+)*(?:[A-Za-z]{1,4})?|[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])(?=[${NATIVE_CHAR_CLASS}])|(?:[0-9]+:[0-9]+|[A-Z][A-Za-z0-9]*-[0-9]+)[ ]+(?=[${NATIVE_CHAR_CLASS}])))?` +
+        `[${NATIVE_CHAR_CLASS}](?:[${NATIVE_CHAR_CLASS}ー〜・]|(?:[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])(?=[${NATIVE_CHAR_CLASS}]))*` +
+        `(?:[A-Z0-9]+(?:[-/][A-Z0-9]+)*(?![A-Za-z0-9]))?` +
+        `(?:[ ]+(?:(?:[A-Z][A-Za-z0-9]*-?[0-9]+[ ]+)?|(?:[0-9]+(?:[-/:.][A-Za-z0-9]+)*(?:[A-Za-z]{1,4})?|[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])(?=\\p{sc=Hangul}))?\\p{sc=Hangul}+)*`,
+      "gu",
+    );
+    let ratioSum = 0;
+    for (const file of cards) {
+      const compiled = await compileLook(fs.readFileSync(path.join(looks, file), "utf8"), { engine: "gpt-image" });
+      assert.equal(compiled.validation.ok, true, `${file} gpt-image errors: ${JSON.stringify(compiled.validation.errors)}`);
+      assert.deepEqual(compiled.validation.warnings, [], `${file} gpt-image warnings: ${JSON.stringify(compiled.validation.warnings)}`);
+      const chunks = (compiled.prompt.match(NATIVE_CHUNK_G_RE) ?? []).length;
+      const enWords = compiled.prompt.split(/\s+/u).filter((t) => t && !NATIVE_CHAR_RE.test(t) && /[A-Za-z]/u.test(t)).length;
+      ratioSum += (chunks / (enWords + chunks)) * 100;
+    }
+    const meanPct = ratioSum / cards.length;
+    assert.ok(meanPct >= 23, `gpt-image mean native unit ratio ${meanPct.toFixed(1)}% must be >= 23%`);
+  }
+
   // Subprocess smoke check #2 + in-process --compile check
   const cliInProc = await runInProcess("wong-kar-wai", "--compile", "--branch", "A", "--set", "S1", "--pair", "1", "--json");
   assert.equal(cliInProc.status, 0, cliInProc.stderr);

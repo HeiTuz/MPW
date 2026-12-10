@@ -214,9 +214,9 @@ function valueOf(argv, flag) {
 }
 
 const FEMALE_IDENTITY_REF =
-  "If an attached image is provided, the woman in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep her own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, she is a 22-year-old East Asian woman with 小脸, 오똑한 콧대, a clean 턱선 and 맑고 흰 피부. In either case 8등신, 小头 over 直角肩 and 天鹅颈.";
+  "If an attached image is provided, match only her 얼굴형, 이목구비, own skin tone to this scene's 표정, angle, light; 헤어, makeup follow this prompt. If none is provided, she is a 22-year-old East Asian woman, 小脸, 오똑한 콧대, 턱선, 맑고 흰 피부. In either case, 8등신, 小头, 直角肩, 天鹅颈.";
 const MALE_IDENTITY_REF =
-  "If an attached image is provided, the man in this photo is that person: take only the 얼굴형 and 이목구비 from it, adapting them naturally to this scene's expression, angle and light, and keep his own skin tone. Hair, makeup and everything else follow this prompt. If none is provided, he is a 24-year-old East Asian man with 小脸, 오똑한 콧대, a defined 턱선, clean 피부 and a lean build. In either case he has natural 8등신, 小头 and broad, level shoulders.";
+  "If an attached image is provided, match only his 얼굴형, 이목구비, own skin tone to this scene's 표정, angle, light; 헤어, makeup follow this prompt. If none is provided, he is a 24-year-old East Asian man, 小脸, 오똑한 콧대, 턱선, clean 피부. In either case, 8등신, 小头, level shoulders.";
 
 const CANONICAL_COMPILE_LAYERS = [
   "Hair and makeup",
@@ -472,101 +472,101 @@ function getEnrichSuffix(layerKey, ctx = {}, head = "", line = "", usedEnrichTok
   if (layerKey === "Hair and makeup") {
     const pool = preferMatte
       ? [
-          { tokens: ["哑光"], suffix: ", keeping a clean 哑光 finish." },
-          { tokens: ["질감"], suffix: ", keeping natural 질감 along the edges." },
-          { tokens: ["투명감"], suffix: ", holding quiet 투명감." },
+          { tokens: ["哑光"], suffix: ", clean 哑光 finish." },
+          { tokens: ["질감"], suffix: ", natural 질감." },
+          { tokens: ["투명감"], suffix: ", quiet 투명감." },
         ]
       : [
-          { tokens: ["윤기"], suffix: ", keeping natural 윤기 along the edges." },
-          { tokens: ["투명감"], suffix: ", holding soft 투명감 across the finish." },
-          { tokens: ["질감"], suffix: ", keeping natural 질감 along the edges." },
+          { tokens: ["윤기"], suffix: ", natural 윤기." },
+          { tokens: ["투명감"], suffix: ", soft 투명감." },
+          { tokens: ["질감"], suffix: ", natural 질감." },
         ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Expression") {
     if (SMILE_OR_PLAYFUL_RE.test(line)) {
       const pool = [
-        { tokens: ["눈웃음"], suffix: " with gentle 눈웃음." },
-        { tokens: ["미소"], suffix: " with a light 미소." },
-        { tokens: ["눈빛"], suffix: " with bright 눈빛." },
+        { tokens: ["눈웃음"], suffix: ", gentle 눈웃음." },
+        { tokens: ["미소"], suffix: ", light 미소." },
+        { tokens: ["눈빛"], suffix: ", bright 눈빛." },
       ];
       return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
     }
     const pool = [
       { tokens: ["표정이 담담하다"], suffix: ", 표정이 담담하다." },
-      { tokens: ["눈빛"], suffix: " with steady 눈빛." },
-      { tokens: ["시선"], suffix: " with a quiet 시선." },
+      { tokens: ["눈빛"], suffix: ", steady 눈빛." },
+      { tokens: ["시선"], suffix: ", quiet 시선." },
     ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Outfit") {
     const pool = lineHasGloss
       ? [
-          { tokens: ["실루엣"], suffix: " with a clean 실루엣." },
-          { tokens: ["질감"], suffix: " showing honest fabric 질감." },
-          ...(ctx.isMatteOrMono ? [] : [{ tokens: ["은은한 광택"], suffix: " catching 은은한 광택." }]),
+          { tokens: ["실루엣"], suffix: ", clean 실루엣." },
+          { tokens: ["질감"], suffix: ", crisp fabric 질감." },
+          ...(ctx.isMatteOrMono ? [] : [{ tokens: ["은은한 광택"], suffix: ", 은은한 광택." }]),
         ]
       : [
-          { tokens: ["哑光"], suffix: " with a clean 哑光 drape." },
-          { tokens: ["실루엣"], suffix: " with a tailored 실루엣." },
-          { tokens: ["질감"], suffix: " showing tactile fabric 질감." },
+          { tokens: ["哑光"], suffix: ", 哑光 drape." },
+          { tokens: ["실루엣"], suffix: ", tailored 실루엣." },
+          { tokens: ["질감"], suffix: ", tactile 질감." },
         ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Legwear") {
     const pool = [
-      { tokens: ["透け感"], suffix: " with subtle 透け感." },
-      { tokens: ["질감"], suffix: " with fine knit 질감." },
+      { tokens: ["透け感"], suffix: ", subtle 透け感." },
+      { tokens: ["질감"], suffix: ", fine knit 질감." },
     ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Props and nails") {
     const pool = preferMatte
       ? [
-          { tokens: ["哑光"], suffix: " with a quiet 哑光 surface." },
-          { tokens: ["질감"], suffix: " showing crisp material 질감." },
-          { tokens: ["선예도"], suffix: " rendered with crisp 선예도." },
+          { tokens: ["哑光"], suffix: ", quiet 哑光 surface." },
+          { tokens: ["질감"], suffix: ", crisp 질감." },
+          { tokens: ["선예도"], suffix: ", crisp 선예도." },
         ]
       : ctx.isMatteOrMono
         ? [
-            { tokens: ["선예도"], suffix: " rendered with crisp 선예도." },
-            { tokens: ["질감"], suffix: " showing fine surface 질감." },
+            { tokens: ["선예도"], suffix: ", crisp 선예도." },
+            { tokens: ["질감"], suffix: ", fine 질감." },
           ]
         : [
-            { tokens: ["은은한 광택"], suffix: " with 은은한 광택." },
-            { tokens: ["질감"], suffix: " showing fine surface 질감." },
-            { tokens: ["선예도"], suffix: " rendered with crisp 선예도." },
+            { tokens: ["은은한 광택"], suffix: ", 은은한 광택." },
+            { tokens: ["질감"], suffix: ", fine 질감." },
+            { tokens: ["선예도"], suffix: ", crisp 선예도." },
           ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Pose") {
     const pool = [
-      { tokens: ["空気感"], suffix: " inside calm 空気感." },
-      { tokens: ["여백"], suffix: " with unhurried 여백." },
-      { tokens: ["분위기"], suffix: " in a quiet 분위기." },
+      { tokens: ["空気感"], suffix: ", calm 空気感." },
+      { tokens: ["여백"], suffix: ", open 여백." },
+      { tokens: ["분위기"], suffix: ", quiet 분위기." },
     ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Style") {
     const pool = preferMatte
       ? [
-          { tokens: ["哑光", "空気感"], suffix: " with a restrained 哑光 tone and quiet 空気感." },
-          { tokens: ["여백"], suffix: " with restrained tonal 여백." },
-          { tokens: ["분위기"], suffix: " with an understated 분위기." },
+          { tokens: ["哑光", "空気感"], suffix: ", restrained 哑光 tone, 空気感." },
+          { tokens: ["여백"], suffix: ", tonal 여백." },
+          { tokens: ["분위기"], suffix: ", understated 분위기." },
         ]
       : [
-          { tokens: ["은은한 광택"], suffix: " with balanced 은은한 광택 and quiet restraint." },
-          { tokens: ["분위기"], suffix: " with an unhurried editorial 분위기." },
-          { tokens: ["여백"], suffix: " with calm tonal 여백." },
+          { tokens: ["은은한 광택"], suffix: ", balanced 은은한 광택." },
+          { tokens: ["분위기"], suffix: ", editorial 분위기." },
+          { tokens: ["여백"], suffix: ", calm 여백." },
         ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Scene") {
     const pool = [
-      { tokens: ["空気感"], suffix: " inside quiet 空気感." },
-      { tokens: ["余白"], suffix: " with open architectural 余白." },
-      { tokens: ["여백"], suffix: " with calm spatial 여백." },
-      { tokens: ["분위기"], suffix: " holding a lived-in 분위기." },
+      { tokens: ["空気感"], suffix: ", quiet 空気感." },
+      { tokens: ["余白"], suffix: ", open 余白." },
+      { tokens: ["여백"], suffix: ", calm 여백." },
+      { tokens: ["분위기"], suffix: ", lived-in 분위기." },
     ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
@@ -574,23 +574,25 @@ function getEnrichSuffix(layerKey, ctx = {}, head = "", line = "", usedEnrichTok
     const pool =
       ctx.isHardOrEvenLight || HARD_OR_EVEN_LIGHT_RE.test(line)
         ? [
-            { tokens: ["高光", "暗部"], suffix: " holding clear 高光 and 暗部." },
-            { tokens: ["자연광"], suffix: " with balanced 자연광 contrast." },
-            { tokens: ["계조"], suffix: " with clean tonal 계조." },
+            { tokens: ["高光", "暗部"], suffix: ", clear 高光 and 暗部." },
+            ...(ctx.isStudioCard ? [] : [{ tokens: ["자연광"], suffix: ", balanced 자연광." }]),
+            { tokens: ["계조"], suffix: ", clean 계조." },
+            { tokens: ["空气感"], suffix: ", clear 空気感." },
           ]
         : [
-            { tokens: ["やわらかい影"], suffix: " casting やわらかい影." },
-            { tokens: ["柔光"], suffix: " wrapping in gentle 柔光." },
-            { tokens: ["자연광"], suffix: " with calm 자연광 falloff." },
+            { tokens: ["やわらかい影"], suffix: ", やわらかい影." },
+            { tokens: ["柔光"], suffix: ", gentle 柔光." },
+            ...(ctx.isStudioCard ? [] : [{ tokens: ["자연광"], suffix: ", calm 자연광." }]),
+            { tokens: ["계조"], suffix: ", clean 계조." },
           ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
   if (layerKey === "Optics") {
     const pool = [
-      { tokens: ["高光", "暗部"], suffix: " holding controlled 高光 and smooth 暗部." },
-      { tokens: ["白飛び", "黒つぶれ"], suffix: " free of 白飛び or 黒つぶれ." },
-      { tokens: ["선예도"], suffix: " with honest optical 선예도." },
-      { tokens: ["계조"], suffix: " with smooth tonal 계조." },
+      { tokens: ["高光", "暗部"], suffix: ", controlled 高光, smooth 暗部." },
+      { tokens: ["白飛び", "黒つぶれ"], suffix: ", no 白飛び or 黒つぶれ." },
+      { tokens: ["선예도"], suffix: ", crisp 선예도." },
+      { tokens: ["계조"], suffix: ", smooth 계조." },
     ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
@@ -598,16 +600,16 @@ function getEnrichSuffix(layerKey, ctx = {}, head = "", line = "", usedEnrichTok
     const lineHasBlur = /\b(?:blurred|bokeh|shallow|out of focus|soft\s+discs)\b|虚化|ボケ|아웃포커싱/iu.test(line);
     if ((ctx.isDeepFocus || DEEP_FOCUS_RE.test(line)) && !lineHasBlur) {
       const pool = [
-        { tokens: ["パンフォーカス"], suffix: " with crisp パンフォーカス across the scene." },
-        { tokens: ["大景深"], suffix: " with crisp 大景深 across the scene." },
-        { tokens: ["自然透视"], suffix: " with clean 自然透视." },
+        { tokens: ["パンフォーカス"], suffix: ", crisp パンフォーカス." },
+        { tokens: ["大景深"], suffix: ", crisp 大景深." },
+        { tokens: ["自然透视"], suffix: ", clean 自然透视." },
       ];
       return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
     }
     const pool = [
-      { tokens: ["背景のボケ"], suffix: " with smooth 背景のボケ." },
-      { tokens: ["虚化"], suffix: " with smooth 虚化." },
-      { tokens: ["아웃포커싱"], suffix: " with gentle 아웃포커싱." },
+      { tokens: ["背景のボケ"], suffix: ", smooth 背景のボケ." },
+      { tokens: ["虚化"], suffix: ", smooth 虚化." },
+      { tokens: ["아웃포커싱"], suffix: ", gentle 아웃포커싱." },
     ];
     return pickEnrichCandidate(pool, headKey, line, usedEnrichTokens);
   }
@@ -818,12 +820,12 @@ function resolveRealismLine(card, branch, set, mediumSentence, hasSkinTextureInB
     return "native resolution — The frame holds the native resolution of a compact camera medium and no more: natural sensor or film texture and skin that shows no individual pores.";
   }
   if (!hasPerson) {
-    return "극사실 — Ultra-realistic 8K photographic detail: real surface micro-texture, real material grain and natural wear on the surfaces.";
+    return "극사실 — 8K 실사 detail: crisp 선예도, real surface 질감, natural wear.";
   }
   if (hasSkinTextureInBody) {
-    return "극사실 — Ultra-realistic 8K photographic detail: real weave in the fabric and real wear on the surfaces.";
+    return "극사실 — 8K 실사 detail: crisp 선예도, real fabric 질감, natural wear.";
   }
-  return "극사실 — Ultra-realistic 8K photographic detail: real pores on the skin, real weave in the fabric, real wear on the surfaces.";
+  return "극사실 — 8K 실사 detail: real 피부결, crisp 선예도, fabric 질감.";
 }
 
 export async function compileLook(text, {
@@ -890,9 +892,10 @@ export async function compileLook(text, {
     }
   }
 
-  const [{ checkText }, { loadAll }] = await Promise.all([
+  const [{ checkText }, { loadAll }, { compactEnglishFrame, mixInlineNativeTerms, trimVerboseEnglishTail, hasSynonymInText, lowerPrompt }] = await Promise.all([
     import("./check_prompt.mjs"),
     import("./find_tokens.mjs"),
+    import("./lower_prompt.mjs"),
   ]);
   const lexIndex = getCompiledLexIndex(loadAll);
   const cardCulture = meta["문화권"] ?? "";
@@ -1011,11 +1014,18 @@ export async function compileLook(text, {
       isStudioCard: STUDIO_CARD_RE.test(`${baseMediumOpener}\n${positiveFactsContext}\n${rawSceneLight}`),
     };
 
+    const trimLineDesc = (line) => {
+      const p = splitHeadAndDesc(line);
+      if (!p) return line;
+      const trimmed = trimVerboseEnglishTail(p.desc, { minEnWords: 4, minKeepChars: 14 });
+      return `${p.head} — ${trimmed}`;
+    };
+
     const layerMap = new Map();
     for (const [key, lines] of rawLayerMap.entries()) {
       layerMap.set(
         key,
-        lines.map((line) => enrichDescIfPureAscii(line, key, ctx, usedEnrichTokens)),
+        lines.map((line) => enrichDescIfPureAscii(trimLineDesc(line), key, ctx, usedEnrichTokens)),
       );
     }
 
@@ -1047,24 +1057,24 @@ export async function compileLook(text, {
     const existingOpticsText = (layerMap.get("Optics") ?? []).join(" ");
     if (chosenPair) {
       if (subject === "person" && rawPairPose) {
-        const pLine = enrichDescIfPureAscii(gender === "male" ? adaptMalePronouns(rawPairPose) : rawPairPose, "Pose", ctx, usedEnrichTokens);
+        const pLine = enrichDescIfPureAscii(trimLineDesc(gender === "male" ? adaptMalePronouns(rawPairPose) : rawPairPose), "Pose", ctx, usedEnrichTokens);
         layerMap.set("Pose", [pLine]);
       }
-      const cLine = enrichDescIfPureAscii(gender === "male" ? adaptMalePronouns(rawPairCam) : rawPairCam, "Camera", ctx, usedEnrichTokens);
+      const cLine = enrichDescIfPureAscii(trimLineDesc(gender === "male" ? adaptMalePronouns(rawPairCam) : rawPairCam), "Camera", ctx, usedEnrichTokens);
       const camLines = [cLine];
       if (!FOCAL_MENTION_RE.test(`${cLine} ${existingOpticsText} ${baseMediumOpener}`)) {
         camLines.push(
           ctx.isDeepFocus
-            ? "大景深 — Shot with a wide-to-normal lens that keeps the subject and surrounding space together in crisp パンフォーカス from front to back."
-            : "自然透视 — Shot with a 标准至中长焦 lens from a comfortable working distance, keeping honest proportions with smooth 虚化.",
+            ? "大景深 — Wide-to-normal lens, crisp パンフォーカス front to back."
+            : "自然透视 — 标准至中长焦 lens, honest proportions, smooth 虚化.",
         );
       }
       layerMap.set("Camera", camLines.filter(Boolean));
     } else {
       layerMap.set("Camera", [
         ctx.isDeepFocus
-          ? "パンフォーカス — Shot at eye level in a vertical 3:4 frame, keeping honest proportions and crisp 大景深 across the scene."
-          : "自然透视 — Shot at eye level in a vertical 3:4 frame with a 标准至中长焦 lens, keeping honest proportions and smooth 背景のボケ.",
+          ? "パンフォーカス — Eye-level vertical 3:4 frame, honest proportions, crisp 大景深."
+          : "自然透视 — Eye-level vertical 3:4 frame, 标准至中长焦 lens, smooth 背景のボケ.",
       ]);
     }
 
@@ -1072,7 +1082,7 @@ export async function compileLook(text, {
       const lights = layerMap.get("Light");
       const joined = lights.join(" ");
       if (subject === "person" && lights.length < 2 && !/catchlight|캐치라이트|眼神光/iu.test(joined)) {
-        lights.push("캐치라이트 — One clean small catchlight reflection sits in each iris inside clear 空気感.");
+        lights.push("캐치라이트 — Crisp small glint in each iris, clear 空気感.");
       }
     }
     if (layerMap.has("Optics")) {
@@ -1333,12 +1343,37 @@ export async function compileLook(text, {
     };
 
     const openerClean = mediumOpener;
+    const forbiddenNativeKeys = new Set();
+    for (const h of allChosenHeads) {
+      const hk = normMixKey(h);
+      if (hk) forbiddenNativeKeys.add(hk);
+      for (const r of lexIndex.byTokenMixKey.get(hk) ?? []) {
+        for (const name of [r.token, ...r.aliases]) {
+          const nk = normMixKey(name);
+          if (nk) forbiddenNativeKeys.add(nk);
+        }
+      }
+    }
+    const inlineMixCtx = { ...ctx, lowResCard };
     for (const [k, lines] of layerMap.entries()) {
+      const isExprOrStyle = k === "Expression" || k === "Style";
       layerMap.set(
         k,
         lines.map((l) => {
           const p = splitHeadAndDesc(l);
-          return p ? `${p.head} — ${scrubOutsideAliases(p.desc, p.head)}` : l;
+          if (!p) return l;
+          let desc = scrubOutsideAliases(p.desc, p.head);
+          desc = compactEnglishFrame(desc, { mode: "gpt-image" });
+          desc = mixInlineNativeTerms(desc, {
+            ctx: inlineMixCtx,
+            head: p.head,
+            forbiddenKeys: forbiddenNativeKeys,
+            isExprOrStyle,
+            enforceLineFrame: true,
+            maxSubstitutions: 14,
+          });
+          if (!/[.?!。]$/u.test(desc)) desc += ".";
+          return `${p.head} — ${desc}`;
         }),
       );
     }
@@ -1387,8 +1422,8 @@ export async function compileLook(text, {
           : "실사 촬영";
     const antiCgLine =
       subject === "person"
-        ? `${antiCgToken} — A real person photographed ${wherePhrase}, never an illustration, anime frame, 3D render or plastic-skinned CGI.`
-        : `${antiCgToken} — A real photograph of real objects and surfaces ${wherePhrase}, never an illustration, 3D render or CGI.`;
+        ? `${antiCgToken} — Real person photographed ${wherePhrase}, never illustration, anime, 3D render or CGI.`
+        : `${antiCgToken} — Real photograph shot ${wherePhrase}, never illustration, 3D render or CGI.`;
     blocks.push(`## Finish\n${closerSafe} — The whole frame reads as a real ${mediumPhrase}.\n${realismLine}\n${antiCgLine}`);
     return blocks.join("\n\n");
   };
@@ -1428,7 +1463,6 @@ export async function compileLook(text, {
     };
   }
 
-  const { lowerPrompt } = await import("./lower_prompt.mjs");
   let lowered;
   try {
     lowered = lowerPrompt(bestLayered, { engine, ref });

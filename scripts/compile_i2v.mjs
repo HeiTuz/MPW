@@ -237,7 +237,7 @@ function extractSceneSummaryFromStill(stillPrompt) {
     const lightSent = pool.find(
       (s) =>
         !chosen.includes(s) &&
-        /\b(?:softbox|stripbox|sunlight|daylight|window\s+light|afternoon\s+sun|neon|lamplight|key\s+light|flash|strobe)\b/iu.test(s),
+        (/(?:\b(?:softbox|stripbox|sunlight|daylight|window\s+light|afternoon\s+sun|neon|lamplight|key\s+light|flash|strobe)\b|西日|落地窗柔光|侧光|逆光|柔光|斜陽|자연광|소프트박스|스트립박스|역광|측광|사광|네거티브\s*필|やわらかい影|眼神光)/iu.test(s)),
     );
     if (lightSent && chosen.length < 3) chosen.push(lightSent);
     if (chosen.length < 2 && pool[1] && !chosen.includes(pool[1])) chosen.push(pool[1]);

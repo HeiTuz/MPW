@@ -341,7 +341,7 @@ assert.deepEqual(camcorderSeedream.validation.errors, []);
   assert.match(dailyFlux.prompt, /Keeping a bare face, no makeup/u, "flux restores grammatical lead for bare 'No makeup'");
 }
 
-// Regression test: all 29 look cards compiled via read_look (--engine gpt-image) -> lower_prompt (--engine soul) -> check_prompt (--engine soul --source)
+// Regression test: all 29 look cards compiled via read_look (--engine gpt-image) -> lower_prompt (--engine soul & seedream) -> check_prompt (--source)
 {
   const looksDir = path.join(root, "references", "image", "looks");
   const lookFiles = fs
@@ -349,11 +349,32 @@ assert.deepEqual(camcorderSeedream.validation.errors, []);
     .filter((f) => f.endsWith(".md") && !["INDEX.md", "index.md", "LICENSE-Iris.md"].includes(f))
     .sort();
   assert.equal(lookFiles.length, 29, `expected 29 look cards, got ${lookFiles.length}`);
+  const NATIVE_CHAR_CLASS = "\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}";
+  const NATIVE_CHAR_RE = new RegExp(`[${NATIVE_CHAR_CLASS}]`, "u");
+  const NATIVE_CHUNK_G_RE = new RegExp(
+    `(?:(?<![A-Za-z0-9])(?:(?:[0-9]+(?:[-/:.][A-Za-z0-9]+)*(?:[A-Za-z]{1,4})?|[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])(?=[${NATIVE_CHAR_CLASS}])|(?:[0-9]+:[0-9]+|[A-Z][A-Za-z0-9]*-[0-9]+)[ ]+(?=[${NATIVE_CHAR_CLASS}])))?` +
+      `[${NATIVE_CHAR_CLASS}](?:[${NATIVE_CHAR_CLASS}ー〜・]|(?:[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])(?=[${NATIVE_CHAR_CLASS}]))*` +
+      `(?:[A-Z0-9]+(?:[-/][A-Z0-9]+)*(?![A-Za-z0-9]))?` +
+      `(?:[ ]+(?:(?:[A-Z][A-Za-z0-9]*-?[0-9]+[ ]+)?|(?:[0-9]+(?:[-/:.][A-Za-z0-9]+)*(?:[A-Za-z]{1,4})?|[A-Z0-9]+(?:[-/:.][A-Z0-9]+)*|[A-Za-z])(?=\\p{sc=Hangul}))?\\p{sc=Hangul}+)*`,
+    "gu",
+  );
+  let seedreamRatioSum = 0;
   for (const file of lookFiles) {
     const slug = file.replace(/\.md$/, "");
     const cardText = fs.readFileSync(path.join(looksDir, file), "utf8");
     const compiled = await compileLook(cardText, { engine: "gpt-image" });
     assert.ok(compiled && compiled.prompt && !compiled.error, `${slug} compileLook failed: ${compiled?.error}`);
+    const sdRes = lowerPrompt(compiled.prompt, { engine: "seedream", ref: "keep" });
+    assert.equal(sdRes.validation.ok, true, `${slug} seedream validation.ok`);
+    assert.deepEqual(sdRes.validation.errors, [], `${slug} seedream errors: ${JSON.stringify(sdRes.validation.errors)}`);
+    assert.deepEqual(sdRes.validation.warnings, [], `${slug} seedream warnings: ${JSON.stringify(sdRes.validation.warnings)}`);
+    const sdSourceCheck = checkText(sdRes.prompt, { engine: "seedream", surface: "s3", sourceText: compiled.prompt });
+    assert.equal(sdSourceCheck.ok, true, `${slug} seedream --source ok`);
+    assert.deepEqual(sdSourceCheck.errors, [], `${slug} seedream --source errors`);
+    assert.deepEqual(sdSourceCheck.warnings, [], `${slug} seedream --source warnings: ${JSON.stringify(sdSourceCheck.warnings)}`);
+    const sdChunks = (sdRes.prompt.match(NATIVE_CHUNK_G_RE) ?? []).length;
+    const sdEnWords = sdRes.prompt.split(/\s+/u).filter((t) => t && !NATIVE_CHAR_RE.test(t) && /[A-Za-z]/u.test(t)).length;
+    seedreamRatioSum += (sdChunks / (sdEnWords + sdChunks)) * 100;
     for (const ref of ["keep", "none"]) {
       const soulRes = lowerPrompt(compiled.prompt, { engine: "soul", ref });
       assert.ok(soulRes.bytes <= 2000, `${slug} soul (${ref}) bytes=${soulRes.bytes} must be <= 2000`);
@@ -367,6 +388,8 @@ assert.deepEqual(camcorderSeedream.validation.errors, []);
       assert.deepEqual(sourceCheck.warnings, [], `${slug} soul (${ref}) --source warnings: ${JSON.stringify(sourceCheck.warnings)}`);
     }
   }
+  const seedreamMeanPct = seedreamRatioSum / lookFiles.length;
+  assert.ok(seedreamMeanPct >= 25, `seedream mean native unit ratio ${seedreamMeanPct.toFixed(1)}% must be >= 25%`);
 }
 
 console.log("lower_prompt PASS: 4 portrait examples + still-life x (seedream, soul, nano-banana, midjourney, flux), 29 look cards soul --source, spans, layer patcher, FLUX gear rewrites, and CLI checks.");
