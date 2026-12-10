@@ -186,6 +186,10 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 라펠 | 피크드 라펠; 노치드 라펠; 재킷 깃; jacket lapel; coat lapel | KR | 테일러링; 부분; 블레이저; 코트; 디테일 | Folded tailored collar flaps running down the chest of a jacket or overcoat with a pressed roll line and crisp notch or peak edge. | item |
 | 소매 커프스 | 커프스; 셔츠 커프스; 소매단; shirt cuff; jacket cuff | KR | 테일러링; 부분; 셔츠; 소매; 디테일 | Structured fabric band finishing the wrist end of a shirt or jacket sleeve with neat button closures and a clean folded edge. | item |
 | 골지 짜임 | 리브 니트 조직; 골지 조직; 세로 골지; ribbed knit weave; vertical knit ribs | KR | 니트; 부분; 옷감; 질감; 디테일 | Parallel vertical ridges knitted into wool or cotton fabric that catch soft highlights along each crest and shadow in the grooves. | item |
+| 어깨선 자연 낙차 | 어깨 봉제선 낙차; 자연스러운 숄더 드롭; natural shoulder seam fall | KR | 체형핏; 테일러링; 어깨선; 드레이프 | The shoulder seam settles cleanly over the deltoid bone and drops straight down the sleeve with no pinching or excess bunching. | look |
+| 허리 다트 밀착 | 허리 다트 핏; 다트 허리 라인; tailored waist dart fit | KR | 체형핏; 테일러링; 허리선; 밀착 | Vertical waist darts draw the woven fabric gently inward along the torso taper, tracing the waist without horizontal pull lines. | look |
+| 골반 라인 드레이프 | 골반 곡선 드레이프; 힙라인 자연 흐름; fluid hip drape | KR | 체형핏; 드레이프; 골반선; 실루엣 | Medium-weight fabric skims over the curve of the hip and falls smoothly downward in soft vertical folds without clinging tight. | look |
+| 가슴선 자연 텐션 | 바스트 자연 텐션; 상의 가슴선 핏; natural bust tension | KR | 체형핏; 상의; 텐션; 드레이프 | Knit or woven fabric follows the upper-chest contour with light natural tension and clean seam alignment, free of gaping buttons or harsh stretching. | look |
 
 ## CN
 
@@ -327,6 +331,10 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | 固特异德比皮鞋 | 굿이어 웰트 더비 슈즈; 남자 레더 더비; 固特异工艺德比鞋; Goodyear welt derby shoes | CN | 남성; 맨즈웨어; 포멀; 구두; 클래식 | Dark brown or black calfskin open-laced derby shoes with a prominent stitched storm welt, thick stacked leather sole and gently creased rounded vamp. | item |
 | 麂皮沙漠靴 | 스웨이드 데저트 부츠; 처카 부츠; 사막 부츠; suede desert boots; crepe-sole chukka | CN | 남성; 맨즈웨어; 봄가을; 부츠; 캐주얼 | Ankle-high two-eyelet chukka boots in sand or snuff suede with clean unlined quarters and a thick natural crepe-rubber sole. | item |
 | 罗纹下摆 | 리브드 밑단; 립 밑단; 针织罗纹下摆; ribbed hem; ribbed waistband | CN | 니트; 부분; 밑단; 디테일 | Elastic vertical-ribbed knit band finishing the bottom hem of a sweater, cardigan or blouson jacket so the waist gathers neatly. | item |
+| 收腰剪裁 | 허리 수선 핏; 웨이스트 쉐이핑 컷; waist-cinched tailoring | CN | 체형핏; 테일러링; 허리선; 실루엣 | Structured side seams and waist darts nip the garment inward at the narrowest point of the torso before releasing cleanly over the hips. | look |
+| 垂坠贴合 | 자연 밀착 드레이프; 흐르는 밀착 핏; fluid body-skimming drape | CN | 체형핏; 드레이프; 실루엣; 옷감 | Weighted fluid cloth skims the shoulder, waist and hip curves under gravity with smooth vertical ripples and no stiff overhang. | look |
+| 肩线落肩 | 자연 드롭 숄더선; 어깨선 내림 핏; relaxed drop-shoulder seam | CN | 체형핏; 어깨선; 드레이프; 캐주얼 | The armhole seam sits slightly past the natural shoulder point so the sleeve breaks softly off the upper arm in a relaxed slope. | look |
+| 腰臀贴合 | 허리골반 밀착 핏; 웨이스트-힙 피팅; contoured waist-to-hip fit | CN | 체형핏; 허리선; 골반선; 테일러링 | Tailored darts and curved side seams follow the transition from narrow waist to rounded hip cleanly without pulling across the pockets. | look |
 
 ## JP
 
@@ -527,6 +535,9 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | M-51モッズコート | M-51 모즈 코트; 피쉬테일 파카; フィッシュテールパーカー; M-51 mods parka; fishtail coat | JP | 남성; 맨즈웨어; 아메카지; 밀리터리; 봄가을 | An oversized olive cotton-nylon parka with a drawstring hood, waist and hem cords and a split fishtail back hanging to mid-thigh. | item |
 | マウンテンパーカー | 마운틴 파카; 60/40 마운틴 파카; マンパ; mountain parka; 60/40 outdoor shell | JP | 남성; 맨즈웨어; 아웃도어; 고프코어; 봄가을 | A matte 60/40 cotton-nylon hooded outdoor parka in forest green or tan with raglans, a snap storm flap, four bellows pockets and cord locks. | item |
 | プリーツひだ | 플리츠 주름; 칼주름 플리츠; アコーディオンプリーツ; knife pleats; accordion pleats | JP | 스커트; 부분; 주름; 디테일 | Sharp pressed parallel folds running down a skirt or trouser panel that catch alternating bright edges and deep narrow shadows. | item |
+| 落ち感フィット | 오치칸 핏; 자연 낙하 드레이프 핏; weighted fluid drape fit | JP | 체형핏; 드레이프; 실루엣; 미니멀 | Supple fabric falls straight down from the shoulders and hips under its own weight, softening volume into clean vertical lines. | look |
+| ウエスト絞り | 허리 조임 핏; 웨이스트 테이퍼; gathered waist taper | JP | 체형핏; 허리선; 테일러링; 실루엣 | A subtle inward taper or tie at the natural waist that defines the torso proportion while leaving easy room through the sleeves and hem. | look |
+| 肩なじみ | 어깨 밀착 핏; 자연스러운 어깨 라인; natural shoulder conformity | JP | 체형핏; 어깨선; 테일러링; 아우터 | Unpadded or lightly canvassed shoulder construction molds smoothly to the wearer's own shoulder slope with clean sleeve hang. | look |
 
 ## US
 
@@ -667,6 +678,10 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | Wingtip Oxford Brogues | 윙팁 옥스포드 브로그; 브로그 구두; 윙팁 드레스 슈즈; leather wingtip brogues; full brogue oxfords | US | 남성; 맨즈웨어; 포멀; 클래식; 구두 | Burnished cognac or dark-brown leather lace-up oxfords with a W-shaped wingtip toe cap and decorative perforated medallion broguing along the seams. | item |
 | Moc-Toe Work Boots | 목토 워크 부츠; 남자 가죽 워크부츠; 크레이프 솔 부츠; leather moc-toe boots; heritage work boot | US | 남성; 맨즈웨어; 워크웨어; 아메리카나; 부츠 | Ankle-high brown full-grain leather work boots with a raised stitched moccasin seam around the toe, brass speed hooks and a thick off-white wedge sole. | item |
 | Suede Desert Boots | 스웨이드 데저트 부츠; 클락스 스타일 처카; 사막화; crepe sole desert boots; mens suede chukka | US | 남성; 맨즈웨어; 캐주얼; 부츠; 봄가을 | Two-eyelet ankle-high chukka boots in sand or tobacco suede with soft unstructured quarters and a thick natural crepe sole. | item |
+| clean shoulder drop | 깔끔한 어깨선 낙차; crisp tailored shoulder drop | US | 체형핏; 어깨선; 테일러링; 드레이프 | The jacket or shirt shoulder seam rests squarely on the shoulder ridge and drops cleanly into the sleeve head with zero dimpling. | look |
+| nipped waist tension | 허리 다트 텐션; fitted waist suppression | US | 체형핏; 허리선; 테일러링; 밀착 | Subtle jacket or dress waist suppression creates light smooth tension across the midriff without horizontal stress creases. | look |
+| natural hip drape | 자연스러운 골반 드레이프; easy hip-skimming drape | US | 체형핏; 골반선; 드레이프; 실루엣 | Trouser or skirt fabric drapes smoothly over the hip curve and hangs straight to the hem without pocket flaring. | look |
+| structured chest drape | 탄탄한 가슴선 드레이프; tailored chest fullness | US | 체형핏; 상의; 테일러링; 남성 | Light canvas chest structure holds a clean smooth plane across the upper torso, allowing natural fullness without pulling at the lapel. | look |
 
 ## FR
 
@@ -796,3 +811,5 @@ Outfit 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다.
 | Derbies en cuir noir | 블랙 레더 더비; 남자 검정 더비 구두; 프렌치 더비 슈즈; black leather derby shoes; French black derbies | FR | 남성; 맨즈웨어; 포멀; 파리; 구두 | Sleek black calfskin open-laced derby shoes with a rounded almond toe, neat storm welt and thin stacked leather-and-rubber sole. | item |
 | Bottines Chelsea homme | 남자 첼시 부츠; 프렌치 레더 첼시; 옴므 첼시 부츠; mens leather chelsea boots; French chelsea ankle boots | FR | 남성; 맨즈웨어; 가을겨울; 파리; 부츠 | Ankle-high sleek black or dark-brown calfskin pull-on boots with narrow elastic side gussets, woven heel tab and slightly chiselled almond toe. | item |
 | Gilet de costume | 수트 웨이스트코트; 남자 정장 조끼; 질레 드 코스튬; tailored suit waistcoat; mens dress vest | FR | 남성; 맨즈웨어; 테일러링; 포멀; 클래식 | A fitted five-button sleeveless wool waistcoat with small welt pockets and a satin back panel cinched by a small metal buckle strap. | item |
+| tombé fluide sur les hanches | 골반 위 유려한 드레이프; 톰베 플뤼드 쉬르 레 앙슈; fluid drape over the hips | FR | 체형핏; 골반선; 드레이프; 파리 | Bias-cut or fine wool cloth glides over the hips and falls in soft uninterrupted lines down to the knee or ankle. | look |
+| épaule structurée | 정교한 구조 어깨선; 에폴 스트뤽튀레; structured French shoulder | FR | 체형핏; 어깨선; 테일러링; 파리 | Lightly built, crisp shoulder line defining the upper frame with clean sleeve pitch and balanced Parisian proportion. | look |

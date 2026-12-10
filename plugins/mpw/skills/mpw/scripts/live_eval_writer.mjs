@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const helpers = ["read_refs", "read_look", "find_tokens", "draw_portrait_options", "check_prompt"];
+const helperDeps = ["body_spec"];
 const permission = process.allowedNodeEnvironmentFlags.has("--permission") ? "--permission" : "--experimental-permission";
 
 export function stageWriterSkill(source, dest) {
@@ -34,7 +35,7 @@ export function stageWriterSkill(source, dest) {
       copy(path.join(source, directory, name), path.join(target, name));
     }
   }
-  for (const name of helpers) copy(path.join(source, "scripts", name + ".mjs"), path.join(dest, "scripts", name + ".mjs"));
+  for (const name of [...helpers, ...helperDeps]) copy(path.join(source, "scripts", name + ".mjs"), path.join(dest, "scripts", name + ".mjs"));
   return hash.digest("hex");
 }
 

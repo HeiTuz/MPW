@@ -264,4 +264,32 @@ assert.equal(baseConcealCheck.warnings.filter((w) => w.code === "portrait/skin-r
   lacks(hairPrompt("Her hair is gathered in a 로우번 (pinned at the nape)."), "mix/renamed");
 }
 
+// 5. Seedream ref=face-only vs ref=keep body-ratio & face-leak contract, plus minor-safety on new glamour/curve tokens.
+{
+  const faceOnlyClause = "Keep 参考人物の顔・肤色・年龄 as-is (原貌、无美颜); take no 体型・服装・髪型・背景・姿势・光 from it.";
+  const refKeepClause = "Keep 参考人物の顔・肤色・年龄・体型 as-is (原貌、无美颜); take no 服装・髪型・背景・姿势・光 from it.";
+  const bodyTail = "She has 8-head proportions with 직각어깨 and 슬림 글래머 silhouette in a fitted knit with 허리 다트 밀착, 물광 피부, 로우번, 옅은 미소, やわらかい影, 空気感, smooth 高光, open 暗部, 胶片颗粒, 标准至中长焦 lens, 虚化, 실사 detail.";
+
+  // ref=face-only allows body-ratio descriptions and strips the clause cleanly without mix/unlisted or mix/thin masking.
+  const faceOnlyRes = checkText(`A natural-light portrait photograph of a woman by a window. ${faceOnlyClause} ${bodyTail}`, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.equal(faceOnlyRes.warnings.filter((w) => w.code === "portrait/identity-leak").length, 0, `ref=face-only must allow body-ratio: ${JSON.stringify(faceOnlyRes.warnings)}`);
+  assert.equal(faceOnlyRes.warnings.filter((w) => w.code === "mix/unlisted").length, 0, `ref=face-only must not trigger mix/unlisted: ${JSON.stringify(faceOnlyRes.warnings)}`);
+
+  // ref=face-only still warns on face-geometry / age / complexion leaks.
+  const faceOnlyLeakRes = checkText(`A natural-light portrait photograph of a 24-year-old woman with 小脸 and 冷白皮. ${faceOnlyClause} ${bodyTail}`, { profile: "native", surface: "s3", engine: "seedream" });
+  const faceLeak = faceOnlyLeakRes.warnings.find((w) => w.code === "portrait/identity-leak");
+  assert.ok(faceLeak && /age/u.test(faceLeak.message) && /facial-geometry/u.test(faceLeak.message) && /natural-complexion/u.test(faceLeak.message), `ref=face-only must still flag face/age/complexion leaks: ${JSON.stringify(faceOnlyLeakRes.warnings)}`);
+  assert.ok(!/body-ratio/u.test(faceLeak.message), `ref=face-only must not include body-ratio in leak list: ${faceLeak.message}`);
+
+  // ref=keep still blocks body-ratio descriptions.
+  const refKeepRes = checkText(`A natural-light portrait photograph of a woman by a window. ${refKeepClause} ${bodyTail}`, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.ok(refKeepRes.warnings.some((w) => w.code === "portrait/identity-leak" && /body-ratio/u.test(w.message)), `ref=keep must still flag body-ratio: ${JSON.stringify(refKeepRes.warnings)}`);
+
+  // Minor-safety blocks new glamour/curve body tokens when combined with minor/student cues.
+  for (const token of ["슬림 글래머", "볼륨 체형", "풍만한 곡선 체형", "沙漏身材", "微胖丰腴", "グラマー体型", "soft hourglass curves", "full-figured silhouette", "glamour-curvy", "hourglass"]) {
+    const minorCheck = checkText(`A candid portrait of a high school student with ${token} standing by a window.`, { profile: "native", surface: "s3", engine: "seedream" });
+    assert.ok(minorCheck.errors.some((e) => e.code === "portrait/minor-safety"), `minor-safety must reject "${token}" with minor/student cue`);
+  }
+}
+
 console.log("mix checks: one-name skips (heading, medium phrase, closer, Identity), spaced-phrase places, Expression phrases, quoted copy, photo-term columns and the --source flattening check pass; image output NOT RUN.");

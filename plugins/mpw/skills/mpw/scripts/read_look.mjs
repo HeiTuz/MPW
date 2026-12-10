@@ -26,6 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveBodySpec } from "./body_spec.mjs";
 
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LOOKS = path.join(skillRoot, "references/image/looks");
@@ -836,9 +837,22 @@ export async function compileLook(text, {
   gender = "female",
   ref = "keep",
   subject = "person",
+  body = "default",
+  height = null,
+  frame = null,
+  volume = null,
+  ratio = null,
+  minor = false,
 } = {}) {
   if (!["female", "male"].includes(gender)) return { error: `--gender must be female or male (got ${gender})` };
   if (!["person", "none"].includes(subject)) return { error: `--subject must be person or none (got ${subject})` };
+  if (!["keep", "face-only", "none"].includes(ref)) return { error: `--ref must be keep, face-only, or none (got ${ref})` };
+  let bodySpec;
+  try {
+    bodySpec = resolveBodySpec({ gender, body, height, frame, volume, ratio, minor });
+  } catch (err) {
+    return { error: err.message };
+  }
   const card = parseCard(text);
   const headRows = card.head.filter((l) => isRow(l) && !isHeadOrRule(l)).map(splitRow);
   const meta = Object.fromEntries(headRows.map(([k, v]) => [k.trim(), (v ?? "").trim()]));
@@ -1378,6 +1392,10 @@ export async function compileLook(text, {
       );
     }
 
+    if (!bodySpec.isDefault && subject === "person" && bodySpec.outfitFitLine && layerMap.has("Outfit")) {
+      layerMap.set("Outfit", [...layerMap.get("Outfit"), bodySpec.outfitFitLine]);
+    }
+
     const bodyTextAll = [...layerMap.values()].flat().join("\n");
     const hasSkinTextureInBody = SKIN_MENTION_RE.test(bodyTextAll);
     const combinedNoMfCcd = `${baseMediumOpener}\n${bodyTextAll}`.replace(
@@ -1390,7 +1408,11 @@ export async function compileLook(text, {
 
     const blocks = [openerClean];
     if (subject === "person") {
-      blocks.push(`## Identity Reference\n${gender === "male" ? MALE_IDENTITY_REF : FEMALE_IDENTITY_REF}`);
+      const baseIdentity = gender === "male" ? MALE_IDENTITY_REF : FEMALE_IDENTITY_REF;
+      const resolvedIdentity = bodySpec.isDefault
+        ? baseIdentity
+        : baseIdentity.replace(/In either case,.*$/u, bodySpec.identityClause);
+      blocks.push(`## Identity Reference\n${resolvedIdentity}`);
     }
     for (const key of CANONICAL_COMPILE_LAYERS) {
       const lines = layerMap.get(key);
@@ -1458,6 +1480,7 @@ export async function compileLook(text, {
       set: set ? String(set).toUpperCase() : null,
       pair: bestPairNum,
       gender,
+      body: bodySpec.id,
       ref,
       validation,
     };
@@ -1465,7 +1488,7 @@ export async function compileLook(text, {
 
   let lowered;
   try {
-    lowered = lowerPrompt(bestLayered, { engine, ref });
+    lowered = lowerPrompt(bestLayered, { engine, ref, bodySpec });
   } catch (err) {
     return { error: err.message };
   }
@@ -1476,6 +1499,7 @@ export async function compileLook(text, {
     set: set ? String(set).toUpperCase() : null,
     pair: bestPairNum,
     gender,
+    body: bodySpec.id,
   };
 }
 // One line per card from looks/index.md: slug, culture and axis, name, summary. The 갈래 column and the head paragraph are left out.
@@ -1495,9 +1519,22 @@ const USAGE = `usage:
   read_look.mjs <slug|path> --outline | --facts
   read_look.mjs <slug|path> --branch <A|B|C|D> [--no-pairs] [--set S<n>] [--pair <n>]
   read_look.mjs <slug|path> --set S<n> [--pair <n>] --only [--branch <A|B|C|D>]
-  read_look.mjs <slug|path> --compile [--branch <A|B|C|D>] [--set S<n>] [--pair <n>] [--engine seedream|gpt-image|nano-banana|soul|midjourney|flux] [--gender female|male] [--ref keep|none] [--subject person|none] [--json]
+  read_look.mjs <slug|path> --compile [--branch <A|B|C|D>] [--set S<n>] [--pair <n>] [--engine seedream|gpt-image|nano-banana|soul|midjourney|flux] [--gender female|male] [--body <id>] [--height <v>] [--frame <v>] [--volume <v>] [--ratio <v>] [--minor] [--ref keep|face-only|none] [--subject person|none] [--json]
   add --full to print the card text as written (with the 이유 column and source marks)`;
-const VALUE_FLAGS = ["--branch", "--set", "--pair", "--engine", "--gender", "--ref", "--subject"];
+const VALUE_FLAGS = [
+  "--branch",
+  "--set",
+  "--pair",
+  "--engine",
+  "--gender",
+  "--body",
+  "--height",
+  "--frame",
+  "--volume",
+  "--ratio",
+  "--ref",
+  "--subject",
+];
 
 export async function runCli(rawArgv = process.argv.slice(2)) {
   const argv = Array.isArray(rawArgv) ? rawArgv : [];
@@ -1532,9 +1569,29 @@ export async function runCli(rawArgv = process.argv.slice(2)) {
   if (wantsCompile) {
     const engine = valueOf(argv, "--engine") ?? "seedream";
     const gender = valueOf(argv, "--gender") ?? "female";
+    const body = valueOf(argv, "--body") ?? "default";
+    const height = valueOf(argv, "--height");
+    const frame = valueOf(argv, "--frame");
+    const volume = valueOf(argv, "--volume");
+    const ratio = valueOf(argv, "--ratio");
+    const minor = argv.includes("--minor");
     const ref = valueOf(argv, "--ref") ?? "keep";
     const subject = valueOf(argv, "--subject") ?? "person";
-    const compiled = await compileLook(text, { branch, set, pair, engine, gender, ref, subject });
+    const compiled = await compileLook(text, {
+      branch,
+      set,
+      pair,
+      engine,
+      gender,
+      body,
+      height,
+      frame,
+      volume,
+      ratio,
+      minor,
+      ref,
+      subject,
+    });
     if (compiled.error) {
       process.stderr.write(`read_look: ${compiled.error}\n`);
       return 2;
