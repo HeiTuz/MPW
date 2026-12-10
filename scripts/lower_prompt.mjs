@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkText } from "./check_prompt.mjs";
+import { SEEDREAM_REF_FACE_ONLY, extractBodyPhrasesFromIdentity } from "./body_spec.mjs";
 
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -1405,7 +1406,32 @@ function ensureSeedreamMinMixEntries(entries, hasPerson) {
   return buildSpansFromEntries(updated);
 }
 
-function lowerToSeedream(parsed, rawText, ref) {
+function extractRatioSentence(identityText, gender, bodySpec = null) {
+  if (bodySpec?.seedreamBodyClause) {
+    return ensurePeriod(bodySpec.seedreamBodyClause);
+  }
+  const normalized = identityText.replace(/\s+/gu, " ").trim();
+  const ratioMatch = /\bIn either case\b[\s,]*(.+)$/iu.exec(normalized);
+  if (!ratioMatch) return "";
+  let ratioBody = ratioMatch[1].trim();
+  if (!ratioBody) return "";
+  if (!/^(?:she|he|they|her|his|the|natural)\b/iu.test(ratioBody)) {
+    ratioBody = `${gender === "male" ? "He" : "She"} has ${ratioBody}`;
+  } else {
+    ratioBody = capitalizeFirst(ratioBody);
+  }
+  return ensurePeriod(ratioBody);
+}
+
+function appendBodyPhraseToIdentity(conciseId, bodyPhrase) {
+  if (!conciseId) return "";
+  if (!bodyPhrase) return conciseId;
+  const trimmed = conciseId.replace(/[.?!。]+$/u, "").trim();
+  if (trimmed.toLowerCase().includes(bodyPhrase.toLowerCase())) return ensurePeriod(trimmed);
+  return `${trimmed}, ${bodyPhrase}.`;
+}
+
+function lowerToSeedream(parsed, rawText, ref, bodySpec = null) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
   const identityText = idSec ? idSec.rawLines.join(" ") : "";
@@ -1436,9 +1462,21 @@ function lowerToSeedream(parsed, rawText, ref) {
   if (idSec) {
     if (ref === "keep") {
       entries.push({ text: SEEDREAM_REF_KEEP, priority: 0, layer: "identity reference" });
+    } else if (ref === "face-only") {
+      entries.push({ text: SEEDREAM_REF_FACE_ONLY, priority: 0, layer: "identity reference" });
+      const bodyLine = extractRatioSentence(identityText, gender, bodySpec);
+      if (bodyLine) {
+        entries.push({ text: bodyLine, priority: 0, layer: "identity reference" });
+      }
     } else {
-      for (const s of extractNoRefIdentity(identityText, gender, { concise: false })) {
-        entries.push({ text: s, priority: 0, layer: "identity reference" });
+      const noRefLines = extractNoRefIdentity(identityText, gender, { concise: false });
+      if (bodySpec && !bodySpec.isDefault && bodySpec.seedreamBodyClause && noRefLines.length >= 1) {
+        entries.push({ text: noRefLines[0], priority: 0, layer: "identity reference" });
+        entries.push({ text: ensurePeriod(bodySpec.seedreamBodyClause), priority: 0, layer: "identity reference" });
+      } else {
+        for (const s of noRefLines) {
+          entries.push({ text: s, priority: 0, layer: "identity reference" });
+        }
       }
     }
   }
@@ -1477,7 +1515,7 @@ function lowerToSeedream(parsed, rawText, ref) {
   return ensureSeedreamMinMixEntries(budgetedEntries, hasPerson);
 }
 
-function lowerToSoul(parsed, ref) {
+function lowerToSoul(parsed, ref, bodySpec = null) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
   const identityText = idSec ? idSec.rawLines.join(" ") : "";
@@ -1497,9 +1535,19 @@ function lowerToSoul(parsed, ref) {
     entries.push({ text: stripFilmBrandsForSoul(parsed.mediumSentence), priority: 0, layer: "medium" });
   }
 
-  if (idSec && ref === "none") {
-    const conciseId = extractNoRefIdentity(identityText, gender, { concise: true });
-    if (conciseId) entries.push({ text: conciseId, priority: 0, layer: "identity" });
+  if (idSec) {
+    const { soulPhrase } = extractBodyPhrasesFromIdentity(identityText, gender, bodySpec);
+    if (ref === "none") {
+      const conciseId = extractNoRefIdentity(identityText, gender, { concise: true });
+      const mergedId = appendBodyPhraseToIdentity(conciseId, soulPhrase);
+      if (mergedId) entries.push({ text: mergedId, priority: 0, layer: "identity" });
+    } else if (ref === "face-only" && soulPhrase) {
+      entries.push({
+        text: ensurePeriod(`${gender === "male" ? "He" : "She"} has ${soulPhrase}`),
+        priority: 0,
+        layer: "identity",
+      });
+    }
   }
 
   const highPrio = new Set(["light", "optics", "camera", "pose", "outfit"]);
@@ -1547,6 +1595,37 @@ function lowerToSoul(parsed, ref) {
 }
 
 const NANO_IDENTITY_GLOSS_MAP = [
+  [/슬림\s*글래머/gu, "slender hourglass build"],
+  [/볼륨\s*체형/gu, "curvy figure"],
+  [/탄탄\s*애슬레틱/gu, "toned athletic build"],
+  [/쁘띠\s*균형\s*체형/gu, "petite balanced frame"],
+  [/역삼각\s*상체/gu, "athletic V-taper torso"],
+  [/건장한\s*체격/gu, "broad muscular build"],
+  [/슬림\s*모델\s*체격/gu, "lean editorial frame"],
+  [/풍만한\s*곡선\s*체형/gu, "full-figured silhouette"],
+  [/微胖丰腴/gu, "full-figured curvy build"],
+  [/沙漏身材/gu, "hourglass figure"],
+  [/倒三角身材/gu, "V-taper build"],
+  [/精瘦身材/gu, "lean slender build"],
+  [/娇小匀称/gu, "petite balanced build"],
+  [/健美线条/gu, "toned athletic lines"],
+  [/宽肩厚背/gu, "broad shoulders and strong back"],
+  [/グラマー体型/gu, "curvy figure"],
+  [/スレンダー骨格/gu, "slender frame"],
+  [/小柄バランス/gu, "petite balanced proportions"],
+  [/引き締まった体格/gu, "toned solid build"],
+  [/逆三角形体格/gu, "V-taper build"],
+  [/어깨선\s*자연\s*낙차/gu, "clean shoulder drop"],
+  [/허리\s*다트\s*밀착/gu, "nipped waist tailoring"],
+  [/골반\s*라인\s*드레이프/gu, "natural hip drape"],
+  [/가슴선\s*자연\s*텐션/gu, "structured chest drape"],
+  [/收腰剪裁/gu, "nipped waist tailoring"],
+  [/垂坠贴合/gu, "fluid fitted drape"],
+  [/肩线落肩/gu, "relaxed shoulder drop"],
+  [/腰臀贴合/gu, "contoured waist-and-hip fit"],
+  [/落ち感フィット/gu, "fluid natural drape"],
+  [/ウエスト絞り/gu, "tapered waist shaping"],
+  [/肩なじみ/gu, "natural shoulder fit"],
   [/小脸/gu, "a small face"],
   [/오똑한\s*콧대/gu, "a defined nose bridge"],
   [/턱선/gu, "jawline"],
@@ -1830,7 +1909,7 @@ function makeNanoOpener(mediumSentence) {
   return ensurePeriod(`Create ${lowercaseStarter(s)}`);
 }
 
-function lowerToNanoBanana(parsed, ref) {
+function lowerToNanoBanana(parsed, ref, bodySpec = null) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
   const identityText = idSec ? idSec.rawLines.join(" ") : "";
@@ -1846,7 +1925,7 @@ function lowerToNanoBanana(parsed, ref) {
     );
 
   const openerParts = [makeNanoOpener(parsed.mediumSentence)];
-  if (idSec && ref === "keep") {
+  if (idSec && (ref === "keep" || ref === "face-only")) {
     const possessive = gender === "male" ? "his" : "her";
     openerParts.push(`Use the attached photo for ${possessive} face; everything else comes from this description.`);
   }
@@ -1874,6 +1953,9 @@ function lowerToNanoBanana(parsed, ref) {
     for (const s of extractNoRefIdentity(identityText, gender, { concise: false })) {
       fgSentences.push(ensurePeriod(glossNanoIdentity(s)));
     }
+  } else if (idSec && ref === "face-only") {
+    const bodyLine = extractRatioSentence(identityText, gender, bodySpec);
+    if (bodyLine) fgSentences.push(ensurePeriod(glossNanoIdentity(bodyLine)));
   }
   fgSentences.push(
     ...collectSection(["pose", "props and nails", "expression", "hair and makeup", "outfit", "legwear", "style"]),
@@ -1908,7 +1990,7 @@ function extractAspectRatio(parsed, hasPerson) {
   return hasPerson ? "3:4" : "4:3";
 }
 
-function lowerToMidjourney(parsed, rawText, ref) {
+function lowerToMidjourney(parsed, rawText, ref, bodySpec = null) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
   const identityText = idSec ? idSec.rawLines.join(" ") : "";
@@ -1934,9 +2016,20 @@ function lowerToMidjourney(parsed, rawText, ref) {
   if (parsed.mediumSentence) {
     entries.push({ text: parsed.mediumSentence.replace(ANTI_CG_PHRASE_RE, ""), priority: 0, anchorHead: null, layer: "medium" });
   }
-  if (idSec && ref === "none") {
-    const conciseId = extractNoRefIdentity(identityText, gender, { concise: true });
-    if (conciseId) entries.push({ text: conciseId, priority: 0, anchorHead: null, layer: "identity" });
+  if (idSec) {
+    const { midjourneyPhrase } = extractBodyPhrasesFromIdentity(identityText, gender, bodySpec);
+    if (ref === "none") {
+      const conciseId = extractNoRefIdentity(identityText, gender, { concise: true });
+      const mergedId = appendBodyPhraseToIdentity(conciseId, midjourneyPhrase);
+      if (mergedId) entries.push({ text: mergedId, priority: 0, anchorHead: null, layer: "identity" });
+    } else if (ref === "face-only" && midjourneyPhrase) {
+      entries.push({
+        text: ensurePeriod(capitalizeFirst(midjourneyPhrase)),
+        priority: 0,
+        anchorHead: null,
+        layer: "identity",
+      });
+    }
   }
 
   const bodySections = orderedBodySections(parsed.sections, SOUL_SECTION_ORDER);
@@ -2028,7 +2121,7 @@ function lowerToMidjourney(parsed, rawText, ref) {
   }
 
   // Compress anchor sentences progressively while preserving every layer's anchorHead and script/chunk floor.
-  active = compressEntriesProgressively(active, maxBodyBytes, satisfiesMix, { skipLayers: new Set(["finish"]) });
+  active = compressEntriesProgressively(active, maxBodyBytes, satisfiesMix, { skipLayers: new Set(["identity", "finish"]) });
 
   const tryUpdateAt = (idx, candidateText) => {
     const curEntry = active[idx];
@@ -2060,7 +2153,7 @@ function lowerToMidjourney(parsed, rawText, ref) {
       trimmedExtra = false;
       for (let i = active.length - 1; i >= 0; i -= 1) {
         if (Buffer.byteLength(joinActive(active), "utf8") <= maxBodyBytes) break;
-        if (active[i].layer === "medium" || active[i].layer === "finish") continue;
+        if (active[i].layer === "medium" || active[i].layer === "identity" || active[i].layer === "finish") continue;
         const next = active[i].text.replace(/,\s*[^,.;!?]{1,24}[.!?。]$/u, ".");
         if (next !== active[i].text && tryUpdateAt(i, next)) {
           trimmedExtra = true;
@@ -2147,6 +2240,37 @@ function rewriteGearToOpticalResults(text) {
 }
 
 const FLUX_CJK_GLOSS_MAP = [
+  [/슬림\s*글래머/gu, "slender hourglass build"],
+  [/볼륨\s*체형/gu, "curvy figure"],
+  [/탄탄\s*애슬레틱/gu, "toned athletic build"],
+  [/쁘띠\s*균형\s*체형/gu, "petite balanced frame"],
+  [/역삼각\s*상체/gu, "athletic V-taper torso"],
+  [/건장한\s*체격/gu, "broad muscular build"],
+  [/슬림\s*모델\s*체격/gu, "lean editorial frame"],
+  [/풍만한\s*곡선\s*체형/gu, "full-figured silhouette"],
+  [/微胖丰腴/gu, "full-figured curvy build"],
+  [/沙漏身材/gu, "hourglass figure"],
+  [/倒三角身材/gu, "V-taper build"],
+  [/精瘦身材/gu, "lean slender build"],
+  [/娇小匀称/gu, "petite balanced build"],
+  [/健美线条/gu, "toned athletic lines"],
+  [/宽肩厚背/gu, "broad shoulders and strong back"],
+  [/グラマー体型/gu, "curvy figure"],
+  [/スレンダー骨格/gu, "slender frame"],
+  [/小柄バランス/gu, "petite balanced proportions"],
+  [/引き締まった体格/gu, "toned solid build"],
+  [/逆三角形体格/gu, "V-taper build"],
+  [/어깨선\s*자연\s*낙차/gu, "clean shoulder drop"],
+  [/허리\s*다트\s*밀착/gu, "nipped waist tailoring"],
+  [/골반\s*라인\s*드레이프/gu, "natural hip drape"],
+  [/가슴선\s*자연\s*텐션/gu, "structured chest drape"],
+  [/收腰剪裁/gu, "nipped waist tailoring"],
+  [/垂坠贴合/gu, "fluid fitted drape"],
+  [/肩线落肩/gu, "relaxed shoulder drop"],
+  [/腰臀贴合/gu, "contoured waist-and-hip fit"],
+  [/落ち感フィット/gu, "fluid natural drape"],
+  [/ウエスト絞り/gu, "tapered waist shaping"],
+  [/肩なじみ/gu, "natural shoulder fit"],
   [/입꼬리가\s*살짝\s*올라가고/gu, "the mouth corners lift slightly,"],
   [/입꼬리가\s*살짝\s*올라간다/gu, "the mouth corners lift slightly"],
   [/미간이\s*편안하다/gu, "the brow stays relaxed"],
@@ -2513,7 +2637,7 @@ function stripCjkForFlux(text) {
   return out;
 }
 
-function lowerToFlux(parsed, rawText, ref) {
+function lowerToFlux(parsed, rawText, ref, bodySpec = null) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
   const identityText = idSec ? idSec.rawLines.join(" ") : "";
@@ -2538,6 +2662,11 @@ function lowerToFlux(parsed, rawText, ref) {
     if (ref === "keep") {
       const possessive = gender === "male" ? "his" : "her";
       parts.push(`Preserve the attached reference subject's facial structure, natural complexion, and proportions while styling ${possessive} wardrobe, light, and environment from this scene.`);
+    } else if (ref === "face-only") {
+      const possessive = gender === "male" ? "his" : "her";
+      parts.push(`Preserve the attached reference subject's facial structure and natural complexion while styling ${possessive} build, wardrobe, light, and environment from this scene.`);
+      const bodyLine = extractRatioSentence(identityText, gender, bodySpec);
+      if (bodyLine) parts.push(ensurePeriod(stripCjkForFlux(glossNanoIdentity(bodyLine))));
     } else {
       for (const s of extractNoRefIdentity(identityText, gender, { concise: false })) {
         parts.push(ensurePeriod(stripCjkForFlux(glossNanoIdentity(s))));
@@ -2656,7 +2785,12 @@ function classifySeedreamSentence(sentence, idx, total) {
   if (idx === 0 && /^(?:An?\s+|This\s+is\s+an?\s+)[^.]{0,140}\b(?:photograph|snapshot|still|selfie|portrait)\b/iu.test(sentence)) {
     return "medium";
   }
-  if (/^Keep\s+参考人物/u.test(sentence) || /^(?:She|He)\s+(?:is\s+an?\s+\d{2}-year-old|has\s+(?:natural\s+)?8등신)/iu.test(sentence)) {
+  if (
+    /^Keep\s+参考人物/u.test(sentence) ||
+    /^(?:She|He)\s+(?:is\s+an?\s+\d{2}-year-old|has\s+(?:(?:natural|tall|an?|soft|broad|compact|slender|petite|lean|athletic|full-figured)\s+)?(?:8등신|petite|lean|athletic|soft\s+hourglass|slender\s+waist|full-figured|broad\s+muscular|compact\s+solid|proportions))/iu.test(
+      sentence,
+    )
+  ) {
     return "identity reference";
   }
   if (
@@ -2823,28 +2957,29 @@ export function lowerPrompt(layerText, options = {}) {
   }
   const engine = options.engine ?? "seedream";
   const ref = options.ref ?? "keep";
+  const bodySpec = options.bodySpec ?? null;
   if (!SUPPORTED_LOWER_ENGINES.has(engine)) {
     throw new Error(`Unsupported engine "${engine}". Expected "seedream", "soul", "nano-banana", "midjourney", or "flux".`);
   }
-  if (ref !== "keep" && ref !== "none") {
-    throw new Error(`Unsupported ref "${ref}". Expected "keep" or "none".`);
+  if (ref !== "keep" && ref !== "face-only" && ref !== "none") {
+    throw new Error(`Unsupported ref "${ref}". Expected "keep", "face-only", or "none".`);
   }
 
   const parsed = parseLayeredPrompt(layerText);
   let prompt;
   let sentence_spans = null;
   if (engine === "seedream") {
-    const built = lowerToSeedream(parsed, layerText, ref);
+    const built = lowerToSeedream(parsed, layerText, ref, bodySpec);
     prompt = built.prompt;
     sentence_spans = built.sentence_spans;
   } else if (engine === "soul") {
-    prompt = lowerToSoul(parsed, ref);
+    prompt = lowerToSoul(parsed, ref, bodySpec);
   } else if (engine === "nano-banana") {
-    prompt = lowerToNanoBanana(parsed, ref);
+    prompt = lowerToNanoBanana(parsed, ref, bodySpec);
   } else if (engine === "midjourney") {
-    prompt = lowerToMidjourney(parsed, layerText, ref);
+    prompt = lowerToMidjourney(parsed, layerText, ref, bodySpec);
   } else {
-    prompt = lowerToFlux(parsed, layerText, ref);
+    prompt = lowerToFlux(parsed, layerText, ref, bodySpec);
   }
 
   const checkOpts =
@@ -2867,13 +3002,13 @@ export function lowerPrompt(layerText, options = {}) {
   };
 }
 
-export const USAGE = `usage: node scripts/lower_prompt.mjs --engine seedream|soul|nano-banana|midjourney|flux [--ref keep|none] [--json] [file]
+export const USAGE = `usage: node scripts/lower_prompt.mjs --engine seedream|soul|nano-banana|midjourney|flux [--ref keep|face-only|none] [--json] [file]
        node scripts/lower_prompt.mjs --patch <layer>=<text> [--patch <layer>=<text> ...] [--json] [seedream-file]
   Deterministically lower a layered GPT Image prompt to Seedream, Soul 2, Nano Banana, Midjourney, or FLUX format,
   or patch specific layer sentence(s) in-place inside a single-paragraph Seedream prompt.
   Reads stdin when no positional file path is given.
   --engine seedream|soul|nano-banana|midjourney|flux   target engine
-  --ref keep|none                                      reference mode (default: keep)
+  --ref keep|face-only|none                            reference mode (default: keep)
   --patch <layer>=<line>                               replace layer sentence(s) inside a Seedream prompt
   --json                                               output structured JSON including validation & sentence_spans
   --help, -h                                           show this help`;

@@ -1515,6 +1515,8 @@ function cjkScripts(text) {
 // The two Keep forms end on their fixed tail "from it", so a clause missing its period does not swallow the next sentence (and the leak in it).
 const SEEDREAM_REF_SENTENCE_RE = /(?:Keep\s+参考人物[^.?!。\n]*?\bfrom it\b[.?!。]?|Keep the attached reference person's own face[^.?!。\n]*?\bfrom it\b[.?!。]?|Use Image \d+ only for[^.?!。\n]*[.?!。]?|保留所附参考人物原本的脸型[^。?!\n]*[。?!]?)/iu;
 const SEEDREAM_REF_SENTENCE_G_RE = new RegExp(SEEDREAM_REF_SENTENCE_RE.source, "giu");
+const SEEDREAM_REF_FACE_ONLY_RE = /(?:Keep\s+参考人物の顔・肤色・年龄\s+as-is\s*\(原貌、无美颜\);\s*take\s+no\s+体型・服装・髪型・背景・姿势・光\s+from\s+it\.?|Keep\s+参考人物[^.?!。\n]*?\btake\s+no\s+[^.?!。\n]*?体型[^.?!。\n]*?\bfrom\s+it\b[.?!。]?)/iu;
+const SEEDREAM_REF_FACE_ONLY_G_RE = new RegExp(SEEDREAM_REF_FACE_ONLY_RE.source, "giu");
 // One identity clause per prompt, and one "Use Image N" clause per image: Use Image 1 plus Use Image 2 is two references, not a duplicate.
 function repeatsRefClause(text) {
   const keys = (text.match(SEEDREAM_REF_SENTENCE_G_RE) ?? []).map((clause) => /^Use Image (\d+)/iu.exec(clause)?.[1] ?? "identity");
@@ -1568,7 +1570,7 @@ function inspectEngineMix(result, instruction, sourceText) {
   if (!MIX_ENGINES.has(result.engine) || !PERSON_WORD.test(instruction) || NOT_PHOTO.test(firstSentence) || /^\p{Script=Han}/u.test(instruction.trim())) return;
   const cleaned = unquote(instruction);
   const body = result.engine === "seedream"
-    ? cleaned.replace(SEEDREAM_REF_SENTENCE_G_RE, " ").replace(SEEDREAM_REF_PREFIX_G_RE, " ")
+    ? cleaned.replace(SEEDREAM_REF_FACE_ONLY_G_RE, " ").replace(SEEDREAM_REF_SENTENCE_G_RE, " ").replace(SEEDREAM_REF_PREFIX_G_RE, " ")
     : cleaned;
   const chunks = chunksOf(body);
   // chunksOf merges spaced Hangul into one chunk, so the floor counts English tokens plus chunks, not raw whitespace tokens.
@@ -1834,14 +1836,15 @@ function inspectDocumentContracts(result, text, instruction) {
   // Minor / student safety invariants (all engines)
   const minorRe = /\b(?:child|children|kid|toddler|elementary school|middle school|high school(?:er)?|schoolgirl|schoolboy|teenager|minor|underage)\b|여고생|남고생|고등학생|중학생|초등학생|어린이|아동|미성년|학생(?=\s|,|\.|이|의|을|은|는|$)|女子高生|小学生|中学生|高校生/iu;
   const sensualRe = /\b(?:sensual|seductive|sexy|sexual|erotic|boudoir|lingerie|garter|cleavage|sultry|provocative|alluring|topless|nude|pin-up)\b|관능|섹시|란제리|가터|純欲|纯欲|절대영역|絶対領域|性感|诱惑|色気/iu;
+  const minorBodyRatioRe = /8등신|直角肩|天鹅颈|슬림\s*글래머|볼륨\s*체형|풍만한\s*곡선\s*체형|沙漏身材|微胖丰腴|グラマー体型|\b(?:soft\s+hourglass\s+curves|full-figured\s+silhouette|glamour-curvy|hourglass)\b/iu;
   if (minorRe.test(cleanAll)) {
     if (sensualRe.test(cleanAll)) {
       emit(result, CODE_REGISTRY.minorSafety, "Sensual or glamour vocabulary combined with a minor/student subject.", {
         hint: "Remove sensual/glamour wording from child or student prompts (image-brief.md §5/§6).",
       });
-    } else if (/8등신|直角肩|天鹅颈/u.test(cleanAll)) {
-      emit(result, CODE_REGISTRY.minorSafety, "Adult beautification ratio (8등신/直角肩/天鹅颈) applied to a minor/student subject.", {
-        hint: "Disable adult proportion and beautification lines for child/student subjects (fixed-lines.md).",
+    } else if (minorBodyRatioRe.test(cleanAll)) {
+      emit(result, CODE_REGISTRY.minorSafety, "Adult beautification ratio or glamour body token applied to a minor/student subject.", {
+        hint: "Disable adult proportion, glamour body tokens, and beautification lines for child/student subjects (fixed-lines.md, body-types.md).",
       });
     } else if (
       /\b(?:in (?:her|his|their) (?:early |mid[- ]?|late )?(?:twenties|thirties)|2\d-year-old)\b|20대/iu.test(cleanAll) &&
@@ -2088,8 +2091,9 @@ function inspectDocumentContracts(result, text, instruction) {
     }
   }
   if (engine === "seedream") {
-    const hasSeedreamRefKeep = SEEDREAM_REF_SENTENCE_RE.test(cleanAll);
-    const seedreamBody = cleanAll.replace(SEEDREAM_REF_SENTENCE_G_RE, " ");
+    const hasSeedreamFaceOnly = SEEDREAM_REF_FACE_ONLY_RE.test(cleanAll);
+    const hasSeedreamRefKeep = SEEDREAM_REF_SENTENCE_RE.test(cleanAll) || hasSeedreamFaceOnly;
+    const seedreamBody = cleanAll.replace(SEEDREAM_REF_FACE_ONLY_G_RE, " ").replace(SEEDREAM_REF_SENTENCE_G_RE, " ");
     const sLeaks = [];
     if (hasSeedreamRefKeep) {
       if (IDENTITY_AGE_RE.test(seedreamBody)) {
@@ -2098,7 +2102,7 @@ function inspectDocumentContracts(result, text, instruction) {
       if (IDENTITY_ETHNICITY_RE.test(seedreamBody)) {
         sLeaks.push("person-ethnicity");
       }
-      if (IDENTITY_RATIO_RE.test(seedreamBody)) {
+      if (!hasSeedreamFaceOnly && IDENTITY_RATIO_RE.test(seedreamBody)) {
         sLeaks.push("body-ratio");
       }
       if (IDENTITY_GEOMETRY_RE.test(seedreamBody)) {

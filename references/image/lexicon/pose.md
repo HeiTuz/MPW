@@ -114,6 +114,14 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 헤드폰 한쪽 벗고 걷기 | 헤드폰 한쪽 귀에 걸고 걷기; 헤드폰 벗으며 걷기; walking with one-ear headphones; lifting headphone earcup | KR | 남성; 맨즈웨어; 걷기; 음악; 스트리트; 소품 필요 | Mid-stride on a city sidewalk with one hand lifting a single over-ear headphone cup off the ear toward the neck while the head turns sideways. | look |
 | 백팩 한쪽 어깨 메기 | 가방 한쪽 어깨 메기; 백팩 한쪽만 메기; one-shoulder backpack carry; slung backpack stride | KR | 남성; 맨즈웨어; 캠퍼스; 걷기; 캐주얼; 소품 필요 | A canvas or nylon backpack hangs off one shoulder with the hand gripping the front strap near the chest and the other arm swinging loosely. | look |
 | 누운 측면 뺨 눌림 | 옆으로 누운 뺨 눌림; 베개 뺨 압박; 옆으로 눕기; cheek pressed into pillow; lying sideways cheek compression | KR | 침대; 눕기; 측면; 베개; 휴식; 접촉 압박; 장소:침대 | Lying sideways with the lower cheek resting into a soft pillow or duvet, showing realistic soft-tissue compression along the cheek and relaxed cervical alignment without forcing the head upright. | look |
+| 슬림 글래머 | 글래머 슬림; 슬림 볼륨 체형; slim hourglass build | KR | 체형·Identity; 체형; 곡선; 성인 | A slender waist paired with full bust and hip curves on a narrow bone frame, holding a crisp hourglass outline in fitted garments. | look |
+| 볼륨 체형 | 글래머러스 체형; 곡선 볼륨 체격; curvaceous full build | KR | 체형·Identity; 체형; 볼륨; 곡선; 성인 | Full rounded bust, soft waist taper and generous hip volume creating balanced curved contours across the torso. | look |
+| 탄탄 애슬레틱 | 운동 체형; 탄탄한 근육 체격; toned athletic build | KR | 체형·Identity; 체형; 애슬레틱; 탄력; 성인 | Lean muscle tone across shoulders, arms and thighs with a firm core and balanced athletic proportions. | look |
+| 쁘띠 균형 체형 | 아담 균형 체형; 작은 키 비율; petite balanced build | KR | 체형·Identity; 체형; 아담; 균형; 성인 | Compact stature with narrow shoulders, slim limbs and even head-to-body proportions that read light and balanced. | look |
+| 역삼각 상체 | 넓은 어깨 역삼각; 상체 역삼각 체형; inverted-triangle upper build | KR | 체형·Identity; 체형; 어깨선; 남성; 성인 | Broad, squared shoulders and a developed upper back tapering cleanly down into a narrow waist and straight hips. | look |
+| 건장한 체격 | 듬직한 체격; 넓은 어깨 건장체; broad sturdy build | KR | 체형·Identity; 체형; 건장함; 남성; 성인 | Wide shoulder span, solid chest depth and sturdy limbs carrying substantial presence inside tailored or casual layers. | look |
+| 슬림 모델 체격 | 길고 마른 체형; 런웨이 슬림 체격; tall lean editorial build | KR | 체형·Identity; 체형; 슬림; 전신; 성인 | Tall, long-limbed frame with narrow shoulders, flat collarbone plane and straight vertical lines suited to loose drape. | look |
+| 풍만한 곡선 체형 | 글래머 풍만 체형; 부드러운 풀커브; full curvy build | KR | 체형·Identity; 체형; 곡선; 볼륨; 성인 | Generous rounded contours across bust, waist, hips and thighs with soft fullness and natural weight distribution. | look |
 
 ## CN
 
@@ -276,6 +284,13 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 扶眼镜框凝视 | 안경테 만지며 응시; 안경 고쳐 쓰며 보기; 扶眼镜; adjusting glasses frame; pushing up spectacles | CN | 남성; 맨즈웨어; 손동작; 안경; 지적; 소품 필요 | One or two fingertips touch the bridge or temple corner of wire-rim glasses while his steady gaze meets the lens or looks just past it. | look |
 | 坐姿双肘撑膝 | 앉아서 양 팔꿈치 무릎 짚기; 앞으로 숙여 앉은 자세; 坐姿撑膝; seated elbows braced on knees; leaning forward sit | CN | 남성; 맨즈웨어; 앉은 자세; 실내; 시크 | Seated on a low bench or armchair edge with knees set apart, torso leaning forward, both elbows resting on the knees, and fingers loosely interlaced. | look |
 | 大步迈进街拍 | 성큼성큼 스트릿 워킹; 활보 스트릿 스냅; 街头大步走; wide street snap stride; brisk urban walk | CN | 남성; 맨즈웨어; 걷기; 스트리트; 동세 | Caught mid-stride across a city street with a wide confident step, long coat hem swinging backward, and one hand tucked in a pocket. | look |
+| 微胖丰腴 | 丰腴微胖; 珠圆玉润身材; soft full-bodied build | CN | 체형·Identity; 체형; 볼륨; 곡선; 성인 | Soft rounded shoulders, fuller arms and gentle waist-to-hip curves giving a warm, plush silhouette without sharp bone angles. | look |
+| 沙漏身材 | 沙漏型身材; 曲线沙漏体态; hourglass figure build | CN | 체형·Identity; 체형; 곡선; 허리선; 성인 | Balanced shoulder and hip width bridged by a clearly indented waist, forming a clean symmetric curve along the torso. | look |
+| 倒三角身材 | 宽肩窄腰身材; 倒三角体格; V-taper athletic build | CN | 체형·Identity; 체형; 어깨선; 애슬레틱; 남성; 성인 | Wide upper back and broad shoulders narrowing sharply toward a lean waist, giving coats and shirts a crisp tapered drop. | look |
+| 精瘦身材 | 精干偏瘦体格; 瘦削线条; lean sinewy build | CN | 체형·Identity; 체형; 슬림; 탄력; 성인 | Lean low-body-fat frame with subtle tendon and collarbone definition, narrow hips and clean elongated limbs. | look |
+| 娇小匀称 | 小巧匀称身材; 娇小比例; compact balanced build | CN | 체형·Identity; 체형; 아담; 균형; 성인 | Small-statured frame with delicate shoulders, proportional torso length and neat ankles that keep full-body shots balanced. | look |
+| 健美线条 | 健身肌肉线条; 力量感体格; sculpted athletic build | CN | 체형·Identity; 체형; 애슬레틱; 탄력; 성인 | Visible deltoid, back and leg muscle contours with firm posture and athletic fullness rather than thinness. | look |
+| 宽肩厚背 | 宽厚肩背体格; 魁梧上身; broad thick-backed build | CN | 체형·Identity; 체형; 건장함; 남성; 성인 | Broad shoulder frame with deep chest and solid upper back filling out structured jackets without shoulder padding. | look |
 
 ## JP
 
@@ -383,6 +398,11 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | 自転車の横で立つ | 자전거 옆에 서기; 자전거 핸들 잡고 서기; 自転車立ち; standing beside bicycle; bike side stance | JP | 남성; 맨즈웨어; 자전거; 서 있기; 거리; 소품 필요 | Standing upright beside a steel-frame road or city bike with one hand resting lightly on the handlebar grip and the other in a trouser pocket. | look |
 | コートの襟を立てる | 코트 깃 세우기; 코트 칼라 세워 잡기; 襟立て; raising coat collar; upturned trench collar | JP | 남성; 맨즈웨어; 아우터; 손동작; 겨울; 바람 | One hand pulls the lapels of a heavy wool overcoat or trench upright around the jawline against cool wind while the chin tucks in. | look |
 | 椅子に斜め掛け | 의자에 비스듬히 걸터앉기; 카페 의자 사선 앉기; 椅子斜め座り; angled chair perch; relaxed diagonal sit | JP | 남성; 맨즈웨어; 앉은 자세; 카페; 여유 | Seated diagonally across a wooden cafe chair with one arm hooked over the low backrest and legs stretched out casually to the side. | look |
+| グラマー体型 | グラマラス体格; メリハリ体型; glamorous curvy build | JP | 체형·Identity; 체형; 볼륨; 곡선; 성인 | Full bust and rounded hip contours set against a defined waist, creating soft dimensional depth in knit or tailored tops. | look |
+| スレンダー骨格 | 細身スレンダー; 華奢スレンダー; slender narrow-boned build | JP | 체형·Identity; 체형; 슬림; 골격; 성인 | Fine-boned slender frame with narrow ribcage, slim wrists and straight light limbs that let loose fabrics hang cleanly. | look |
+| 小柄バランス | 小柄均整; プチ均整体型; petite balanced proportions | JP | 체형·Identity; 체형; 아담; 균형; 성인 | Compact height paired with even limb-to-torso proportions and light bone structure for natural full-length framing. | look |
+| 引き締まった体格 | 引き締めボディ; 筋肉質バランス; firm toned physique | JP | 체형·Identity; 체형; 애슬레틱; 탄력; 성인 | Compact, tightly conditioned physique with clean shoulder contour, toned calves and restrained athletic definition. | look |
+| 逆三角形体格 | 逆三角ボディ; 広肩細腰体格; inverted-triangle physique | JP | 체형·Identity; 체형; 어깨선; 남성; 성인 | Broad squared shoulders and wide upper torso tapering cleanly to a trim waist and straight leg line. | look |
 
 ## US
 
@@ -520,6 +540,12 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | Tugging Shirt Collar | 셔츠 칼라 당기기; 셔츠 깃 느슨히 당기기; collar tug; loosening shirt collar | US | 남성; 맨즈웨어; 손동작; 셔츠; 여유 | Two fingers hook inside an unbuttoned shirt collar near the throat and tug it slightly outward while the head tilts away. | look |
 | Confident Wide Stride | 당당한 큰 보폭 워킹; 와이드 스트라이드; 도심 활보; wide city stride; brisk tailored walk | US | 남성; 맨즈웨어; 걷기; 도시; 동세 | A wide forward stride down a stone pavement with coat tails flaring behind, shoulders level, and eyes focused straight ahead. | look |
 | Over-Shoulder Coat Hold | 어깨에 코트 걸치기; 재킷 어깨 뒤로 들기; jacket slung over shoulder; finger-hooked coat hold | US | 남성; 맨즈웨어; 아우터; 서 있기; 여유 | One hand hooks the collar loop of a blazer or trench coat slung casually behind one shoulder while the other hand rests in a pocket. | look |
+| petite balanced frame | 아담 밸런스 체형; compact petite build | US | 체형·Identity; 체형; 아담; 균형; 성인 | Short, narrow-boned adult frame with even shoulder-to-hip balance and proportional limbs. | look |
+| athletic V-taper | 애슬레틱 역삼각; V-taper athletic frame | US | 체형·Identity; 체형; 어깨선; 애슬레틱; 남성; 성인 | Broad shoulders and defined upper back tapering down to a trim waist with athletic limb tone. | look |
+| broad muscular build | 넓은 근육 체격; solid muscular frame | US | 체형·Identity; 체형; 건장함; 애슬레틱; 남성; 성인 | Wide shoulder span, full chest and solid muscular arms and legs with grounded weight. | look |
+| soft hourglass curves | 부드러운 모래시계 체형; natural hourglass build | US | 체형·Identity; 체형; 곡선; 볼륨; 성인 | Softly rounded bust and hips balanced across a clearly tapered natural waist. | look |
+| full-figured silhouette | 풍만한 실루엣; plus-curve silhouette | US | 체형·Identity; 체형; 볼륨; 곡선; 성인 | Full-bodied adult silhouette with generous rounded proportions across torso, hips and limbs. | look |
+| lean editorial frame | 린 에디토리얼 체형; tall slender fashion frame | US | 체형·Identity; 체형; 슬림; 전신; 성인 | Tall, narrow-hipped frame with long limbs and clean angular shoulders suited to editorial tailoring. | look |
 
 ## FR
 
@@ -624,3 +650,6 @@ Pose 층에서 쓰는 원어 토큰 사전이다. 한 줄이 한 토큰이다. �
 | Accoudé au comptoir | 바 카운터에 팔꿈치 기대기; 비스트로 카운터 기대 서기; leaning on bistro counter; zinc bar elbow lean | FR | 남성; 맨즈웨어; 기대기; 카페; 바; 여유 | Standing at a zinc bistro counter with one elbow propped on the counter edge, torso angled half-sideways, and the other hand near a glass or cup. | look |
 | Ajuster les manchettes | 커프스 만지기; 셔츠 소매끝 정돈; 커프스 조정; adjusting shirt cuffs; French cuff fix | FR | 남성; 맨즈웨어; 수트; 손동작; 포멀 | One hand reaches lightly across to adjust the white shirt cuff peeking from a tailored French jacket sleeve while the gaze stays calm and level. | look |
 | Démarche nonchalante | 느긋한 파리지앵 걸음; 무심한 산책 걸음; nonchalant stroll; unhurried Paris walk | FR | 남성; 맨즈웨어; 걷기; 여유; 파리 | An unhurried, slightly slouching stroll along a cobbled street with an open jacket swinging loosely and hands resting casually near the pockets. | look |
+| silhouette élancée | 길고 날씬한 실루엣; 실루엣 엘랑세; slender elongated silhouette | FR | 체형·Identity; 체형; 슬림; 전신; 성인 | Tall, slender adult build with long straight limbs and an unhurried vertical line under fluid tailoring. | look |
+| carrure athlétique | 탄탄한 어깨 체격; 카뤼르 아틀레티크; athletic broad shoulders | FR | 체형·Identity; 체형; 애슬레틱; 어깨선; 남성; 성인 | Broad, structured shoulder span and toned upper torso giving coats and shirts a clean tailored drape. | look |
+| courbes harmonieuses | 균형 잡힌 곡선 체형; 쿠르브 아르모니외즈; balanced curved build | FR | 체형·Identity; 체형; 곡선; 볼륨; 성인 | Balanced, softly contoured bust, waist and hip curves that follow natural proportion without exaggeration. | look |
