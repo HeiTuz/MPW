@@ -6,7 +6,7 @@
 //   1. installPayload(): materialize the plugin skill payload (canonical tree + agents/plugin overlay).
 //      scripts/build_plugin.mjs and scripts/check_install_parity.mjs build on it.
 //   2. The heituzmpw CLI: "--dest <path>" copies that payload into an explicit directory.
-//      Host targets (--target claude|codex|gpt|hermes|all|auto) were removed; without --dest the CLI
+//      Host targets (--target claude|codex|gpt|all|auto) were removed; without --dest the CLI
 //      prints plugin install guidance and exits 0 so older callers do not break.
 import fs from "node:fs";
 import os from "node:os";
@@ -85,7 +85,7 @@ export const ALLOWED_INSTALL_ROOTS = new Set([
   "agents", "contracts", "examples", "references", "scripts",
 ]);
 
-const EXCLUDED_PARTS = new Set([".git", "node_modules", ".gjc", ".omx", "__pycache__", "docs-internal"]);
+const EXCLUDED_PARTS = new Set([".git", "node_modules", "__pycache__", "docs-internal"]);
 
 function isLocalStatePart(part) {
   return EXCLUDED_PARTS.has(part) || part.startsWith(".") ||
@@ -221,8 +221,6 @@ export function validateDestination(destination, homeDir, sourceRoot = root) {
     ".claude", path.join(".claude", "skills"), path.join(".claude", "plugins"),
     ".codex", path.join(".codex", "skills"), path.join(".codex", "plugins"),
     ".agents", path.join(".agents", "skills"), path.join(".agents", "plugins"),
-    ".hermes", path.join(".hermes", "skills"),
-    ".gjc", path.join(".gjc", "agent"), path.join(".gjc", "agent", "skills"),
   ].map((relative) => physicalPath(path.resolve(homeDir, relative)));
   if (resolved === filesystemRoot || path.dirname(resolved) === filesystemRoot) {
     throw new Error(`Refusing unsafe install destination: ${resolved}`);

@@ -1201,6 +1201,9 @@ const partBlock = (parts, more = 0) => (parts.length
 // Rows are candidates for one image: the author picks the one that fits (image-brief.md slot table), so the prompt never carries the other rows or a choose-one line.
 export const ROWS_ARE_CANDIDATES = '(layer rows are candidates: pick one fitting row per image, omit unused rows and "choose one" wording; keep the chosen name and write its visible effect without its alias.)';
 
+const IDENTITY_BODY_TAGS = new Set(['체형·Identity', '체형']);
+const isIdentityBodyRow = (slug, tags) => slug === 'pose' && tags.some((t) => IDENTITY_BODY_TAGS.has(t));
+
 export function formatText(results, cards = [], candidates = [], { aliases = false } = {}, parts = [], more = 0) {
   const head = cardBlock(cards) + (cards.length ? '' : candidateBlock(candidates));
   if (results.every((l) => l.matches.length === 0) && !parts.length) {
@@ -1209,7 +1212,7 @@ export function formatText(results, cards = [], candidates = [], { aliases = fal
   }
   const layers = `${ROWS_ARE_CANDIDATES}\n` + results.map((l) => {
     const body = l.matches.length
-      ? l.matches.map((m) => `${m.token} — ${m.looks}${aliases && m.aliases.length ? ` (${m.aliases.slice(0, 4).join(', ')})` : ''} [${m.kind}${m.tags.includes('소품 필요') ? ', 소품 필요' : ''}]`).join('\n')
+      ? l.matches.map((m) => `${m.token} — ${m.looks}${aliases && m.aliases.length ? ` (${m.aliases.slice(0, 4).join(', ')})` : ''} [${m.kind}${m.tags.includes('소품 필요') ? ', 소품 필요' : ''}]${isIdentityBodyRow(l.slug, m.tags) ? ' (→ ## Identity Reference)' : ''}`).join('\n')
       : 'no match';
     return `## ${l.title}\n${body}\n`;
   }).join('\n');
@@ -1219,7 +1222,11 @@ export function formatText(results, cards = [], candidates = [], { aliases = fal
 export function formatJson(results, terms, cards = [], candidates = [], parts = [], more = 0) {
   const layers = {};
   for (const l of results) {
-    layers[l.slug] = l.matches.map(({ token, aliases, culture, tags, looks, kind, score }) => ({ token, aliases, culture, tags, looks, kind, score }));
+    layers[l.slug] = l.matches.map(({ token, aliases, culture, tags, looks, kind, score }) => (
+      isIdentityBodyRow(l.slug, tags)
+        ? { token, aliases, culture, tags, looks, kind, score, target_layer: 'Identity Reference' }
+        : { token, aliases, culture, tags, looks, kind, score }
+    ));
   }
   return {
     query: terms,

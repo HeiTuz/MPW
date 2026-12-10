@@ -299,7 +299,7 @@ assert.throws(() => resolveBodySpec({ gender: "female", height: "giant" }), /Inv
 {
   const lookFiles = fs
     .readdirSync(looksDir)
-    .filter((f) => f.endsWith(".md") && !["INDEX.md", "index.md", "LICENSE-Iris.md"].includes(f))
+    .filter((f) => f.endsWith(".md") && !["INDEX.md", "index.md"].includes(f))
     .sort();
   assert.equal(lookFiles.length, 29);
 

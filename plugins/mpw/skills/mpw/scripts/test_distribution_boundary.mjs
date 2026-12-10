@@ -6,17 +6,11 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { buildPlugin, listFiles, validatePlugin } from "./build_plugin.mjs";
+import { buildPlugin, validatePlugin } from "./build_plugin.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "mpw-distribution-boundary-"));
 const env = { PYTHONDONTWRITEBYTECODE: "1", ...process.env, npm_config_cache: path.join(temporary, "npm-cache") };
-for (const name of [
-  "IMAGE_REFERENCE_ADAPTER_ROOT", "DESIGN_REFERENCE_ADAPTER_ROOT",
-  "HIGGSFIELD_BRIDGE_ROOT", "PROMPT_KNOWLEDGE_ADAPTER_ROOT",
-  "MASTER_PROMPT_CONTRACT_ROOT", "MASTER_PROMPT_COMPILER_ROOT",
-  "MPW_ALLOW_MISSING_EXTERNAL_INTEGRATION",
-]) delete env[name];
 
 function runAsync(command, args, cwd = root) {
   return new Promise((resolve, reject) => {
@@ -52,22 +46,15 @@ function runAsync(command, args, cwd = root) {
   });
 }
 
-function assertNoLegacy(files, label) {
-  assert.equal(files.some((name) => name.startsWith("tools/") || name.includes("test_adapter_master_integration.py")),
-    false, `${label} ships unsupported legacy diagnostics`);
-}
-
 try {
   const packed = JSON.parse(await runAsync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", temporary]));
   const manifest = Array.isArray(packed) ? packed[0] : Object.values(packed)[0]; // npm 12 keys the object by package name
-  assertNoLegacy(manifest.files.map((file) => file.path), "npm archive");
   await runAsync("tar", ["-xzf", path.join(temporary, manifest.filename), "-C", temporary]);
   const packedRoot = path.join(temporary, "package");
   const plugin = buildPlugin(path.join(temporary, "build"), { sourceRoot: packedRoot });
   const validation = validatePlugin(plugin, { sourceRoot: packedRoot });
   assert.deepEqual(validation.problems, [], validation.problems.join("\n"));
   const payload = path.join(plugin, "skills/mpw");
-  assertNoLegacy(listFiles(payload), "plugin payload");
 
   // Preserve every canonical contract byte, not just a selected fixture/schema.
   const contractFiles = ["manifest.json", ...Object.keys(JSON.parse(fs.readFileSync(path.join(root, "contracts/manifest.json"), "utf8")).files)];
@@ -94,7 +81,7 @@ try {
   ]);
   assert.ok(JSON.parse(gardenOut).handoff?.prompt_blocks?.length > 0, "unpacked compiler smoke returned empty prompt_blocks");
   assert.equal(JSON.parse(checkOut).ok, true, "unpacked validator smoke failed");
-  console.log(`distribution boundary: npm/plugin exclude legacy tools; ${contractFiles.length} contract files, ${compilers.length} compilers byte-verified, and unpacked smoke checks OK`);
+  console.log(`distribution boundary: ${contractFiles.length} contract files, ${compilers.length} compilers byte-verified, and unpacked smoke checks OK`);
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });
 }

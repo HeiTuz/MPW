@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
-import os
 import sys
 from pathlib import Path
 from typing import Any, Callable
@@ -19,8 +18,7 @@ class CompileError(ValueError):
 
 
 def _load_contract_api() -> tuple[Callable[..., list[str]], Callable[[Any], str], Callable[..., list[str]]]:
-    contract_root = Path(os.environ.get("MASTER_PROMPT_CONTRACT_ROOT", ROOT / "contracts"))
-    validator_path = contract_root / "validate.py"
+    validator_path = ROOT / "contracts" / "validate.py"
     if not validator_path.is_file():
         raise CompileError(
             f"contract_validator_missing:{validator_path}; install or sync the authoritative contracts first"
@@ -283,28 +281,14 @@ def compile_recipe(recipe: dict[str, Any]) -> dict[str, Any]:
     return bundle
 
 
-def legacy_bridge_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
-    """Losslessly adapt v1 prompt blocks to the installed bridge's legacy shape."""
-    return {
-        "compiled_by": "MPW",
-        "blocks": [
-            {"text": block["text"]}
-            for block in bundle["handoff"]["prompt_blocks"]
-        ],
-        "assumptions": ["Adapted from prompt-bundle/v1; authoritative locks and QC remain in the v1 handoff."],
-    }
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compile a validated GardenRecipe JSON into PromptBundle JSON")
     parser.add_argument("recipe", type=Path)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--format", choices=("prompt-bundle", "legacy-bridge"), default="prompt-bundle")
     args = parser.parse_args(argv)
     try:
         recipe = json.loads(args.recipe.read_text(encoding="utf-8"))
-        bundle = compile_recipe(recipe)
-        output = bundle if args.format == "prompt-bundle" else legacy_bridge_bundle(bundle)
+        output = compile_recipe(recipe)
     except (OSError, json.JSONDecodeError, CompileError) as exc:
         print(f"FAIL {exc}", file=sys.stderr)
         return 1

@@ -8,8 +8,6 @@
 
 구조가 유효해도 `unresolved_inputs`가 남아 있으면 실행 준비가 끝난 것이 아니다. v1의 미결 항목은 모두 `required: true`이며, 컴파일은 `garden_recipe_not_ready`와 해당 슬롯을 반환한다.
 
-`MASTER_PROMPT_CONTRACT_ROOT`를 설정하면 기본값인 MPW `contracts/` 대신 해당 계약 미러의 `validate.py`를 입력 게이트로 사용한다. 이 값은 `contracts/` 디렉터리 자체를 가리켜야 하며, 사용 전에 정본에서 `python3 scripts/sync_contracts.py --dest <mirror-root>`를 실행해 미러의 `contracts/manifest.json`과 listed file 해시가 모두 일치하는지 확인한다.
-
 ```sh
 python3 scripts/compile_garden_recipe.py recipe.json --output prompt-bundle.json
 ```
@@ -31,13 +29,9 @@ python3 scripts/compile_garden_recipe.py recipe.json --output prompt-bundle.json
 
 핸드오프에 별도 팔레트 필드가 없는 경로는 색상 evidence를 프롬프트에 보존한다. 새 로고 추가 금지를 원본 로고 제거로 확대하지 않는다. 이 컴파일러의 고정 원본 합성에는 재조명 허용치·필름 그레인 등 입력에 없는 조건을 추가하지 않는다.
 
-## 기계 핸드오프와 마이그레이션
+## 기계 핸드오프
 
-기본 출력은 엔진 불가지 `PromptBundle`이다. 다운스트림은 `handoff.protocol`로 버전을 협상하고 `prompt_blocks`, `immutable_locks`, `variable_axes`, `negative_constraints`, `reference_requirements`, `qc_acceptance_criteria`를 직접 소비한다.
-
-### 구형 소비자 어댑터 형식: legacy-bridge
-
---format legacy-bridge로 호출하면 다음 구조의 레거시 번들을 산출한다: `{compiled_by, blocks, assumptions}`. 이 형식은 MPW에서 관리하지 않는 오래된 PromptBundle 레이아웃이며, 현행 `handoff` 기반 소비자는 지원하지 않는다. 알 수 없는 `handoff.protocol` 처리 규칙은 [contracts.md](contracts.md) §PromptBundle v1이 정본이다. 레거시 형식의 락과 QC 계약은 그 형식을 소비하는 브리지 쪽이 `locks`, `qc.pass_criteria`, `media` 필드로 이관 의무를 진다.
+출력은 엔진 불가지 `PromptBundle`이다. 다운스트림은 `handoff.protocol`로 버전을 협상하고 `prompt_blocks`, `immutable_locks`, `variable_axes`, `negative_constraints`, `reference_requirements`, `qc_acceptance_criteria`를 직접 소비한다. 알 수 없는 `handoff.protocol` 처리 규칙은 [contracts.md](contracts.md) §PromptBundle v1이 정본이다.
 
 검증:
 

@@ -157,7 +157,7 @@ bunx --package github:HeiTuz/MPW heituzmpw -- --dest /custom/skills/MPW
 
 <br>
 
-3.0.0부터 호스트별 스킬 설치(`--target claude|codex|gpt|hermes|all`)와 Hermes·Grok Bot의 기존 설치 지원이 없어졌습니다. `--target`은 경고만 남기고 무시됩니다. 플러그인을 설치한 뒤 예전 설치본(`~/.codex/skills/MPW`, `~/.claude/skills/MPW`, `~/.hermes/skills/prompt-writing/MPW`)을 지우세요. 둘 다 있으면 MPW가 두 번 보입니다.
+3.0.0부터 호스트별 스킬 설치(`--target claude|codex|gpt|all`)가 없어졌습니다. `--target`은 경고만 남기고 무시됩니다. 플러그인을 설치한 뒤 예전 설치본(`~/.codex/skills/MPW`, `~/.claude/skills/MPW`)을 지우세요. 둘 다 있으면 MPW가 두 번 보입니다.
 
 </details>
 
@@ -168,7 +168,7 @@ bunx --package github:HeiTuz/MPW heituzmpw -- --dest /custom/skills/MPW
 ## 📚 더 알아보기
 
 - [작성 모델 평가](docs/evaluation.md): 언어 결정과 재현성, 행동 평가 사례, `run_live_eval.mjs`와 응답 검사기
-- [유지보수 메모](docs/maintenance.md): 지원 범위 변경(2026-11-05), 이미지 검증기 이행, 상황별 참고 읽기
+- [유지보수 메모](docs/maintenance.md): 이미지 검증기 이행, 상황별 참고 읽기
 - [Grok Bot 텍스트 전달](docs/grok-bot.md): `export_grok_bot.mjs` 수동 전달용 내보내기와 수동 검증 체크리스트
 - [계약 문서](references/contracts.md), [런타임 어댑터](references/adapters.md)
 

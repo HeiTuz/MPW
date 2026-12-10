@@ -224,11 +224,3 @@
 
 ## 맞지 않는 것
 황금빛 석양과 직사 햇빛, 또렷한 그림자 윤곽, 네온 핑크·보라 조명, 파스텔과 채도 높은 색 면(노란 택시 같은 작은 점 하나는 허용), 스튜디오 흰 배경, 연출된 큰 웃음, 정면 증명사진 자세, 읽히는 간판·상표·표지 글자, 피부를 지운 듯한 과한 보정.
-
-## 출처
-Iris (noahvisualsx/Iris b83de4c, MIT, © 2026 noahvisuals): 美国/滤镜/03 #041–055, 美国/穿搭/03 #036 #038 #039 #045, 美国/穿搭/04 #054 #060 #061 #066 #067, 美国/拍照姿势/02 #019–035, 美国/神态与微表情/05 #069–082. 낱말과 구성은 참고했고 문장은 MPW용으로 새로 썼다. 라이선스 전문은 [LICENSE-Iris.md](LICENSE-Iris.md).
-
-원본 값 기록(렌더링에는 쓰지 않는다):
-- S1 Optics: Cool Grey Tone은 원본이 Custom SoHo Cool Grey DNG
-- S2 Optics: Kodak Portra 400은 원본이 Tungsten Push
-- S5 Optics: Kodak Portra 400은 원본이 Cool Shifted

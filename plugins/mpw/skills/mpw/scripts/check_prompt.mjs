@@ -570,7 +570,7 @@ const COH_MM_EXPLICIT_LENS_RE = /^[\s-]*(?:lens|focal|fisheye|equivalent)\b/iu;
 const COH_WIDE_WORD_RE = /\b(?:ultra[- ]?wide|fish[- ]?eye|wide[- ]angle\s+(?:lens|shot|view|selfie)|wide\s+lens)\b|超广角|广角镜头|广角 lens|広角レンズ|広角 lens/iu;
 const COH_NO_STRETCH_RE = /\bno\s+(?:wide[- ]angle\s+stretch|distortion)\b|\bundistorted\b|\bdistortion[- ]free\b|无畸变|自然透视|natural perspective/iu;
 const COH_PORCELAIN_BASE_RE = /瓷肌|瓷肤|도자기 피부|포슬린 스킨|\bporcelain[- ](?:skin|finish)\b/giu;
-const COH_MAKEUP_NAME_RE = /^(?:Hair and makeup|Makeup)$/iu;
+const COH_MAKEUP_NAME_RE = /^(?:Hair and makeup|Makeup|머리카락과\s*메이크업|헤어와\s*메이크업|메이크업)$/iu;
 const COH_KEEPS_TONE_RE = /\bkeeps?\s+(?:her|his|their)\s+own\s+skin\s+tone\b/iu;
 const COH_SKIN_COLOR_RE = /\b(?:fair|pale|porcelain|ivory|olive|tan(?:ned)?|golden|bronzed?|deep|dark|brown|cool|warm|milky)\b[ -]?(?:[\w-]+[ -]){0,1}skin\b|冷白皮|白皙|瓷肌|흰 피부|하얀 피부|色白|白い肌/giu;
 const COH_KNOWN_RATIOS_RE = new RegExp(`(?<![\\d:：.])${KNOWN_RATIOS}(?![\\d:：])${NOT_TIME_OR_MIX}`, "gu");
@@ -599,7 +599,7 @@ function inspectCoherence(result, text, instruction) {
   }
   const sections = layerSections(instruction);
   // A porcelain base is makeup (the CN base line is 冷白瓷肌), so it passes inside Hair and makeup; the same word elsewhere still reads as a natural color.
-  const outsideIdentity = sections.filter((section) => section.name !== "Identity Reference")
+  const outsideIdentity = sections.filter((section) => !/^(?:Identity Reference|인물\s*참조)$/iu.test(section.name ?? ""))
     .flatMap((section) => (COH_MAKEUP_NAME_RE.test(section.name ?? "") ? section.lines.map((line) => line.replace(COH_PORCELAIN_BASE_RE, "")) : section.lines)).join("\n");
   const keepsTone = COH_KEEPS_TONE_RE.test(instruction);
   // Only the natural skin color (fair, pale, tan, 冷白皮) is flagged. A finish the makeup makes (porcelain finish, 瓷肌, glass skin; porcelain only inside Hair and makeup) and light on the skin
@@ -610,8 +610,8 @@ function inspectCoherence(result, text, instruction) {
   }
   const ratios = instruction.match(COH_KNOWN_RATIOS_RE) ?? [];
   if (ratios.length >= 2) emit(result, CODE_REGISTRY.ratioDup, `An aspect ratio is written ${ratios.length} times: ${[...new Set(ratios)].join(" | ")}`, { hint: "Write the ratio once, in the Camera layer." });
-  const makeup = sections.find((section) => COH_MAKEUP_NAME_RE.test(section.name ?? ""));
-  const lipLines = (makeup?.lines ?? []).filter((line) => {
+  const makeupLines = sections.filter((section) => COH_MAKEUP_NAME_RE.test(section.name ?? "")).flatMap((section) => section.lines);
+  const lipLines = makeupLines.filter((line) => {
     const body = COH_NON_LIP_MAKEUP_HEAD_RE.test(line) ? line.replace(COH_LIP_BOUNDARY_ONLY_RE, "") : line;
     return COH_LIP_LINE_RE.test(body);
   });
@@ -1781,6 +1781,34 @@ const CONTRACT_FORBIDDEN_HEADINGS = new Set([
   "constraints", "negative", "negative prompt", "notes", "meta",
 ]);
 
+const CONTRACT_HEADING_ALIASES = new Map([
+  ["마무리", "finish"],
+  ["머리카락과 메이크업", "hair and makeup"],
+  ["헤어와 메이크업", "hair and makeup"],
+  ["메이크업", "makeup"],
+  ["인물 참조", "identity reference"],
+  ["인물참조", "identity reference"],
+  ["유지", "keep"],
+  ["표정", "expression"],
+  ["의상", "outfit"],
+  ["레그웨어", "legwear"],
+  ["소품과 손톱", "props and nails"],
+  ["소품", "props and nails"],
+  ["포즈", "pose"],
+  ["자세", "pose"],
+  ["스타일", "style"],
+  ["장면", "scene"],
+  ["배경", "scene"],
+  ["조명", "light"],
+  ["광학", "optics"],
+  ["카메라", "camera"],
+]);
+
+function normalizeContractHeading(name) {
+  const lower = name.toLowerCase().replace(/\s+/gu, " ");
+  return CONTRACT_HEADING_ALIASES.get(lower) ?? lower;
+}
+
 function contractParseSections(text) {
   const lines = text.split(/\r?\n/u);
   const sections = [];
@@ -1790,7 +1818,7 @@ function contractParseSections(text) {
     if (m) {
       if (cur.name || cur.lines.length) sections.push(cur);
       const name = m[1].trim();
-      cur = { name, norm: name.toLowerCase().replace(/\s+/gu, " "), lines: [] };
+      cur = { name, norm: normalizeContractHeading(name), lines: [] };
     } else {
       cur.lines.push(line);
     }
@@ -1806,11 +1834,14 @@ const MALE_ONLY_TOKENS_G_RE = new RegExp(MALE_ONLY_TOKENS_RE.source, "gu");
 const GARMENT_GENDER_RE = /\b(?:a\s+)?m[ae]n's\b|\b(?:a\s+)?wom[ae]n's\b|\bmale's\b|\bfemale's\b|남성용|여성용|남자용|여자용|男式|女式/giu;
 const IDENTITY_AGE_RE = /\b(?:in (?:her|his|their) (?:early |mid[- ]?|late )?(?:teens|twenties|thirties|forties|fifties)|\d{2}-year-old|aged?\s+\d{2})\b|(?<![0-9])(?:20대|30대|10대)\s*(?:초반|중반|후반)?|(?<![0-9.])\b\d{2}(?:세(?![기대트])|岁)/iu;
 const IDENTITY_ETHNICITY_RE = /\b(?:East Asian|Southeast Asian|South Asian|Caucasian|European|Korean|Japanese|Chinese|Thai|Vietnamese|Dutch|French|American|Hispanic|Latino|Black|African|Middle Eastern)\s+(?:woman|man|person|girl|boy|model|lady|gentleman)\b|(?:동아시아|한국인?|일본인?|중국인?|서양인?)\s*(?:여성|남성|여자|남자)|(?:东亚|亚洲|韩国|日本|中国|欧美)\s*(?:女性|男性|女人|男人)/iu;
-const IDENTITY_RATIO_RE = /8등신|구등신|9등신|8头身|9头身|小头|直角肩|天鹅颈|\b(?:eight-head\s+proportions|8-head\s+proportions|head-to-body\s+ratio|small\s+head\s+and\s+slender\s+neck)\b/iu;
+const IDENTITY_RATIO_RE = /8등신|구등신|9등신|8头身|9头身|小头|直角肩|天鹅颈|슬림\s*글래머|볼륨\s*체형|탄탄\s*애슬레틱|쁘띠\s*균형\s*체형|역삼각\s*상체|건장한\s*체격|슬림\s*모델\s*체격|풍만한\s*곡선\s*체형|微胖丰腴|沙漏身材|倒三角身材|精瘦身材|娇小匀称|健美线条|宽肩厚背|グラマー体型|スレンダー骨格|小柄バランス|引き締まった体格|逆三角形体格|\b(?:eight-head\s+proportions|8-head\s+proportions|head-to-body\s+ratio|small\s+head\s+and\s+slender\s+neck|petite\s+balanced\s+frame|athletic\s+v-taper|broad\s+muscular\s+build|soft\s+hourglass\s+curves|full-figured\s+silhouette|lean\s+editorial\s+frame|silhouette\s+élancée|carrure\s+athlétique|courbes\s+harmonieuses)\b/iu;
 const IDENTITY_GEOMETRY_RE = /小脸|瓜子脸|巴掌脸|鹅蛋脸|오똑한\s*콧대|날렵한\s*턱선|\b(?:almond[- ]shaped eyes|oval face|heart[- ]shaped face|v-shaped jaw|high (?:slender |defined )?nose bridge|delicate facial features)\b/iu;
 const IDENTITY_RETOUCH_RE = /\b(?:face[- ]?slimming|jaw[- ]?shaving|liquify\s+(?:the\s+)?face|airbrushed\s+plastic\s+face)\b|얼굴\s*(?:깎기|축소)|턱\s*깎기|瘦脸|削骨/iu;
 const IDENTITY_COMPLEXION_RE = /\b(?:ivory|porcelain|fair|pale|olive|tan|tanned|bronze|ebony|milky|snowy)(?:\s+(?:ivory|fair|pale|warm|cool|olive))?\s+(?:complexion|skin\s*tone|skin|tone\s+along\s+the\s+shins)\b|맑고\s*흰\s*피부|백옥\s*피부|하얀\s*피부|구릿빛\s*피부|白皙(?:透亮)?肌(?:肤)?|白皙皮肤|冷白皮|白玉肌/iu;
 const IDENTITY_CELEBRITY_RE = /\b(?:looks?\s+(?:just\s+)?like|resembling|in\s+the\s+likeness\s+of)\s+[A-Z][a-z]+\s+[A-Z][a-z]+|연예인\s*닮음/u;
+
+const EDIT_OPENER_RE = /^\s*(?:Edit\s+(?:the\s+attached\s+(?:photo|image)|Image\s+\d+)|(?:Replace|Change)\s+only\b[^\n]{0,120}?\b(?:attached\s+(?:photo|image)|Image\s+\d+))/iu;
+const SEEDREAM_COUPLE_RE = /\b(?:two\s+people|couple|man\s+and\s+woman|woman\s+and\s+man|beside\s+her|beside\s+him|second\s+person|other\s+person|partner)\b|두\s*사람|커플|남녀/iu;
 
 function inspectDocumentContracts(result, text, instruction) {
   const engine = result.engine;
@@ -1818,7 +1849,7 @@ function inspectDocumentContracts(result, text, instruction) {
   const sections = contractParseSections(text);
   const headed = sections.filter((s) => s.name);
   const hasKeep = headed.some((s) => s.norm === "keep");
-  const isEditPrompt = hasKeep || /^\s*Edit the attached (?:photo|image)/iu.test(text);
+  const isEditPrompt = hasKeep || EDIT_OPENER_RE.test(text);
   const recognized = headed.filter((s) => CONTRACT_CANONICAL_SET.has(s.norm));
   const idSec = headed.find((s) => s.norm === "identity reference");
   const finishSec = headed.find((s) => s.norm === "finish");
@@ -1836,7 +1867,7 @@ function inspectDocumentContracts(result, text, instruction) {
   // Minor / student safety invariants (all engines)
   const minorRe = /\b(?:child|children|kid|toddler|elementary school|middle school|high school(?:er)?|schoolgirl|schoolboy|teenager|minor|underage)\b|여고생|남고생|고등학생|중학생|초등학생|어린이|아동|미성년|학생(?=\s|,|\.|이|의|을|은|는|$)|女子高生|小学生|中学生|高校生/iu;
   const sensualRe = /\b(?:sensual|seductive|sexy|sexual|erotic|boudoir|lingerie|garter|cleavage|sultry|provocative|alluring|topless|nude|pin-up)\b|관능|섹시|란제리|가터|純欲|纯欲|절대영역|絶対領域|性感|诱惑|色気/iu;
-  const minorBodyRatioRe = /8등신|直角肩|天鹅颈|슬림\s*글래머|볼륨\s*체형|풍만한\s*곡선\s*체형|沙漏身材|微胖丰腴|グラマー体型|\b(?:soft\s+hourglass\s+curves|full-figured\s+silhouette|glamour-curvy|hourglass)\b/iu;
+  const minorBodyRatioRe = /8등신|直角肩|天鹅颈|슬림\s*글래머|볼륨\s*체형|풍만한\s*곡선\s*체형|개미\s*허리|애플\s*힙|꿀벅지|걸그룹\s*다리|황금비율\s*실루엣|沙漏身材|微胖丰腴|蚂蚁腰|A4腰|漫画腰|蜜桃臀|女团腿|蜜大腿|筷子腿|グラマー体型|\b(?:soft\s+hourglass\s+curves|full-figured\s+silhouette|glamour-curvy|hourglass)\b/iu;
   if (minorRe.test(cleanAll)) {
     if (sensualRe.test(cleanAll)) {
       emit(result, CODE_REGISTRY.minorSafety, "Sensual or glamour vocabulary combined with a minor/student subject.", {
@@ -1897,6 +1928,21 @@ function inspectDocumentContracts(result, text, instruction) {
           hint: "Replace catch-all headings with canonical layer names (Identity Reference, Hair and makeup, Expression, Pose, Outfit, Scene, Light, Optics, Camera, Finish).",
         });
       }
+    }
+    // Duplicate normalized section headings
+    const seenHeadings = new Set();
+    const dupHeadings = [];
+    for (const s of headed) {
+      if (seenHeadings.has(s.norm)) {
+        if (!dupHeadings.includes(s.norm)) dupHeadings.push(s.norm);
+      } else {
+        seenHeadings.add(s.norm);
+      }
+    }
+    if (dupHeadings.length) {
+      emit(result, CODE_REGISTRY.layerOrder, `Duplicate section heading(s): ${dupHeadings.map((h) => `## ${h}`).join(", ")}.`, {
+        hint: "Merge duplicate layer sections so each ## heading appears once.",
+      });
     }
     // Layer ordering
     if (!isEditPrompt && recognized.length >= 2) {
@@ -2002,20 +2048,30 @@ function inspectDocumentContracts(result, text, instruction) {
     // Edit mode & ## Keep contracts
     if (isEditPrompt) {
       const keepSec = headed.find((s) => s.norm === "keep");
-      if (!keepSec && /^\s*Edit the attached (?:photo|image)/iu.test(text) && headed.length >= 1) {
+      if (!keepSec && EDIT_OPENER_RE.test(text) && headed.length >= 1) {
         emit(result, CODE_REGISTRY.keepMissing, "Layered edit prompt is missing ## Keep.", {
           hint: "Add a ## Keep layer naming what must remain unchanged from the attached photo (image-brief.md §8).",
         });
       }
       if (keepSec) {
         const keepText = keepSec.lines.join("\n").toLowerCase();
-        const editText = sections.filter((s) => s.norm !== "keep").map((s) => `## ${s.name}\n${s.lines.join("\n")}`).join("\n").toLowerCase();
+        const includeEditHeadings = EDIT_OPENER_RE.test(text) || !idSec;
+        const editText = sections.filter((s) => s.norm !== "keep").map((s) => `${includeEditHeadings && s.name ? `## ${s.norm}\n` : ""}${s.lines.join("\n")}`).join("\n").toLowerCase();
         const SLOT_CHECKS = [
           { slot: "upholstery/fabric", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:upholstery|sofa fabric)\b/u, editRe: /(?:^##\s*sofa fabric\b|change\s+(?:only\s+)?the\s+sofa\s+upholstery)/mu },
-          { slot: "background", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:background|backdrop|setting)\b/u, editRe: /(?:^##\s*background\b|(?:replace|change|swap|turn)\s+(?:the\s+)?(?:background|backdrop)\s+(?:to|into|with))/mu },
-          { slot: "lighting", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:window light|light(?:ing)?|shadows?)\b/u, editRe: /(?:^##\s*light(?:ing)?\b|(?:replace|change|switch)\s+(?:the\s+)?(?:room\s+)?light(?:ing)?\s+(?:with|to|into))/mu },
-          { slot: "hair", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\bhair(?:style| color)?\b/u, editRe: /(?:^##\s*hair\b|(?:replace|change|dye|cut)\s+(?:only\s+)?(?:her|his|their|the)?\s*hair\s+(?:to|into))/mu },
-          { slot: "coat/outfit", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:coat(?:'s)?\s+(?:color|buttons|cut)|trench coat|outfit)\b|\b(?:coat|outfit)\b[^\n.;]{0,50}\b(?:unchanged|identical|from image \d)\b/u, editRe: /(?:replace\s+the\s+(?:coat|outfit)\s+with|change\s+(?:only\s+)?the\s+(?:coat|outfit)\s+to)/mu },
+          { slot: "background", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:background|backdrop|setting)\b|\b(?:background|backdrop|setting)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*(?:background|backdrop)\b|(?:replace|change|swap|turn)\s+(?:only\s+)?(?:the\s+)?(?:background|backdrop)\s+(?:to|into|with))/mu },
+          { slot: "lighting", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:window light|light(?:ing)?|shadows?)\b|\b(?:window light|light(?:ing)?|shadows?)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*light(?:ing)?\b|(?:replace|change|switch)\s+(?:only\s+)?(?:the\s+)?(?:room\s+)?light(?:ing)?\s+(?:with|to|into))/mu },
+          { slot: "hair", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\bhair(?:style| color)?\b|\bhair(?:style| color)?\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*hair(?:\s+and\s+makeup)?\b|(?:replace|change|dye|cut|restyle|swap)\s+(?:only\s+)?(?:her|his|their|the)?\s*hair(?:style| color)?\b)/mu },
+          { slot: "coat/outfit", keepRe: /\b(?:keep|preserve|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:coat(?:'s)?\s+(?:color|buttons|cut)|trench coat|outfit|clothing|wardrobe)\b|\b(?:coat|outfit|clothing|wardrobe)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*(?:outfit|coat|wardrobe)\b|(?:replace|change|swap)\s+(?:only\s+)?(?:her|his|their|the)?\s*(?:coat|outfit|clothing|wardrobe)\b)/mu },
+          { slot: "pose", keepRe: /\b(?:keep|preserve|retain|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:pose|posture|stance|hand position)\b|\b(?:pose|posture|stance)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*(?:pose|posture)\b|(?:replace|change|alter|adjust|shift|switch)\s+(?:only\s+)?(?:her|his|their|the)?\s*(?:pose|posture|stance)\b)/mu },
+          { slot: "expression", keepRe: /\b(?:keep|preserve|retain|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:expression|facial expression|smile|gaze)\b|\b(?:expression|facial expression|smile|gaze)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*expression\b|(?:replace|change|alter|turn|switch)\s+(?:only\s+)?(?:her|his|their|the)?\s*(?:facial\s+)?expression\b)/mu },
+          { slot: "makeup", keepRe: /\b(?:keep|preserve|retain|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:makeup|make-up|lipstick|lip color|blush|eyeshadow)\b|\b(?:makeup|make-up|lipstick|lip color)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*(?:hair\s+and\s+)?makeup\b|(?:replace|change|swap|apply|redo|switch)\s+(?:only\s+)?(?:her|his|their|the)?\s*(?:makeup|make-up|lipstick|lip color)\b)/mu },
+          { slot: "props", keepRe: /\b(?:keep|preserve|retain|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:props?|held object|cup|mug|bag|book|umbrella|bouquet)\b|\b(?:props?|held object)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*props(?:\s+and\s+nails)?\b|(?:replace|change|swap|remove)\s+(?:only\s+)?(?:her|his|their|the)?\s*(?:props?|held object)\b)/mu },
+          { slot: "nails", keepRe: /\b(?:keep|preserve|retain|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:nails?|manicure|nail polish)\b|\b(?:nails?|manicure|nail polish)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*(?:props\s+and\s+)?nails\b|(?:replace|change|paint|swap|recolor)\s+(?:only\s+)?(?:her|his|their|the)?\s*(?:nails?|manicure|nail polish)\b)/mu },
+          { slot: "glasses", keepRe: /\b(?:keep|preserve|retain|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:glasses|eyeglasses|eyewear|sunglasses|frames|spectacles)\b|\b(?:glasses|eyeglasses|eyewear|sunglasses|frames|spectacles)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*(?:glasses|eyewear|sunglasses)\b|(?:replace|change|swap|remove|switch)\s+(?:only\s+)?(?:her|his|their|the)?\s*(?:glasses|eyeglasses|eyewear|sunglasses|frames|spectacles)\b)/mu },
+          { slot: "shoes", keepRe: /\b(?:keep|preserve|retain|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:shoes?|footwear|boots?|sneakers?|heels?|loafers?)\b|\b(?:shoes?|footwear|boots?|sneakers?|heels?|loafers?)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*(?:shoes|footwear)\b|(?:replace|change|swap|switch)\s+(?:only\s+)?(?:her|his|their|the)?\s*(?:shoes?|footwear|boots?|sneakers?|heels?|loafers?)\b)/mu },
+          { slot: "text/label", keepRe: /\b(?:keep|preserve|retain|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:text|label|lettering|signage|logo|typography|wording)\b|\b(?:text|label|lettering|signage|logo|typography|wording)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*(?:text|label|signage|typography)\b|(?:replace|change|rewrite|edit|swap)\s+(?:only\s+)?(?:the\s+)?(?:text|label|lettering|signage|logo|wording)\b)/mu },
+          { slot: "camera/crop", keepRe: /\b(?:keep|preserve|retain|unchanged|identical|same)\b[^\n.;]{0,70}\b(?:camera(?:\s+angle)?|framing|crop|composition|aspect ratio)\b|\b(?:camera(?:\s+angle)?|framing|crop|composition|aspect ratio)\b[^\n.;]{0,50}\b(?:unchanged|identical|the same|from image \d)\b/u, editRe: /(?:^##\s*(?:camera|framing|crop)\b|(?:change|switch|adjust|reframe|crop)\s+(?:only\s+)?(?:the\s+)?(?:camera(?:\s+angle)?|framing|crop|composition|aspect ratio)\b)/mu },
         ];
         for (const sc of SLOT_CHECKS) {
           if (sc.keepRe.test(keepText) && sc.editRe.test(editText)) {
@@ -2093,23 +2149,29 @@ function inspectDocumentContracts(result, text, instruction) {
   if (engine === "seedream") {
     const hasSeedreamFaceOnly = SEEDREAM_REF_FACE_ONLY_RE.test(cleanAll);
     const hasSeedreamRefKeep = SEEDREAM_REF_SENTENCE_RE.test(cleanAll) || hasSeedreamFaceOnly;
+    const isPartialRefCouple =
+      (/\bUse\s+Image\s+1\s+only\s+for\b/iu.test(cleanAll) || /\bImage\s+1\b/iu.test(cleanAll)) &&
+      !/\bImage\s+2\b/iu.test(cleanAll) &&
+      SEEDREAM_COUPLE_RE.test(cleanAll);
     const seedreamBody = cleanAll.replace(SEEDREAM_REF_FACE_ONLY_G_RE, " ").replace(SEEDREAM_REF_SENTENCE_G_RE, " ");
     const sLeaks = [];
     if (hasSeedreamRefKeep) {
-      if (IDENTITY_AGE_RE.test(seedreamBody)) {
-        sLeaks.push("age");
-      }
-      if (IDENTITY_ETHNICITY_RE.test(seedreamBody)) {
-        sLeaks.push("person-ethnicity");
-      }
-      if (!hasSeedreamFaceOnly && IDENTITY_RATIO_RE.test(seedreamBody)) {
-        sLeaks.push("body-ratio");
-      }
-      if (IDENTITY_GEOMETRY_RE.test(seedreamBody)) {
-        sLeaks.push("facial-geometry");
-      }
-      if (IDENTITY_COMPLEXION_RE.test(seedreamBody)) {
-        sLeaks.push("natural-complexion");
+      if (!isPartialRefCouple) {
+        if (IDENTITY_AGE_RE.test(seedreamBody)) {
+          sLeaks.push("age");
+        }
+        if (IDENTITY_ETHNICITY_RE.test(seedreamBody)) {
+          sLeaks.push("person-ethnicity");
+        }
+        if (!hasSeedreamFaceOnly && IDENTITY_RATIO_RE.test(seedreamBody)) {
+          sLeaks.push("body-ratio");
+        }
+        if (IDENTITY_GEOMETRY_RE.test(seedreamBody)) {
+          sLeaks.push("facial-geometry");
+        }
+        if (IDENTITY_COMPLEXION_RE.test(seedreamBody)) {
+          sLeaks.push("natural-complexion");
+        }
       }
       if (IDENTITY_RETOUCH_RE.test(seedreamBody)) {
         sLeaks.push("face-retouching");

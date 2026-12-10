@@ -256,5 +256,3 @@ focus — The face and the notebook are sharp, and the bench edge in the foregro
 극사실 — 캔버스의 실제 짜임, 티셔츠의 실제 주름, 나무의 실제 흠집이 보이는 극사실 사진 질감이다.
 실사 촬영 — 실제 인물을 스튜디오에서 찍은 사진이며, 일러스트·애니메이션 프레임·삼차원 렌더·플라스틱 같은 컴퓨터 그래픽 피부가 아니다.
 ```
-
-연출 축을 분리해 조합하고 범위를 정해 뽑는 방식은 [Iris의 한국어 README](https://github.com/noahvisualsx/Iris/blob/main/README.ko.md)와 [웹 스튜디오](https://github.com/noahvisualsx/Iris/blob/main/index.html)를 참고했다. 검토한 Iris 커밋은 `b83de4c`(전체 SHA `b83de4cf5cb12f6c4572f01a922c258dd34a8087`, MIT)다. 외부 저장소의 문장·프리셋·코드는 옮기지 않았고, 이 문서의 규칙과 예문은 MPW용으로 작성했다.

@@ -286,10 +286,27 @@ assert.equal(baseConcealCheck.warnings.filter((w) => w.code === "portrait/skin-r
   assert.ok(refKeepRes.warnings.some((w) => w.code === "portrait/identity-leak" && /body-ratio/u.test(w.message)), `ref=keep must still flag body-ratio: ${JSON.stringify(refKeepRes.warnings)}`);
 
   // Minor-safety blocks new glamour/curve body tokens when combined with minor/student cues.
-  for (const token of ["슬림 글래머", "볼륨 체형", "풍만한 곡선 체형", "沙漏身材", "微胖丰腴", "グラマー体型", "soft hourglass curves", "full-figured silhouette", "glamour-curvy", "hourglass"]) {
+  for (const token of [
+    "슬림 글래머", "볼륨 체형", "풍만한 곡선 체형", "沙漏身材", "微胖丰腴", "グラマー体型",
+    "soft hourglass curves", "full-figured silhouette", "glamour-curvy", "hourglass",
+    "개미허리", "애플힙", "꿀벅지", "걸그룹 다리", "황금비율 실루엣",
+    "蚂蚁腰", "A4腰", "漫画腰", "蜜桃臀", "女团腿", "蜜大腿", "筷子腿",
+  ]) {
     const minorCheck = checkText(`A candid portrait of a high school student with ${token} standing by a window.`, { profile: "native", surface: "s3", engine: "seedream" });
     assert.ok(minorCheck.errors.some((e) => e.code === "portrait/minor-safety"), `minor-safety must reject "${token}" with minor/student cue`);
   }
+
+  // 체형·Identity token (슬림 글래머) placed in ## Pose outside ## Identity Reference triggers portrait/identity-leak.
+  const poseBodyLeak = checkText(
+    "A natural-light portrait photograph of a woman.\n\n## Identity Reference\nIf a model reference is provided, keep her own skin tone.\n\n## Pose\n슬림 글래머 — Standing by a window with weight shifted onto one hip.",
+    { profile: "native", surface: "s3", engine: "gpt-image" },
+  );
+  assert.ok(poseBodyLeak.warnings.some((w) => w.code === "portrait/identity-leak" && /body-ratio/u.test(w.message)), `슬림 글래머 in ## Pose must trigger portrait/identity-leak: ${JSON.stringify(poseBodyLeak.warnings)}`);
+
+  // Partial-reference couple in Seedream (Use Image 1 only for one person + second person described) must NOT false-positive portrait/identity-leak.
+  const partialCouple = "A candid cafe photograph of a couple sitting by a window. Use Image 1 only for the woman's face and skin tone; keep her expression natural. Beside her sits a 28-year-old Korean man with a broad muscular build and tan skin, wearing a charcoal knit, with 물광 피부, 로우번, 옅은 미소, やわらかい影, 空気感, smooth 高光, open 暗部, 胶片颗粒, 标准至中长焦 lens, 虚化, 실사 detail.";
+  const coupleRes = checkText(partialCouple, { profile: "native", surface: "s3", engine: "seedream" });
+  assert.equal(coupleRes.warnings.filter((w) => w.code === "portrait/identity-leak").length, 0, `partial-ref couple in Seedream must not false-positive portrait/identity-leak: ${JSON.stringify(coupleRes.warnings)}`);
 }
 
 console.log("mix checks: one-name skips (heading, medium phrase, closer, Identity), spaced-phrase places, Expression phrases, quoted copy, photo-term columns and the --source flattening check pass; image output NOT RUN.");
