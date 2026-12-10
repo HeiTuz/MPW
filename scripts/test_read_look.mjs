@@ -11,7 +11,7 @@ import { outline, facts, readBranch, branchLetters, parseCard, listCards, compil
 
 const scripts = path.dirname(fileURLToPath(import.meta.url));
 const looks = path.join(scripts, "../references/image/looks");
-const cards = fs.readdirSync(looks).filter((f) => f.endsWith(".md") && !["index.md", "LICENSE-Iris.md"].includes(f));
+const cards = fs.readdirSync(looks).filter((f) => f.endsWith(".md") && f !== "index.md");
 assert.ok(cards.length >= 28, `${cards.length} cards`);
 
 const rowsOf = (section) => section.lines.filter((l) => /^\| /.test(l) && !/^\| (갈래|번호|세트|슬롯|항목|---)/.test(l));

@@ -6,7 +6,6 @@ import contextlib
 import importlib.util
 import io
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -14,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTRACT_ROOT = Path(os.environ.get("MASTER_PROMPT_CONTRACT_ROOT", ROOT / "contracts"))
+CONTRACT_ROOT = ROOT / "contracts"
 FIXTURE = CONTRACT_ROOT / "v1" / "fixtures" / "garden-recipe.image.valid.json"
 DESIGN_FIXTURE = CONTRACT_ROOT / "v1" / "fixtures" / "garden-recipe.design.valid.json"
 
@@ -32,7 +31,7 @@ class CompileGardenRecipeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         if not FIXTURE.is_file() or not DESIGN_FIXTURE.is_file():
-            raise RuntimeError("authoritative contracts missing; sync contracts/ or set MASTER_PROMPT_CONTRACT_ROOT")
+            raise RuntimeError("authoritative contracts missing under contracts/")
         cls.compiler = load_module(ROOT / "scripts" / "compile_garden_recipe.py", "recipe_compiler")
         cls.contracts = load_module(CONTRACT_ROOT / "validate.py", "contract_validator")
         cls.recipe = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -251,11 +250,6 @@ class CompileGardenRecipeTests(unittest.TestCase):
                 errors = self.contracts.validate_document(recipe)
                 self.assertIn("$.intended_use: incompatible_mode_engine", errors)
 
-    def test_contract_root_override_is_documented(self) -> None:
-        documentation = (ROOT / "references" / "garden-recipe-compiler.md").read_text(encoding="utf-8")
-        self.assertIn("MASTER_PROMPT_CONTRACT_ROOT", documentation)
-        self.assertIn("sync_contracts.py --dest", documentation)
-
     def test_low_confidence_valid_inference_is_not_dropped(self) -> None:
         recipe = copy.deepcopy(self.recipe)
         recipe["inferences"][0]["confidence"] = 0.01
@@ -354,18 +348,6 @@ class CompileGardenRecipeTests(unittest.TestCase):
                 self.assertNotIn("unbranded", text)
                 self.assertNotIn("watermark-free", text)
 
-    def test_legacy_bridge_adapter_preserves_blocks(self) -> None:
-        recipe = copy.deepcopy(self.recipe)
-        recipe["exclusions"] = ["watermark"]
-        bundle = self.compiler.compile_recipe(recipe)
-        legacy = self.compiler.legacy_bridge_bundle(bundle)
-        self.assertEqual("MPW", legacy["compiled_by"])
-        self.assertEqual(
-            [block["text"] for block in bundle["handoff"]["prompt_blocks"]],
-            [block["text"] for block in legacy["blocks"]],
-        )
-        self.assertIn("clean watermark-free finish", legacy["blocks"][0]["text"])
-
     def test_cli_reports_a_prefixed_failure_on_stderr(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "legacy.json"
@@ -373,7 +355,6 @@ class CompileGardenRecipeTests(unittest.TestCase):
             result = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "compile_garden_recipe.py"), str(path)],
                 cwd=ROOT,
-                env={**os.environ, "MASTER_PROMPT_CONTRACT_ROOT": str(CONTRACT_ROOT)},
                 capture_output=True,
                 text=True,
                 check=False,

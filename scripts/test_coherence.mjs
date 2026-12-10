@@ -238,4 +238,46 @@ for (const [slug, layer] of [["light", "Light"], ["scene", "Scene"]]) {
   for (const row of taggedRows(slug, "한낮 한정")) assert.ok(fires(`A photograph.\n\n## ${layer}\n${row.token} — A line.\n\n## Scene\n夜市 — A line.`, "coherence/day-night"), `day-night midday row: ${slug} ${row.token}`);
 }
 
+// Korean heading parity, duplicate section detection, split-section slot-dup, and expanded ## Keep edit conflicts.
+{
+  // Korean ## 마무리 with 8K produces 0 warnings and 0 errors in native mode.
+  const krFinish = checkText(
+    "A candid natural-light photograph of a woman by a window.\n\n## 마무리\n극사실 — Ultra-realistic 8K photographic detail: real skin pores and natural fabric weave.\n실사 촬영 — A real photograph, never an illustration, 3D render or CGI.",
+    { profile: "native", surface: "s3", engine: "gpt-image" },
+  );
+  assert.equal(krFinish.errors.length, 0, `Korean ## 마무리 with 8K must have 0 errors: ${JSON.stringify(krFinish.errors)}`);
+  assert.equal(krFinish.warnings.length, 0, `Korean ## 마무리 with 8K must have 0 warnings: ${JSON.stringify(krFinish.warnings)}`);
+
+  // Korean ## 머리카락과 메이크업 duplicate lip triggers coherence/slot-dup.
+  has("## 머리카락과 메이크업\n립 틴트 — A sheer coral lip tint.\n그라데이션 립 — A deep rose lip blurred outward.", "coherence/slot-dup");
+
+  // Duplicate ## Hair and makeup sections trigger syntax/layer-order AND cross-section coherence/slot-dup.
+  const dupMakeup = checkText(
+    "A natural-light portrait photograph of a woman.\n\n## Hair and makeup\nlip tint — A sheer coral lip tint.\n\n## Hair and makeup\nbitten lip — A deep red lip tapped outward.",
+    { profile: "native", surface: "s3", engine: "gpt-image" },
+  );
+  assert.ok(dupMakeup.errors.some((e) => e.code === "syntax/layer-order"), `Duplicate ## Hair and makeup must trigger syntax/layer-order: ${JSON.stringify(dupMakeup.errors)}`);
+  assert.ok(dupMakeup.warnings.some((w) => w.code === "coherence/slot-dup"), `Duplicate lip across repeated ## Hair and makeup must trigger coherence/slot-dup: ${JSON.stringify(dupMakeup.warnings)}`);
+
+  // Replace only edit with ## Keep conflict on glasses and pose triggers coherence/keep-conflict.
+  const glassesConflict = checkText(
+    "Replace only the glasses in Image 1 with gold wire-rim frames.\n\n## Keep\nKeep her face, glasses, and background unchanged.\n\n## Glasses\nwire rim — Thin gold wire-rim eyeglasses.",
+    { profile: "native", surface: "s3", engine: "gpt-image" },
+  );
+  assert.ok(glassesConflict.errors.some((e) => e.code === "coherence/keep-conflict" && /glasses/u.test(e.message)), `Replace only glasses conflict must trigger coherence/keep-conflict: ${JSON.stringify(glassesConflict.errors)}`);
+
+  const poseConflict = checkText(
+    "Replace only her pose in Image 1 with a seated window lean.\n\n## Keep\nPreserve her face, outfit, and pose unchanged.\n\n## Pose\nwindow lean — Seated sideways leaning one elbow on the sill.",
+    { profile: "native", surface: "s3", engine: "gpt-image" },
+  );
+  assert.ok(poseConflict.errors.some((e) => e.code === "coherence/keep-conflict" && /pose/u.test(e.message)), `Replace only pose conflict must trigger coherence/keep-conflict: ${JSON.stringify(poseConflict.errors)}`);
+
+  // Replace only edit missing ## Keep triggers coherence/keep-missing.
+  const replaceMissingKeep = checkText(
+    "Replace only the glasses in Image 1 with gold wire-rim frames.\n\n## Glasses\nwire rim — Thin gold wire-rim eyeglasses.",
+    { profile: "native", surface: "s3", engine: "gpt-image" },
+  );
+  assert.ok(replaceMissingKeep.warnings.some((w) => w.code === "coherence/keep-missing"), `Replace only edit missing ## Keep must trigger coherence/keep-missing: ${JSON.stringify(replaceMissingKeep.warnings)}`);
+}
+
 console.log("Coherence matching: occlusion, focal, identity-skin, ratio-dup, decimal, slot-dup, day-night, legwear, body-dir, pose-place and token/slot-name cases pass; image output NOT RUN.");

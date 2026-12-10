@@ -77,6 +77,36 @@ for (const engine of ["seedance", "grok-video", "gemini-omni", "veo", "video"]) 
   }
 }
 
+// 1d. Non-portrait layered prompts (## Bottle, ## Label, ## Stone surface, ## Light, ## Camera) and split layers preserve subject/surface details with 0 errors and 0 warnings.
+{
+  const bottleStill = [
+    "A product still-life photograph on a minimalist pedestal.",
+    "",
+    "## Bottle",
+    "amber glass — A cylindrical apothecary bottle in deep amber glass with a brushed brass dropper cap.",
+    "",
+    "## Label",
+    "cotton paper — A matte cream cotton-paper label wraps the lower third with crisp black serif typography.",
+    "",
+    "## Stone surface",
+    "travertine — Raw honed travertine stone slab with fine natural pores beneath the bottle.",
+    "",
+    "## Light",
+    "window light — Soft directional morning window light from camera left casts a warm amber refraction across the slab.",
+    "",
+    "## Camera",
+    "eye-level — Eye-level 85mm close framing with gentle background bokeh.",
+  ].join("\n");
+
+  for (const engine of ["seedance", "grok-video", "gemini-omni", "veo"]) {
+    const out = compileI2v(bottleStill, { engine, duration: 6 });
+    assert.equal(out.validation.ok, true, `${engine} bottle errors: ${JSON.stringify(out.validation.errors)}`);
+    assert.deepEqual(out.validation.warnings, [], `${engine} bottle warnings: ${JSON.stringify(out.validation.warnings)}`);
+    assert.match(out.prompt, /amber glass/iu, `${engine} preserves ## Bottle detail`);
+    assert.match(out.prompt, /stone/iu, `${engine} preserves ## Stone surface detail`);
+  }
+}
+
 // 2. Engine slot syntax boundaries are respected.
 assert.match(compileI2v(seedreamStill, { engine: "seedance" }).prompt, /@Image 1/u);
 assert.match(compileI2v(seedreamStill, { engine: "grok-video" }).prompt, /<IMAGE_0>/u);

@@ -40,29 +40,79 @@ const SEEDREAM_SECTION_ORDER = [
   "scene",
   "pose",
   "props and nails",
+  "props",
+  "nails",
   "expression",
   "hair and makeup",
+  "hair",
+  "makeup",
   "outfit",
+  "outerwear",
+  "inner layers",
   "legwear",
+  "product",
+  "label",
+  "text",
+  "layout",
   "style",
   "light",
   "optics",
   "camera",
 ];
 
-const SOUL_SECTION_ORDER = [
-  "scene",
-  "pose",
-  "props and nails",
-  "expression",
-  "hair and makeup",
-  "outfit",
-  "legwear",
-  "style",
-  "light",
-  "optics",
-  "camera",
-];
+const SOUL_SECTION_ORDER = [...SEEDREAM_SECTION_ORDER];
+
+const WEAVE_SECTION_GROUP = new Map([
+  ["hair", "hair and makeup"],
+  ["makeup", "hair and makeup"],
+  ["outerwear", "outfit"],
+  ["inner layers", "outfit"],
+  ["props", "props and nails"],
+  ["nails", "props and nails"],
+  ["product", "product"],
+  ["label", "label"],
+  ["text", "text"],
+  ["layout", "layout"],
+  ["keep", "keep"],
+]);
+
+const EDIT_OPENER_VERB_RE = /^(?:edit|replace|change|remove|add|swap|recolor)\b/iu;
+const EDIT_OPENER_CONTEXT_RE =
+  /\b(?:attached\s+photo|attached\s+image|source\s+image|input\s+image|original\s+photo|original\s+image|image\s*\d+|only)\b/iu;
+const SECOND_SUBJECT_SEMI_RE =
+  /^;\s*(?:he|she|they|the\s+man|the\s+woman|the\s+boy|the\s+girl|the\s+other|on\s+the\s+(?:left|right)|beside|next\s+to)\b/iu;
+
+function isEditPrompt(parsed) {
+  if (parsed.sectionMap.has("keep")) return true;
+  const opener = (parsed.mediumSentence || "").trim();
+  return EDIT_OPENER_VERB_RE.test(opener) && EDIT_OPENER_CONTEXT_RE.test(opener);
+}
+
+function isSpecificNonCjkHead(head) {
+  if (!head || NATIVE_CHAR_RE.test(head)) return false;
+  const trimmed = head.trim();
+  if (!trimmed) return false;
+  return (
+    /[A-Z]/u.test(trimmed) ||
+    QUOTED_COPY_RE.test(trimmed) ||
+    /\b\d+(?:mm|mp|fps|iso)\b|f\/\d/iu.test(trimmed)
+  );
+}
+
+function extractCoupleRefKeep(identityText) {
+  const normalized = identityText.replace(/\s+/gu, " ").trim();
+  if (!normalized) {
+    return "Keep both attached reference people's faces, skin tones, ages, and builds as-is; take no outfits, hair, poses, lighting, or background from the references.";
+  }
+  let cleaned = normalized
+    .replace(/\bIf\s+none\s+(?:is|are)\s+provided,.*$/iu, "")
+    .replace(/^If\s+(?:an?\s+)?attached\s+(?:image|photo)s?\s+(?:is|are)\s+provided,\s*/iu, "")
+    .trim();
+  if (!cleaned) {
+    return "Keep both attached reference people's faces, skin tones, ages, and builds as-is; take no outfits, hair, poses, lighting, or background from the references.";
+  }
+  return ensurePeriod(capitalizeFirst(cleaned));
+}
 
 const PROPER_STARTER_WORDS = new Set([
   "I",
@@ -231,27 +281,29 @@ function parseLayeredPrompt(rawText) {
 
 function detectGender(mediumSentence, identityText, allBodyText) {
   const probe = `${mediumSentence} ${identityText}`;
-  const isMale =
-    /\b(?:man|boy|male|he is|his own)\b|남성|남자/iu.test(probe) &&
-    !/\b(?:woman|girl|female|she is|her own)\b|여성|여자/iu.test(probe);
-  if (isMale) return "male";
-  const isFemale =
-    /\b(?:woman|girl|female|she is|her own)\b|여성|여자/iu.test(probe) &&
-    !/\b(?:man|boy|male|he is|his own)\b|남성|남자/iu.test(probe);
-  if (isFemale) return "female";
-  if (/\b(?:he|his|him)\b/iu.test(allBodyText) && !/\b(?:she|her)\b/iu.test(allBodyText)) {
-    return "male";
-  }
+  const hasMale = /\b(?:man|boy|male|he is|his own)\b|남성|남자/iu.test(probe);
+  const hasFemale = /\b(?:woman|girl|female|she is|her own)\b|여성|여자/iu.test(probe);
+  const hasCoupleCue =
+    /\b(?:couple|two\s+(?:people|subjects|persons|friends|lovers|women|men)|both\s+(?:subjects|people|persons|of\s+them))\b|커플|두\s*사람|연인/iu.test(
+      probe,
+    );
+  if ((hasMale && hasFemale) || hasCoupleCue) return "couple";
+  if (hasMale) return "male";
+  if (hasFemale) return "female";
+  const bodyMale = /\b(?:he|his|him)\b/iu.test(allBodyText);
+  const bodyFemale = /\b(?:she|her)\b/iu.test(allBodyText);
+  if (bodyMale && bodyFemale) return "couple";
+  if (bodyMale) return "male";
   return "female";
 }
 
 function extractNoRefIdentity(identityText, gender, { concise = false } = {}) {
   const normalized = identityText.replace(/\s+/gu, " ").trim();
-  const fallbackMatch = /\bIf none is provided,\s*(.+)$/iu.exec(normalized);
+  const fallbackMatch = /\bIf none (?:is|are) provided,\s*(.+)$/iu.exec(normalized);
   let tail = fallbackMatch ? fallbackMatch[1].trim() : normalized;
 
   if (!fallbackMatch) {
-    tail = tail.replace(/^If an attached image is provided,[^.]*\.\s*/iu, "");
+    tail = tail.replace(/^If (?:an? )?attached (?:image|photo)s? (?:is|are) provided,[^.]*\.\s*/iu, "");
     tail = tail.replace(/^Hair,\s*makeup and everything else follow this prompt\.\s*/iu, "");
   }
 
@@ -262,6 +314,7 @@ function extractNoRefIdentity(identityText, gender, { concise = false } = {}) {
   personaSentence = ensurePeriod(capitalizeFirst(personaSentence));
 
   if (concise) {
+    if (gender === "couple") return personaSentence;
     const simpleMatch =
       /\b(?:she|he)\s+is\s+(an?\s+(?:\d{2}-year-old\s+)?(?:East Asian\s+)?(?:woman|man|person|girl|boy|student|child)(?:\s+in\s+(?:her|his|their)\s+(?:early\s+|mid[- ]?|late\s+)?(?:teens|twenties|thirties|forties|fifties))?)\b/iu.exec(
         personaSentence,
@@ -276,8 +329,8 @@ function extractNoRefIdentity(identityText, gender, { concise = false } = {}) {
   if (!ratioSentence) return [personaSentence];
 
   let ratioBody = ratioSentence.replace(/^In either case\s+/iu, "").trim();
-  if (!/^(?:she|he|they|her|his|the)\b/iu.test(ratioBody)) {
-    ratioBody = `${gender === "male" ? "He" : "She"} has ${ratioBody}`;
+  if (!/^(?:she|he|they|her|his|their|the)\b/iu.test(ratioBody)) {
+    ratioBody = `${gender === "male" ? "He has" : gender === "couple" ? "They have" : "She has"} ${ratioBody}`;
   } else {
     ratioBody = capitalizeFirst(ratioBody);
   }
@@ -315,16 +368,33 @@ const BARE_PARTICIPLE_RE =
 
 function weaveHeadIntoDesc(head, desc, sectionNorm, context = {}) {
   const cleanDesc = desc.replace(/\s+—\s+/gu, ", ").trim();
-  if (!head || !NATIVE_CHAR_RE.test(head)) {
+  const group = WEAVE_SECTION_GROUP.get(sectionNorm) ?? sectionNorm;
+  if (group === "keep") {
     return ensurePeriod(cleanDesc);
   }
-  if (mixKey(cleanDesc).includes(mixKey(head))) {
+  const hasCjkHead = Boolean(head && NATIVE_CHAR_RE.test(head));
+  const hasSpecificLatinHead = Boolean(head && !hasCjkHead && isSpecificNonCjkHead(head));
+  if (!hasCjkHead && !hasSpecificLatinHead) {
+    return ensurePeriod(cleanDesc);
+  }
+  if (mixKey(cleanDesc).includes(mixKey(head)) || cleanDesc.toLowerCase().includes(head.toLowerCase())) {
     return ensurePeriod(cleanDesc);
   }
   const starter = lowercaseStarter(cleanDesc);
-  const poss = context.gender === "male" ? "His" : "Her";
+  const poss = context.gender === "male" ? "His" : context.gender === "couple" ? "Their" : "Her";
 
-  if (sectionNorm === "outfit" || sectionNorm === "legwear" || sectionNorm === "props and nails") {
+  if (group === "label" || group === "text") {
+    if (hasSpecificLatinHead) {
+      return ensurePeriod(`${head}: ${cleanDesc}`);
+    }
+    return ensurePeriod(`Featuring ${head}, ${starter}`);
+  }
+
+  if (group === "layout") {
+    return ensurePeriod(`Arranged with ${head}, ${starter}`);
+  }
+
+  if (group === "outfit" || group === "legwear" || group === "props and nails" || group === "product") {
     const modM = OUTFIT_MOD_NOUN_RE.exec(cleanDesc);
     if (modM) {
       return ensurePeriod(`${modM[1]} ${modM[2]} ${head} ${modM[3]}${modM[4]}`);
@@ -343,12 +413,13 @@ function weaveHeadIntoDesc(head, desc, sectionNorm, context = {}) {
     if (wearsM) {
       return ensurePeriod(`${wearsM[1]} wears ${wearsM[2]} ${head} ${wearsM[3]}`);
     }
-    if (sectionNorm === "outfit") return ensurePeriod(`Styled in ${head}, ${starter}`);
-    if (sectionNorm === "legwear") return ensurePeriod(`Paired with ${head}, ${starter}`);
+    if (group === "outfit") return ensurePeriod(`Styled in ${head}, ${starter}`);
+    if (group === "legwear") return ensurePeriod(`Paired with ${head}, ${starter}`);
+    if (group === "product" && hasSpecificLatinHead) return ensurePeriod(`${head}: ${cleanDesc}`);
     return ensurePeriod(`Featuring ${head}, ${starter}`);
   }
 
-  if (sectionNorm === "scene") {
+  if (group === "scene") {
     const modM = SCENE_MOD_NOUN_RE.exec(cleanDesc);
     if (modM) {
       return ensurePeriod(`${modM[1]} ${modM[2]} ${head} ${modM[3]}${modM[4]}`);
@@ -360,7 +431,7 @@ function weaveHeadIntoDesc(head, desc, sectionNorm, context = {}) {
     return ensurePeriod(`Set in ${head}, ${starter}`);
   }
 
-  if (sectionNorm === "hair and makeup") {
+  if (group === "hair and makeup") {
     if (/^No\s+makeup\b/iu.test(cleanDesc)) {
       return ensurePeriod(`Keeping ${head}, ${starter}`);
     }
@@ -375,7 +446,7 @@ function weaveHeadIntoDesc(head, desc, sectionNorm, context = {}) {
     return ensurePeriod(`Styled in ${head}, ${starter}`);
   }
 
-  if (sectionNorm === "pose") {
+  if (group === "pose") {
     if (/^(?:She|He)\s+stands\b/iu.test(cleanDesc)) {
       return ensurePeriod(`Holding a ${head} stance, ${starter}`);
     }
@@ -385,9 +456,9 @@ function weaveHeadIntoDesc(head, desc, sectionNorm, context = {}) {
     return ensurePeriod(`Posed in ${head}, ${starter}`);
   }
 
-  if (sectionNorm === "expression") {
+  if (group === "expression") {
     if (
-      /^(?:The\s+|Her\s+|His\s+|Eyes|Brows|Upper\s+lids|One\s+brow|Lashes|Lips|Gaze|Mouth|A\s+|An\s+|She\s+|He\s+)/iu.test(
+      /^(?:The\s+|Her\s+|His\s+|Their\s+|Eyes|Brows|Upper\s+lids|One\s+brow|Lashes|Lips|Gaze|Mouth|A\s+|An\s+|She\s+|He\s+|They\s+)/iu.test(
         cleanDesc,
       )
     ) {
@@ -396,7 +467,7 @@ function weaveHeadIntoDesc(head, desc, sectionNorm, context = {}) {
     return ensurePeriod(`${poss} ${head} expression shows ${starter}`);
   }
 
-  if (sectionNorm === "light") {
+  if (group === "light") {
     const lightM = LIGHT_MOD_NOUN_RE.exec(cleanDesc);
     if (lightM) {
       return ensurePeriod(`${lightM[1]} ${lightM[2]} ${head} ${lightM[3]}${lightM[4]}`);
@@ -408,19 +479,19 @@ function weaveHeadIntoDesc(head, desc, sectionNorm, context = {}) {
     return ensurePeriod(`Lit by ${head}, ${starter}`);
   }
 
-  if (sectionNorm === "optics") {
+  if (group === "optics") {
     const shotOnM = /^Shot\s+on\s+(.+)$/iu.exec(cleanDesc);
     if (shotOnM) {
       return ensurePeriod(`Shot on ${head} with ${shotOnM[1]}`);
     }
     const shotWithM = /^Shot\s+with\s+(.+)$/iu.exec(cleanDesc);
     if (shotWithM) {
-      return ensurePeriod(`Shot with ${head}, ${shotWithM[1]}`);
+      return ensurePeriod(`Shot ${hasSpecificLatinHead ? "on" : "with"} ${head}, ${shotWithM[1]}`);
     }
-    return ensurePeriod(`Shot with ${head}, ${starter}`);
+    return ensurePeriod(`Shot ${hasSpecificLatinHead ? "on" : "with"} ${head}, ${starter}`);
   }
 
-  if (sectionNorm === "camera") {
+  if (group === "camera") {
     const framedM = /^Framed\s+(.+)$/iu.exec(cleanDesc);
     if (framedM) {
       return ensurePeriod(`Framed in ${head}, ${framedM[1]}`);
@@ -432,7 +503,7 @@ function weaveHeadIntoDesc(head, desc, sectionNorm, context = {}) {
     return ensurePeriod(`Framed in ${head}, ${starter}`);
   }
 
-  if (sectionNorm === "style") {
+  if (group === "style") {
     const artAdjM = /^(A|An|The)\s+([a-z-]+)\s+(.+)$/iu.exec(cleanDesc);
     if (artAdjM) {
       return ensurePeriod(`${artAdjM[1]} ${artAdjM[2]} ${head} ${artAdjM[3]}`);
@@ -440,6 +511,9 @@ function weaveHeadIntoDesc(head, desc, sectionNorm, context = {}) {
     return ensurePeriod(`Styled with ${head} restraint, ${starter}`);
   }
 
+  if (hasSpecificLatinHead) {
+    return ensurePeriod(`${head}: ${cleanDesc}`);
+  }
   return ensurePeriod(`Featuring ${head}, ${starter}`);
 }
 
@@ -469,48 +543,67 @@ function isLowResMedium(mediumSentence, finishSection) {
   );
 }
 
+function extractSpecificCloserMedium(finishSection) {
+  if (!finishSection?.items?.length) return null;
+  for (const item of finishSection.items) {
+    const clean = item.desc.replace(ANTI_CG_PHRASE_RE, "").trim();
+    const stillM = /\bas\s+(a\s+still\s+from\s+[^.?!。]+?)[.?!。]?$/iu.exec(clean);
+    if (stillM) return stillM[1].trim();
+    const readsM = /\breads?\s+as\s+(an?\s+[^.?!。]+?)[.?!。]?$/iu.exec(clean);
+    if (!readsM) continue;
+    let phrase = readsM[1].trim().replace(/[,;:\s]+$/u, "");
+    const beforeShot = phrase.replace(/\s+shot\s+on\b.+$/iu, "").trim();
+    const isGenericBase = /^an?\s+real\s+(?:still[- ]life\s+|studio\s+)?(?:photograph|photo|portrait|image)$/iu.test(
+      beforeShot,
+    );
+    if (!isGenericBase && beforeShot.length >= 12) {
+      phrase = beforeShot;
+    }
+    if (/^an?\s+real\s+(?:still[- ]life\s+|studio\s+)?(?:photograph|photo|portrait|image)$/iu.test(phrase)) {
+      continue;
+    }
+    return phrase;
+  }
+  return null;
+}
+
 function buildSeedreamFinish({ hasPerson, lowRes, hasQuotedCopy, finishSection }) {
   const noTextPart = hasQuotedCopy ? "" : "on-screen text, ";
   const finText = finishSection ? finishSection.rawLines.join(" ") : "";
   const wherePhrase = /\bphotographed\s+in\s+a\s+studio\b/iu.test(finText) ? "in a studio" : "on location";
+  const specificMedium = extractSpecificCloserMedium(finishSection);
+  const mediumLead = specificMedium
+    ? `実写 ${specificMedium}`
+    : hasPerson
+      ? `実写 real person photographed ${wherePhrase}`
+      : `実写 real photo shot ${wherePhrase}`;
+  const banTail = hasPerson
+    ? `no illustration, anime, 3D, CGI, ${noTextPart}watermark, border or extra fingers.`
+    : `no illustration, anime, 3D, CGI, ${noTextPart}watermark or border.`;
   if (lowRes) {
     const resolutionLine =
       finishSection?.items.find((item) => /resolution|no individual pores/iu.test(item.desc))?.desc ??
       "Soft edges, smeared 질감, native 480-line camcorder resolution.";
     const cleanRes = ensurePeriod(resolutionLine.replace(/\s+—\s+/gu, ", "));
-    if (hasPerson) {
-      return [
-        cleanRes,
-        `実写 real person photographed ${wherePhrase}, no illustration, anime, 3D, CGI, ${noTextPart}watermark, border or extra fingers.`,
-      ];
-    }
-    return [
-      cleanRes,
-      `実写 real photo shot ${wherePhrase}, no illustration, anime, 3D, CGI, ${noTextPart}watermark or border.`,
-    ];
+    return [cleanRes, `${mediumLead}, ${banTail}`];
   }
 
   if (hasPerson) {
-    return [
-      "극사실 실사 detail, 피부결, 선예도, 질감.",
-      `実写 real person photographed ${wherePhrase}, no illustration, anime, 3D, CGI, ${noTextPart}watermark, border or extra fingers.`,
-    ];
+    return ["극사실 실사 detail, 피부결, 선예도, 질감.", `${mediumLead}, ${banTail}`];
   }
 
-  return [
-    "극사실 실사 detail, 선예도, 질감, natural wear.",
-    `実写 real photo shot ${wherePhrase}, no illustration, anime, 3D, CGI, ${noTextPart}watermark or border.`,
-  ];
+  return ["극사실 실사 detail, 선예도, 질감, natural wear.", `${mediumLead}, ${banTail}`];
 }
 
-function orderedBodySections(sections, preferredOrder) {
-  const skip = new Set(["identity reference", "finish", "keep"]);
+function orderedBodySections(sections, preferredOrder, { includeKeep = false } = {}) {
+  const skip = new Set(["identity reference", "finish"]);
+  if (!includeKeep) skip.add("keep");
   const byNorm = new Map();
   const extras = [];
   for (const sec of sections) {
     if (skip.has(sec.norm)) continue;
-    if (preferredOrder.includes(sec.norm)) {
-      if (!byNorm.has(sec.norm)) byNorm.set(sec.norm, sec);
+    if (preferredOrder.includes(sec.norm) || (includeKeep && sec.norm === "keep")) {
+      if (!byNorm.has(sec.norm)) byNorm.set(sec.norm, { ...sec, items: [...sec.items] });
       else byNorm.get(sec.norm).items.push(...sec.items);
     } else {
       extras.push(sec);
@@ -523,8 +616,11 @@ function orderedBodySections(sections, preferredOrder) {
     }
     if (byNorm.has(norm)) ordered.push(byNorm.get(norm));
   }
-  if (!byNorm.has("light") && !preferredOrder.includes("light") && extras.length) {
+  if (!preferredOrder.includes("light") && extras.length) {
     ordered.push(...extras);
+  }
+  if (includeKeep && byNorm.has("keep")) {
+    ordered.push(byNorm.get("keep"));
   }
   return ordered;
 }
@@ -543,7 +639,7 @@ function countNativeChunks(text) {
 
 function compressSentenceForSoul(sentence) {
   const semiMatch = /;\s*[^.;!?]+(?=[.!?]?$)/u.exec(sentence);
-  if (semiMatch && !NATIVE_CHAR_RE.test(semiMatch[0])) {
+  if (semiMatch && !NATIVE_CHAR_RE.test(semiMatch[0]) && !SECOND_SUBJECT_SEMI_RE.test(semiMatch[0])) {
     const withoutSemicolon = sentence.slice(0, semiMatch.index).trim();
     if (withoutSemicolon.length > 15) return ensurePeriod(withoutSemicolon);
   }
@@ -722,6 +818,7 @@ function trimPureEnglishTrailingClause(sentence) {
     const match = re.exec(sentence);
     if (!match) continue;
     if (NATIVE_CHAR_RE.test(match[0])) continue;
+    if (SECOND_SUBJECT_SEMI_RE.test(match[0])) continue;
     const trimmed = sentence.slice(0, match.index).trim();
     if (trimmed.length >= 20) {
       return ensurePeriod(trimmed);
@@ -1223,7 +1320,7 @@ const COMPACT_CLAUSE_SPLIT_RES = [
 const EXTRA_DANGLING_RE =
   /\b(?:a|an|the|that|this|these|those|which|who|whose|and|or|but|with|to|of|in|on|at|for|from|as|so|everything|its|her|his|their|my|your|our|is|are|was|were|be|been|being|has|have|had|stays?|keeps?|holds?|turns?|falls?|runs?|looks?|reads?|shows?|gives?|leaves?|catches?|lifts?|hugs?|wraps?|frames?|sits?|stands?|rests?|hangs?|curves?|angles?|tilts?|leans?|faces?|meets?|drops?|pulls?|pushes?|sets?|takes?|makes?|into|onto|over|under|behind|beside|near|around|against|across|through|along|between|by|very|slightly|faintly|softly|gently|lightly|cleanly|calmly|quietly)$/iu;
 
-export function trimVerboseEnglishTail(sentence, { minEnWords = 8, minKeepChars = 22 } = {}) {
+export function trimVerboseEnglishTail(sentence, { minEnWords = 8, minKeepChars = 22, isEdit = false } = {}) {
   const { masked, unmask } = maskProtectedSpans(sentence);
   let cur = masked;
   for (let pass = 0; pass < 3; pass += 1) {
@@ -1234,6 +1331,9 @@ export function trimVerboseEnglishTail(sentence, { minEnWords = 8, minKeepChars 
       const m = re.exec(cur);
       if (!m) continue;
       if (NATIVE_CHAR_RE.test(m[0]) || /\uE000\d+\uE001/u.test(m[0])) continue;
+      const tailUnmasked = unmask(m[0]);
+      if (SECOND_SUBJECT_SEMI_RE.test(tailUnmasked)) continue;
+      if (isEdit && /\bfrom\b.+\bto\b/iu.test(tailUnmasked)) continue;
       const head = cur.slice(0, m.index).trim().replace(/[,;:]+$/u, "").trim();
       if (head.length < minKeepChars) continue;
       const headUnmasked = unmask(head);
@@ -1415,8 +1515,8 @@ function extractRatioSentence(identityText, gender, bodySpec = null) {
   if (!ratioMatch) return "";
   let ratioBody = ratioMatch[1].trim();
   if (!ratioBody) return "";
-  if (!/^(?:she|he|they|her|his|the|natural)\b/iu.test(ratioBody)) {
-    ratioBody = `${gender === "male" ? "He" : "She"} has ${ratioBody}`;
+  if (!/^(?:she|he|they|her|his|their|the|natural)\b/iu.test(ratioBody)) {
+    ratioBody = `${gender === "male" ? "He has" : gender === "couple" ? "They have" : "She has"} ${ratioBody}`;
   } else {
     ratioBody = capitalizeFirst(ratioBody);
   }
@@ -1434,6 +1534,7 @@ function appendBodyPhraseToIdentity(conciseId, bodyPhrase) {
 function lowerToSeedream(parsed, rawText, ref, bodySpec = null) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
+  const isEdit = isEditPrompt(parsed);
   const identityText = idSec ? idSec.rawLines.join(" ") : "";
   const allBodyText = parsed.sections
     .filter((s) => s.norm !== "identity reference" && s.norm !== "finish")
@@ -1449,21 +1550,26 @@ function lowerToSeedream(parsed, rawText, ref, bodySpec = null) {
   const mixCtx = inferSeedreamMixContext(parsed);
   const entries = [];
   if (parsed.mediumSentence) {
-    let med = mixInlineNativeTerms(parsed.mediumSentence, {
-      ctx: mixCtx,
-      isExprOrStyle: false,
-      enforceLineFrame: false,
-      maxSubstitutions: 6,
-    });
-    med = compactEnglishFrame(med, { mode: "seedream" });
+    let med = parsed.mediumSentence;
+    if (!isEdit) {
+      med = mixInlineNativeTerms(med, {
+        ctx: mixCtx,
+        isExprOrStyle: false,
+        enforceLineFrame: false,
+        maxSubstitutions: 6,
+      });
+      med = compactEnglishFrame(med, { mode: "seedream" });
+    }
     entries.push({ text: ensurePeriod(med), priority: 0, layer: "medium" });
   }
 
   if (idSec) {
     if (ref === "keep") {
-      entries.push({ text: SEEDREAM_REF_KEEP, priority: 0, layer: "identity reference" });
+      const keepText = gender === "couple" ? extractCoupleRefKeep(identityText) : SEEDREAM_REF_KEEP;
+      entries.push({ text: keepText, priority: 0, layer: "identity reference" });
     } else if (ref === "face-only") {
-      entries.push({ text: SEEDREAM_REF_FACE_ONLY, priority: 0, layer: "identity reference" });
+      const faceText = gender === "couple" ? extractCoupleRefKeep(identityText) : SEEDREAM_REF_FACE_ONLY;
+      entries.push({ text: faceText, priority: 0, layer: "identity reference" });
       const bodyLine = extractRatioSentence(identityText, gender, bodySpec);
       if (bodyLine) {
         entries.push({ text: bodyLine, priority: 0, layer: "identity reference" });
@@ -1481,10 +1587,10 @@ function lowerToSeedream(parsed, rawText, ref, bodySpec = null) {
     }
   }
 
-  const protectedSections = new Set(["optics", "light", "camera", "props and nails"]);
-  const bodySections = orderedBodySections(parsed.sections, SEEDREAM_SECTION_ORDER);
+  const protectedSections = new Set(["optics", "light", "camera", "props and nails", "props", "nails", "keep"]);
+  const bodySections = orderedBodySections(parsed.sections, SEEDREAM_SECTION_ORDER, { includeKeep: isEdit });
   for (const sec of bodySections) {
-    const prio = protectedSections.has(sec.norm) ? 1 : 2;
+    const prio = sec.norm === "keep" ? 0 : protectedSections.has(sec.norm) ? 1 : 2;
     const isExprOrStyle = sec.norm === "expression" || sec.norm === "style";
     for (const item of sec.items) {
       let desc = item.desc;
@@ -1492,32 +1598,40 @@ function lowerToSeedream(parsed, rawText, ref, bodySpec = null) {
         desc = cleanCameraRatio(desc);
       }
       if (!desc) continue;
-      desc = trimVerboseEnglishTail(desc, { minEnWords: 5, minKeepChars: 18 });
+      if (sec.norm !== "keep") {
+        desc = trimVerboseEnglishTail(desc, { minEnWords: 5, minKeepChars: 18, isEdit });
+      }
       let woven = weaveHeadIntoDesc(item.head, desc, sec.norm, { gender });
-      woven = mixInlineNativeTerms(woven, {
-        ctx: mixCtx,
-        isExprOrStyle,
-        enforceLineFrame: false,
-        maxSubstitutions: 16,
-      });
-      woven = compactEnglishFrame(woven, { mode: "seedream" });
+      if (!isEdit) {
+        woven = mixInlineNativeTerms(woven, {
+          ctx: mixCtx,
+          isExprOrStyle,
+          enforceLineFrame: false,
+          maxSubstitutions: 16,
+        });
+        woven = compactEnglishFrame(woven, { mode: "seedream" });
+      }
       entries.push({ text: ensurePeriod(woven), priority: prio, layer: sec.norm });
     }
   }
 
-  const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
-  const hasQuotedCopy = QUOTED_COPY_RE.test(rawText);
-  for (const s of buildSeedreamFinish({ hasPerson, lowRes, hasQuotedCopy, finishSection: finSec })) {
-    entries.push({ text: s, priority: 0, layer: "finish" });
+  if (!isEdit) {
+    const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
+    const hasQuotedCopy = QUOTED_COPY_RE.test(rawText);
+    for (const s of buildSeedreamFinish({ hasPerson, lowRes, hasQuotedCopy, finishSection: finSec })) {
+      entries.push({ text: s, priority: 0, layer: "finish" });
+    }
   }
 
   const budgetedEntries = trimSeedreamToWordBudget(entries, 599, 4500);
+  if (isEdit) return buildSpansFromEntries(budgetedEntries);
   return ensureSeedreamMinMixEntries(budgetedEntries, hasPerson);
 }
 
 function lowerToSoul(parsed, ref, bodySpec = null) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
+  const isEdit = isEditPrompt(parsed);
   const identityText = idSec ? idSec.rawLines.join(" ") : "";
   const allBodyText = parsed.sections
     .filter((s) => s.norm !== "identity reference" && s.norm !== "finish")
@@ -1543,15 +1657,15 @@ function lowerToSoul(parsed, ref, bodySpec = null) {
       if (mergedId) entries.push({ text: mergedId, priority: 0, layer: "identity" });
     } else if (ref === "face-only" && soulPhrase) {
       entries.push({
-        text: ensurePeriod(`${gender === "male" ? "He" : "She"} has ${soulPhrase}`),
+        text: ensurePeriod(`${gender === "male" ? "He has" : gender === "couple" ? "They have" : "She has"} ${soulPhrase}`),
         priority: 0,
         layer: "identity",
       });
     }
   }
 
-  const highPrio = new Set(["light", "optics", "camera", "pose", "outfit"]);
-  const bodySections = orderedBodySections(parsed.sections, SOUL_SECTION_ORDER);
+  const highPrio = new Set(["light", "optics", "camera", "pose", "outfit", "outerwear", "inner layers", "keep"]);
+  const bodySections = orderedBodySections(parsed.sections, SOUL_SECTION_ORDER, { includeKeep: isEdit });
   const claimedHeadKeys = new Set();
   for (const sec of bodySections) {
     let anchorIdx = sec.items.findIndex(
@@ -1562,7 +1676,7 @@ function lowerToSoul(parsed, ref, bodySpec = null) {
     }
     if (anchorIdx < 0) anchorIdx = 0;
 
-    const nonAnchorPrio = highPrio.has(sec.norm) ? 1 : 2;
+    const nonAnchorPrio = sec.norm === "keep" ? 0 : highPrio.has(sec.norm) ? 1 : 2;
     for (let idx = 0; idx < sec.items.length; idx += 1) {
       const item = sec.items[idx];
       let desc = item.desc;
@@ -1570,7 +1684,11 @@ function lowerToSoul(parsed, ref, bodySpec = null) {
       desc = desc.replace(ANTI_CG_PHRASE_RE, "");
       desc = stripFilmBrandsForSoul(desc);
       if (!desc) continue;
-      const head = item.head && NATIVE_CHAR_RE.test(item.head) ? stripFilmBrandsForSoul(item.head) : null;
+      const rawHead =
+        item.head && (NATIVE_CHAR_RE.test(item.head) || isSpecificNonCjkHead(item.head))
+          ? stripFilmBrandsForSoul(item.head)
+          : null;
+      const head = rawHead && !/^(?:Analog film|Analog film look)$/iu.test(rawHead) ? rawHead : null;
       const sentence = weaveHeadIntoDesc(head, desc, sec.norm, { gender });
       if (idx === anchorIdx) {
         const anchorHead = head && NATIVE_CHAR_RE.test(head) ? head : null;
@@ -1582,15 +1700,17 @@ function lowerToSoul(parsed, ref, bodySpec = null) {
     }
   }
 
-  const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
-  const tail = hasPerson && !lowRes
-    ? "Natural skin texture, visible pores, a real photograph."
-    : "A real photograph.";
-  entries.push({ text: tail, priority: 0, layer: "finish" });
+  if (!isEdit) {
+    const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
+    const tail = hasPerson && !lowRes
+      ? "Natural skin texture, visible pores, a real photograph."
+      : "A real photograph.";
+    entries.push({ text: tail, priority: 0, layer: "finish" });
+  }
 
   const fullText = entries.map((e) => e.text).join(" ");
   const cov = scriptCoverage(fullText);
-  const preserveThreeScripts = hasPerson && cov.hangul && cov.han && cov.kana;
+  const preserveThreeScripts = !isEdit && hasPerson && cov.hangul && cov.han && cov.kana;
   return trimSoulSentencesToCap(entries, 2000, preserveThreeScripts);
 }
 
@@ -1903,15 +2023,36 @@ function glossNanoIdentity(text) {
 function makeNanoOpener(mediumSentence) {
   const s = (mediumSentence || "").trim();
   if (!s) return "Create a real photograph.";
+  if (/^(?:create|make|generate|shoot|photograph|edit|replace|change|remove|add|swap|recolor)\b/iu.test(s)) {
+    return ensurePeriod(capitalizeFirst(s));
+  }
   const replaced = s.replace(/^(?:this\s+is\s+)?(an?|the)\s+/iu, (_, art) => `Create ${art.toLowerCase()} `);
   if (replaced !== s) return ensurePeriod(replaced);
-  if (/^(?:create|make|generate|shoot|photograph)\b/iu.test(s)) return ensurePeriod(capitalizeFirst(s));
   return ensurePeriod(`Create ${lowercaseStarter(s)}`);
 }
+
+const NANO_FG_KNOWN_ORDER = [
+  "pose",
+  "props and nails",
+  "props",
+  "nails",
+  "expression",
+  "hair and makeup",
+  "hair",
+  "makeup",
+  "outfit",
+  "outerwear",
+  "inner layers",
+  "legwear",
+  "product",
+];
+const NANO_FG_TAIL_ORDER = ["label", "text", "layout", "style"];
+const NANO_EXCLUDED_FG = new Set(["identity reference", "finish", "keep", "scene", "light", "camera", "optics"]);
 
 function lowerToNanoBanana(parsed, ref, bodySpec = null) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
+  const isEdit = isEditPrompt(parsed);
   const identityText = idSec ? idSec.rawLines.join(" ") : "";
   const allBodyText = parsed.sections
     .filter((s) => s.norm !== "identity reference" && s.norm !== "finish")
@@ -1926,21 +2067,41 @@ function lowerToNanoBanana(parsed, ref, bodySpec = null) {
 
   const openerParts = [makeNanoOpener(parsed.mediumSentence)];
   if (idSec && (ref === "keep" || ref === "face-only")) {
-    const possessive = gender === "male" ? "his" : "her";
-    openerParts.push(`Use the attached photo for ${possessive} face; everything else comes from this description.`);
+    if (gender === "couple") {
+      openerParts.push(
+        /\bImage\s*1\b/iu.test(identityText)
+          ? extractCoupleRefKeep(identityText)
+          : "Use the attached photos for their faces; everything else comes from this description.",
+      );
+    } else {
+      const possessive = gender === "male" ? "his" : "her";
+      openerParts.push(`Use the attached photo for ${possessive} face; everything else comes from this description.`);
+    }
   }
   const para1 = openerParts.join(" ").trim();
 
+  const formatNanoSectionItems = (sec, cleanRatio = false) => {
+    const out = [];
+    for (const item of sec.items) {
+      let desc = item.desc.replace(/\s+—\s+/gu, ", ").replace(ANTI_CG_PHRASE_RE, "").trim();
+      if (cleanRatio) desc = cleanCameraRatio(desc);
+      if (!desc) continue;
+      if (item.head && isSpecificNonCjkHead(item.head)) {
+        desc = weaveHeadIntoDesc(item.head, desc, sec.norm, { gender });
+      } else {
+        desc = restoreEnglishClauseSubject(desc, sec.norm);
+      }
+      out.push(ensurePeriod(capitalizeFirst(desc)));
+    }
+    return out;
+  };
+
   const collectSection = (norms, cleanRatio = false) => {
     const out = [];
-    for (const sec of parsed.sections) {
-      if (!norms.includes(sec.norm)) continue;
-      for (const item of sec.items) {
-        let desc = item.desc.replace(/\s+—\s+/gu, ", ").replace(ANTI_CG_PHRASE_RE, "").trim();
-        if (cleanRatio) desc = cleanCameraRatio(desc);
-        if (!desc) continue;
-        desc = restoreEnglishClauseSubject(desc, sec.norm);
-        out.push(ensurePeriod(capitalizeFirst(desc)));
+    for (const norm of norms) {
+      for (const sec of parsed.sections) {
+        if (sec.norm !== norm) continue;
+        out.push(...formatNanoSectionItems(sec, cleanRatio));
       }
     }
     return out;
@@ -1957,9 +2118,14 @@ function lowerToNanoBanana(parsed, ref, bodySpec = null) {
     const bodyLine = extractRatioSentence(identityText, gender, bodySpec);
     if (bodyLine) fgSentences.push(ensurePeriod(glossNanoIdentity(bodyLine)));
   }
-  fgSentences.push(
-    ...collectSection(["pose", "props and nails", "expression", "hair and makeup", "outfit", "legwear", "style"]),
-  );
+
+  fgSentences.push(...collectSection(NANO_FG_KNOWN_ORDER));
+  const knownFgSet = new Set([...NANO_FG_KNOWN_ORDER, ...NANO_FG_TAIL_ORDER]);
+  for (const sec of parsed.sections) {
+    if (NANO_EXCLUDED_FG.has(sec.norm) || knownFgSet.has(sec.norm)) continue;
+    fgSentences.push(...formatNanoSectionItems(sec, false));
+  }
+  fgSentences.push(...collectSection(NANO_FG_TAIL_ORDER));
 
   const stageBlocks = [];
   if (bgSentences.length) stageBlocks.push(`Background: ${bgSentences.join(" ")}`);
@@ -1968,15 +2134,19 @@ function lowerToNanoBanana(parsed, ref, bodySpec = null) {
   const para2 = stageBlocks.join(" ").trim();
 
   const captureParts = [...collectSection(["camera"], true), ...collectSection(["optics"])];
-  const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
-  const closer = lowRes
-    ? hasPerson
-      ? "Soft edges and authentic low-resolution texture: a real photograph of a real person."
-      : "Soft edges and authentic low-resolution texture: a real photograph."
-    : hasPerson
-      ? "Photorealistic, with natural skin texture and visible pores: a real photograph of a real person."
-      : "Photorealistic, with natural surface texture and material detail: a real photograph.";
-  captureParts.push(closer);
+  if (isEdit) {
+    captureParts.push(...collectSection(["keep"]));
+  } else {
+    const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
+    const closer = lowRes
+      ? hasPerson
+        ? "Soft edges and authentic low-resolution texture: a real photograph of a real person."
+        : "Soft edges and authentic low-resolution texture: a real photograph."
+      : hasPerson
+        ? "Photorealistic, with natural skin texture and visible pores: a real photograph of a real person."
+        : "Photorealistic, with natural surface texture and material detail: a real photograph.";
+    captureParts.push(closer);
+  }
   const para3 = captureParts.join(" ").trim();
 
   return [para1, para2, para3].filter(Boolean).join("\n\n");
@@ -1993,6 +2163,7 @@ function extractAspectRatio(parsed, hasPerson) {
 function lowerToMidjourney(parsed, rawText, ref, bodySpec = null) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
+  const isEdit = isEditPrompt(parsed);
   const identityText = idSec ? idSec.rawLines.join(" ") : "";
   const allBodyText = parsed.sections
     .filter((s) => s.norm !== "identity reference" && s.norm !== "finish")
@@ -2032,7 +2203,7 @@ function lowerToMidjourney(parsed, rawText, ref, bodySpec = null) {
     }
   }
 
-  const bodySections = orderedBodySections(parsed.sections, SOUL_SECTION_ORDER);
+  const bodySections = orderedBodySections(parsed.sections, SOUL_SECTION_ORDER, { includeKeep: isEdit });
   const claimedHeadKeys = new Set();
   for (const sec of bodySections) {
     let anchorIdx = sec.items.findIndex(
@@ -2051,7 +2222,7 @@ function lowerToMidjourney(parsed, rawText, ref, bodySpec = null) {
       desc = desc.replace(ANTI_CG_PHRASE_RE, "").replace(/--[a-z]+\b/giu, "").trim();
       if (!desc) continue;
       const text = weaveHeadIntoDesc(item.head, desc, sec.norm, { gender });
-      if (idx === anchorIdx) {
+      if (sec.norm === "keep" || idx === anchorIdx) {
         const anchorHead = item.head && NATIVE_CHAR_RE.test(item.head) ? item.head : null;
         if (anchorHead) claimedHeadKeys.add(mixKey(anchorHead));
         entries.push({ text, priority: 0, anchorHead, layer: sec.norm });
@@ -2064,13 +2235,15 @@ function lowerToMidjourney(parsed, rawText, ref, bodySpec = null) {
     }
   }
 
-  const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
-  entries.push({
-    text: hasPerson && !lowRes ? "Real photograph, natural skin texture." : "Real photograph.",
-    priority: 0,
-    anchorHead: null,
-    layer: "finish",
-  });
+  if (!isEdit) {
+    const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
+    entries.push({
+      text: hasPerson && !lowRes ? "Real photograph, natural skin texture." : "Real photograph.",
+      priority: 0,
+      anchorHead: null,
+      layer: "finish",
+    });
+  }
 
   const joinActive = (arr) => arr.map((e) => e.text).filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
   const fullText = joinActive(entries);
@@ -2597,13 +2770,14 @@ const FLUX_CJK_GLOSS_MAP = [
 function restoreEnglishClauseSubject(desc, sectionNorm) {
   const clean = desc.trim();
   if (!clean) return clean;
+  const group = WEAVE_SECTION_GROUP.get(sectionNorm) ?? sectionNorm;
   if (BARE_PARTICIPLE_RE.test(clean)) {
     const subj =
-      sectionNorm === "props and nails"
+      group === "props and nails"
         ? "The prop"
-        : sectionNorm === "outfit"
+        : group === "outfit"
           ? "The garment"
-          : sectionNorm === "legwear"
+          : group === "legwear"
             ? "The hosiery"
             : "It";
     return `${subj} is ${lowercaseStarter(clean)}`;
@@ -2640,6 +2814,7 @@ function stripCjkForFlux(text) {
 function lowerToFlux(parsed, rawText, ref, bodySpec = null) {
   const idSec = parsed.sectionMap.get("identity reference");
   const finSec = parsed.sectionMap.get("finish");
+  const isEdit = isEditPrompt(parsed);
   const identityText = idSec ? idSec.rawLines.join(" ") : "";
   const allBodyText = parsed.sections
     .filter((s) => s.norm !== "identity reference" && s.norm !== "finish")
@@ -2660,11 +2835,19 @@ function lowerToFlux(parsed, rawText, ref, bodySpec = null) {
   }
   if (idSec) {
     if (ref === "keep") {
-      const possessive = gender === "male" ? "his" : "her";
-      parts.push(`Preserve the attached reference subject's facial structure, natural complexion, and proportions while styling ${possessive} wardrobe, light, and environment from this scene.`);
+      if (gender === "couple") {
+        parts.push("Preserve the attached reference subjects' facial structures, natural complexions, and proportions while styling their wardrobe, light, and environment from this scene.");
+      } else {
+        const possessive = gender === "male" ? "his" : "her";
+        parts.push(`Preserve the attached reference subject's facial structure, natural complexion, and proportions while styling ${possessive} wardrobe, light, and environment from this scene.`);
+      }
     } else if (ref === "face-only") {
-      const possessive = gender === "male" ? "his" : "her";
-      parts.push(`Preserve the attached reference subject's facial structure and natural complexion while styling ${possessive} build, wardrobe, light, and environment from this scene.`);
+      if (gender === "couple") {
+        parts.push("Preserve the attached reference subjects' facial structures and natural complexions while styling their builds, wardrobe, light, and environment from this scene.");
+      } else {
+        const possessive = gender === "male" ? "his" : "her";
+        parts.push(`Preserve the attached reference subject's facial structure and natural complexion while styling ${possessive} build, wardrobe, light, and environment from this scene.`);
+      }
       const bodyLine = extractRatioSentence(identityText, gender, bodySpec);
       if (bodyLine) parts.push(ensurePeriod(stripCjkForFlux(glossNanoIdentity(bodyLine))));
     } else {
@@ -2674,11 +2857,14 @@ function lowerToFlux(parsed, rawText, ref, bodySpec = null) {
     }
   }
 
-  const bodySections = orderedBodySections(parsed.sections, SEEDREAM_SECTION_ORDER);
+  const bodySections = orderedBodySections(parsed.sections, SEEDREAM_SECTION_ORDER, { includeKeep: isEdit });
   for (const sec of bodySections) {
     for (const item of sec.items) {
       let desc = item.desc.replace(/\s+—\s+/gu, ", ").replace(ANTI_CG_PHRASE_RE, "").trim();
       if (sec.norm === "camera") desc = cleanCameraRatio(desc);
+      if (item.head && isSpecificNonCjkHead(item.head)) {
+        desc = weaveHeadIntoDesc(item.head, desc, sec.norm, { gender });
+      }
       desc = rewriteGearToOpticalResults(desc);
       desc = stripCjkForFlux(desc);
       if (!desc) continue;
@@ -2687,16 +2873,18 @@ function lowerToFlux(parsed, rawText, ref, bodySpec = null) {
     }
   }
 
-  const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
-  const hasQuotedCopy = QUOTED_COPY_RE.test(rawText);
-  const cleanSurfaceTail = hasQuotedCopy
-    ? "keeping surrounding surfaces clean and uncrowded around the lettering."
-    : "with clean, unlettered, unbranded background surfaces.";
-  parts.push(
-    lowRes
-      ? `Authentic low-resolution optical texture with soft edges, ${cleanSurfaceTail}`
-      : `Natural photographic clarity with honest surface and material micro-texture, ${cleanSurfaceTail}`,
-  );
+  if (!isEdit) {
+    const lowRes = isLowResMedium(parsed.mediumSentence, finSec);
+    const hasQuotedCopy = QUOTED_COPY_RE.test(rawText);
+    const cleanSurfaceTail = hasQuotedCopy
+      ? "keeping surrounding surfaces clean and uncrowded around the lettering."
+      : "with clean, unlettered, unbranded background surfaces.";
+    parts.push(
+      lowRes
+        ? `Authentic low-resolution optical texture with soft edges, ${cleanSurfaceTail}`
+        : `Natural photographic clarity with honest surface and material micro-texture, ${cleanSurfaceTail}`,
+    );
+  }
   return parts.filter(Boolean).join(" ").replace(/\s+/gu, " ").trim();
 }
 
@@ -2706,15 +2894,19 @@ const LAYER_ALIAS_MAP = new Map([
   ["identity", "identity reference"],
   ["identity reference", "identity reference"],
   ["identity-reference", "identity reference"],
+  ["body", "body"],
+  ["체형", "body"],
   ["scene", "scene"],
   ["배경", "scene"],
   ["장소", "scene"],
   ["pose", "pose"],
   ["포즈", "pose"],
   ["props", "props and nails"],
+  ["nails", "props and nails"],
   ["props-nails", "props and nails"],
   ["props and nails", "props and nails"],
   ["소품", "props and nails"],
+  ["네일", "props and nails"],
   ["expression", "expression"],
   ["표정", "expression"],
   ["hair", "hair and makeup"],
@@ -2724,9 +2916,20 @@ const LAYER_ALIAS_MAP = new Map([
   ["헤어", "hair and makeup"],
   ["메이크업", "hair and makeup"],
   ["outfit", "outfit"],
+  ["outerwear", "outfit"],
+  ["inner layers", "outfit"],
+  ["inner-layers", "outfit"],
   ["의상", "outfit"],
   ["legwear", "legwear"],
   ["레그웨어", "legwear"],
+  ["product", "product"],
+  ["제품", "product"],
+  ["label", "label"],
+  ["라벨", "label"],
+  ["text", "text"],
+  ["텍스트", "text"],
+  ["layout", "layout"],
+  ["레이아웃", "layout"],
   ["style", "style"],
   ["스타일", "style"],
   ["light", "light"],
@@ -2738,6 +2941,8 @@ const LAYER_ALIAS_MAP = new Map([
   ["camera", "camera"],
   ["카메라", "camera"],
   ["구도", "camera"],
+  ["keep", "keep"],
+  ["유지", "keep"],
   ["finish", "finish"],
   ["마무리", "finish"],
 ]);
@@ -2787,11 +2992,21 @@ function classifySeedreamSentence(sentence, idx, total) {
   }
   if (
     /^Keep\s+参考人物/u.test(sentence) ||
+    /^Keep\s+(?:the\s+|both\s+)?(?:attached\s+)?reference\s+(?:person|people|subject)/iu.test(sentence) ||
+    /^Use\s+Image\s+\d+\s+only\s+for/iu.test(sentence) ||
     /^(?:She|He)\s+(?:is\s+an?\s+\d{2}-year-old|has\s+(?:(?:natural|tall|an?|soft|broad|compact|slender|petite|lean|athletic|full-figured)\s+)?(?:8등신|petite|lean|athletic|soft\s+hourglass|slender\s+waist|full-figured|broad\s+muscular|compact\s+solid|proportions))/iu.test(
       sentence,
     )
   ) {
     return "identity reference";
+  }
+  if (
+    /^(?:Keep|Preserve|Retain|Leave)\b[^.]{0,160}\b(?:unchanged|intact|as\s+is|as-is|the\s+same|untouched|from\s+the\s+original)\b/iu.test(
+      sentence,
+    ) ||
+    /^(?:Preserve|Keep)\s+(?:the\s+)?(?:original|existing|rest\s+of|everything\s+else)\b/iu.test(sentence)
+  ) {
+    return "keep";
   }
   if (
     idx >= total - 2 &&
@@ -2800,11 +3015,21 @@ function classifySeedreamSentence(sentence, idx, total) {
   ) {
     return "finish";
   }
-  if (/^Shot on\b|\b(?:digital back|color negative|slide film|16-bit|micro-contrast|film grain|胶片颗粒|噪点|白飛び|黒つぶれ)\b/iu.test(sentence)) {
-    return /\b(?:frame|eye level)\b/iu.test(sentence) && !/^Shot on\b/iu.test(sentence) ? "camera" : "optics";
+  if (
+    /^Shot on\b|\b(?:Kodak|Portra|Vision3|Fujifilm|Fuji|Provia|Velvia|Astia|Ilford|Tri-X|CineStill|Ektachrome|Ektar|CCD|35mm|16mm|Phase\s+One|digital\s+back|color\s+negative|slide\s+film|16-bit|micro-contrast|film\s+grain|胶片颗粒|噪点|白飛び|黒つぶれ)\b/iu.test(
+      sentence,
+    )
+  ) {
+    return /\b(?:frame|eye level)\b/iu.test(sentence) &&
+      !/^(?:Shot on|Kodak|Portra|Vision3|Fujifilm|Fuji|Provia|Ilford|Phase\s+One)\b/iu.test(sentence)
+      ? "camera"
+      : "optics";
   }
   if (/\b(?:vertical|horizontal|square)\b[^.]{0,60}\bframe\b|\beye level\b|自然透视|パンフォーカス|\b(?:waist-up|chest-up|full-body|head-to-toe|close-up)\s+frame\b/iu.test(sentence)) {
     return "camera";
+  }
+  if (/\b(?:label|signage|typography|headline|subheading|lettering)\b|\breads?\s*["“「]/iu.test(sentence)) {
+    return /\blabel\b/iu.test(sentence) ? "label" : "text";
   }
   // Subject-anchored garment, hair/makeup, legwear, and props sentences often mention incidental light interaction ("catching the rim light")
   if (
@@ -2813,7 +3038,13 @@ function classifySeedreamSentence(sentence, idx, total) {
   ) {
     return "hair and makeup";
   }
-  if (/^(?:She|He)\s+wears\b/iu.test(sentence) || (/\b(?:turtleneck|cardigan|blazer|trench|blouse|trousers|slacks|skirt|dress|suit)\b/iu.test(sentence) && !/\b(?:softbox|stripbox|key light|negative fill)\b/iu.test(sentence))) {
+  if (
+    /^(?:She|He|They)\s+wears?\b/iu.test(sentence) ||
+    ((/\b(?:turtleneck|cardigan|blazer|trench|coat|jacket|shirt|blouse|trousers|slacks|skirt|dress|suit|qipao|cheongsam|hanbok|knit|sweater|hoodie|overcoat|parka|jeans|denim|vest|kimono|yukata)\b|코트|재킷|셔츠|니트|원피스|스커트|카디건|한복|风衣|大衣|旗袍|精纺高领羊绒衫/iu.test(
+      sentence,
+    )) &&
+      !/\b(?:softbox|stripbox|key light|negative fill)\b/iu.test(sentence))
+  ) {
     return "outfit";
   }
   if (/\b(?:tights|stockings|socks|hosiery|ankle socks|denier)\b|스타킹|양말/iu.test(sentence)) {
@@ -2898,7 +3129,7 @@ export function patchSeedreamPrompt(seedreamText, patches, options = {}) {
     : segmentSeedreamPrompt(seedreamText);
   let entries = baseSpans.map((s) => ({ layer: s.layer, text: s.text }));
 
-  const fullOrder = ["medium", "identity reference", ...SEEDREAM_SECTION_ORDER, "finish"];
+  const fullOrder = ["medium", "identity reference", "body", ...SEEDREAM_SECTION_ORDER, "keep", "finish"];
   const patchedLayers = [];
 
   for (const { layer, value } of normalizedPatches) {

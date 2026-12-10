@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkText } from "./check_prompt.mjs";
-import { lowerPrompt, patchSeedreamPrompt, segmentSeedreamPrompt, runCli } from "./lower_prompt.mjs";
+import { lowerPrompt, normalizeLayerName, patchSeedreamPrompt, segmentSeedreamPrompt, runCli } from "./lower_prompt.mjs";
 import { compileLook } from "./read_look.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -346,7 +346,7 @@ assert.deepEqual(camcorderSeedream.validation.errors, []);
   const looksDir = path.join(root, "references", "image", "looks");
   const lookFiles = fs
     .readdirSync(looksDir)
-    .filter((f) => f.endsWith(".md") && !["INDEX.md", "index.md", "LICENSE-Iris.md"].includes(f))
+    .filter((f) => f.endsWith(".md") && !["INDEX.md", "index.md"].includes(f))
     .sort();
   assert.equal(lookFiles.length, 29, `expected 29 look cards, got ${lookFiles.length}`);
   const NATIVE_CHAR_CLASS = "\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}";
@@ -392,4 +392,191 @@ assert.deepEqual(camcorderSeedream.validation.errors, []);
   assert.ok(seedreamMeanPct >= 25, `seedream mean native unit ratio ${seedreamMeanPct.toFixed(1)}% must be >= 25%`);
 }
 
-console.log("lower_prompt PASS: 4 portrait examples + still-life x (seedream, soul, nano-banana, midjourney, flux), 29 look cards soul --source, spans, layer patcher, FLUX gear rewrites, and CLI checks.");
+// Regression: P0-1 lowerToNanoBanana preserves custom object layers (Bottle/Label/Stone surface) and split layers (Hair/Outerwear) + non-CJK heads
+{
+  const productPrompt = [
+    "A studio product still-life photograph of a minimalist glass serum bottle.",
+    "",
+    "## Bottle",
+    "amber glass — A cylindrical dark amber glass dropper bottle stands slightly off-center with crisp glass edges and liquid meniscus visible inside.",
+    "",
+    "## Label",
+    'LUMEN 01 — A matte ivory paper label centered on the bottle reads "LUMEN 01" in clean black serif lettering, legible and appearing once.',
+    "",
+    "## Stone surface",
+    "travertine plinth — The bottle rests on a porous pale travertine stone slab with subtle mineral pitting and dry matte texture.",
+    "",
+    "## Light",
+    "window key — Soft directional daylight from the left carves a narrow highlight ribbon along the glass shoulder.",
+    "",
+    "## Optics",
+    "Kodak Portra 400 — Warm negative color with fine organic grain and smooth highlight rolloff.",
+    "",
+    "## Camera",
+    "eye-level — A vertical 3:4 frame at bottle height with shallow background falloff.",
+    "",
+    "## Finish",
+    "closer — The whole frame reads as a real studio product photograph.",
+  ].join("\n");
+
+  const nbProduct = lowerPrompt(productPrompt, { engine: "nano-banana", ref: "none" });
+  assert.equal(nbProduct.validation.ok, true, `nano-banana product errors: ${JSON.stringify(nbProduct.validation.errors)}`);
+  assert.deepEqual(nbProduct.validation.warnings, [], `nano-banana product warnings: ${JSON.stringify(nbProduct.validation.warnings)}`);
+  assert.match(nbProduct.prompt, /amber glass dropper bottle/u, "nano-banana preserves ## Bottle");
+  assert.match(nbProduct.prompt, /"LUMEN 01"/u, "nano-banana preserves ## Label copy");
+  assert.match(nbProduct.prompt, /travertine stone slab/u, "nano-banana preserves ## Stone surface");
+  assert.match(nbProduct.prompt, /Shot on Kodak Portra 400/u, "nano-banana preserves non-CJK optics head");
+
+  const splitLayerPortrait = [
+    "A natural candid street portrait photograph.",
+    "",
+    "## Identity Reference",
+    "If an attached image is provided, keep her own face as-is. If none is provided, she is a 26-year-old East Asian woman.",
+    "",
+    "## Scene",
+    "골목 — A quiet brick lane with soft afternoon shade.",
+    "",
+    "## Pose",
+    "반측면 — She stands turned slightly toward the camera.",
+    "",
+    "## Hair",
+    "로우번 — Dark hair gathered in a neat low bun with soft flyaways at the temples.",
+    "",
+    "## Outerwear",
+    "트렌치 코트 — A tailored stone-beige trench coat draped cleanly over her shoulders.",
+    "",
+    "## Light",
+    "자연광 — Soft open-shade daylight across her face with やわらかい影.",
+    "",
+    "## Optics",
+    "Kodak Portra 400 — Warm negative color with fine 胶片颗粒 and clean midtones.",
+    "",
+    "## Camera",
+    "바스트 샷 — A vertical 3:4 frame from above her head to mid-torso.",
+    "",
+    "## Finish",
+    "closer — The whole frame reads as a still from a 1990s Korean cinema drama.",
+  ].join("\n");
+
+  const nbSplit = lowerPrompt(splitLayerPortrait, { engine: "nano-banana", ref: "keep" });
+  assert.match(nbSplit.prompt, /neat low bun/u, "nano-banana preserves split ## Hair");
+  assert.match(nbSplit.prompt, /stone-beige trench coat/u, "nano-banana preserves split ## Outerwear");
+  assert.ok(nbSplit.prompt.indexOf("neat low bun") < nbSplit.prompt.indexOf("stone-beige trench coat"), "nano-banana orders ## Hair before ## Outerwear");
+  assert.match(nbSplit.prompt, /Shot on Kodak Portra 400/u, "nano-banana preserves Kodak Portra 400 head");
+
+  const sdSplit = lowerPrompt(splitLayerPortrait, { engine: "seedream", ref: "keep" });
+  assert.match(sdSplit.prompt, /Shot on Kodak Portra 400/u, "seedream preserves non-CJK Kodak Portra 400 head");
+  assert.match(sdSplit.prompt, /a still from a 1990s Korean cinema drama/u, "seedream Finish preserves specific closer medium phrase");
+  assert.doesNotMatch(sdSplit.prompt, /Featuring 로우번/u, "split ## Hair uses hair-and-makeup weaving, not generic Featuring");
+  assert.ok(sdSplit.prompt.indexOf("로우번") < sdSplit.prompt.indexOf("트렌치 코트"), "seedream orders split ## Hair before ## Outerwear");
+  assert.ok(sdSplit.prompt.indexOf("트렌치 코트") < sdSplit.prompt.indexOf("자연광"), "seedream orders split ## Outerwear before ## Light");
+
+  const soulSplit = lowerPrompt(splitLayerPortrait, { engine: "soul", ref: "keep" });
+  assert.doesNotMatch(soulSplit.prompt, /\b(?:Kodak|Portra)\b/iu, "soul still strips film brand from non-CJK head");
+}
+
+// Regression: P0-2 Edit prompts with ## Keep preserve Keep and from-X-to-Y without generation finish tail
+{
+  const editPrompt = [
+    "Change only the sofa upholstery from gray linen to rust-colored corduroy.",
+    "",
+    "## Sofa",
+    "upholstery — Replace the sofa upholstery from gray linen to rust-colored corduroy with wide wales and natural seam creases.",
+    "",
+    "## Keep",
+    "room — Keep the oak floor, glass coffee table, window daylight, and camera framing completely unchanged.",
+  ].join("\n");
+
+  const sdEdit = lowerPrompt(editPrompt, { engine: "seedream", ref: "keep" });
+  assert.match(sdEdit.prompt, /from gray linen to rust-colored corduroy/u, "seedream edit preserves from-X-to-Y clause");
+  assert.match(sdEdit.prompt, /Keep the oak floor, glass coffee table, window daylight, and camera framing completely unchanged/u, "seedream edit preserves ## Keep");
+  assert.doesNotMatch(sdEdit.prompt, /극사실 실사/u, "seedream edit omits generation-only 극사실 실사 tail");
+  assert.doesNotMatch(sdEdit.prompt, /real person photographed/u, "seedream edit omits generation closer");
+
+  const nbEdit = lowerPrompt(editPrompt, { engine: "nano-banana", ref: "keep" });
+  assert.match(nbEdit.prompt, /^Change only the sofa upholstery from gray linen to rust-colored corduroy\./u, "nano-banana edit keeps edit verb opener without prepending Create");
+  assert.match(nbEdit.prompt, /Keep the oak floor, glass coffee table, window daylight, and camera framing completely unchanged/u, "nano-banana edit preserves ## Keep");
+  assert.doesNotMatch(nbEdit.prompt, /Photorealistic, with natural/u, "nano-banana edit omits generation closer");
+
+  const soulEdit = lowerPrompt(editPrompt, { engine: "soul", ref: "keep" });
+  assert.match(soulEdit.prompt, /Keep the oak floor/u, "soul edit preserves ## Keep");
+  assert.doesNotMatch(soulEdit.prompt, /A real photograph\./u, "soul edit omits generation tail");
+
+  const fluxEdit = lowerPrompt(editPrompt, { engine: "flux", ref: "keep" });
+  assert.match(fluxEdit.prompt, /Keep the oak floor/u, "flux edit preserves ## Keep");
+  assert.doesNotMatch(fluxEdit.prompt, /Natural photographic clarity/u, "flux edit omits generation tail");
+}
+
+// Regression: P1-4 segmentSeedreamPrompt & LAYER_ALIAS_MAP classify film stocks, clothing, text/label, and keep accurately
+{
+  const rawParagraph = [
+    "A candid night street photograph.",
+    "She wears a beige trench coat over a ribbed knit sweater.",
+    'A pale paper label reads "LUMEN 01" centered on the bottle.',
+    "Kodak Vision3 500T color: tungsten-balanced shadows and warm halation around streetlamps.",
+    "Keep the wooden floor and window daylight unchanged.",
+  ].join(" ");
+  const segs = segmentSeedreamPrompt(rawParagraph);
+  const byText = (needle) => segs.find((s) => s.text.includes(needle))?.layer;
+  assert.equal(byText("Kodak Vision3 500T"), "optics", "film stock sentence classifies as optics, not style");
+  assert.equal(byText("beige trench coat"), "outfit", "clothing sentence classifies as outfit");
+  assert.equal(byText("LUMEN 01"), "label", "label sentence classifies as label");
+  assert.equal(byText("Keep the wooden floor"), "keep", "keep sentence classifies as keep");
+
+  for (const [alias, expected] of [
+    ["text", "text"],
+    ["label", "label"],
+    ["layout", "layout"],
+    ["keep", "keep"],
+    ["outerwear", "outfit"],
+    ["inner layers", "outfit"],
+    ["props", "props and nails"],
+    ["nails", "props and nails"],
+    ["product", "product"],
+    ["body", "body"],
+  ]) {
+    assert.equal(normalizeLayerName(alias), expected, `normalizeLayerName("${alias}") -> "${expected}"`);
+  }
+}
+
+// Regression: P2-1 Multi-subject / couple lowering preserves both subjects and multi-person reference
+{
+  const couplePrompt = [
+    "A candid autumn street photograph of a couple walking side by side.",
+    "",
+    "## Identity Reference",
+    "If attached photos are provided, keep the woman's face from Image 1 and the man's face from Image 2 as-is; take no outfits, hair, or background from the references. If none is provided, a 27-year-old East Asian woman and a 29-year-old East Asian man.",
+    "",
+    "## Scene",
+    "가로수길 — A tree-lined avenue with fallen ginkgo leaves and soft 虚化 storefront glass behind them.",
+    "",
+    "## Pose",
+    "자연스러운 걸음 — Both walk unhurriedly toward the camera, shoulders nearly brushing.",
+    "",
+    "## Outfit",
+    "트렌치 코트 — She wears a beige trench coat; he wears a charcoal wool coat.",
+    "",
+    "## Light",
+    "자연광 — Soft overcast afternoon daylight with やわらかい影 across both faces.",
+    "",
+    "## Optics",
+    "35mm film — Natural color negative tones with fine 胶片颗粒.",
+    "",
+    "## Camera",
+    "전신 샷 — A vertical 3:4 frame from eye level capturing both figures.",
+    "",
+    "## Finish",
+    "closer — The whole frame reads as a real candid street photograph.",
+  ].join("\n");
+
+  const sdCouple = lowerPrompt(couplePrompt, { engine: "seedream", ref: "keep" });
+  assert.ok(!sdCouple.prompt.includes(SEEDREAM_KEEP_CLAUSE), "couple ref=keep must not collapse to singular SEEDREAM_REF_KEEP");
+  assert.match(sdCouple.prompt, /woman's face from Image 1 and the man's face from Image 2/u, "couple ref=keep preserves multi-person reference");
+  assert.match(sdCouple.prompt, /he wears a/u, "couple outfit preserves second subject clause after semicolon");
+
+  const nbCouple = lowerPrompt(couplePrompt, { engine: "nano-banana", ref: "keep" });
+  assert.doesNotMatch(nbCouple.prompt, /for her face/u, "nano-banana couple must not force singular 'for her face'");
+  assert.match(nbCouple.prompt, /he wears a charcoal wool coat/u, "nano-banana couple preserves both subjects' outfits");
+}
+
+console.log("lower_prompt PASS: 4 portrait examples + still-life x (seedream, soul, nano-banana, midjourney, flux), 29 look cards soul --source, spans, layer patcher, FLUX gear rewrites, P0-P2 regressions, and CLI checks.");

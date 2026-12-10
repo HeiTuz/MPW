@@ -58,4 +58,4 @@
 
 ## 읽을 자료
 
-표면과 값의 소관은 [surfaces.md](surfaces.md), 설정과 제외 입력은 [surface-contracts.md](surface-contracts.md), 구조 및 텍스트 배치는 [text-structure.md](text-structure.md)를 읽는다. 인물 스틸은 [editorial-fashion.md](editorial-fashion.md), 사진 현실감은 [realism.md](realism.md), 대량 인계는 [production.md](production.md)의 필요한 절만 읽는다. 별도 의류 입력 계약은 [apparel-compiler.md](apparel-compiler.md)를 따른다.
+표면과 값의 소관은 [surfaces.md](surfaces.md), 설정과 제외 입력은 [surface-contracts.md](surface-contracts.md), 구조 및 텍스트 배치는 [text-structure.md](text-structure.md)를 읽는다. 인물 스틸은 [editorial-fashion.md](editorial-fashion.md), 사진 현실감은 [realism.md](realism.md), 대량 인계는 [production.md](production.md)의 필요한 절만 읽는다. 별도 의류 입력 계약은 [apparel-compiler.md](apparel-compiler.md), 4축 체형 선택·`ref=face-only` 분기는 [body-types.md](body-types.md)(`scripts/body_spec.mjs --list`)를 따른다.

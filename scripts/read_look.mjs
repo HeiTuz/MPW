@@ -1395,6 +1395,39 @@ export async function compileLook(text, {
     if (!bodySpec.isDefault && subject === "person" && bodySpec.outfitFitLine && layerMap.has("Outfit")) {
       layerMap.set("Outfit", [...layerMap.get("Outfit"), bodySpec.outfitFitLine]);
     }
+    if (!bodySpec.isDefault && subject === "person" && bodySpec.cameraFullBodyNote && layerMap.has("Camera")) {
+      const camLines = [...layerMap.get("Camera")];
+      const fullBodyIdx = camLines.findIndex((l) => /전신|full[- ]?body|full[- ]?length|全身/iu.test(l));
+      if (fullBodyIdx !== -1) {
+        const promptProbe = `${baseMediumOpener}\n${[...layerMap.values()].flat().join("\n")}`;
+        const existingMm = new Set(
+          [
+            ...promptProbe.matchAll(
+              /(?<![\p{L}\p{N}_.])(\d{1,3})\s?mm\b(?!\s+(?:film|grain|negative|stock|format|cinema|print|slide|super|camera|slr|dslr|tlr|rangefinder|compact))/giu,
+            ),
+          ].map((m) => Number(m[1])),
+        );
+        let note = bodySpec.cameraFullBodyNote.trim();
+        const noteMm = [...note.matchAll(/(\d{1,3})mm\b/giu)].map((m) => Number(m[1]));
+        const hasFocalConflict =
+          (existingMm.size > 0 && noteMm.some((v) => !existingMm.has(v))) ||
+          (/\b(?:ultra[- ]?wide|fish[- ]?eye|wide[- ]angle\s+(?:lens|shot|view|selfie)|wide\s+lens)\b|超广角|广角镜头|広角レンズ/iu.test(promptProbe) &&
+            /\b50(?:-85)?mm\b/iu.test(note));
+        if (hasFocalConflict) {
+          note = note
+            .replace(/\b(?:on|with)\s+(?:a\s+)?50(?:-85)?mm(?:\s+lens)?\b/giu, "with balanced perspective")
+            .replace(/\b50(?:-85)?mm\s+(?:lens|framing)\b/giu, "balanced framing")
+            .replace(/\b50(?:-85)?mm\b/giu, "balanced perspective");
+        }
+        note = scrubOutsideAliases(note, splitHeadAndDesc(camLines[fullBodyIdx])?.head ?? null);
+        if (note && !camLines[fullBodyIdx].includes(note)) {
+          const baseLine = camLines[fullBodyIdx].replace(/\s+$/u, "");
+          const sep = /[.?!。]$/u.test(baseLine) ? " " : ". ";
+          camLines[fullBodyIdx] = `${baseLine}${sep}${note}`;
+          layerMap.set("Camera", camLines);
+        }
+      }
+    }
 
     const bodyTextAll = [...layerMap.values()].flat().join("\n");
     const hasSkinTextureInBody = SKIN_MENTION_RE.test(bodyTextAll);

@@ -15,12 +15,8 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: '22' }
       - uses: oven-sh/setup-bun@v2
-      # The supported MPW suite is self-contained. Retired external integrations
-      # are manual diagnostics under tools/legacy, not release prerequisites.
       - name: supported network-free test suite
         run: npm test
-      - name: legacy diagnostic fails closed without external sources
-        run: python3 tools/legacy/test_adapter_master_integration.py ExternalDependencyPolicyTests
       - name: plugin build validates and packed CLI copies the payload
         shell: bash
         run: |

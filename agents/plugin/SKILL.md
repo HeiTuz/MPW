@@ -3,12 +3,12 @@ name: mpw
 description: "이미지·영상 생성 및 편집 프롬프트를 작성·검토·변환한다. GPT Image·Seedream·Soul·Midjourney·Nano Banana·Flux·Seedance·Grok·Genjutsu·Gemini Omni·Veo 등 이미지·영상 모델 전용이며, 코딩·업무·시스템·자동화·리서치·문서 작성 프롬프트에는 발동하지 않는다. '프롬프트 만들어줘/검토해줘/다듬어줘', 기존 프롬프트 부분 수정에 발동하며, 실제 이미지·영상 생성만 요청한 경우에는 해당 실행 스킬을 쓴다. 이 파일과 참고 절은 잘리지 않게 온전히 읽는다."
 license: MIT
 metadata:
-  version: "5.4.0"
+  version: "5.4.1"
   category: prompt-writing
   locale: ko-KR
   doctrine: intent-first-progressive-disclosure
   host_surface: plugin
-  canonical_source: "HeiTuz/MPW SKILL.md v5.4.0"
+  canonical_source: "HeiTuz/MPW SKILL.md v5.4.1"
   updated_at: "2026-12-07"
   model_claims_reviewed_at: "2026-10-02"
   platform_roster_reviewed_at: "2026-11-25"

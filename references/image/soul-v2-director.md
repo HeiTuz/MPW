@@ -200,11 +200,7 @@ Soul 스틸을 시작 이미지 또는 외형 참조로 쓰려면 실제 영상 
 
 **눈이 아니라 픽셀로 판정한다.** 이 라운드에서 "벽이 깨끗하다"고 두 번 잘못 보고했다. 배경 균일도는 인물을 뺀 좌우 밴드의 밝기 프로파일을 재서 폭으로 판정한다(균일 ≈ 5~7, 그림자 있음 ≈ 50+).
 
-## 외부 스킬 검토 근거 (2026-09-11)
-
-[프롬왓 soul2-prompt-public v1.0.3](https://github.com/promptwhat/promptwhat-soul2-skill/blob/24c1e6e051d80546b5aff8c9fb771576849b01aa/soul2-prompt-public/SKILL.md)의 컨셉 발상·장면 디테일·세트 분리를 위 절에 맞게 재구성했다. 저작자: 프롬왓 / promptwhat (@prompt_what). [MIT 고지](../licenses/promptwhat-soul2.txt)를 함께 배포한다.
-
-원저자의 136건 분석·129건 빈도는 **외부 보고**이며 MPW가 원자료 전량이나 생성 효과를 재현 검증한 수치가 아니다. 한 계정의 사용 빈도를 모델의 필수 문법으로 승격하지 않는다. 원본의 고정 장문 길이·뷰티/메이크업 의무·피스 수·기본 6장·영한 이중 출력·HEX 필수·본문 부정문 정책은 도입하지 않았다. 프리셋 목록·참조 표기·학습 시간·비용은 현행 실행 표면에서 확인한다. MIT 대상이 아닌 [골든 프롬프트 원문](https://github.com/promptwhat/promptwhat-soul2-skill/blob/24c1e6e051d80546b5aff8c9fb771576849b01aa/soul2-prompt-public/golden-prompts.md)은 복제하지 않는다.
+## 참고
 
 관측 예시(품질 실측 아님): [observed-examples.md](observed-examples.md) §Soul. 예시를 요청받았을 때만 읽는다.
 

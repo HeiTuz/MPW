@@ -22,7 +22,7 @@ const LAYERS = {
   Style: 'style', Scene: 'scene', Light: 'light', Optics: 'optics',
 };
 const HEAD = ['고정 사실', '갈래 고르기', '끄는 고정 몫'];
-const TAIL = ['장면 세트', '포즈·구도 쌍', '맞지 않는 것', '출처'];
+const TAIL = ['장면 세트', '포즈·구도 쌍', '맞지 않는 것'];
 // Generic labels that are slot names rather than dictionary words; image-brief examples use them the same way.
 const GENERIC_TOKENS = new Set(['palette']);
 
@@ -95,7 +95,7 @@ assert.ok(['face-clear', 'base', 'lip', 'face-light', 'catchlight', 'grain', 'fr
 // Index and files agree. In single-card mode the card's own index row may still be pending: lookups then run on a temporary copy.
 let looks = loadLooks();
 let looksDir = LOOKS_DIR;
-const cardFiles = fs.readdirSync(LOOKS_DIR).filter((f) => f.endsWith('.md') && !['index.md', 'LICENSE-Iris.md'].includes(f)).map((f) => f.slice(0, -3)).sort();
+const cardFiles = fs.readdirSync(LOOKS_DIR).filter((f) => f.endsWith('.md') && f !== 'index.md').map((f) => f.slice(0, -3)).sort();
 if (onlyCard) {
   assert.ok(cardFiles.includes(onlyCard), `looks/${onlyCard}.md does not exist`);
   if (!looks.some((l) => l.slug === onlyCard)) {
@@ -109,7 +109,6 @@ if (onlyCard) {
   assert.deepEqual(looks.map((l) => l.slug).sort(), cardFiles, 'looks/index.md rows equal card files');
 }
 assert.ok(looks.length >= 1);
-assert.ok(fs.readFileSync(path.join(LOOKS_DIR, 'LICENSE-Iris.md'), 'utf8').includes('Permission is hereby granted, free of charge'), 'MIT notice is in LICENSE-Iris.md');
 const seenNames = new Map();
 
 for (const look of looks) {
@@ -208,10 +207,6 @@ for (const look of looks) {
       assert.ok(inLayer(slug, m.token), `${where}: pair ${n} ${label} token ${m.token} is not a ${slug}.md token or alias`);
     }
   }
-
-  // Source section names Iris, MIT and the notice file.
-  const src = secs[has('출처')].body;
-  assert.ok(/Iris/.test(src) && /MIT/.test(src) && /LICENSE-Iris\.md/.test(src), `${where}: 출처 names Iris, MIT and LICENSE-Iris.md`);
 
   // Lookup: every name calls this card; no do-not-call word does.
   for (const n of look.names) assert.ok(findLookCards([n], looksDir).some((c) => c.slug === look.slug), `${where}: name ${n} does not call the card`);

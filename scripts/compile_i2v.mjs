@@ -181,18 +181,21 @@ function extractSceneSummaryFromStill(stillPrompt) {
   const cleaned = stillPrompt.replace(/^\uFEFF/u, "").replace(/\r\n/gu, "\n");
   let working = cleaned;
 
-  // If layered GPT-Image prompt, drop Identity Reference / Finish / Optics / Camera and preserve opener + subject/wardrobe/prop + scene + light.
+  // If layered GPT-Image prompt, drop Identity Reference / Finish / Optics / Camera and preserve opener + subject/wardrobe/object + scene + light.
   if (/^##\s+/mu.test(working)) {
     const lines = working.split("\n");
     const openerParts = [];
-    const subjectParts = [];
+    const primarySubjectParts = [];
+    const secondarySubjectParts = [];
     const sceneParts = [];
     const lightParts = [];
+    const seenSections = new Set();
     let skipSection = false;
     let currentSec = "opener";
     const skipSet = new Set(["identity reference", "finish", "optics", "camera", "keep", "attachments", "layout", "text"]);
-    const subjectSecSet = new Set(["outfit", "props and nails", "teacup", "table", "product", "subject"]);
-    const sceneSecSet = new Set(["scene", "background", "window scene"]);
+    const secondarySubjectSecSet = new Set(["pose", "expression", "hair and makeup", "style", "legwear"]);
+    const sceneSecRe = /\b(?:scene|background|setting|environment|surface|table|tabletop|floor|ground|backdrop|street|room|interior|exterior|window)\b/iu;
+    const lightSecRe = /\blight(?:ing)?\b/iu;
     for (const rawLine of lines) {
       const hm = /^##\s+(.+?)\s*$/u.exec(rawLine);
       if (hm) {
@@ -203,11 +206,26 @@ function extractSceneSummaryFromStill(stillPrompt) {
       if (skipSection || !rawLine.trim()) continue;
       const rhs = (rawLine.includes(" — ") ? rawLine.split(" — ").slice(1).join(" — ") : rawLine).trim();
       if (!rhs) continue;
-      if (currentSec === "opener") openerParts.push(rhs);
-      else if (subjectSecSet.has(currentSec) && subjectParts.length < 1) subjectParts.push(rhs);
-      else if (sceneSecSet.has(currentSec) && sceneParts.length < 1) sceneParts.push(rhs);
-      else if (currentSec === "light" && lightParts.length < 1) lightParts.push(rhs);
+      if (currentSec === "opener") {
+        openerParts.push(rhs);
+        continue;
+      }
+      if (seenSections.has(currentSec)) continue;
+      seenSections.add(currentSec);
+      if (lightSecRe.test(currentSec)) {
+        if (lightParts.length < 1) lightParts.push(rhs);
+      } else if (sceneSecRe.test(currentSec)) {
+        if (sceneParts.length < 2) sceneParts.push(rhs);
+      } else if (secondarySubjectSecSet.has(currentSec)) {
+        secondarySubjectParts.push(rhs);
+      } else {
+        primarySubjectParts.push(rhs);
+      }
     }
+    const subjectParts = [
+      ...primarySubjectParts.slice(0, 3),
+      ...secondarySubjectParts.slice(0, Math.max(0, 2 - primarySubjectParts.length)),
+    ];
     working = [...openerParts.slice(0, 1), ...subjectParts, ...sceneParts, ...lightParts].join(" ");
   } else {
     for (const re of STILL_BLEED_PATTERNS) working = working.replace(re, " ");

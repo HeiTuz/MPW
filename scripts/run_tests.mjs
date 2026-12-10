@@ -69,9 +69,7 @@ function runStep(step) {
   });
 }
 
-// This suite covers the supported MPW tree. Historical external diagnostics
-// live in tools/legacy and are intentionally outside scripts/ discovery.
-console.log("Supported MPW suite (legacy external integrations excluded)");
+console.log("Supported MPW suite");
 const STEP_PRIORITY = [
   "test_draw_face_spec.mjs",
   "test_read_look.mjs",

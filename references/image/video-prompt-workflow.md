@@ -248,21 +248,6 @@ Aurora over a still lake at night. Green and violet bands shift slowly across a 
 
 사이트가 제시한 고정 3초 분할·샷 수·4/5섹션 의무, 영어+중국어 이중 출력, 렌즈·속도 수치의 성능 우위, 장면 유형별 금지 규칙은 통제된 생성 비교나 공식 표면 계약으로 확인되지 않았다. 이를 보편 규칙이나 엔진 사양으로 채택하지 않는다. 이 검토는 공개된 작성법의 비교이며 실제 영상 생성 품질을 검증한 결과가 아니다.
 
-### Prompt What 제작 기록 검토 (2026-09-11)
-
-6개 작품의 공개 제작기·프롬프트·참조 순서를 살폈다. 사이트 전체 전수 조사나 결과 영상 전체 재생 검수는 하지 않았다. 아래 관측은 제작자가 공개한 입력의 구조이며 모델 성능 실측이 아니다. 위 입력 예·표·작성 방식은 MPW에 맞춰 새로 작성했고 사이트 프롬프트 전문을 복제하지 않았다. 앞서 통합한 Soul 스킬의 MIT 라이선스를 웹사이트 전체에 적용하지 않는다.
-
-| 출처 | 관찰한 입력 방식 |
-|---|---|
-| [중경삼림 스타일](https://promptwhat.net/p/chungking-style-kitchen) | 인물·장소 준비 프롬프트와 업로드 번호를 영상 본문에 연결. 초기 공간·물체 배치와 연속 행동을 구분 |
-| [시골 커플 3](https://promptwhat.net/p/fireworks-festival) | 같은 인물의 시간별 의상, 화면 발화와 속마음 분리. 브라우저에서 펼친 대체 클립은 본편과 참조 번호가 다름 |
-| [Crystal Odyssey](https://promptwhat.net/p/crystal-odyssey) | 인물·소유 소품·장소의 참조 역할 구분. 생성 판본·부분 재생성·최종 편집본을 별도 기록 |
-| [An element appears only when the fist lands](https://promptwhat.net/p/six-fists) | 시간 단계마다 카메라 이동과 끝 상태를 연결하고 효과의 발동·소멸·잔여 상태를 서술 |
-| [카피바라](https://promptwhat.net/p/capybara-commute) | 자산 제작 순서와 업로드 순서가 다름. 외형 참조와 시간별 크기 변화를 분리 |
-| [새끼고양이](https://promptwhat.net/p/kitten-selfie) | 사진 한 장과 연속 산문으로 한 사건을 구성. 웃음을 말·호흡·몸·카메라 반응에 연결 |
-
-사이트의 긴 본문·반복 네거티브·세밀한 타임코드를 권장 최소 길이나 성공 공식으로 옮기지 않는다. 원테이크·무음악·자막 제외도 해당 작품의 선택이다. 생성물 총 길이는 최종 편집본 길이나 모델 허용 길이와 구별한다. [공개 기록 기준](https://promptwhat.net/about#archive-policy)에 따라 제작 중 대화·초안은 공개되지 않으므로 사이트만 보고 저자의 전체 입력 인터뷰나 내부 워크플로를 복원했다고 주장하지 않는다.
-
 ### 기존 공식 문서 근거
 
 2026-09-08 확인. [Runway Academy](https://academy.runwayml.com/guides/prompting-guide)의 입력 모션 단서·순차 지시·I2V 예외, [Runway Gen-4](https://help.runwayml.com/hc/en-us/articles/39789879462419-Gen-4-Video-Prompting-Guide)의 점진적 수정, [Google Cloud](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/video/best-practice)의 단일 장면·I2V 가이드를 참고했다. 위 예시와 하네스 기록 방식은 MPW 설계이며 모델 성능 보증이 아니다.

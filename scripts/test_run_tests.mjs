@@ -9,11 +9,6 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "mpw-test-runner-"));
-const externalVariables = [
-  "IMAGE_REFERENCE_ADAPTER_ROOT", "DESIGN_REFERENCE_ADAPTER_ROOT",
-  "HIGGSFIELD_BRIDGE_ROOT", "PROMPT_KNOWLEDGE_ADAPTER_ROOT",
-  "MPW_ALLOW_MISSING_EXTERNAL_INTEGRATION",
-];
 
 function write(relative, contents) {
   const filename = path.join(temporary, relative);
@@ -22,17 +17,15 @@ function write(relative, contents) {
 }
 
 function run(overrides = {}) {
-  const env = { ...process.env };
-  for (const variable of externalVariables) delete env[variable];
   return spawnSync(process.execPath, [path.join(temporary, "scripts/run_tests.mjs")], {
     // The runner must resolve its own checkout instead of inheriting this cwd.
-    cwd: os.tmpdir(), encoding: "utf8", env: { ...env, ...overrides }, timeout: 30000,
+    cwd: os.tmpdir(), encoding: "utf8", env: { ...process.env, ...overrides }, timeout: 30000,
   });
 }
 
 function assertPass(result) {
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /Supported MPW suite \(legacy external integrations excluded\)/u);
+  assert.match(result.stdout, /Supported MPW suite/u);
   assert.match(result.stdout, /^PASS$/mu);
   assert.match(result.stdout, /^summary failed=0$/mu);
   assert.doesNotMatch(result.stdout + result.stderr, /NOT RUN|opt-out|SHOULD_NOT_RUN/u);
@@ -49,7 +42,6 @@ try {
   write("scripts/check_prompt.mjs", 'import assert from "node:assert/strict";\nassert.deepEqual(process.argv.slice(2), ["--test"]);\nconsole.log("CHECKER_RAN");\n');
   write("scripts/not_a_test.py", 'raise RuntimeError("SHOULD_NOT_RUN")\n');
   write("scripts/fixtures/test_nested.py", 'raise RuntimeError("SHOULD_NOT_RUN")\n');
-  write("tools/legacy/test_adapter_master_integration.py", 'raise RuntimeError("SHOULD_NOT_RUN")\n');
 
   let result = run();
   assertPass(result);
@@ -59,12 +51,6 @@ try {
   assert.ok(result.stdout.indexOf("LINT_RAN") < result.stdout.indexOf("PYTHON_RAN"));
   assert.ok(result.stdout.indexOf("LATER_PYTHON_RAN") < result.stdout.indexOf("NODE_RAN"));
   assert.ok(result.stdout.indexOf("LATER_NODE_RAN") < result.stdout.indexOf("CHECKER_RAN"));
-
-  // Stale, partial, and complete legacy configuration cannot change suite scope.
-  assertPass(run({ IMAGE_REFERENCE_ADAPTER_ROOT: path.join(temporary, "missing-image") }));
-  assertPass(run(Object.fromEntries(externalVariables.map((name) => [name, "missing"]))));
-  assertPass(run({ MPW_ALLOW_MISSING_EXTERNAL_INTEGRATION: "0" }));
-  assertPass(run({ MPW_ALLOW_MISSING_EXTERNAL_INTEGRATION: "1" }));
 
   // Every failure is retained, including a failing validator after passing tests.
   write("scripts/lint.py", 'import sys\nprint("LINT_FAILED")\nsys.exit(2)\n');
@@ -87,7 +73,7 @@ try {
   assert.match(result.stdout, /summary failed=3 \(lint.py, test_00_python.py, test_01_python.py\)/u);
   assert.match(result.stdout, /LATER_NODE_RAN/u);
   assert.match(result.stdout, /CHECKER_RAN/u);
-  console.log("supported test runner: discovery, legacy isolation, and failure aggregation OK");
+  console.log("supported test runner: discovery and failure aggregation OK");
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });
 }

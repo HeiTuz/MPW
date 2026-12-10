@@ -23,7 +23,7 @@ from validate import (  # noqa: E402
     unsupported_keywords,
     validate_document,
 )
-from sync_contracts import load_manifest, mirror_errors, source_errors, sync, write_manifest  # noqa: E402
+from sync_contracts import load_manifest, source_errors, write_manifest  # noqa: E402
 
 FIXTURES = ROOT / "contracts" / "v1" / "fixtures"
 
@@ -545,7 +545,7 @@ class PortableHandoffContractTests(unittest.TestCase):
         self.assertTrue(any("unsupported_schema_version" in error for error in errors), errors)
 
 
-class ManifestAndMirrorTests(unittest.TestCase):
+class ManifestTests(unittest.TestCase):
     def test_canonical_manifest_has_no_drift(self) -> None:
         self.assertEqual(source_errors(load_manifest()), [])
 
@@ -563,17 +563,6 @@ class ManifestAndMirrorTests(unittest.TestCase):
     def test_contract_update_docs_name_manifest_writer(self) -> None:
         documentation = (ROOT / "references" / "contracts.md").read_text(encoding="utf-8")
         self.assertIn("scripts/sync_contracts.py --write-manifest", documentation)
-
-    def test_sync_creates_exact_mirror_and_detects_drift(self) -> None:
-        manifest = load_manifest()
-        with tempfile.TemporaryDirectory() as tmp:
-            destination = Path(tmp) / "independent-skill"
-            sync(destination, manifest)
-            self.assertEqual(mirror_errors(destination, manifest), [])
-            changed = destination / "contracts" / "v1" / "garden-recipe.schema.json"
-            changed.write_text(changed.read_text(encoding="utf-8") + "\n", encoding="utf-8")
-            errors = mirror_errors(destination, manifest)
-            self.assertTrue(any("mirror_drift" in error for error in errors), errors)
 
 
 if __name__ == "__main__":
